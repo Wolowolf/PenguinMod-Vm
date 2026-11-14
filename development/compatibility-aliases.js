@@ -1,7 +1,6 @@
 const aliases = {
   // maps old path to new path
   "/LukeManiaStudios/ClonesPlus.js": "/Lily/ClonesPlus.js",
-  "/LukeManiaStudios/lmsutils.js": "/Lily/lmsutils.js",
   "/LukeManiaStudios/LooksPlus.js": "/Lily/LooksPlus.js",
 };
 

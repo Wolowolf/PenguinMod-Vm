@@ -1,9 +1,6 @@
 [
   // This file supports comments
   "lab/face-sensing",
-  "lab/video-sprites",
-  "stretch",
-  "box2d",
   "pointerlock",
   "cursor",
   "runtime-options",
@@ -11,7 +8,6 @@
   "local-storage",
   "true-fantom/base",
   "bitwise",
-  "Skyhigh173/bigint",
   "utilities",
   "Lily/Video",
   "Clay/htmlEncode",
@@ -42,7 +38,6 @@
   "TheShovel/CanvasEffects",
   "CST1229/zip",
   "NOname-awa/graphics2d",
-  "Lily/lmsutils",
   "qxsck/var-and-list",
   "godslayerakp/ws",
   "steamworks",

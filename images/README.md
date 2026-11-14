@@ -2,17 +2,6 @@
 
 All images in this folder are licensed under the [GNU General Public License version 3](../licenses/GPL-3.0.txt). Please see the below list for additional attribution information.
 
-## box2d.svg
- - Created by [@True-Fantom](https://scratch.mit.edu/users/TrueFantom/) in https://github.com/TurboWarp/extensions/pull/498.
- - Based on https://github.com/griffpatch/scratch-gui/blob/develop/src/lib/libraries/extensions/physics.png by [@Griffpatch](https://scratch.mit.edu/users/griffpatch/).
- - Background based on https://app.heazy.studio/.
-
-## stretch.svg
- - Created by [@True-Fantom](https://scratch.mit.edu/users/TrueFantom/) in https://github.com/TurboWarp/extensions/pull/498.
- - Arrow icons from https://icon-icons.com/icon/resize-arrows/83819 under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
- - Dango based on dango from [Twemoji](https://twemoji.twitter.com/) under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
- - Background based on https://app.haikei.app/.
-
 ## cursor.svg
  - Created by [@True-Fantom](https://scratch.mit.edu/users/TrueFantom/) in https://github.com/TurboWarp/extensions/pull/498.
  - Mouse cursor and hand pointer based on https://commons.wikimedia.org/wiki/File:Mouse-cursor-hand-pointer.svg under [CC BY 2.5](https://creativecommons.org/licenses/by/2.5/).
@@ -72,9 +61,6 @@ All images in this folder are licensed under the [GNU General Public License ver
 ## text.svg
  - Based on https://github.com/ScratchCE/scratch-gui/blob/develop/src/lib/libraries/extensions/strings/strings.png by [@JoshsAccount](https://scratch.mit.edu/users/JoshsAccount/) under [The GNU General Public License version 3](https://www.gnu.org/licenses/gpl-3.0.html).
 
-## Lily/lmsutils.svg
- - Created by [@HamsterCreativity](https://scratch.mit.edu/users/HamsterCreativity/) in https://github.com/TurboWarp/extensions/issues/90#issuecomment-1694410464.
-
 ## NOname-awa/math-and-string.svg
  - Created by @NOname in https://github.com/TurboWarp/extensions/pull/316.
 
@@ -113,9 +99,6 @@ All images in this folder are licensed under the [GNU General Public License ver
 
 ## mdwalters/notifications.svg
  - Created by [@BlueDome77](https://github.com/BlueDome77) in https://github.com/TurboWarp/extensions/issues/90#issuecomment-1637077987
-
-## Skyhigh173/bigint.svg
- - Created by [@HamsterCreativity](https://github.com/HamsterCreativity) in https://github.com/TurboWarp/extensions/issues/90#issuecomment-1593886519
 
 ## TheShovel/ShovelUtils.png
  - Created by [@HamsterCreativity](https://github.com/HamsterCreativity)
