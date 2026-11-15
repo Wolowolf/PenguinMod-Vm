@@ -1,7 +1,8 @@
-// Name: Navigator
+// Name: Device Info
 // ID: navigatorinfo
-// Description: Details about the user's browser and operating system.
+// Description: Details about the user's device and preferences, its battery, and keeping the screen awake.
 // By: GarboMuffin
+// By: D-ScratchNinja <https://scratch.mit.edu/users/D-ScratchNinja/>
 // Context: "Navigator" refers to someone's browser
 // License: MIT AND MPL-2.0
 

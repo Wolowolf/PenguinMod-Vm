@@ -1,7 +1,8 @@
-// Name: Face Sensing
+// Name: Camera Sensing
 // ID: faceSensing
-// Description: Sense faces with the camera.
+// Description: Sense motion and faces with the camera, and use its frames as images.
 // By: GarboMuffin
+// By: SharkPool
 // License: MPL-2.0
 // Scratch-compatible: true
 

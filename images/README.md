@@ -26,15 +26,6 @@ All images in this folder are licensed under the [GNU General Public License ver
 ## fetch.svg
  - Created by [@xTvii](https://github.com/xTvii) in https://github.com/TurboWarp/extensions/issues/90#issuecomment-1745679283
 
-## pointerlock.svg
- - Created by [@True-Fantom](https://scratch.mit.edu/users/TrueFantom/) in https://github.com/TurboWarp/extensions/pull/498.
- - Chain from https://svgsilh.com/ru/image/1300304.html.
- - Mouse cursor based on https://commons.wikimedia.org/wiki/File:Mouse-cursor-hand-pointer.svg under [CC BY 2.5](https://creativecommons.org/licenses/by/2.5/).
- - Background based on https://app.haikei.app/.
-
-## utilities.svg
- - Created by [@BlueDome77](https://github.com/BlueDome77) in https://github.com/TurboWarp/extensions/issues/90#issuecomment-1586464191
-
 ## sound.svg
  - Created by [@Scratch_Fakemon](https://scratch.mit.edu/users/Scratch_Fakemon) in https://github.com/TurboWarp/extensions/pull/2121
  - Font is Lohit Devanagari.
@@ -93,22 +84,11 @@ All images in this folder are licensed under the [GNU General Public License ver
  - File icons based on https://icon-icons.com/icon/file-pdf/153412 under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
  - Background based on https://bgjar.com/contour-line under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
 
-## battery.svg
- - Created by [@BlueDome77](https://github.com/BlueDome77) in https://github.com/TurboWarp/extensions/issues/90#issuecomment-1586143227
- - Based on image created by [@Martinelplayz](https://scratch.mit.edu/users/MARTINELPLAYZ/) in https://github.com/TurboWarp/extensions/pull/504#issuecomment-1574243161
-
-## mdwalters/notifications.svg
- - Created by [@BlueDome77](https://github.com/BlueDome77) in https://github.com/TurboWarp/extensions/issues/90#issuecomment-1637077987
-
 ## TheShovel/ShovelUtils.png
  - Created by [@HamsterCreativity](https://github.com/HamsterCreativity)
 
 ## navigator.svg
  - Created by [@BlueDome77](https://github.com/BlueDome77) in https://github.com/TurboWarp/extensions/issues/90#issuecomment-1602552989
-
-## qxsck/var-and-list.svg
- - Created by [@CST1229](https://github.com/CST1229) in https://github.com/TurboWarp/extensions/issues/90#issuecomment-1595642879
- - Based on icons: [list_icon.svg](https://github.com/ScratchAddons/ScratchAddons/blob/master/addons/block-palette-icons/icons/list_icon.svg) and [variables_icon.svg](https://github.com/ScratchAddons/ScratchAddons/blob/master/addons/block-palette-icons/icons/variables_icon.svg)
 
 ## CubesterYT/WindowControls.svg
  - Created by [@BlueDome77](https://github.com/BlueDome77) for the Window Controls extension Collaboration
@@ -124,13 +104,6 @@ All images in this folder are licensed under the [GNU General Public License ver
  - Created by [@XeroName](https://scratch.mit.edu/users/plant2014/) in https://github.com/TurboWarp/extensions/pull/622
  - Incorporated some changes by [@xTvii](https://github.com/xTvii) in https://github.com/TurboWarp/extensions/issues/1079#issue-1926845796
 
-## Lily/ListTools.svg
- - Created by [@LilyMakesThings](https://github.com/LilyMakesThings).
- - Background "blobs" by Scratch.
-
-## DNin/wake-lock.svg
- - Created by [@NamelessCat](https://scratch.mit.edu/users/NamelessCat/) in https://github.com/TurboWarp/extensions/issues/90#issuecomment-1690949400
-
 ## Lily/SoundExpanded.svg
  - Created by [HamsterCreativity](https://github.com/HamsterCreativity) in https://github.com/TurboWarp/extensions/issues/90#issuecomment-1694410464
 
@@ -144,8 +117,3 @@ All images in this folder are licensed under the [GNU General Public License ver
  - Created by [@Xeltalliv](https://github.com/Xeltalliv).
  - Font is Deja Vu Sans.
 
-## Clay/htmlEncode.svg
- - Created by [@clay-rip](https://github.com/clay-rip) in https://github.com/TurboWarp/extensions/issues/90#issuecomment-1849825710
-
-## CubesterYT/KeySimulation.svg
- - Created by [@SharkPool-SP](https://github.com/SharkPool-SP/)

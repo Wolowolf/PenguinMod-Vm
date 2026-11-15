@@ -4,6 +4,7 @@
 // By: CST1229 <https://scratch.mit.edu/users/CST1229/>
 // By: BludIsAnLemon <https://scratch.mit.edu/users/BludIsAnLemon/>
 // By: Man-o-Valor <https://scratch.mit.edu/users/man-o-valor/>
+// By: Médéric NIOT
 // License: MIT AND MPL-2.0
 
 (function (Scratch) {

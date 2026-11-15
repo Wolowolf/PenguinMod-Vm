@@ -1,8 +1,11 @@
 // Name: Encoding
 // ID: Encoding
-// Description: Encode and decode strings into their unicode numbers, base 64, URLs, or numbers for cloud variables.
+// Description: Encode and decode text as base 64, URLs, HTML-safe text or numbers for cloud variables, compress text or byte lists, and convert numbers between bases.
 // By: -SIPC-
 // By: GarboMuffin
+// By: clay-rip
+// By: TheShovel
+// By: TrueFantom <https://scratch.mit.edu/users/TrueFantom/>
 // License: MIT AND MPL-2.0
 
 (function (Scratch) {
