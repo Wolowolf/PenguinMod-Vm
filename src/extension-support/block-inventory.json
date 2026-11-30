@@ -476,7 +476,7 @@
     "note": "switchPaper sets the pen extension's _penSkinId, so all later pen drawing goes to that layer",
     "state": {"papers":"shared"},
     "blocks": {
-      "createPaper": {"type":"command","pure":false,"reads":[],"writes":["blocks","renderer"],"time":false,"random":false,"waits":false,"hiddenState":true,"stateReads":[],"stateWrites":["shared"],"page":false,"answer":null,"compiled":false,"direct":true},
+      "createPaper": {"type":"command","pure":false,"reads":[],"writes":["blocks","renderer"],"time":false,"random":false,"waits":false,"hiddenState":true,"stateReads":[],"stateWrites":["shared"],"page":false,"answer":null,"compiled":false,"note":"its renderer change starts Simple 3D's \"when stage resized\" (call audit, Session 358)"},
       "removePaper": {"type":"command","pure":false,"reads":[],"writes":["blocks","renderer"],"time":false,"random":false,"waits":false,"hiddenState":true,"stateReads":[],"stateWrites":["shared"],"page":false,"answer":null,"compiled":false,"direct":true},
       "paperExists": {"type":"Boolean","pure":false,"reads":[],"writes":[],"time":false,"random":false,"waits":false,"hiddenState":true,"stateReads":["shared"],"stateWrites":[],"page":false,"answer":"boolean","compiled":false,"direct":true},
       "allPapers": {"type":"reporter","pure":false,"reads":[],"writes":[],"time":false,"random":false,"waits":false,"hiddenState":true,"stateReads":["shared"],"stateWrites":[],"page":false,"answer":"string","compiled":false,"direct":true},
@@ -2351,7 +2351,7 @@
     "note": "one camera (the Scratch video device); detects faces in the video frames on its own loop, only with face blocks in the project and the camera on; TensorFlow / MediaPipe files bundled (face-detector.js, offline)",
     "state": {"this.motion":"outside","this.firstInstall":"cache","this._frameSize":"setting","this._spriteSkins":"shared","frameCanvas":"cache","lastFace":"outside","isFaceCurrentlyDetected":"outside","detector":"cache","detectorLoading":"cache","detectorFailed":"cache","faceBlocksUsed":"setting","pmWasDetected":"outside"},
     "blocks": {
-      "videoToggle": {"type":"command","pure":false,"reads":[],"writes":["input","threads"],"time":false,"random":false,"waits":false,"hiddenState":true,"stateReads":[],"stateWrites":["outside"],"page":false,"answer":null,"compiled":false,"direct":true,"note":"starts \"when video turns\""},
+      "videoToggle": {"type":"command","pure":false,"reads":[],"writes":["input","threads"],"time":false,"random":false,"waits":false,"hiddenState":true,"stateReads":[],"stateWrites":["outside"],"page":false,"answer":null,"compiled":false,"note":"starts \"when video turns\""},
       "setVideoTransparency": {"type":"command","pure":false,"reads":[],"writes":["input"],"time":false,"random":false,"waits":false,"hiddenState":true,"stateReads":[],"stateWrites":["outside"],"page":false,"answer":null,"compiled":false,"direct":true},
       "showVideoOn": {"type":"command","pure":false,"reads":["input","sprite","sprites"],"writes":["renderer","sprite","sprites"],"time":false,"random":false,"waits":false,"hiddenState":true,"page":false,"answer":null,"compiled":false,"direct":true,"stateReads":[],"stateWrites":["shared"],"note":"sprites keep their own skin ID here while they show the video"},
       "whenVideoTurns": {"type":"event","pure":false,"reads":[],"writes":[],"time":false,"random":false,"waits":false,"hiddenState":false,"page":false,"answer":null,"compiled":false,"note":"event: started by the extension itself"},
