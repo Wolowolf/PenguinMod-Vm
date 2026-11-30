@@ -34,6 +34,8 @@ const domToBlock = function (blockDOM, blocks, isTopBlock, parent) {
         y: blockDOM.attributes.y.value // Y position of script, if top-level.
     };
 
+    if (blockDOM.attributes.collapsed && blockDOM.attributes.collapsed.value === 'true') block.collapsed = true;
+
     // Add the block to the representation tree.
     blocks[block.id] = block;
 

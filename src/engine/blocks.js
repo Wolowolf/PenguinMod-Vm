@@ -749,7 +749,7 @@ class Blocks {
      */
     changeBlock (args) {
         // Validate
-        if (['field', 'mutation', 'checkbox'].indexOf(args.element) === -1) return;
+        if (['field', 'mutation', 'checkbox', 'collapsed'].indexOf(args.element) === -1) return;
         let block = this._blocks[args.id];
         if (typeof block === 'undefined') return;
         switch (args.element) {
@@ -791,6 +791,11 @@ class Blocks {
             break;
         case 'mutation':
             block.mutation = mutationAdapter(args.value);
+            break;
+        case 'collapsed':
+            // Editor-only: shown as one row in the code area; never read by the runtime
+            if (args.value) block.collapsed = true;
+            else delete block.collapsed;
             break;
         case 'checkbox': {
             // A checkbox usually has a one to one correspondence with the monitor
@@ -1322,6 +1327,7 @@ class Blocks {
                 id="${xmlEscape(block.id)}"
                 type="${xmlEscape(block.opcode)}"
                 ${block.topLevel ? `x="${block.x}" y="${block.y}"` : ''}
+                ${block.collapsed ? 'collapsed="true"' : ''}
             >`;
         const commentId = block.comment;
         if (commentId) {
