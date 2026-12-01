@@ -738,6 +738,10 @@ const serialize = function (runtime, targetId, {allowOptimization = true} = {}) 
 
     obj.monitors = serializeMonitors(runtime.getMonitorState(), runtime);
 
+    // Desktop fork (section 352): custom sprite folder colours
+    const folderColors = readFolderColors(runtime.folderColors);
+    if (Object.keys(folderColors).length) obj.folderColors = folderColors;
+
     // add extension datas
     obj.extensionData = {};
     for (const extension of extensions) {
@@ -1237,6 +1241,22 @@ const removeBetterCommentsBlocks = function (blocks) {
 };
 
 /**
+ * Desktop fork (section 352): copy of the valid sprite folder colours (folder name -> "#rrggbb").
+ * Anything else is dropped: the colours end up in a style sheet.
+ * @param {*} colors Saved or current folder colours.
+ * @returns {Object.<string, string>} The valid ones.
+ */
+const readFolderColors = function (colors) {
+    const result = Object.create(null);
+    if (!colors || typeof colors !== 'object') return result;
+    for (const name of Object.keys(colors)) {
+        const color = colors[name];
+        if (typeof color === 'string' && /^#[0-9a-f]{6}$/i.test(color)) result[name] = color.toLowerCase();
+    }
+    return result;
+};
+
+/**
  * Take Better Comments out of the list of extensions to load and return the comment styles it saved
  * (keyed by comment id), so they can be put on the comments themselves.
  * @param {object} extensions The extension info being collected for this project.
@@ -1636,6 +1656,9 @@ const deserialize = function (json, runtime, zip, isSingleSprite) {
     } else {
         runtime.origin = null;
     }
+
+    // Desktop fork (section 352): custom sprite folder colours belong to the whole project
+    if (!isSingleSprite) runtime.folderColors = readFolderColors(json.folderColors);
 
     if (json.extensionData || json.extensionStorage) {
         extensions.extensionData = Object.assign(json.extensionStorage ?? {}, json.extensionData);

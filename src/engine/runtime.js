@@ -602,6 +602,13 @@ class Runtime extends EventEmitter {
          */
         this.origin = null;
 
+        /**
+         * Desktop fork (section 352): custom colours of sprite folders (folder name -> "#rrggbb"),
+         * saved in the project; set by the sprite folders addon.
+         * @type {Object.<string, string>}
+         */
+        this.folderColors = Object.create(null);
+
         this._stageTarget = null;
 
         this.addonBlocks = {};
