@@ -5,6 +5,8 @@
 // and hides the names a bundler would act on (require, module, exports, define, global, process, Buffer, setImmediate, __dirname, __filename): they are undefined, as in the gallery's <script>.
 // Desktop fork (section 159): its dialogs, localStorage and window / document event listeners go through
 // Scratch.vm.runtime.pmPage, the runtime's door to the page (marked by the name).
+// Desktop fork (section 351): defined once for the interpreter and the compiler (src/blocks/shared/ext-plain.js)
+const SharedBlocks = require('../../../blocks/shared');
 module.exports = require('../../../extension-support/desktop-gallery-extension')(function (Scratch, require, module, exports, define, global, process, Buffer, setImmediate, __dirname, __filename) {
 // Name: Looks Plus
 // ID: lmsLooksPlus
@@ -43,6 +45,8 @@ module.exports = require('../../../extension-support/desktop-gallery-extension')
 
   const renderer = Scratch.vm.runtime.renderer;
 
+  // Desktop fork (section 351): the shared definitions' functions, made once
+  const pmSharedBlocks = SharedBlocks.interpreterBlocks(Scratch.vm.runtime);
   class LooksPlus {
     getInfo() {
       return {
@@ -218,25 +222,11 @@ module.exports = require('../../../extension-support/desktop-gallery-extension')
     }
 
     spriteLayerNumber(args, util) {
-      const target = getSpriteTargetByName(util, args.TARGET);
-      if (!target) {
-        return 0;
-      }
-      return target.getLayerOrder();
+      return pmSharedBlocks.lmsLooksPlus_spriteLayerNumber(args, util);
     }
 
     effectValue(args, util) {
-      const target = getSpriteTargetByName(util, args.TARGET);
-      if (!target) {
-        return 0;
-      }
-      const effects = target.effects;
-      const name = Scratch.Cast.toString(args.EFFECT);
-      if (Object.prototype.hasOwnProperty.call(effects, name)) {
-        return effects[name];
-      }
-      // should never happen
-      return 0;
+      return pmSharedBlocks.lmsLooksPlus_effectValue(args, util);
     }
 
     costumeAttribute(args, util) {
@@ -267,11 +257,7 @@ module.exports = require('../../../extension-support/desktop-gallery-extension')
     }
 
     targetCostumeNumber(args, util) {
-      const target = getSpriteTargetByName(util, args.TARGET);
-      if (!target) {
-        return 0;
-      }
-      return Scratch.Cast.toNumber(target.sprite.costumes.length);
+      return pmSharedBlocks.lmsLooksPlus_targetCostumeNumber(args, util);
     }
 
 

@@ -9,6 +9,8 @@
 // Desktop fork (section 259): "Attach this sprite to object" / "Detach this sprite": after each simulation step an
 // attached sprite goes to its object's position and, with rotation style "all around", its angle; a sprite a script
 // moved or turned moves its object (what the removed Physics extension did with its sprites). Marked "Desktop fork (section 259)".
+// Desktop fork (section 351): defined once for the interpreter and the compiler (src/blocks/shared/ext-pure.js)
+const SharedBlocks = require('../../../blocks/shared');
 module.exports = require('../../../extension-support/desktop-gallery-extension')(function (Scratch, require, module, exports, define, global, process, Buffer, setImmediate, __dirname, __filename) {
 // Name: Boxed Physics
 // ID: P7BoxPhys
@@ -61,6 +63,8 @@ but has since deviated to be its own thing. (made with box2D js es6) */
 
 	const menuIconURI = "data:image/svg+xml;base64,PHN2ZyB2ZXJzaW9uPSIxLjEiDQoJIHhtbG5zPSJodHRwOi8vd3d3LnczLm9yZy8yMDAwL3N2ZyIgeG1sbnM6eGxpbms9Imh0dHA6Ly93d3cudzMub3JnLzE5OTkveGxpbmsiIHhtbG5zOmE9Imh0dHA6Ly9ucy5hZG9iZS5jb20vQWRvYmVTVkdWaWV3ZXJFeHRlbnNpb25zLzMuMC8iDQoJIHg9IjBweCIgeT0iMHB4IiB3aWR0aD0iNDBweCIgaGVpZ2h0PSI0MHB4IiB2aWV3Qm94PSItMy43IC0zLjcgNDAgNDAiIGVuYWJsZS1iYWNrZ3JvdW5kPSJuZXcgLTMuNyAtMy43IDQwIDQwIg0KCSB4bWw6c3BhY2U9InByZXNlcnZlIj4NCjxkZWZzPg0KPC9kZWZzPg0KPHJlY3QgeD0iOC45IiB5PSIxLjUiIGZpbGw9IiNGRkZGRkYiIHN0cm9rZT0iIzE2OUZCMCIgc3Ryb2tlLXdpZHRoPSIzIiB3aWR0aD0iMTQuOCIgaGVpZ2h0PSIxNC44Ii8+DQo8cmVjdCB4PSIxLjUiIHk9IjE2LjMiIGZpbGw9IiNGRkZGRkYiIHN0cm9rZT0iIzE2OUZCMCIgc3Ryb2tlLXdpZHRoPSIzIiB3aWR0aD0iMTQuOCIgaGVpZ2h0PSIxNC44Ii8+DQo8cmVjdCB4PSIxNi4zIiB5PSIxNi4zIiBmaWxsPSIjRkZGRkZGIiBzdHJva2U9IiMxNjlGQjAiIHN0cm9rZS13aWR0aD0iMyIgd2lkdGg9IjE0LjgiIGhlaWdodD0iMTQuOCIvPg0KPC9zdmc+";
 
+	// Desktop fork (section 351): the shared definitions' functions, made once
+	const pmSharedBlocks = SharedBlocks.interpreterBlocks(Scratch.vm.runtime);
 	class BoxedPhys {
 		constructor() {
 			this.vm = Scratch.vm;
@@ -957,21 +961,12 @@ but has since deviated to be its own thing. (made with box2D js es6) */
 			return 0;
 		}
 		
-		distanceOfPoint(args) {
-			if (args.a1 && args.a2 && args.b1 && args.b2) {
-				return Math.sqrt(Math.pow(args.a1 - args.b1, 2) + Math.pow(args.a2 - args.b2, 2));
-			}
-			return 0;
+		distanceOfPoint(args, util) {
+			return pmSharedBlocks.P7BoxPhys_distanceOfPoint(args, util);
 		}
 
-		rotationFromPoint({ x1, x2, y1, y2}) {
-			let angleRad = Math.atan2(y2 - y1, x2 - x1);
-			let angleDeg = angleRad * (180 / Math.PI);
-			let Angle = 90 - angleDeg;
-			if (Angle > 180) {
-				Angle -= 360;
-			}
-			return Angle;
+		rotationFromPoint(args, util) {
+			return pmSharedBlocks.P7BoxPhys_rotationFromPoint(args, util);
 		}
 
 		clearvel(args) {

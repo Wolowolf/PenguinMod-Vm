@@ -3,6 +3,8 @@
 // the VM as a built-in extension. The code is the gallery file, except (section 270): only Turbo mode can be switched (interpolation, fencing, misc limits and high quality pen are fixed in this app), no clone limit or username blocks (marked "Desktop fork").
 // It runs inside a function that gives it the gallery's Scratch object (extension-support/desktop-gallery-extension.js)
 // and hides the names a bundler would act on (require, module, exports, define, global, process, Buffer, setImmediate, __dirname, __filename): they are undefined, as in the gallery's <script>.
+// Desktop fork (section 351): defined once for the interpreter and the compiler (src/blocks/shared/ext-plain.js)
+const SharedBlocks = require('../../blocks/shared');
 module.exports = require('../../extension-support/desktop-gallery-extension')(function (Scratch, require, module, exports, define, global, process, Buffer, setImmediate, __dirname, __filename) {
 // Name: Runtime Options
 // ID: runtimeoptions
@@ -32,6 +34,8 @@ module.exports = require('../../extension-support/desktop-gallery-extension')(fu
   Scratch.vm.on("FRAMERATE_CHANGED", () => emitChanged(FRAMERATE));
   Scratch.vm.on("STAGE_SIZE_CHANGED", () => emitChanged(STAGE_SIZE));
 
+  // Desktop fork (section 351): the shared definitions' functions, made once
+  const pmSharedBlocks = SharedBlocks.interpreterBlocks(Scratch.vm.runtime);
   class RuntimeOptions {
     getInfo() {
       return {
@@ -176,16 +180,16 @@ module.exports = require('../../extension-support/desktop-gallery-extension')(fu
       };
     }
 
-    getEnabled() {
-      return Scratch.vm.runtime.turboMode;
+    getEnabled(args, util) {
+      return pmSharedBlocks.runtimeoptions_getEnabled(args, util);
     }
 
     setEnabled({ enabled }) {
       Scratch.vm.setTurboMode(Scratch.Cast.toBoolean(enabled));
     }
 
-    getFramerate() {
-      return Scratch.vm.runtime.frameLoop.framerate;
+    getFramerate(args, util) {
+      return pmSharedBlocks.runtimeoptions_getFramerate(args, util);
     }
 
     setFramerate({ fps }) {
@@ -194,13 +198,8 @@ module.exports = require('../../extension-support/desktop-gallery-extension')(fu
     }
 
 
-    getDimension({ dimension }) {
-      if (dimension === "width") {
-        return Scratch.vm.runtime.stageWidth;
-      } else if (dimension === "height") {
-        return Scratch.vm.runtime.stageHeight;
-      }
-      return 0;
+    getDimension(args, util) {
+      return pmSharedBlocks.runtimeoptions_getDimension(args, util);
     }
 
     setDimensions({ width, height }) {

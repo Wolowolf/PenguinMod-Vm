@@ -30,6 +30,34 @@ module.exports = {
     if (typeof val === "number" || typeof val === "string") return n !== Math.floor(n);
     return typeof val !== "boolean";
 }`,
+        // (section 351) MIDI Tools' and MIDI's note names (passed in: a compiled script gets only the helpers its text names)
+        pmiNoteNames: '["C", "C#", "D", "D#", "E", "F", "F#", "G", "G#", "A", "A#", "B"]',
+        // Hyper-Sense "is [STRING] real?" (the argument is not normalised: undefined when the input is missing)
+        pmiIsReal: 'value => globalState.Cast.toBoolean(value) && value !== undefined',
+        // MIDI Tools "note name of" (a number): name, then octave
+        pmiMidiNoteName: '(pmiNoteNames, midi) => pmiNoteNames[midi % 12] + Math.floor(midi / 12 - 1)',
+        // MIDI "note name" (the value as the extension manager gave it: a whole number 0-127, else "")
+        pmiNoteNumberToName: `(pmiNoteNames, noteNumber) => {
+    if (!Number.isInteger(noteNumber) || noteNumber < 0 || noteNumber > 127) return "";
+    return pmiNoteNames[noteNumber % 12] + (Math.floor(noteNumber / 12) - 1);
+}`,
+        // Box2D points (the values as given: JavaScript converts them in the subtraction, as the extension did)
+        pmiRotationFromPoint: `(x1, y1, x2, y2) => {
+    const angleRad = Math.atan2(y2 - y1, x2 - x1);
+    const angleDeg = angleRad * (180 / Math.PI);
+    let angle = 90 - angleDeg;
+    if (angle > 180) angle -= 360;
+    return angle;
+}`,
+        pmiDistanceOfPoint: '(a1, a2, b1, b2) => ((a1 && a2 && b1 && b2) ? Math.sqrt(Math.pow(a1 - b1, 2) + Math.pow(a2 - b2, 2)) : 0)',
+        // Resolution's stage anchors
+        pmiStageAnchor: '(percent, size) => (-size / 2) + (size * (percent / 100))',
+        // Text "repeat" (a negative or endless count gives "")
+        pmiRepeatText: `(string, count) => {
+    const repeat = Math.floor(count);
+    if (repeat < 0 || !Number.isFinite(repeat)) return "";
+    return string.repeat(repeat);
+}`,
         pmiRoundTo: '(number, multiple) => Math.round(number / multiple) * multiple',
         pmiSegmentLength: '(x1, y1, x2, y2) => Math.sqrt(Math.pow(x1 - x2, 2) + Math.pow(y1 - y2, 2))',
         pmiRayDirection: '(x1, y1, x2, y2) => (Math.atan2(x2 - x1, y2 - y1) * 180) / Math.PI',
@@ -135,6 +163,22 @@ module.exports = {
             c: 'pmiQuadPerimeter($x1, $y1, $x2, $y2, $x3, $y3, $x4, $y4)'
         }, otherwise: '0', pure: 'number'},
         // (radius or diameter, circumference or area)
+        // Section 351 (inline survey, Session 362): Hyper-Sense, MIDI Tools, Box2D, Resolution, MIDI, Text
+        HyperSense2SP_boolean: {inputs: 'STRING:r', js: 'pmiIsReal($STRING)', pure: 'boolean'},
+        ObscurasMIDITools_noteName: {inputs: 'NOTE:n', js: 'pmiMidiNoteName(pmiNoteNames, $NOTE)', pure: 'unknown'},
+        ObscurasMIDITools_noteFrequency: {inputs: 'NOTE:n', js: '(440 * Math.pow(2, ($NOTE - 69) / 12))', pure: 'number'},
+        P7BoxPhys_rotationFromPoint: {inputs: 'x1:r y1:r x2:r y2:r', js: 'pmiRotationFromPoint($x1, $y1, $x2, $y2)', pure: 'number'},
+        P7BoxPhys_distanceOfPoint: {inputs: 'a1:r a2:r b1:r b2:r', js: 'pmiDistanceOfPoint($a1, $a2, $b1, $b2)', pure: 'number'},
+        dogeiscutResolution_stageAnchorX: {inputs: 'PERCENT:n WIDTH:n', js: 'pmiStageAnchor($PERCENT, $WIDTH)', pure: 'number'},
+        dogeiscutResolution_stageAnchorY: {inputs: 'PERCENT:n HEIGHT:n', js: 'pmiStageAnchor($PERCENT, $HEIGHT)', pure: 'number'},
+        midi_noteNumberToName: {inputs: 'NOTE:r', js: 'pmiNoteNumberToName(pmiNoteNames, $NOTE)', pure: 'unknown'},
+        strings_repeat: {inputs: 'STRING:s REPEAT:n', js: 'pmiRepeatText($STRING, $REPEAT)', pure: 'unknown'},
+        strings_trim: {inputs: 'STRING:s', order: 'STRING METHOD', menu: 'METHOD', options: {
+            start: '$STRING.trimStart()',
+            end: '$STRING.trimEnd()',
+            both: '$STRING.trim()'
+        }, otherwise: '$STRING.trim()', pure: 'unknown'},
+
         nonameawagraph_round: {inputs: 'a:r', order: 'rd a CS', menu: 'rd CS', options: {
             'r c': '(2 * Math.PI * $a)',
             'd c': '(2 * Math.PI * ($a / 2))',

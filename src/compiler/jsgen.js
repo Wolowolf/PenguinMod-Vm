@@ -1243,6 +1243,14 @@ class JSGenerator {
 
         case 'compat': {
             if (node.pure) return this.descendPureExtensionBlock(node);
+            // Desktop fork (section 351): a small plain reporter with a shared definition (`plain`,
+            // src/blocks/shared/ext-plain.js) is written inline, without its setup and call, when its inputs fit the
+            // definition (checked before any input is worked out). Switch (tests only): runtime.pmNoPlainInline.
+            if (node.direct && node.plain && !this.target.runtime.pmNoPlainInline && this.plainInlineFits(node)) {
+                const inline = this.descendPureExtensionBlock(node, true);
+                if (!node.keepsTypes) this.resetVariableInputs();
+                return inline;
+            }
             // Desktop fork (section 130); visualReport changes nothing for extension blocks (the wrapper ignores it)
             // Compatibility layer inputs never use flags.
             // log.log('compat')
@@ -3714,13 +3722,14 @@ class JSGenerator {
      * @param {*} node The "compat" node, with `pure` set to the answer type from the inventory.
      * @returns {Input} The compiled call or its answer.
      */
-    descendPureExtensionBlock (node) {
+    descendPureExtensionBlock (node, plainInline) {
         const opcode = node.opcode;
         const direct = this.target.runtime.getOpcodeFunction(opcode).pmDirect;
         const directName = this.evaluateOnce(`runtime.getOpcodeFunction("${sanitize(opcode)}").pmDirect`);
         const type = node.pure === 'number' ? TYPE_NUMBER_NAN : node.pure === 'boolean' ? TYPE_BOOLEAN : TYPE_UNKNOWN;
         const types = new Map(direct.argumentTypes());
-        let fixed = !this.target.runtime.pmNoConstantFolding;
+        // (section 351: a plain block's answer depends on the project, never folded)
+        let fixed = !plainInline && !this.target.runtime.pmNoConstantFolding;
         // [name, source, value known now]
         const args = [];
         const addKnown = (name, value) => {
@@ -3801,6 +3810,12 @@ class JSGenerator {
         // Desktop fork (section 202): small blocks become inline code (section 294: their shared definitions with
         // `pure`, src/blocks/shared/ext-pure.js); the direct call below stays for the rest. Switch (tests only):
         // runtime.pmNoPureInline.
+        if (plainInline) {
+            // (section 351: plainInlineFits made sure the code can be written)
+            const inline = this.pureInlineCode(opcode, node, args, inputs, types);
+            if (!inline) throw new Error(`plain inline failed: ${opcode}`);
+            return inline;
+        }
         if (!this.target.runtime.pmNoPureInline && Object.prototype.hasOwnProperty.call(SharedBlocks.blocks, opcode) &&
             SharedBlocks.blocks[opcode].pure) {
             const inline = this.pureInlineCode(opcode, node, args, inputs, types);
@@ -3924,8 +3939,36 @@ class JSGenerator {
         const values = {};
         const convert = {r: 'raw', n: 'num', s: 'str', b: 'bool', c: 'cmp'};
         for (const [name, kind] of kinds) values[name] = a[convert[kind]](name);
-        const type = {int: TYPE_NUMBER, number: TYPE_NUMBER_NAN, boolean: TYPE_BOOLEAN}[definition.pure] || TYPE_UNKNOWN;
+        const type = {int: TYPE_NUMBER, number: TYPE_NUMBER_NAN, boolean: TYPE_BOOLEAN}[definition.pure || definition.plain] || TYPE_UNKNOWN;
         return new TypedInput(`(${shared(opcode, values, option)})`, type);
+    }
+
+    /**
+     * Desktop fork (section 351): whether a plain reporter can be written inline from its shared definition
+     * (`plain`, src/blocks/shared/ext-plain.js) before any of its inputs is worked out: the same checks as
+     * pureInlineCode (inputs stored in the order of the block's text, no unknown input or field, every name of the
+     * definition given), and no menu (those definitions have none).
+     * @param {*} node The "compat" node.
+     * @returns {boolean} Whether descendPureExtensionBlock(node, true) writes the inline code.
+     */
+    plainInlineFits (node) {
+        if (!Object.prototype.hasOwnProperty.call(SharedBlocks.blocks, node.opcode)) return false;
+        const definition = SharedBlocks.blocks[node.opcode];
+        if (!definition.plain || definition.menu) return false;
+        const order = (definition.inputs || '').split(' ').filter(Boolean).map(entry => entry.split(':')[0]);
+        let next = 0;
+        for (const name of Object.keys(node.inputs)) {
+            const at = order.indexOf(name);
+            if (at < next) return false;
+            next = at + 1;
+        }
+        for (const name of Object.keys(node.fields)) {
+            if (order.indexOf(name) === -1) return false;
+        }
+        const direct = this.target.runtime.getOpcodeFunction(node.opcode).pmDirect;
+        const declared = new Map(direct.argumentTypes());
+        return order.every(name => Object.prototype.hasOwnProperty.call(node.inputs, name) ||
+            Object.prototype.hasOwnProperty.call(node.fields, name) || declared.has(name));
     }
 
     /**

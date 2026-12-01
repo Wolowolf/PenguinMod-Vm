@@ -7,6 +7,8 @@
 // and hides the names a bundler would act on (require, module, exports, define, global, process, Buffer, setImmediate, __dirname, __filename): they are undefined, as in the gallery's <script>.
 // Desktop fork (section 154): random numbers and the clock come from the runtime: Math.random, Date.now,
 // performance.now and new Date() are Scratch.vm.runtime.pmRandom / pmDateNow / pmPerfNow (new Date(pmDateNow())).
+// Desktop fork (section 351): defined once for the interpreter and the compiler (src/blocks/shared/ext-pure.js)
+const SharedBlocks = require('../../blocks/shared');
 module.exports = require('../../extension-support/desktop-gallery-extension')(function (Scratch, require, module, exports, define, global, process, Buffer, setImmediate, __dirname, __filename) {
 // Name: Text
 // ID: strings
@@ -43,6 +45,8 @@ module.exports = require('../../extension-support/desktop-gallery-extension')(fu
   let splitCache;
   let matchCache;
 
+  // Desktop fork (section 351): the shared definitions' functions, made once
+  const pmSharedBlocks = SharedBlocks.interpreterBlocks(Scratch.vm.runtime);
   class StringsExt {
     constructor() {}
 
@@ -370,12 +374,7 @@ module.exports = require('../../extension-support/desktop-gallery-extension')(fu
     }
 
     repeat(args, util) {
-      const string = Cast.toString(args.STRING);
-      const repeat = Math.floor(Cast.toNumber(args.REPEAT));
-      if (repeat < 0 || !Number.isFinite(repeat)) {
-        return "";
-      }
-      return string.repeat(repeat);
+      return pmSharedBlocks.strings_repeat(args, util);
     }
 
 
@@ -557,32 +556,15 @@ module.exports = require('../../extension-support/desktop-gallery-extension')(fu
       if (up === low) return "mixed";
       return up > low ? "mostly UPPERCASE" : "mostly lowercase";
     }
-    glitch(args) {
-      const percent = Cast.toNumber(args.PERCENT);
-      let workingText = "";
-      for (const char of Cast.toString(args.STRING)) {
-        if (Scratch.vm.runtime.pmRandom() * 100 < percent) {
-          workingText += char === char.toUpperCase() ? char.toLowerCase() : char.toUpperCase();
-        } else {
-          workingText += char;
-        }
-      }
-      return workingText;
+    glitch(args, util) {
+      // Desktop fork (section 351): src/blocks/shared/ext-plain.js
+      return pmSharedBlocks.strings_glitch(args, util);
     }
     reverse(args) {
       return Array.from(Cast.toString(args.STRING)).reverse().join("");
     }
-    trim(args) {
-      const STRING = Cast.toString(args.STRING);
-      switch (Cast.toString(args.METHOD)) {
-        case "start":
-          return STRING.trimStart();
-        case "end":
-          return STRING.trimEnd();
-        case "both":
-        default:
-          return STRING.trim();
-      }
+    trim(args, util) {
+      return pmSharedBlocks.strings_trim(args, util);
     }
   }
 

@@ -12,6 +12,8 @@
 // Scratch.vm.runtime.pmPage, the runtime's door to the page (marked by the name).
 const pmMathUtil = require('../../util/math-util'); // Desktop fork (section 297): the shared clamp
 const pmBase64 = require('../../util/base64-util'); // Desktop fork (section 306): the shared base64 conversions
+// Desktop fork (section 351): defined once for the interpreter and the compiler (src/blocks/shared/ext-pure.js)
+const SharedBlocks = require('../../blocks/shared');
 module.exports = require('../../extension-support/desktop-gallery-extension')(function (Scratch, require, module, exports, define, global, process, Buffer, setImmediate, __dirname, __filename) {
 // Name: Obscuras MIDI Tools v5
 // ID: ObscurasMIDITools
@@ -44,6 +46,8 @@ module.exports = require('../../extension-support/desktop-gallery-extension')(fu
     }
   }
 
+  // Desktop fork (section 351): the shared definitions' functions, made once
+  const pmSharedBlocks = SharedBlocks.interpreterBlocks(Scratch.vm.runtime);
   class ObscurasMIDITools {
     constructor(runtime) {
       this.runtime = runtime;
@@ -779,16 +783,12 @@ module.exports = require('../../extension-support/desktop-gallery-extension')(fu
       return this._isSPjsonLoaded() ? notes : JSON.stringify(notes);
     }
 
-    noteName(args) {
-      const midi = Scratch.Cast.toNumber(args.NOTE);
-      const name = NOTE_NAMES[midi % 12];
-      const octave = Math.floor(midi / 12 - 1);
-      return name + octave;
+    noteName(args, util) {
+      return pmSharedBlocks.ObscurasMIDITools_noteName(args, util);
     }
 
-    noteFrequency(args) {
-      const midi = Scratch.Cast.toNumber(args.NOTE);
-      return 440 * Math.pow(2, (midi - 69) / 12);
+    noteFrequency(args, util) {
+      return pmSharedBlocks.ObscurasMIDITools_noteFrequency(args, util);
     }
 
     allNotes() {

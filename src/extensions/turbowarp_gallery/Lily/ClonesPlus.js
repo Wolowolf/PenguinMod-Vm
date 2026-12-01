@@ -54,6 +54,8 @@ module.exports = require('../../../extension-support/desktop-gallery-extension')
     return "";
   };
 
+  // Desktop fork (section 351): the shared definitions' functions, made once
+  const pmSharedBlocks = SharedBlocks.interpreterBlocks(Scratch.vm.runtime);
   class ClonesPlus {
     getInfo() {
       return {
@@ -592,15 +594,11 @@ module.exports = require('../../../extension-support/desktop-gallery-extension')
     }
 
     cloneCount(args, util) {
-      return Scratch.vm.runtime._cloneCounter;
+      return pmSharedBlocks.lmsclonesplus_cloneCount(args, util);
     }
 
     spriteCloneCount(args, util) {
-      const target = Scratch.vm.runtime.getSpriteTargetByName(args.INPUT);
-      if (target) {
-        return target.sprite.clones.length - 1;
-      }
-      return 0;
+      return pmSharedBlocks.lmsclonesplus_spriteCloneCount(args, util);
     }
 
     /**

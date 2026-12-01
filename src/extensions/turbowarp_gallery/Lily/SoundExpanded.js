@@ -5,6 +5,8 @@
 // and hides the names a bundler would act on (require, module, exports, define, global, process, Buffer, setImmediate, __dirname, __filename): they are undefined, as in the gallery's <script>.
 const pmMathUtil = require('../../../util/math-util'); // Desktop fork (section 297): the shared clamp
 const pmSoundBlocks = require('../../../blocks/scratch3_sound'); // Desktop fork (section 306): the sound blocks' sound lookup
+// Desktop fork (section 351): defined once for the interpreter and the compiler (src/blocks/shared/ext-plain.js)
+const SharedBlocks = require('../../../blocks/shared');
 module.exports = require('../../../extension-support/desktop-gallery-extension')(function (Scratch, require, module, exports, define, global, process, Buffer, setImmediate, __dirname, __filename) {
 // Name: Sound Expanded
 // Description: Adds more sound-related blocks.
@@ -19,6 +21,8 @@ module.exports = require('../../../extension-support/desktop-gallery-extension')
   const runtime = vm.runtime;
   const soundCategory = runtime.ext_scratch3_sound;
 
+  // Desktop fork (section 351): the shared definitions' functions, made once
+  const pmSharedBlocks = SharedBlocks.interpreterBlocks(Scratch.vm.runtime);
   class SoundExpanded {
     getInfo() {
       return {
@@ -584,10 +588,7 @@ module.exports = require('../../../extension-support/desktop-gallery-extension')
     }
 
     getSoundEffect(args, util) {
-      const target = runtime.getTargetFromMenu(args.TARGET, util.target, true);
-      const effects = target.soundEffects;
-      if (!effects) return 0;
-      return effects[args.EFFECT];
+      return pmSharedBlocks.lmsSoundExpanded_getSoundEffect(args, util);
     }
 
     setProjectVolume(args) {
@@ -605,9 +606,8 @@ module.exports = require('../../../extension-support/desktop-gallery-extension')
       runtime.audioEngine.inputNode.gain.value = newVolume;
     }
 
-    getProjectVolume() {
-      const volume = runtime.audioEngine.inputNode.gain.value;
-      return Math.round(volume * 10000) / 100;
+    getProjectVolume(args, util) {
+      return pmSharedBlocks.lmsSoundExpanded_getProjectVolume(args, util);
     }
 
     /* Utility Functions */

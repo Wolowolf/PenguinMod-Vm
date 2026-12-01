@@ -44,7 +44,8 @@ const Cast = require('../../util/cast');
 const listLookup = require('../../engine/list-lookup');
 
 const FILES = [require('./operators'), require('./data'), require('./motion'), require('./looks'), require('./sound'),
-    require('./sensing'), require('./control'), require('./ext-expansions'), require('./ext-pure'), require('./ext-lookups')];
+    require('./sensing'), require('./control'), require('./ext-expansions'), require('./ext-pure'), require('./ext-lookups'),
+    require('./ext-plain')] /* section 351 */;
 
 const helpers = {};
 const blocks = {};

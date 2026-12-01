@@ -7,6 +7,8 @@
 // performance.now and new Date() are Scratch.vm.runtime.pmRandom / pmDateNow / pmPerfNow (new Date(pmDateNow())).
 // Desktop fork (section 159): its dialogs, localStorage and window / document event listeners go through
 // Scratch.vm.runtime.pmPage, the runtime's door to the page (marked by the name).
+// Desktop fork (section 351): defined once for the interpreter and the compiler (src/blocks/shared/ext-pure.js)
+const SharedBlocks = require('../../../blocks/shared');
 module.exports = require('../../../extension-support/desktop-gallery-extension')(function (Scratch, require, module, exports, define, global, process, Buffer, setImmediate, __dirname, __filename) {
 /* global Scratch */
 // added patch reporter, is a drum? and a thingy velocity 0 thingy whatever the hell
@@ -14,6 +16,8 @@ module.exports = require('../../../extension-support/desktop-gallery-extension')
 // list reporters report a JSON text list such as [60,64,67]
 const toList = items => JSON.stringify(items);
 
+// Desktop fork (section 351): the shared definitions' functions, made once
+const pmSharedBlocks = SharedBlocks.interpreterBlocks(Scratch.vm.runtime);
 class MIDI {
     constructor() {
 
@@ -311,7 +315,7 @@ class MIDI {
     notesPressed(){ const arr=[]; for(const notes of this.activeNotes.values()) for(const note of notes.keys()) arr.push(note); for(const pads of this.activePads.values()) for(const pad of pads.keys()) arr.push(pad); return toList(arr); }
     notesByChannel(){ const arr=[]; for(const [ch,notes] of this.activeNotes.entries()) for(const note of notes.keys()) arr.push(note); for(const [ch,pads] of this.activePads.entries()) for(const pad of pads.keys()) arr.push(pad); return toList(arr); }
     notesOnChannel(args){ const arr=[]; const channel=args.CHANNEL; if(this.activeNotes.has(channel)) arr.push(...this.activeNotes.get(channel).keys()); if(this.activePads.has(channel)) arr.push(...this.activePads.get(channel).keys()); return toList(arr); }
-    noteNumberToName(args){ const noteNumber=args.NOTE; if(!Number.isInteger(noteNumber)||noteNumber<0||noteNumber>127) return ""; const names=["C","C#","D","D#","E","F","F#","G","G#","A","A#","B"]; const octave=Math.floor(noteNumber/12)-1; return names[noteNumber%12]+octave; }
+    noteNumberToName(args, util){ return pmSharedBlocks.midi_noteNumberToName(args, util); }
 
     setNote(args){ console.log(`Map note ${args.NOTE} → ${args.EVENT}`); }
 

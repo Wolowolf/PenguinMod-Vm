@@ -5,6 +5,8 @@
 // and hides the names a bundler would act on (require, module, exports, define, global, process, Buffer, setImmediate, __dirname, __filename): they are undefined, as in the gallery's <script>.
 // Desktop fork (section 159): its dialogs, localStorage and window / document event listeners go through
 // Scratch.vm.runtime.pmPage, the runtime's door to the page (marked by the name).
+// Desktop fork (section 351): defined once for the interpreter and the compiler (src/blocks/shared/ext-pure.js)
+const SharedBlocks = require('../../../blocks/shared');
 module.exports = require('../../../extension-support/desktop-gallery-extension')(function (Scratch, require, module, exports, define, global, process, Buffer, setImmediate, __dirname, __filename) {
 // Name: Resolution
 // ID: dogeiscutResolution
@@ -18,6 +20,8 @@ module.exports = require('../../../extension-support/desktop-gallery-extension')
         throw new Error('\'Resolution\' must run unsandboxed!');
     }
 
+    // Desktop fork (section 351): the shared definitions' functions, made once
+    const pmSharedBlocks = SharedBlocks.interpreterBlocks(Scratch.vm.runtime);
     class Resolution {
         getInfo() {
             return {
@@ -196,18 +200,12 @@ module.exports = require('../../../extension-support/desktop-gallery-extension')
             return this.stageEdgePosition('y', args);
         }
 
-        stageAnchorX(args) {
-            const PERCENT = Scratch.Cast.toNumber(args.PERCENT);
-            const WIDTH = Scratch.Cast.toNumber(args.WIDTH);
-
-            return (-WIDTH / 2) + (WIDTH * (PERCENT / 100));
+        stageAnchorX(args, util) {
+            return pmSharedBlocks.dogeiscutResolution_stageAnchorX(args, util);
         }
 
-        stageAnchorY(args) {
-            const PERCENT = Scratch.Cast.toNumber(args.PERCENT);
-            const HEIGHT = Scratch.Cast.toNumber(args.HEIGHT);
-
-            return (-HEIGHT / 2) + (HEIGHT * (PERCENT / 100));
+        stageAnchorY(args, util) {
+            return pmSharedBlocks.dogeiscutResolution_stageAnchorY(args, util);
         }
     }
     
