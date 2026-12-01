@@ -3045,10 +3045,11 @@ class ScriptTreeGenerator {
      * Descend into a block that uses the compatibility layer.
      * @param {Block} block The block to use the compatibility layer for.
      * @param {*} blockInfo An extensions block info text
+     * @param {boolean} [isHatCheck] Desktop fork (section 348): the check of a hat that starts its script
      * @private
      * @returns {Node} The parsed node.
      */
-    descendCompatLayer (block, blockInfo) {
+    descendCompatLayer (block, blockInfo, isHatCheck) {
         if (!blockInfo) {
             blockInfo = this.getBlockInfo(block.opcode);
             blockInfo = blockInfo ? blockInfo.info : null;
@@ -3058,9 +3059,10 @@ class ScriptTreeGenerator {
         const pure = this.getPureExtensionAnswer(block.opcode, blockInfo);
         // Desktop fork (section 130): other extension commands, reporters and Booleans are called without the
         // compatibility layer too (jsgen.js generateDirectExtensionCall), but they can still wait.
-        const direct = !pure && this.isDirectExtensionCall(block.opcode, blockInfo);
-        // Desktop fork (section 132): ...except the blocks known never to wait (plain call, no check)
-        const plain = direct && plainExtensionBlocks.has(block.opcode) && !this.runtime.pmGuardedExtensionCalls;
+        const direct = !pure && this.isDirectExtensionCall(block.opcode, blockInfo, isHatCheck);
+        // Desktop fork (section 132): ...except the blocks known never to wait (plain call, no check); a hat's
+        // check is always guarded (section 348)
+        const plain = direct && !isHatCheck && plainExtensionBlocks.has(block.opcode) && !this.runtime.pmGuardedExtensionCalls;
         // Desktop fork (section 247): the variable types are kept after such a plain call (jsgen.js), and loops and
         // custom blocks containing it can still carry types (sections 242, 244). Switch (tests only):
         // runtime.pmNoKeepTypesAfterExtensions.
@@ -3155,18 +3157,24 @@ class ScriptTreeGenerator {
      * Desktop fork (section 130): whether an extension command, reporter or Boolean that is not pure is called
      * directly: its function without the extension manager's wrapper, followed by a check whose slow path does
      * exactly what the compatibility layer does when a block returns a promise or changes the script's status.
-     * Not for dynamic blocks or extensions in a worker (no `pmDirect`), nor branches and hats.
+     * Not for dynamic blocks or extensions in a worker (no `pmDirect`), nor branches; section 348: a hat only as the
+     * check that starts its script (isHatCheck), always guarded, never plain.
      * `runtime.pmNoDirectExtensionCalls = true` switches this off (tests only). Section 132: the blocks in
      * direct-blocks.json are called without the check (`plain`); `runtime.pmGuardedExtensionCalls = true` keeps the
      * check for them too (tests only).
      * @param {string} opcode The block's opcode.
      * @param {*} blockInfo The extension's block info, if any.
+     * @param {boolean} [isHatCheck] The check of a hat (walkHat).
      * @returns {boolean} Whether it is called directly.
      */
-    isDirectExtensionCall (opcode, blockInfo) {
+    isDirectExtensionCall (opcode, blockInfo, isHatCheck) {
         if (!blockInfo || this.runtime.pmNoDirectExtensionCalls) return false;
         const blockType = blockInfo.blockType || BlockType.COMMAND;
-        if (blockType !== BlockType.COMMAND && blockType !== BlockType.REPORTER && blockType !== BlockType.BOOLEAN) {
+        // Desktop fork (section 348): a hat's check (walkHat: "hat.edge", "hat.predicate") is a guarded call too,
+        // with the same check and slow path as a Boolean's. Switch (tests only): runtime.pmNoDirectHats.
+        if (isHatCheck) {
+            if (this.runtime.pmNoDirectHats) return false;
+        } else if (blockType !== BlockType.COMMAND && blockType !== BlockType.REPORTER && blockType !== BlockType.BOOLEAN) {
             return false;
         }
         const opcodeFunction = this.runtime.getOpcodeFunction(opcode);
@@ -3257,7 +3265,7 @@ class ScriptTreeGenerator {
                 {
                     kind: 'hat.edge',
                     id: hatBlock.id,
-                    condition: this.descendCompatLayer(hatBlock)
+                    condition: this.descendCompatLayer(hatBlock, null, true)
                 },
                 ...this.walkStack(nextBlock)
             ];
@@ -3271,7 +3279,7 @@ class ScriptTreeGenerator {
             return [
                 {
                     kind: 'hat.predicate',
-                    condition: this.descendCompatLayer(hatBlock)
+                    condition: this.descendCompatLayer(hatBlock, null, true)
                 },
                 ...this.walkStack(nextBlock)
             ];
