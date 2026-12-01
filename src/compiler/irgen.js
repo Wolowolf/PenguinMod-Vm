@@ -3265,7 +3265,7 @@ class ScriptTreeGenerator {
                 {
                     kind: 'hat.edge',
                     id: hatBlock.id,
-                    condition: this.descendCompatLayer(hatBlock, null, true)
+                    condition: this.descendCoreHatCheck(hatBlock) || this.descendCompatLayer(hatBlock, null, true)
                 },
                 ...this.walkStack(nextBlock)
             ];
@@ -3286,6 +3286,35 @@ class ScriptTreeGenerator {
         }
 
         return this.walkStack(nextBlock);
+    }
+
+    /**
+     * Desktop fork (section 349): the check of the two core hats that have one ("when <>", "when [timer] > ()") without
+     * the compatibility layer. "when <>" is its input as a Boolean (its function is Cast.toBoolean of it);
+     * "when [timer] > ()" calls its own function directly (section 185's coreCall, with ioQuery). Only when the block's
+     * inputs are exactly the expected one (or none) and the menu is a field, so the same inputs are worked out as
+     * before; otherwise null (the compatibility layer). runtime.pmNoCoreInline or runtime.pmNoDirectHats = true: null
+     * (tests only).
+     * @param {Block} hatBlock The hat block.
+     * @returns {Node|null} The node of the check, or null.
+     */
+    descendCoreHatCheck (hatBlock) {
+        if (this.runtime.pmNoCoreInline || this.runtime.pmNoDirectHats) return null;
+        const names = Object.keys(hatBlock.inputs);
+        const only = name => names.length === 0 || (names.length === 1 && names[0] === name);
+        if (hatBlock.opcode === 'event_whenanything') {
+            if (!only('ANYTHING') || Object.keys(hatBlock.fields).length) return null;
+            return this.descendInputOfBlock(hatBlock, 'ANYTHING');
+        }
+        if (hatBlock.opcode === 'event_whengreaterthan') {
+            const menu = hatBlock.fields.WHENGREATERTHANMENU;
+            if (!only('VALUE') || Object.keys(hatBlock.fields).length !== 1 || !menu || typeof menu.value !== 'string') {
+                return null;
+            }
+            return this.coreDirectCall('scratch3_event', 'hatGreaterThanPredicate',
+                name => this.descendInputOfBlock(hatBlock, name), names, {WHENGREATERTHANMENU: menu.value}, 'io');
+        }
+        return null;
     }
 
     /**
