@@ -479,6 +479,7 @@ const serializeCostume = function (costume) {
     obj.rotationCenterY = costumeToSerialize.rotationCenterY;
     if (costume.pmCredit) obj.pmCredit = costume.pmCredit; // PMDESKTOP_STAGE_PATCH: asset credit (section 16)
     if (costume.pmFit) obj.pmFit = costume.pmFit; // section 345: how a backdrop is fitted to the stage
+    if (costume.pmFitWhole) obj.pmFitWhole = true; // section 356: fitted by whole numbers
 
     return obj;
 };
@@ -1103,8 +1104,10 @@ const parseScratchAssets = function (object, runtime, zip) {
             rotationCenterY: costumeSource.rotationCenterY,
             pmCredit: costumeSource.pmCredit
         };
-        // section 345: how a backdrop is fitted to the stage (only these three; none = its own size)
-        if (['stretch', 'contain', 'cover'].includes(costumeSource.pmFit)) costume.pmFit = costumeSource.pmFit;
+        // section 345: how a backdrop is fitted to the stage (only these two; none = its own size)
+        if (costumeSource.pmFit === 'stretch' || costumeSource.pmFit === 'cover') costume.pmFit = costumeSource.pmFit;
+        // section 356: fitted by whole numbers
+        if (costumeSource.pmFitWhole === true) costume.pmFitWhole = true;
         // section 355: which graphics card formats a compressed (KTX2) costume may use
         if (Array.isArray(costumeSource.pmGpuFormats)) costume.pmGpuFormats = costumeSource.pmGpuFormats;
         const dataFormat =

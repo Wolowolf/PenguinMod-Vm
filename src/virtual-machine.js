@@ -1098,14 +1098,29 @@ class VirtualMachine extends EventEmitter {
     /**
      * Desktop fork (section 345): set how a backdrop is fitted to the stage. Saved with the project.
      * @param {int} index - the backdrop's index
-     * @param {?string} mode - 'stretch', 'contain', 'cover', or null for its own size
+     * @param {?string} mode - 'stretch', 'cover', or null for its own size
      */
     pmSetBackdropFit (index, mode) {
         const stage = this.runtime.getTargetForStage();
         const costume = stage && stage.getCostumes()[index];
         if (!costume) return;
-        if (mode === 'stretch' || mode === 'contain' || mode === 'cover') costume.pmFit = mode;
+        if (mode === 'stretch' || mode === 'cover') costume.pmFit = mode;
         else delete costume.pmFit;
+        if (index === stage.currentCostume) stage.pmRefreshStageFit();
+        this.emitTargetsUpdate();
+    }
+
+    /**
+     * Desktop fork (section 356): set whether a fitted backdrop is scaled by whole numbers. Saved with the project.
+     * @param {int} index - the backdrop's index
+     * @param {boolean} whole - scale by the smallest whole number that fills the stage
+     */
+    pmSetBackdropFitWhole (index, whole) {
+        const stage = this.runtime.getTargetForStage();
+        const costume = stage && stage.getCostumes()[index];
+        if (!costume) return;
+        if (whole) costume.pmFitWhole = true;
+        else delete costume.pmFitWhole;
         if (index === stage.currentCostume) stage.pmRefreshStageFit();
         this.emitTargetsUpdate();
     }

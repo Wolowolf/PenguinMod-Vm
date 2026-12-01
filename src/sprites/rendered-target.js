@@ -337,7 +337,7 @@ class RenderedTarget extends Target {
 
     /**
      * Desktop fork (section 345): work out how the stage's current backdrop is fitted to the stage (its pmFit:
-     * 'stretch', 'contain', 'cover', or none = its own size). Kept in _pmFit = [scaleX, scaleY, offsetX, offsetY],
+     * 'stretch', 'cover', or none = its own size; pmFitWhole: by whole numbers, section 356). Kept in _pmFit = [scaleX, scaleY, offsetX, offsetY],
      * read when the stage's scale and position go to the renderer. Run only when the backdrop, its mode, its image
      * or the stage size changes. Also marks the backdrop's skin as a backdrop (its scaling filter, Render).
      * @returns {boolean} whether _pmFit changed
@@ -352,10 +352,8 @@ class RenderedTarget extends Target {
             this.renderer.pmUseAsBackdrop(costume.skinId) : null;
         if (info && costume.pmFit && info[0] > 0 && info[1] > 0) {
             const [w, h, centerX, centerY] = info;
-            sx = this.runtime.stageWidth / w;
-            sy = this.runtime.stageHeight / h;
-            if (costume.pmFit === 'contain') sx = sy = Math.min(sx, sy);
-            else if (costume.pmFit === 'cover') sx = sy = Math.max(sx, sy);
+            [sx, sy] = this.renderer.pmFitScale(costume.pmFit, costume.pmFitWhole === true, w, h,
+                this.runtime.stageWidth, this.runtime.stageHeight);
             ox = (centerX - (w / 2)) * sx;
             oy = ((h / 2) - centerY) * sy;
         }
