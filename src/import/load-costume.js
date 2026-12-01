@@ -377,11 +377,39 @@ const loadCostumeFromAsset = function (costume, runtime) {
                 
             });
     }
-    return loadBitmap_(costume, runtime, rotationCenter)
+    const load = costume.dataFormat === 'ktx2' && renderer.pmCreateKtx2Skin ?
+        loadKtx2_(costume, runtime, rotationCenter) :
+        loadBitmap_(costume, runtime, rotationCenter);
+    return load
         .catch(error => {
             log.warn(`Error loading bitmap image: ${error}`);
             return handleCostumeLoadError(costume, runtime);
         });
+};
+
+/**
+ * Desktop fork (section 355): a costume the packager compressed for the graphics card (KTX2). It keeps its
+ * resolution and rotation center; the renderer turns it into this device's best format.
+ * @param {object} costume - the costume, with its asset
+ * @param {Runtime} runtime - the runtime
+ * @param {?Array<number>} rotationCenter - in the costume's own pixels
+ * @returns {Promise<object>} the costume
+ */
+const loadKtx2_ = function (costume, runtime, rotationCenter) {
+    const res = costume.bitmapResolution || 1;
+    const center = rotationCenter ? [rotationCenter[0] / res, rotationCenter[1] / res] : undefined;
+    return runtime.renderer.pmCreateKtx2Skin(costume.asset.data, res, center, costume.pmGpuFormats).then(skinId => {
+        costume.skinId = skinId;
+        const size = runtime.renderer.getSkinSize(skinId);
+        costume.size = [size[0] * 2, size[1] * 2];
+        if (!rotationCenter) {
+            const middle = runtime.renderer.getSkinRotationCenter(skinId);
+            costume.rotationCenterX = middle[0] * res;
+            costume.rotationCenterY = middle[1] * res;
+        }
+        if (runtime.isPackaged) costume.asset = null;
+        return costume;
+    });
 };
 
 

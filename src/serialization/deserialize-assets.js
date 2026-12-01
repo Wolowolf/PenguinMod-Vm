@@ -123,7 +123,7 @@ const deserializeCostume = function (costume, runtime, zip) {
     const costumeFormat = costume.dataFormat.toLowerCase();
     if (costumeFormat === 'svg') {
         assetType = storage.AssetType.ImageVector;
-    } else if (['png', 'bmp', 'jpeg', 'jpg', 'gif'].indexOf(costumeFormat) >= 0) {
+    } else if (['png', 'bmp', 'jpeg', 'jpg', 'gif', 'ktx2'].indexOf(costumeFormat) >= 0) { // ktx2: section 355
         assetType = storage.AssetType.ImageBitmap;
     } else {
         log.error(`Unexpected file format for costume: ${costumeFormat}`);

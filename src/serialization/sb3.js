@@ -1105,6 +1105,8 @@ const parseScratchAssets = function (object, runtime, zip) {
         };
         // section 345: how a backdrop is fitted to the stage (only these three; none = its own size)
         if (['stretch', 'contain', 'cover'].includes(costumeSource.pmFit)) costume.pmFit = costumeSource.pmFit;
+        // section 355: which graphics card formats a compressed (KTX2) costume may use
+        if (Array.isArray(costumeSource.pmGpuFormats)) costume.pmGpuFormats = costumeSource.pmGpuFormats;
         const dataFormat =
             costumeSource.dataFormat ||
             (costumeSource.assetType && costumeSource.assetType.runtimeFormat) || // older format
