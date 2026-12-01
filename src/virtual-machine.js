@@ -1087,6 +1087,57 @@ class VirtualMachine extends EventEmitter {
     }
 
     /**
+     * Desktop fork (section 345): an edited costume that is the stage's current backdrop is fitted again (new size).
+     * @param {object} costume - the edited costume
+     */
+    _pmRefitIfShown (costume) {
+        const stage = this.runtime.getTargetForStage();
+        if (stage && stage.getCostumes()[stage.currentCostume] === costume) stage.pmRefreshStageFit();
+    }
+
+    /**
+     * Desktop fork (section 345): set how a backdrop is fitted to the stage. Saved with the project.
+     * @param {int} index - the backdrop's index
+     * @param {?string} mode - 'stretch', 'contain', 'cover', or null for its own size
+     */
+    pmSetBackdropFit (index, mode) {
+        const stage = this.runtime.getTargetForStage();
+        const costume = stage && stage.getCostumes()[index];
+        if (!costume) return;
+        if (mode === 'stretch' || mode === 'contain' || mode === 'cover') costume.pmFit = mode;
+        else delete costume.pmFit;
+        if (index === stage.currentCostume) stage.pmRefreshStageFit();
+        this.emitTargetsUpdate();
+    }
+
+    /**
+     * Desktop fork (section 345): the stage's current backdrop's own size and the size it is drawn at, in stage units.
+     * @returns {?Array<number>} [width, height, drawnWidth, drawnHeight], or null without a backdrop or renderer
+     */
+    pmGetBackdropFit () {
+        const stage = this.runtime.getTargetForStage();
+        const renderer = this.runtime.renderer;
+        if (!stage || !renderer || !renderer.pmUseAsBackdrop) return null;
+        const costume = stage.getCostumes()[stage.currentCostume];
+        const info = costume ? renderer.pmUseAsBackdrop(costume.skinId) : null;
+        if (!info) return null;
+        const fit = stage._pmFit || [1, 1];
+        return [info[0], info[1], info[0] * fit[0], info[1] * fit[1]];
+    }
+
+    /**
+     * Desktop fork (section 345): rename one of the stage's backdrops, whichever target is being edited.
+     * @param {int} index - the backdrop's index
+     * @param {string} name - the wanted name (made unique)
+     */
+    pmRenameBackdrop (index, name) {
+        const stage = this.runtime.getTargetForStage();
+        if (!stage || !stage.getCostumes()[index]) return;
+        stage.renameCostume(index, name);
+        this.emitTargetsUpdate();
+    }
+
+    /**
      * Rename a costume on the current editing target.
      * @param {int} costumeIndex - the index of the costume to be renamed.
      * @param {string} newName - the desired new name of the costume (will be modified if already in use).
@@ -1361,6 +1412,7 @@ class VirtualMachine extends EventEmitter {
             bitmapResolution,
             [rotationCenterX / bitmapResolution, rotationCenterY / bitmapResolution]
         );
+        this._pmRefitIfShown(costume); // section 345
 
         // @todo there should be a better way to get from ImageData to a decodable storage format
         canvas.toBlob(blob => {
@@ -1412,6 +1464,7 @@ class VirtualMachine extends EventEmitter {
             costume.rotationCenterY = rotationCenterY;
             this.runtime.renderer.updateSVGSkin(costume.skinId, svg, [rotationCenterX, rotationCenterY]);
             costume.size = this.runtime.renderer.getSkinSize(costume.skinId);
+            this._pmRefitIfShown(costume); // section 345
         }
         const storage = this.runtime.storage;
         // If we're in here, we've edited an svg in the vector editor,

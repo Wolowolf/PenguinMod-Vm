@@ -3705,6 +3705,8 @@ class Runtime extends EventEmitter {
                     height / 2
                 );
             }
+            const stage = this.getTargetForStage();
+            if (stage) stage.pmRefreshStageFit(); // section 345: fitted backdrops follow the stage size
             this.emit(Runtime.STAGE_SIZE_CHANGED, width, height);
         }
     }

@@ -478,6 +478,7 @@ const serializeCostume = function (costume) {
     obj.rotationCenterX = costumeToSerialize.rotationCenterX;
     obj.rotationCenterY = costumeToSerialize.rotationCenterY;
     if (costume.pmCredit) obj.pmCredit = costume.pmCredit; // PMDESKTOP_STAGE_PATCH: asset credit (section 16)
+    if (costume.pmFit) obj.pmFit = costume.pmFit; // section 345: how a backdrop is fitted to the stage
 
     return obj;
 };
@@ -1098,6 +1099,8 @@ const parseScratchAssets = function (object, runtime, zip) {
             rotationCenterY: costumeSource.rotationCenterY,
             pmCredit: costumeSource.pmCredit
         };
+        // section 345: how a backdrop is fitted to the stage (only these three; none = its own size)
+        if (['stretch', 'contain', 'cover'].includes(costumeSource.pmFit)) costume.pmFit = costumeSource.pmFit;
         const dataFormat =
             costumeSource.dataFormat ||
             (costumeSource.assetType && costumeSource.assetType.runtimeFormat) || // older format

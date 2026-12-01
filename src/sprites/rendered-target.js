@@ -324,8 +324,53 @@ class RenderedTarget extends Target {
     }
 
     _translatePossitionToCamera() {
-        if (!this.cameraBound) return [this.x, this.y];
-        return translateForCamera(this.runtime, this.cameraBound, this.x, this.y);
+        let x = this.x;
+        let y = this.y;
+        // section 345: a scaled backdrop is centered on the stage
+        if (this.isStage && this._pmFit) {
+            x += this._pmFit[2];
+            y += this._pmFit[3];
+        }
+        if (!this.cameraBound) return [x, y];
+        return translateForCamera(this.runtime, this.cameraBound, x, y);
+    }
+
+    /**
+     * Desktop fork (section 345): work out how the stage's current backdrop is fitted to the stage (its pmFit:
+     * 'stretch', 'contain', 'cover', or none = its own size). Kept in _pmFit = [scaleX, scaleY, offsetX, offsetY],
+     * read when the stage's scale and position go to the renderer. Run only when the backdrop, its mode, its image
+     * or the stage size changes. Also marks the backdrop's skin as a backdrop (its scaling filter, Render).
+     * @returns {boolean} whether _pmFit changed
+     */
+    _pmUpdateStageFit () {
+        let sx = 1;
+        let sy = 1;
+        let ox = 0;
+        let oy = 0;
+        const costume = this.sprite.costumes[this.currentCostume];
+        const info = costume && this.renderer && this.renderer.pmUseAsBackdrop ?
+            this.renderer.pmUseAsBackdrop(costume.skinId) : null;
+        if (info && costume.pmFit && info[0] > 0 && info[1] > 0) {
+            const [w, h, centerX, centerY] = info;
+            sx = this.runtime.stageWidth / w;
+            sy = this.runtime.stageHeight / h;
+            if (costume.pmFit === 'contain') sx = sy = Math.min(sx, sy);
+            else if (costume.pmFit === 'cover') sx = sy = Math.max(sx, sy);
+            ox = (centerX - (w / 2)) * sx;
+            oy = ((h / 2) - centerY) * sy;
+        }
+        const fit = this._pmFit || (this._pmFit = [1, 1, 0, 0]);
+        if (fit[0] === sx && fit[1] === sy && fit[2] === ox && fit[3] === oy) return false;
+        fit[0] = sx;
+        fit[1] = sy;
+        fit[2] = ox;
+        fit[3] = oy;
+        return true;
+    }
+
+    /** Desktop fork (section 345): fit the stage's backdrop again (new mode, image or stage size). */
+    pmRefreshStageFit () {
+        if (this.isStage && this.renderer) this.updateAllDrawableProperties();
     }
 
     /**
@@ -394,6 +439,10 @@ class RenderedTarget extends Target {
         }
         finalScale[0] *= this.stretch[0] / 100;
         finalScale[1] *= this.stretch[1] / 100;
+        if (this.isStage && this._pmFit) { // section 345
+            finalScale[0] *= this._pmFit[0];
+            finalScale[1] *= this._pmFit[1];
+        }
 
         if (this.cameraBound) {
             finalScale[0] *= cameraState.scale;
@@ -559,6 +608,11 @@ class RenderedTarget extends Target {
         if (this.renderer) {
             const costume = this.sprite.costumes[this.currentCostume];
             this.renderer.updateDrawableSkinId(this.drawableID, costume.skinId);
+            if (this.isStage && this._pmUpdateStageFit()) { // section 345: the new backdrop fits differently
+                const {direction, scale} = this._getRenderedDirectionAndScale();
+                this.renderer.updateDrawablePosition(this.drawableID, this._translatePossitionToCamera());
+                this.renderer.updateDrawableDirectionScale(this.drawableID, direction, scale, this.transform);
+            }
 
             if (this.visible) {
                 this.emitVisualChange();
@@ -811,6 +865,7 @@ class RenderedTarget extends Target {
      */
     updateAllDrawableProperties () {
         if (this.renderer) {
+            if (this.isStage) this._pmUpdateStageFit(); // section 345
             const {direction, scale} = this._getRenderedDirectionAndScale();
             const translatedPos = this._translatePossitionToCamera();
             this.renderer.updateDrawablePosition(this.drawableID, translatedPos);
