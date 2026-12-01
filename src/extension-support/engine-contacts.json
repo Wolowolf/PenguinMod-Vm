@@ -10,9 +10,6 @@
             "document.getElementById": 1,
             "document.querySelector": 14,
             "document.querySelectorAll": 1
-        },
-        "internals": {
-            "._monitorUpToDate": 1
         }
     },
     "Encoding": {},
@@ -115,15 +112,12 @@
     },
     "SPgifManager": {
         "clock": {
-            "clearTimeout": 6,
-            "new Date()": 5,
-            "setTimeout": 7
+            "setTimeout": 1
         },
         "page": {
-            "Image": 2,
-            "document.createElement": 4,
-            "document.getElementById": 1,
-            "window": 11,
+            "Image": 1,
+            "document.createElement": 2,
+            "window": 2,
             "window.URL": 1
         }
     },
@@ -209,9 +203,7 @@
     "SPrecording2": {
         "page": {
             "MediaRecorder": 1,
-            "navigator.mediaDevices": 1,
-            "window.AudioContext": 1,
-            "window.webkitAudioContext": 1
+            "navigator.mediaDevices": 1
         }
     },
     "SPrigidBody": {
@@ -412,14 +404,16 @@
         },
         "page": {
             "Image": 1,
-            "document.createElement": 13,
+            "document.createElement": 10,
             "document.fonts": 5,
-            "navigator": 1
+            "navigator": 1,
+            "renderer.gl": 1
         },
         "internals": {
             "._allDrawables": 1,
-            "._allSkins": 6,
+            "._allSkins": 5,
             "._canvas": 2,
+            "._doExitDrawRegion": 1,
             "._height": 1,
             "._lazyData": 2,
             "._silhouette": 7,
@@ -570,8 +564,8 @@
         "internals": {
             "._allDrawables": 2,
             "._allSkins": 2,
-            "._id": 10,
-            "._skin": 12
+            "._id": 9,
+            "._skin": 11
         }
     },
     "pen": {
@@ -675,16 +669,12 @@
             "navigator.vibrate": 1
         },
         "internals": {
-            "._drawList": 1,
             "._gl": 2
         }
     },
     "pmTextToSpeech": {
         "random": {
             "Math.random": 4
-        },
-        "clock": {
-            "setTimeout": 1
         },
         "page": {
             "Audio": 1,
@@ -694,14 +684,10 @@
             "location.href": 1
         },
         "internals": {
-            "._blocks": 1,
-            "write runtime.pmCreditProviders": 1
+            "._blocks": 1
         }
     },
     "pooiod7Dictation": {
-        "clock": {
-            "setTimeout": 1
-        },
         "page": {
             "AudioContext": 1,
             "AudioWorkletNode": 2,
@@ -709,8 +695,7 @@
             "navigator.mediaDevices": 3
         },
         "internals": {
-            "._blocks": 1,
-            "write runtime.pmCreditProviders": 1
+            "._blocks": 1
         }
     },
     "qxsckbignumber": {},
@@ -747,11 +732,7 @@
         }
     },
     "steamworks": {},
-    "steve0greatnesstimers": {
-        "page": {
-            "document.createElement": 1
-        }
-    },
+    "steve0greatnesstimers": {},
     "strings": {},
     "theshovelcanvaseffects": {
         "page": {
@@ -815,7 +796,7 @@
             "HTMLCanvasElement": 1,
             "HTMLImageElement": 1,
             "Image": 3,
-            "document.createElement": 5,
+            "document.createElement": 3,
             "location.href": 1,
             "renderer.canvas": 4,
             "renderer.gl": 1,
