@@ -2,5 +2,7 @@
   "SPadvControl_loopInd",
   "SPadvControl_loopTimer",
   "SPrigidBody_bodyTemporary",
-  "SPspriteEffectsV2_addCanvasFilter"
+  "SPspriteEffectsV2_addCanvasFilter",
+  "SharkPoolSharktilities_changeV",
+  "jgTween_tweenVal"
 ]

@@ -795,7 +795,7 @@
       "getText": {"type":"reporter","pure":false,"reads":["sprite","sprites"],"writes":[],"time":false,"random":false,"waits":false,"hiddenState":false,"page":false,"answer":"any","compiled":false,"direct":true},
       "setTargetCostume": {"type":"command","pure":false,"reads":["sprites"],"writes":["sprite","sprites"],"time":false,"random":false,"waits":false,"hiddenState":false,"page":false,"answer":null,"compiled":false},
       "whenChanged": {"type":"hat","pure":false,"reads":["script"],"writes":["script"],"time":false,"random":false,"waits":false,"hiddenState":true,"stateReads":[],"stateWrites":["shared"],"page":false,"answer":null,"compiled":false,"note":"remembers values per sprite and block (module list)"},
-      "changeV": {"type":"reporter","pure":false,"reads":["script"],"writes":[],"time":false,"random":false,"waits":false,"hiddenState":false,"page":false,"answer":"any","compiled":false},
+      "changeV": {"type":"reporter","pure":false,"reads":["script"],"writes":[],"time":false,"random":false,"waits":false,"hiddenState":false,"page":false,"answer":"any","compiled":false,"direct":true},
       "broadcastRun": {"type":"loop","pure":false,"reads":["threads","variables"],"writes":["script","threads"],"time":false,"random":false,"waits":true,"hiddenState":false,"page":false,"answer":null,"compiled":false},
       "setSpriteEffect": {"type":"command","pure":false,"reads":["sprites"],"writes":["sprite","sprites"],"time":false,"random":false,"waits":false,"hiddenState":false,"page":false,"answer":null,"compiled":false,"direct":true},
       "genShape": {"type":"reporter","pure":false,"reads":[],"writes":[],"time":false,"random":false,"waits":true,"hiddenState":false,"page":true,"answer":"any","compiled":false,"note":"the png option draws on a page canvas and waits"},
@@ -1409,7 +1409,7 @@
       "tweenVariableCancel": {"type":"command","pure":false,"reads":["sprite","threads"],"writes":["threads"],"time":false,"random":false,"waits":false,"hiddenState":false,"page":false,"answer":null,"compiled":false,"note":"marks other scripts' tweens as cancelled","direct":true},
       "tweenPropertyCancel": {"type":"command","pure":false,"reads":["sprite","threads"],"writes":["threads"],"time":false,"random":false,"waits":false,"hiddenState":false,"page":false,"answer":null,"compiled":false,"note":"marks other scripts' tweens as cancelled","direct":true},
       "tweenC": {"type":"loop","pure":false,"reads":[],"writes":["script"],"time":true,"random":false,"waits":true,"hiddenState":false,"page":false,"answer":null,"compiled":false},
-      "tweenVal": {"type":"reporter","pure":false,"reads":["script"],"writes":[],"time":false,"random":false,"waits":false,"hiddenState":false,"page":false,"answer":"any","compiled":false}
+      "tweenVal": {"type":"reporter","pure":false,"reads":["script"],"writes":[],"time":false,"random":false,"waits":false,"hiddenState":false,"page":false,"answer":"any","compiled":false,"direct":true}
     }
   },
   "jwProto": {
