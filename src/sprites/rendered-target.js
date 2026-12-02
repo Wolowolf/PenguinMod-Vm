@@ -1102,6 +1102,8 @@ class RenderedTarget extends Target {
         }
 
         this.runtime.setExecutablePosition(this, Infinity);
+        // section 357: the sprite tiles show the layer
+        this.runtime.requestTargetsUpdate(this);
     }
 
     /**
@@ -1115,6 +1117,8 @@ class RenderedTarget extends Target {
         }
 
         this.runtime.setExecutablePosition(this, -Infinity);
+        // section 357: the sprite tiles show the layer
+        this.runtime.requestTargetsUpdate(this);
     }
 
     /**
@@ -1127,6 +1131,8 @@ class RenderedTarget extends Target {
         }
 
         this.runtime.moveExecutable(this, nLayers);
+        // section 357: the sprite tiles show the layer
+        this.runtime.requestTargetsUpdate(this);
     }
 
     /**
@@ -1139,6 +1145,8 @@ class RenderedTarget extends Target {
         }
 
         this.runtime.moveExecutable(this, -nLayers);
+        // section 357: the sprite tiles show the layer
+        this.runtime.requestTargetsUpdate(this);
     }
 
     /**
@@ -1154,6 +1162,8 @@ class RenderedTarget extends Target {
 
         const executionPosition = pmFindFromEnds(this.runtime.executableTargets, other);
         this.runtime.setExecutablePosition(this, executionPosition);
+        // section 357: the sprite tiles show the layer
+        this.runtime.requestTargetsUpdate(this);
     }
 
     /**
