@@ -2263,6 +2263,8 @@ class JSGenerator {
             // Desktop fork (section 253): a custom block that ended the script (JSGenerator.retire) is not an error
             this.source += `if (${error} === globalState.pmRetired) throw ${error};\n`;
             this.source += `runtime.ext_scratch3_control._error = String(${error});\n`;
+            // Desktop fork (section 360): an error inside a wait's condition leaves that wait
+            this.source += 'thread.pmWait = false;\n';
             this.descendStack(node.catch, new Frame(false, 'control.trycatch'));
             this.source += `}\n`;
             break;
@@ -2318,12 +2320,15 @@ class JSGenerator {
             this.source += `thread.timer = timer();\n`;
             this.source += `var ${duration} = Math.max(0, 1000 * ${this.descendInput(node.seconds).asNumber()});\n`;
             this.requestRedraw();
+            // Desktop fork (section 360): marked as waiting for the editor's activity display
+            this.source += 'thread.pmWait = true;\n';
             // always yield at least once, even on 0 second durations
             this.yieldNotWarp();
             this.source += `while (thread.timer.timeElapsed() < ${duration}) {\n`;
             this.yieldStuckOrNotWarp();
             this.source += '}\n';
             this.source += 'thread.timer = null;\n';
+            this.source += 'thread.pmWait = false;\n';
             break;
         }
         case 'control.waitTick': {
@@ -2332,9 +2337,12 @@ class JSGenerator {
         }
         case 'control.waitUntil': {
             this.resetVariableInputs();
+            // Desktop fork (section 360): marked as waiting for the editor's activity display
+            this.source += 'thread.pmWait = true;\n';
             this.source += `while (!${this.descendInput(node.condition).asBoolean()}) {\n`;
             this.yieldStuckOrNotWarp();
             this.source += `}\n`;
+            this.source += 'thread.pmWait = false;\n';
             break;
         }
         case 'control.waitOrUntil': {
@@ -2343,12 +2351,15 @@ class JSGenerator {
             this.source += `thread.timer = timer();\n`;
             this.source += `var ${duration} = Math.max(0, 1000 * ${this.descendInput(node.seconds).asNumber()});\n`;
             this.requestRedraw();
+            // Desktop fork (section 360): marked as waiting for the editor's activity display
+            this.source += 'thread.pmWait = true;\n';
             // always yield at least once, even on 0 second durations
             this.yieldNotWarp();
             this.source += `while ((thread.timer.timeElapsed() < ${duration}) && (!(${condition}))) {\n`;
             this.yieldStuckOrNotWarp();
             this.source += '}\n';
             this.source += 'thread.timer = null;\n';
+            this.source += 'thread.pmWait = false;\n';
             break;
         }
         case 'control.while': {
@@ -2487,7 +2498,10 @@ class JSGenerator {
             const msgName = this.descendInput(node.broadcast).asString();
             this.source += `var broadcastVar = runtime.getTargetForStage().lookupBroadcastMsg("", ${msgName});\n`;
             this.source += `if (broadcastVar) broadcastVar.isSent = true;\n`;
+            // Desktop fork (section 360): marked as waiting for the editor's activity display
+            this.source += 'thread.pmWait = true;\n';
             this.source += `yield* waitThreads(startHats("event_whenbroadcastreceived", { BROADCAST_OPTION: ${msgName} }));\n`;
+            this.source += 'thread.pmWait = false;\n';
             this.yielded();
             break;
         }

@@ -16,6 +16,9 @@ const compilerExecute = require('../compiler/jsexecute');
 const ScratchBlocksConstants = require('./scratch-blocks-constants');
 const TargetType = require('../extension-support/target-type');
 const Thread = require('./thread');
+// Desktop fork (section 360): interpreted blocks during which a script waits (Runtime._pmThreadActivity)
+const PM_WAIT_OPCODES = new Set(['control_wait', 'control_wait_until', 'control_waitsecondsoruntil',
+    'event_broadcastandwait']);
 const pmFindFromEnds = require('../util/pm-find-from-ends');
 const log = require('../util/log');
 const maybeFormatMessage = require('../util/maybe-format-message');
@@ -346,7 +349,12 @@ class Runtime extends EventEmitter {
          * A list of script block IDs that were glowing during the previous frame.
          * @type {!Array.<!string>}
          */
-        this._scriptGlowsPreviousFrame = [];
+        // Desktop fork (section 360): glowing scripts of the editing target -> 1 running / 2 waiting
+        this._scriptGlowsPreviousFrame = new Map();
+        this._pmGlowStates = new Map();
+        // Desktop fork (section 360): original sprite id -> bits 1 running / 2 waiting, sent as PM_SPRITE_ACTIVITY
+        this._pmActivityPrev = new Map();
+        this._pmActivityNow = new Map();
 
         /**
          * Number of non-monitor threads running during the previous frame.
@@ -3125,6 +3133,8 @@ class Runtime extends EventEmitter {
                 execute(this.sequencer, thread);
                 thread.goToNextBlock();
             }
+            // Desktop fork (section 360): a script whose hat answered no did not run (no activity shown for it)
+            if (thread.status === Thread.STATUS_DONE) thread.pmHatFailed = true;
         }
         // Section 128: a level hat whose check did not answer false at once (its script runs, or the check waits)
         // must be checked again next time.
@@ -3509,6 +3519,8 @@ class Runtime extends EventEmitter {
         }
         this.emit(Runtime.AFTER_EXECUTE);
         this._updateGlows(doneThreads);
+        // Desktop fork (section 360): only while the editor listens (packaged games never do)
+        if (this._events.PM_SPRITE_ACTIVITY) this._pmUpdateActivity(doneThreads);
         // Add done threads so that even if a thread finishes within 1 frame, the green
         // flag will still indicate that a script ran.
         this._emitProjectRunStatus(
@@ -3601,7 +3613,7 @@ class Runtime extends EventEmitter {
         const oldEditingTarget = this._editingTarget;
         this._editingTarget = editingTarget;
         // Script glows must be cleared.
-        this._scriptGlowsPreviousFrame = [];
+        this._scriptGlowsPreviousFrame.clear();
         this._updateGlows();
 
         if (oldEditingTarget !== this._editingTarget) {
@@ -3939,50 +3951,95 @@ class Runtime extends EventEmitter {
         const threads = this.threads;
         const numThreads = threads.length;
         const numSearched = numThreads + (optExtraThreads ? optExtraThreads.length : 0);
-        // Set of scripts that request a glow this frame.
-        const requestedGlowsThisFrame = [];
-        // Final set of scripts glowing during this frame.
-        const finalScriptGlows = [];
-        // Find all scripts that should be glowing.
+        // Desktop fork (section 360): each glowing script's state, 1 running or 2 waiting (running wins when it has
+        // several threads). A script that ran and ended within this frame counts as running (its hat did not answer
+        // no), so the editor can show it for a moment; before, it never glowed.
+        const states = this._pmGlowStates;
+        states.clear();
         for (let i = 0; i < numSearched; i++) {
-            const thread = i < numThreads ? threads[i] : optExtraThreads[i - numThreads];
+            const done = i >= numThreads;
+            const thread = done ? optExtraThreads[i - numThreads] : threads[i];
             const target = thread.target;
-            if (target === this._editingTarget) {
-                const blockForThread = thread.blockGlowInFrame;
-                if (thread.requestScriptGlowInFrame || thread.stackClick) {
-                    let script = target.blocks.getTopLevelScript(blockForThread);
-                    if (!script) {
-                        // Attempt to find in flyout blocks.
-                        script = this.flyoutBlocks.getTopLevelScript(
-                            blockForThread
-                        );
-                    }
-                    if (script) {
-                        requestedGlowsThisFrame.push(script);
-                    }
+            if (target === this._editingTarget && (thread.requestScriptGlowInFrame || thread.stackClick ||
+                (done && !thread.pmHatFailed && !thread.updateMonitor && !thread.blockContainer.forceNoGlow))) {
+                const blockForThread = thread.blockGlowInFrame || thread.topBlock;
+                let script = target.blocks.getTopLevelScript(blockForThread);
+                if (!script) {
+                    // Attempt to find in flyout blocks.
+                    script = this.flyoutBlocks.getTopLevelScript(
+                        blockForThread
+                    );
+                }
+                if (script && states.get(script) !== 1) {
+                    states.set(script, done ? 1 : this._pmThreadActivity(thread));
                 }
             }
         }
-        // Compare to previous frame.
-        for (let j = 0; j < this._scriptGlowsPreviousFrame.length; j++) {
-            const previousFrameGlow = this._scriptGlowsPreviousFrame[j];
-            if (requestedGlowsThisFrame.indexOf(previousFrameGlow) < 0) {
-                // Glow turned off.
-                this.glowScript(previousFrameGlow, false);
-            } else {
-                // Still glowing.
-                finalScriptGlows.push(previousFrameGlow);
-            }
+        // Compare to previous frame: changes only.
+        const previous = this._scriptGlowsPreviousFrame;
+        for (const script of previous.keys()) {
+            if (!states.has(script)) this.glowScript(script, false);
         }
-        for (let k = 0; k < requestedGlowsThisFrame.length; k++) {
-            const currentFrameGlow = requestedGlowsThisFrame[k];
-            if (this._scriptGlowsPreviousFrame.indexOf(currentFrameGlow) < 0) {
-                // Glow turned on.
-                this.glowScript(currentFrameGlow, true);
-                finalScriptGlows.push(currentFrameGlow);
-            }
+        for (const [script, state] of states) {
+            if (previous.get(script) !== state) this.glowScript(script, true, state === 2);
         }
-        this._scriptGlowsPreviousFrame = finalScriptGlows;
+        this._scriptGlowsPreviousFrame = states;
+        this._pmGlowStates = previous;
+    }
+
+    /**
+     * Desktop fork (section 360): whether a thread is doing work or waiting, for the editor's activity display.
+     * Waiting: a wait, wait until, wait or until, broadcast and wait (compiled: thread.pmWait; interpreted: the block
+     * it is at), a block that waits for a promise (ask and wait, play sound until done, ...), a one-frame pause
+     * (yieldTick) or a paused project.
+     * @param {!Thread} thread A thread of runtime.threads.
+     * @return {number} 1 running, 2 waiting.
+     */
+    _pmThreadActivity (thread) {
+        const status = thread.status;
+        if (thread.pmWait || status === Thread.STATUS_PROMISE_WAIT || status === Thread.STATUS_YIELD_TICK ||
+            status === Thread.STATUS_PAUSED) return 2;
+        if (!thread.isCompiled && status !== Thread.STATUS_DONE) {
+            const id = thread.peekStack();
+            const block = id && thread.blockContainer.getBlock(id);
+            if (block && PM_WAIT_OPCODES.has(block.opcode)) return 2;
+        }
+        return 1;
+    }
+
+    /**
+     * Desktop fork (section 360): what each sprite's scripts (its clones' included) do this frame, as bits per original
+     * sprite id (1 running, 2 waiting, both possible; the stage too). Emits PM_SPRITE_ACTIVITY with the ids whose bits
+     * changed ({id: bits}, 0 = nothing runs). A script that ran and ended within this frame counts as running; hats
+     * that answered no and monitor updates do not count.
+     * @param {Array.<Thread>} doneThreads Threads that ended in this frame.
+     */
+    _pmUpdateActivity (doneThreads) {
+        const now = this._pmActivityNow;
+        now.clear();
+        const threads = this.threads;
+        const numThreads = threads.length;
+        const numSearched = numThreads + doneThreads.length;
+        for (let i = 0; i < numSearched; i++) {
+            const done = i >= numThreads;
+            const thread = done ? doneThreads[i - numThreads] : threads[i];
+            const target = thread.target;
+            if (thread.pmHatFailed || thread.updateMonitor || !target || !target.sprite) continue;
+            const id = target.isOriginal ? target.id : target.sprite.clones[0].id;
+            const bit = (done || thread.status === Thread.STATUS_DONE) ? 1 : this._pmThreadActivity(thread);
+            now.set(id, (now.get(id) | 0) | bit);
+        }
+        const previous = this._pmActivityPrev;
+        let changes = null;
+        for (const [id, bits] of now) {
+            if (previous.get(id) !== bits) (changes || (changes = {}))[id] = bits;
+        }
+        for (const id of previous.keys()) {
+            if (!now.has(id)) (changes || (changes = {}))[id] = 0;
+        }
+        this._pmActivityPrev = now;
+        this._pmActivityNow = previous;
+        if (changes) this.emit('PM_SPRITE_ACTIVITY', changes);
     }
 
     /**
@@ -4008,10 +4065,7 @@ class Runtime extends EventEmitter {
      * @param {!string} scriptBlockId Id of top-level block in script to quiet.
      */
     quietGlow (scriptBlockId) {
-        const index = this._scriptGlowsPreviousFrame.indexOf(scriptBlockId);
-        if (index > -1) {
-            this._scriptGlowsPreviousFrame.splice(index, 1);
-        }
+        this._scriptGlowsPreviousFrame.delete(scriptBlockId);
     }
 
     /**
@@ -4032,9 +4086,10 @@ class Runtime extends EventEmitter {
      * @param {?string} topBlockId ID for the top block to update glow
      * @param {boolean} isGlowing True to turn on glow; false to turn off.
      */
-    glowScript (topBlockId, isGlowing) {
+    glowScript (topBlockId, isGlowing, wait) {
         if (isGlowing) {
-            this.emit(Runtime.SCRIPT_GLOW_ON, {id: topBlockId});
+            // Desktop fork (section 360): wait = the script is waiting (sent again when that changes)
+            this.emit(Runtime.SCRIPT_GLOW_ON, {id: topBlockId, wait: !!wait});
         } else {
             this.emit(Runtime.SCRIPT_GLOW_OFF, {id: topBlockId});
         }

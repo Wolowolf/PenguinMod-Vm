@@ -184,6 +184,10 @@ class Thread {
         this._pmTarget = null;
         // Desktop fork (section 171): true once the thread has left runtime.threads
         this._pmLeft = false;
+        // Desktop fork (section 360): true while a compiled wait block waits (jsgen.js pmWaitStart / pmWaitEnd)
+        this.pmWait = false;
+        // Desktop fork (section 360): true when its hat's check answered no (Runtime.startHats): the script never ran
+        this.pmHatFailed = false;
 
         /**
          * The Blocks this thread will execute.
