@@ -952,7 +952,6 @@ class Scratch3MusicBlocks {
         const engine = util.runtime.audioEngine;
         const context = engine.audioContext;
         const volumeGain = context.createGain();
-        volumeGain.gain.setValueAtTime(util.target.volume / 100, engine.currentTime);
         volumeGain.connect(engine.getInputNode());
 
         this._concurrencyCounter++;
@@ -961,6 +960,9 @@ class Scratch3MusicBlocks {
         });
 
         player.play();
+        // Desktop fork (section 361): counts as the sprite's sound, silent while the sprite is muted
+        const muteGain = util.runtime.pmSpriteSound.track(util.target.sprite, player);
+        volumeGain.gain.setValueAtTime(muteGain * util.target.volume / 100, engine.currentTime);
         // Connect the player to the gain node.
         player.connect({getInputNode () {
             return volumeGain;
@@ -1074,7 +1076,6 @@ class Scratch3MusicBlocks {
         // to the output.
         const context = engine.audioContext;
         const volumeGain = context.createGain();
-        volumeGain.gain.setValueAtTime(util.target.volume / 100, engine.currentTime);
         const releaseGain = context.createGain();
         volumeGain.connect(releaseGain);
         releaseGain.connect(engine.getInputNode());
@@ -1097,6 +1098,9 @@ class Scratch3MusicBlocks {
 
         // Start playing the note
         player.play();
+        // Desktop fork (section 361): counts as the sprite's sound, silent while the sprite is muted
+        const muteGain = util.runtime.pmSpriteSound.track(util.target.sprite, player);
+        volumeGain.gain.setValueAtTime(muteGain * util.target.volume / 100, engine.currentTime);
         // Connect the player to the gain node.
         player.connect({getInputNode () {
             return volumeGain;

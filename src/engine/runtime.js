@@ -72,6 +72,7 @@ const FrameLoop = require('./tw-frame-loop');
 const edgeHats = require('./edge-hats');
 const PageDoor = require('./page-door');
 const LazySounds = require('./lazy-sounds');
+const SpriteSound = require('./sprite-sound');
 const LazyCostumes = require('./lazy-costumes');
 const MemoryBudget = require('./memory-budget');
 const {setupInitialState} = require('./pm-interpolate');
@@ -402,6 +403,8 @@ class Runtime extends EventEmitter {
          * @type {LazySounds}
          */
         this.pmSounds = new LazySounds(this);
+        // Desktop fork (section 361): mute a sprite from its tile, and tell the editor while it plays a sound
+        this.pmSpriteSound = new SpriteSound(this);
         // Desktop fork (section 164): costumes' skins are made when first needed
         this.pmCostumes = new LazyCostumes(this);
         // Desktop fork (section 165): frees sounds and skins not used for a while when there are too many

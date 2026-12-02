@@ -61,6 +61,7 @@ class Sprite {
         this.soundBank = null;
         if (this.runtime && this.runtime.audioEngine) {
             this.soundBank = this.runtime.audioEngine.createBank();
+            if (this.runtime.pmSpriteSound) this.runtime.pmSpriteSound.attach(this); // Desktop fork (section 361)
         }
     }
 

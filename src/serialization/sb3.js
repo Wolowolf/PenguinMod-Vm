@@ -1484,6 +1484,7 @@ const parseScratchObject = function (object, runtime, extensions, zip, assets, f
         sprite.sounds = sounds;
         // Make sure if soundBank is undefined, sprite.soundBank is then null.
         sprite.soundBank = soundBank || null;
+        if (runtime.pmSpriteSound) runtime.pmSpriteSound.attach(sprite); // Desktop fork (section 361)
     });
     return Promise.all(costumePromises.concat(soundPromises)).then(() => target);
 };
