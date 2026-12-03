@@ -30,8 +30,6 @@
         "Xeltalliv/clippingblending@name": "Ränder verändern & Farben mischen",
         "Xeltalliv/simple3D@description": "Erstelle einfach GPU-beschleunigte 3D-Projekte.",
         "Xeltalliv/simple3D@name": "Einfaches 3D",
-        "XeroName/Deltatime@description": "Präzise Deltatimingblöcke.",
-        "XeroName/Deltatime@name": "Delta-Zeit",
         "bitwise@description": "Blöcke, die mit der Binärepresentation von Zahlen in Computern arbeiten.",
         "bitwise@name": "Bitweise",
         "clipboard@description": "Lese und schreibe aus der Systemzwischenablage.",
@@ -47,9 +45,6 @@
         "runtime-options@description": "Erhalte und bearbeite Turbo Mode, Bildrate, Interpolation, die Klonbegrenzung, die Bühnengröße, und mehr.",
         "runtime-options@name": "Laufzeit-Optionen",
         "steamworks@description": "Verbinde Projekte mit Steamworks APIs.",
-        "text@description": "Manipuliere Zeichen und Text.",
-        "true-fantom/math@description": "Viele Operatorblöcke, von Potenzen zu trigonometrischen Funktionen.",
-        "true-fantom/math@name": "Mathe",
         "true-fantom/network@description": "Verschiedene Blöcke, um mit dem Netzwerk zu interagieren.",
         "true-fantom/network@name": "Netzwerk",
         "veggiecan/mobilekeyboard@description": "Zeige die Tastatur auf mobilen Geräten und erhalte die Eingabe der Benutzer, ohne ein Eingabemodal anzuzeigen.",
@@ -60,9 +55,7 @@
         "NOname-awa/graphics2d@name": "Gráficos 2D",
         "local-storage@description": "Guarda datos de forma persistente. Es como cookies, pero mejor.",
         "local-storage@name": "Almacenaje Local",
-        "runtime-options@name": "Opciones de Runtime",
-        "text@description": "Manipula caracteres y texto.",
-        "text@name": "Texto"
+        "runtime-options@name": "Opciones de Runtime"
     },
     "fi": {
         "CST1229/zip@description": "Luo ja muokkaa .zip-tyyppisiä tiedostoja, mukaan lukien .sb3-tiedostot.",
@@ -90,8 +83,6 @@
         "Xeltalliv/clippingblending@name": "Leikkaaminen ja sekoitus",
         "Xeltalliv/simple3D@description": "Tee GPU-kiihdytettyjä 3D-projekteja helposti.",
         "Xeltalliv/simple3D@name": "Mutkaton 3D",
-        "XeroName/Deltatime@description": "Tarkkoja delta-ajastuslohkoja.",
-        "XeroName/Deltatime@name": "Delta-aika",
         "bitwise@description": "Lohkoja, jotka toimivat lukujen binäärimuodossa tietokoneissa.",
         "bitwise@name": "Bittimenetelmät",
         "clipboard@description": "Lue ja kirjoita järjestelmän leikepöydälle.",
@@ -109,10 +100,6 @@
         "runtime-options@description": "Saa tietoa turbotilasta, kuvataajuudesta, interpoloinnista, kloonirajasta, esiintymislavan koosta sekä muusta ja muuta niitä.",
         "runtime-options@name": "Ajonaikaiset asetukset",
         "steamworks@description": "Yhdistä projektisi Steamworksin ohjelmointirajapintoihin.",
-        "text@description": "Käsittele merkkejä ja tekstiä.",
-        "text@name": "Teksti",
-        "true-fantom/math@description": "Paljon operaattorilohkoja, potenssiin korotuksesta trigonometrisiin funktioihin.",
-        "true-fantom/math@name": "Matematiikka",
         "true-fantom/network@description": "Erilaisia lohkoja verkon kanssa vuorovaikuttamiseen.",
         "true-fantom/network@name": "Verkko",
         "veggiecan/mobilekeyboard@description": "Näytä näppäimistö mobiililaitteella ja saa käyttäjän syöte ilman minkäänlaisen syöteruudun näyttämistä.",
@@ -121,12 +108,8 @@
     "fr": {
         "runtime-options@name": "Options d'exécution"
     },
-    "he": {
-        "text@name": "טקסט"
-    },
     "hu": {
-        "runtime-options@name": "Lefutási Opciók",
-        "text@name": "Szöveg"
+        "runtime-options@name": "Lefutási Opciók"
     },
     "it": {
         "CST1229/zip@description": "Crea e modifica i file in formato zip, inclusi i file sb3.",
@@ -153,7 +136,6 @@
         "Xeltalliv/clippingblending@name": "Ritaglio e Fusione",
         "Xeltalliv/simple3D@description": "Crea facilmente progetti 3D usando l’accelerazione della GPU",
         "Xeltalliv/simple3D@name": "3D semplice",
-        "XeroName/Deltatime@description": "Blocchi deltatime di precisione.",
         "bitwise@description": "Blocchi che operano su numeri binari.",
         "bitwise@name": "Operazioni su Bit",
         "clipboard@description": "Legge e scrive gli appunti di sistema.",
@@ -170,10 +152,6 @@
         "runtime-options@description": "Restituisce e modifica le impostazioni per la modalità turbo, il framerate, l'interpolazione, i limiti dei cloni, le dimensioni dello Stage e altro ancora.",
         "runtime-options@name": "Opzioni Esecuzione",
         "steamworks@description": "Collega il tuo progetto all'API di Steamworks.",
-        "text@description": "Manipola caratteri e testi.",
-        "text@name": "Testo",
-        "true-fantom/math@description": "Diversi blocchi di tipo operatore, dall'esponente alle funzioni trigonometriche.",
-        "true-fantom/math@name": "Matematica",
         "true-fantom/network@description": "Vari blocchi per interagire con la rete",
         "true-fantom/network@name": "Rete",
         "veggiecan/mobilekeyboard@description": "Mostra la tastiera sui dispositivi mobili permettendo all'utente di inserire il dato senza mostrare una finestra di dialogo.",
@@ -205,8 +183,6 @@
         "Xeltalliv/clippingblending@name": "クリッピングとブレンディング",
         "Xeltalliv/simple3D@description": "GPUを活用した3Dプロジェクトを簡単に作る。",
         "Xeltalliv/simple3D@name": "シンプルな3D",
-        "XeroName/Deltatime@description": "正確なデルタタイミングブロック。",
-        "XeroName/Deltatime@name": "デルタタイム",
         "bitwise@description": "コンピューター内の数値のバイナリ表現を操作するブロック。",
         "bitwise@name": "ビット操作",
         "clipboard@description": "システムのクリップボードから読み込んだり書き込んだりする",
@@ -224,10 +200,6 @@
         "runtime-options@description": "ターボモード、フレームレート、補間機能、クローンの制限、ステージの大きさなどを取得、変更します。",
         "runtime-options@name": "ランタイムのオプション",
         "steamworks@description": "プロジェクトをSteamworks APIに接続する。",
-        "text@description": "文字やテキストを操作する。",
-        "text@name": "テキスト",
-        "true-fantom/math@description": "指数から三角関数までの多くの演算子ブロック",
-        "true-fantom/math@name": "数学",
         "true-fantom/network@description": "ネットワークとやりとりできるブロック",
         "true-fantom/network@name": "ネットワーク",
         "veggiecan/mobilekeyboard@description": "モバイルデバイスにキーボードを表示し、入力モーダルを表示せずにユーザーの入力を取得する。",
@@ -262,8 +234,6 @@
         "Xeltalliv/clippingblending@name": "클리핑 및 블렌딩",
         "Xeltalliv/simple3D@description": "GPU 가속이 적용된 3D 프로젝트를 쉽게 만들 수 있습니다.",
         "Xeltalliv/simple3D@name": "심플 3D",
-        "XeroName/Deltatime@description": "프레임 사이의 걸린 시간을 나타내는 델타 타임을 얻습니다.",
-        "XeroName/Deltatime@name": "델타 타임",
         "bitwise@description": "컴퓨터 숫자의 2진법 관련 연산을 하는 블록들입니다.",
         "bitwise@name": "비트 연산",
         "clipboard@description": "시스템의 클립보드를 읽고 씁니다.",
@@ -280,10 +250,6 @@
         "runtime-options@description": "터보 모드, FPS, 보간, 복제본 제한, 무대 크기 등의 정보를 얻거나 수정합니다.",
         "runtime-options@name": "실행 설정",
         "steamworks@description": "프로젝트에서 Steamworks API와 통신합니다.",
-        "text@description": "문자 및 텍스트를 다룹니다.",
-        "text@name": "텍스트",
-        "true-fantom/math@description": "지수 함수부터 삼각 함수까지의 다양한 연산 블록들입니다.",
-        "true-fantom/math@name": "수학",
         "true-fantom/network@description": "네트워크와 상호작용하는 다양한 블록들입니다.",
         "true-fantom/network@name": "네트워크",
         "veggiecan/mobilekeyboard@description": "모바일 기기에서 키보드를 띄우고 입력 창 없이 사용자의 입력을 받습니다.",
@@ -314,7 +280,6 @@
         "TheShovel/ShovelUtils@description": "En haug med forskjellige blokker.",
         "Xeltalliv/clippingblending@description": "Klipping utenfor et spesifisert rektangulært område og forskjellige fargeblandingsmoduser.",
         "Xeltalliv/clippingblending@name": "Klipping og blanding",
-        "XeroName/Deltatime@description": "Presise delta timingblokker.",
         "bitwise@description": "Blokker som opererer på den binære representasjonen av tall i datamaskiner.",
         "bitwise@name": "Bitvis",
         "clipboard@description": "Les og skriv fra systemutklippstavlen.",
@@ -329,10 +294,6 @@
         "obviousAlexC/penPlus@description": "Avanserte renderingfunksjoner.",
         "runtime-options@description": "Få og endre turbo-modus, bildefrekvens, interpolasjon, klon-grense, scenestørrelse og mer.",
         "runtime-options@name": "Kjøretidsalternativer",
-        "text@description": "Manipulere tegn og tekst.",
-        "text@name": "Tekst",
-        "true-fantom/math@description": "Mange operatører blokker, fra eksponentiering til trigonometriske funksjoner.",
-        "true-fantom/math@name": "Matte",
         "true-fantom/network@description": "Forskjellige blokker for å samhandle med nettverket.",
         "true-fantom/network@name": "Nettverk",
         "veggiecan/mobilekeyboard@description": "Vis tastaturet på mobile enheter og få brukernes innspill uten å vise noen inngangsmodal.",
@@ -362,8 +323,6 @@
         "Xeltalliv/clippingblending@name": "Knippen & mengen",
         "Xeltalliv/simple3D@description": "Maak gemakkelijk 3D-projecten met GPU-versnelling.",
         "Xeltalliv/simple3D@name": "Simpele 3D",
-        "XeroName/Deltatime@description": "Lees nauwkeurig het tijdsverschil tussen frames af.",
-        "XeroName/Deltatime@name": "Deltatijd",
         "bitwise@description": "Werk met de binaire representatie van getallen in computers.",
         "bitwise@name": "Bitsgewijs",
         "clipboard@description": "Lees en schrijf van en naar het klembord van het systeem.",
@@ -380,10 +339,6 @@
         "runtime-options@description": "Lees en verander turbomodus, framerate, interpolatie, kloonlimiet, speelveldgrootte en meer.",
         "runtime-options@name": "Looptijdopties",
         "steamworks@description": "Verbind je project met Steamworks API's.",
-        "text@description": "Manipuleer tekens en tekst.",
-        "text@name": "Tekst",
-        "true-fantom/math@description": "Maak gebruik van een hoop functieblokken, van machtsverheffen tot trigonometrische functies.",
-        "true-fantom/math@name": "Wiskunde",
         "true-fantom/network@description": "Maak gebruik van het netwerk met een paar netwerk-gerelateerde blokken.",
         "true-fantom/network@name": "Netwerk",
         "veggiecan/mobilekeyboard@description": "Toon het toetsenbord op mobiele apparaten en verwerk de invoer zonder invoervelden te gebruiken.",
@@ -393,15 +348,13 @@
         "Lily/Video@name": "Film",
         "Xeltalliv/simple3D@name": "Proste 3D",
         "clipboard@name": "Schowek",
-        "runtime-options@name": "Opcje Uruchamiania",
-        "text@name": "Tekst"
+        "runtime-options@name": "Opcje Uruchamiania"
     },
     "pt": {
         "runtime-options@name": "Opções de Execução"
     },
     "pt-br": {
-        "runtime-options@name": "Opções de Execução",
-        "text@name": "Texto"
+        "runtime-options@name": "Opções de Execução"
     },
     "ru": {
         "CST1229/zip@description": "Создаёт и редактирует файлы формата .zip, включая файл .sb3.",
@@ -430,8 +383,6 @@
         "Xeltalliv/clippingblending@name": "Обрезка и Смешивание",
         "Xeltalliv/simple3D@description": "Легко создаёт 3D-проекты с ускорением графического процессора.",
         "Xeltalliv/simple3D@name": "Простое 3D",
-        "XeroName/Deltatime@description": "Точные дельта тайминговые блоки.",
-        "XeroName/Deltatime@name": "Время Дельта",
         "bitwise@description": "Блоки, которые оперируют двоичным представлением чисел в компьютерах.",
         "bitwise@name": "Пробитие",
         "clipboard@description": "Читайте и пишите из системного буфера обмена.",
@@ -448,18 +399,13 @@
         "runtime-options@description": "Получает и модифицирует турбо режим, частоту кадров, интерполяцию, лимит клонов, размеры сцены, и многое.",
         "runtime-options@name": "Опции Выполнения",
         "steamworks@description": "Подключите свой проект к Steamworks API.",
-        "text@description": "Манипулирует символами и текстом.",
-        "text@name": "Текст",
-        "true-fantom/math@description": "Много блоков оператора, от возведения в степень до тригонометрических функций.",
-        "true-fantom/math@name": "Математика",
         "true-fantom/network@description": "Различные блоки для взаимодействия с интернетом.",
         "true-fantom/network@name": "Сеть",
         "veggiecan/mobilekeyboard@description": "Показывает клавиатуру на мобильных устройствах и заставляет пользователей вводить данные, не показывая никаких режимов ввода.",
         "veggiecan/mobilekeyboard@name": "Мобильная Клавиатура"
     },
     "sl": {
-        "runtime-options@name": "Možnosti izvajanja",
-        "text@name": "Besedilo"
+        "runtime-options@name": "Možnosti izvajanja"
     },
     "sv": {
         "runtime-options@name": "Körtidsalternativ"
@@ -483,10 +429,8 @@
         "TheShovel/ShovelUtils@description": "Bir sürü çeşitli blok.",
         "Xeltalliv/clippingblending@description": "Belirli bir dikdörtgen alanın dışına kırpma ve farklı renk karıştırma modları.",
         "Xeltalliv/clippingblending@name": "Kırpma ve Karıştırma",
-        "XeroName/Deltatime@description": "Hassas delta zamanlama blokları.",
         "bitwise@description": "Bilgisayarlarda sayıların ikili gösterimi üzerinde çalışan bloklar.",
-        "runtime-options@name": "Çalışma Zamanı Seçenekleri",
-        "text@name": "Metin"
+        "runtime-options@name": "Çalışma Zamanı Seçenekleri"
     },
     "uk": {
         "CST1229/zip@description": "Створюйте та редагуйте .zip файли, а також файли формату .sb3",
@@ -510,8 +454,6 @@
         "Xeltalliv/clippingblending@name": "Обрізання та Змішування",
         "Xeltalliv/simple3D@description": "Легко створюйте 3D проєкти, прискорені відеокартою.",
         "Xeltalliv/simple3D@name": "Легке 3D",
-        "XeroName/Deltatime@description": "Дізнавайтеся точний дельта час.",
-        "XeroName/Deltatime@name": "Дельта Час",
         "bitwise@description": "Блоки для операцій з двійковим представленням чисел у комп'ютерах.",
         "clipboard@description": "Записуйте та читайте дані з буферу обміну.",
         "clipboard@name": "Буфер Обміну",
@@ -524,10 +466,6 @@
         "runtime-options@description": "Змінюйте налаштування проєкту на ходу, такі як турбо режим, частота кадрів, інтерполяція, обмеження на кількість клонів, розмір сцени та інше.",
         "runtime-options@name": "Параметри Виконання",
         "steamworks@description": "Під'єднайте свої проєкти до Steamworks APIs.",
-        "text@description": "Маніпулюйте символами та текстом.",
-        "text@name": "Текст",
-        "true-fantom/math@description": "Безліч блоків-операторів, від піднесення до степеня до тригонометричних функцій.",
-        "true-fantom/math@name": "Математика",
         "veggiecan/mobilekeyboard@description": "Відображайте клавіатуру на телефонах та отримуйте ввід користувача без необхідності показувати вікно вводу.",
         "veggiecan/mobilekeyboard@name": "Екранна Клавіатура"
     },
@@ -557,8 +495,6 @@
         "Xeltalliv/clippingblending@name": "裁剪与颜色混合",
         "Xeltalliv/simple3D@description": "轻松制作适用于 GPU 加速的 3D 项目。",
         "Xeltalliv/simple3D@name": "简单 3D",
-        "XeroName/Deltatime@description": "精确计算时间间隔。",
-        "XeroName/Deltatime@name": "∆t",
         "bitwise@description": "对二进制数字进行操作的积木。",
         "bitwise@name": "位运算",
         "clipboard@description": "读取与写入系统剪切板。",
@@ -576,10 +512,6 @@
         "runtime-options@description": "获取或修改关于加速模式，帧数，补帧，克隆体上限，舞台大小以及其他的设置。",
         "runtime-options@name": "运行时选项",
         "steamworks@description": "将你的项目连接到 Steamworks API。",
-        "text@description": "处理字符与文本。",
-        "text@name": "文本",
-        "true-fantom/math@description": "添加了从求幂到三角函数计算的大量积木。",
-        "true-fantom/math@name": "数学",
         "true-fantom/network@description": "一些用于网络交互的积木。",
         "true-fantom/network@name": "网络",
         "veggiecan/mobilekeyboard@description": "在移动设备上显示键盘，并在不显示任何输入框的情况下获取用户输入。",

@@ -36,21 +36,11 @@ All images in this folder are licensed under the [GNU General Public License ver
 ## true-fantom/network.svg
  - Created by [@True-Fantom](https://scratch.mit.edu/users/TrueFantom/) in https://github.com/TurboWarp/extensions/pull/122#issue-1524383752.
 
-## true-fantom/math.svg
- - Created by [@True-Fantom](https://scratch.mit.edu/users/TrueFantom/) in https://github.com/TurboWarp/extensions/pull/498.
- - Chalkboard from https://svgsilh.com/image/1295632.html.
- - Triangle from https://svgsilh.com/image/1299312.html.
- - Dividers circle from https://svgsilh.com/image/154075.html.
- - Background based on https://superdesigner.co/tools/patterns.
-
 ## Xeltalliv/clippingblending.svg
  - Created by [@True-Fantom](https://scratch.mit.edu/users/TrueFantom/) and @Xeltalliv in https://github.com/TurboWarp/extensions/pull/498.
  - Dango based on dango from [Twemoji](https://twemoji.twitter.com/) under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
  - Stars from https://icon-icons.com/icon/star/64489 under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
  - Cut icon from https://icon-icons.com/icon/screen-cut-filled/199719 under [MIT](https://opensource.org/license/mit/).
-
-## text.svg
- - Based on https://github.com/ScratchCE/scratch-gui/blob/develop/src/lib/libraries/extensions/strings/strings.png by [@JoshsAccount](https://scratch.mit.edu/users/JoshsAccount/) under [The GNU General Public License version 3](https://www.gnu.org/licenses/gpl-3.0.html).
 
 ## NOname-awa/math-and-string.svg
  - Created by @NOname in https://github.com/TurboWarp/extensions/pull/316.
@@ -99,10 +89,6 @@ All images in this folder are licensed under the [GNU General Public License ver
 
 ## clipboard.svg
  - Created by [@Skyhigh173](https://github.com/Skyhigh173) in https://github.com/TurboWarp/extensions/issues/90#issuecomment-1751679667
-
-## XeroName/Deltatime.svg
- - Created by [@XeroName](https://scratch.mit.edu/users/plant2014/) in https://github.com/TurboWarp/extensions/pull/622
- - Incorporated some changes by [@xTvii](https://github.com/xTvii) in https://github.com/TurboWarp/extensions/issues/1079#issue-1926845796
 
 ## Lily/SoundExpanded.svg
  - Created by [HamsterCreativity](https://github.com/HamsterCreativity) in https://github.com/TurboWarp/extensions/issues/90#issuecomment-1694410464
