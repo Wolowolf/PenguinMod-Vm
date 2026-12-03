@@ -48,14 +48,6 @@
       "tags": ["Utility", "Graphics", "Data Management"],
       "date": "Last Updated: 02/01/2026"
     },
-    "Sprite-Effects": {
-      "desc": "Apply SVG Filters to Images, Sprites, and the Canvas! Faster than Image Effects",
-      "creator": "SharkPool",
-      "url": "Sprite-Effects-V2.js",
-      "banner": "Sprite-Effects.svg",
-      "tags": ["Utility", "Graphics", "Category Expansion"],
-      "date": "Last Updated: 07/18/2026"
-    },
     "Recording": {
       "desc": "Blocks for Recording your Microphone while your Project runs",
       "creator": "SharkPool",
