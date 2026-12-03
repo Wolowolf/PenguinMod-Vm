@@ -480,6 +480,7 @@ const serializeCostume = function (costume) {
     if (costume.pmCredit) obj.pmCredit = costume.pmCredit; // PMDESKTOP_STAGE_PATCH: asset credit (section 16)
     if (costume.pmFit) obj.pmFit = costume.pmFit; // section 345: how a backdrop is fitted to the stage
     if (costume.pmFitWhole) obj.pmFitWhole = true; // section 356: fitted by whole numbers
+    if (Array.isArray(costume.hitboxes)) obj.hitboxes = costume.hitboxes; // section 373: the costume's own hitbox
 
     return obj;
 };
@@ -1110,6 +1111,8 @@ const parseScratchAssets = function (object, runtime, zip) {
         if (costumeSource.pmFitWhole === true) costume.pmFitWhole = true;
         // section 355: which graphics card formats a compressed (KTX2) costume may use
         if (Array.isArray(costumeSource.pmGpuFormats)) costume.pmGpuFormats = costumeSource.pmGpuFormats;
+        // section 373: the costume's own hitbox shapes (none: its outline)
+        if (Array.isArray(costumeSource.hitboxes)) costume.hitboxes = costumeSource.hitboxes;
         const dataFormat =
             costumeSource.dataFormat ||
             (costumeSource.assetType && costumeSource.assetType.runtimeFormat) || // older format

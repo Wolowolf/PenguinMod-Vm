@@ -222,54 +222,6 @@ class pmMotionExpansion {
                     switchText: "move _% of the way to xy"
                 },
                 {
-                    opcode: "touchingxy",
-                    blockType: BlockType.BOOLEAN,
-                    text: "touching x: [X] y: [Y]?",
-                    arguments: {
-                        X: {
-                            type: ArgumentType.NUMBER,
-                            defaultValue: "0",
-                        },
-                        Y: {
-                            type: ArgumentType.NUMBER,
-                            defaultValue: "0",
-                        },
-                    },
-                    switches: [
-                        { isNoop: true },
-                        "touchingrect"
-                    ],
-                    switchText: "touching xy"
-                },
-                {
-                    opcode: "touchingrect",
-                    blockType: BlockType.BOOLEAN,
-                    text: "touching rectangle x1: [X1] y1: [Y1] x2: [X2] y2: [Y2]?",
-                    arguments: {
-                        X1: {
-                            type: ArgumentType.NUMBER,
-                            defaultValue: "-100",
-                        },
-                        Y1: {
-                            type: ArgumentType.NUMBER,
-                            defaultValue: "-100",
-                        },
-                        X2: {
-                            type: ArgumentType.NUMBER,
-                            defaultValue: "100",
-                        },
-                        Y2: {
-                            type: ArgumentType.NUMBER,
-                            defaultValue: "100",
-                        },
-                    },
-                    switches: [
-                        "touchingxy",
-                        { isNoop: true },
-                    ],
-                    switchText: "touching rectangle"
-                },
-                {
                     opcode: "setHome",
                     blockType: BlockType.COMMAND,
                     text: "set my home",
@@ -370,76 +322,6 @@ class pmMotionExpansion {
 
     tweentowards (args, util) {
         return this.shared.pmMotionExpansion_tweentowards(args, util);
-    }
-
-    touchingrect(args, util) {
-        let left = Cast.toNumber(args.X1);
-        let right = Cast.toNumber(args.X2);
-        let bottom = Cast.toNumber(args.Y1);
-        let top = Cast.toNumber(args.Y2);
-
-        // Fix argument order if they got it backwards
-        if (left > right) {
-            let temp = left;
-            left = right;
-            right = temp;
-        }
-        if (bottom > top) {
-            let temp = bottom;
-            bottom = top;
-            top = temp;
-        }
-
-        const drawable = this.runtime.renderer._allDrawables[util.target.drawableID];
-        if (!drawable) {
-            return false;
-        }
-
-        // See renderer.isTouchingDrawables
-
-        const drawableBounds = drawable.getFastBounds();
-        drawableBounds.snapToInt();
-
-        const Rectangle = this.runtime.renderer.exports.Rectangle;
-        const containsBounds = new Rectangle();
-        containsBounds.initFromBounds(left, right, bottom, top);
-        containsBounds.snapToInt();
-
-        if (!containsBounds.intersects(drawableBounds)) {
-            return false;
-        }
-
-        drawable.updateCPURenderAttributes();
-
-        const intersectingBounds = Rectangle.intersect(
-            drawableBounds,
-            containsBounds
-        );
-        for (let x = intersectingBounds.left; x < intersectingBounds.right; x++) {
-            for (
-                let y = intersectingBounds.bottom;
-                y < intersectingBounds.top;
-                y++
-            ) {
-                // technically should be a twgl vec3, but does not actually need to be
-                if (drawable.isTouching([x, y])) {
-                    return true;
-                }
-            }
-        }
-        return false;
-    }
-
-    touchingxy(args, util) {
-        const x = Cast.toNumber(args.X);
-        const y = Cast.toNumber(args.Y);
-        const drawable = this.runtime.renderer._allDrawables[util.target.drawableID];
-        if (!drawable) {
-            return false;
-        }
-        // Position should technically be a twgl vec3, but it doesn't actually need to be
-        drawable.updateCPURenderAttributes();
-        return drawable.isTouching([x, y]);
     }
 
     setHome(_, util) {

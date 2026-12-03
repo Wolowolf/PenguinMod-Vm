@@ -106,7 +106,14 @@ class Scratch3SensingBlocks {
             sensing_setclipboard: this.setClipboard,
             sensing_getclipboard: this.getClipboard,
             sensing_getoperatingsystem: this.getOS,
-            sensing_getxyoftouchingsprite: this.getXYOfTouchingSprite
+            sensing_getxyoftouchingsprite: this.getXYOfTouchingSprite,
+            // Desktop fork (section 373): hitboxes
+            sensing_sethitbox: this.setHitbox,
+            sensing_touchingxy: this.touchingXY,
+            sensing_touchingrect: this.touchingRect,
+            sensing_hitboxdistance: this.hitboxDistance,
+            sensing_hitboxside: this.hitboxSide,
+            sensing_hitboxmoveout: this.hitboxMoveOut
         };
         // Desktop fork (section 293): the others from their shared definitions (src/blocks/shared/sensing.js)
         for (const opcode of Object.keys(this._shared)) {
@@ -359,6 +366,79 @@ class Scratch3SensingBlocks {
         if (!point) return '';
         if (args.XY === 'y') return point[1];
         return point[0];
+    }
+
+    /**
+     * Desktop fork (section 373): what the hitbox blocks compare with: the clones of a sprite (not being dragged), or
+     * the mouse as a point.
+     * @param {*} menu - the sprite's name or _mouse_
+     * @param {object} util - the util (ioQuery for the mouse)
+     * @returns {?object} {ids, point}; null for a sprite that does not exist
+     */
+    _hitboxOthers (menu, util) {
+        if (menu === '_mouse_') {
+            return {ids: null, point: [util.ioQuery('mouse', 'getScratchX'), util.ioQuery('mouse', 'getScratchY')]};
+        }
+        const sprite = this.runtime.getSpriteTargetByName(Cast.toString(menu));
+        if (!sprite) return null;
+        const ids = [];
+        const clones = sprite.sprite.clones;
+        for (let i = 0; i < clones.length; i++) if (!clones[i].dragging) ids.push(clones[i].drawableID);
+        return {ids, point: null};
+    }
+
+    setHitbox (args, util) {
+        if (util.target.isStage) return;
+        util.target.setHitboxOff(Cast.toString(args.HITBOX).toLowerCase() === 'off');
+    }
+
+    touchingXY (args, util) {
+        const renderer = this.runtime.renderer;
+        if (!renderer || util.target.isStage) return false;
+        const x = Cast.toNumber(args.X);
+        const y = Cast.toNumber(args.Y);
+        return renderer.pmHitboxTouchingRect(util.target.drawableID, x, x, y, y);
+    }
+
+    touchingRect (args, util) {
+        const renderer = this.runtime.renderer;
+        if (!renderer || util.target.isStage) return false;
+        const x1 = Cast.toNumber(args.X1);
+        const y1 = Cast.toNumber(args.Y1);
+        const x2 = Cast.toNumber(args.X2);
+        const y2 = Cast.toNumber(args.Y2);
+        return renderer.pmHitboxTouchingRect(util.target.drawableID, Math.min(x1, x2), Math.max(x1, x2),
+            Math.min(y1, y2), Math.max(y1, y2));
+    }
+
+    hitboxDistance (args, util) {
+        const renderer = this.runtime.renderer;
+        if (!renderer || util.target.isStage) return 10000;
+        const others = this._hitboxOthers(args.SPRITE, util);
+        if (!others) return 10000;
+        const distance = renderer.pmHitboxDistance(util.target.drawableID, others.ids, others.point);
+        return distance === Infinity ? 10000 : distance;
+    }
+
+    hitboxSide (args, util) {
+        const renderer = this.runtime.renderer;
+        if (!renderer || util.target.isStage) return '';
+        const others = this._hitboxOthers(args.SPRITE, util);
+        if (!others) return '';
+        const push = renderer.pmHitboxPush(util.target.drawableID, others.ids, others.point);
+        if (!push) return '';
+        // The side of the other that this sprite is on: the way the deepest overlap pushes it out
+        if (Math.abs(push.firstY) >= Math.abs(push.firstX)) return push.firstY > 0 ? 'top' : 'bottom';
+        return push.firstX > 0 ? 'right' : 'left';
+    }
+
+    hitboxMoveOut (args, util) {
+        const renderer = this.runtime.renderer;
+        if (!renderer || util.target.isStage) return;
+        const others = this._hitboxOthers(args.SPRITE, util);
+        if (!others) return;
+        const push = renderer.pmHitboxPush(util.target.drawableID, others.ids, others.point);
+        if (push) util.target.setXY(util.target.x + push.x, util.target.y + push.y);
     }
 
     getTimer (args, util) { // called by Pen Plus

@@ -1061,6 +1061,27 @@ class VirtualMachine extends EventEmitter {
      * @param {!int} costumeIndex Index of costume to duplicate
      * @returns {?Promise} - a promise that resolves when the costume has been decoded and added
      */
+    /**
+     * Desktop fork (section 373): set a costume's own hitbox shapes (src/../scratch-render pm-hitbox.js
+     * shapesToPolygons: boxes, circles, convex polygons in costume units around the rotation center, y up), or null
+     * to go back to its outline. An empty list: the costume touches nothing.
+     * @param {int} costumeIndex - the costume's index in the editing target
+     * @param {?Array<object>} shapes - the shapes
+     * @param {string} [optTargetId] - another target than the editing one
+     */
+    setCostumeHitboxes (costumeIndex, shapes, optTargetId) {
+        const target = optTargetId ? this.runtime.getTargetById(optTargetId) : this.editingTarget;
+        if (!target) return;
+        const costume = target.getCostumes()[costumeIndex];
+        if (!costume) return;
+        if (Array.isArray(shapes)) costume.hitboxes = JSON.parse(JSON.stringify(shapes));
+        else delete costume.hitboxes;
+        if (this.runtime.renderer && typeof costume.skinId === 'number') {
+            this.runtime.renderer.pmSetSkinHitboxes(costume.skinId, costume.hitboxes || null);
+        }
+        this.runtime.emitProjectChanged();
+    }
+
     duplicateCostume (costumeIndex) {
         const originalCostume = this.editingTarget.getCostumes()[costumeIndex];
         const clone = Object.assign({}, originalCostume);

@@ -31,11 +31,6 @@
             "._answer": 1
         }
     },
-    "LZcollisionsSP": {
-        "internals": {
-            "write runtime.pmSpriteLookupById": 1
-        }
-    },
     "MouseCursor": {
         "page": {
             "MutationObserver": 1,
@@ -203,15 +198,6 @@
         "page": {
             "MediaRecorder": 1,
             "navigator.mediaDevices": 1
-        }
-    },
-    "SPrigidBody": {
-        "page": {
-            "document.createElement": 4,
-            "document.querySelector": 1
-        },
-        "internals": {
-            "write runtime.extensionStorage": 1
         }
     },
     "SPscenes": {
@@ -470,7 +456,8 @@
     },
     "lmsclonesplus": {
         "internals": {
-            "._createClone": 2
+            "._createClone": 2,
+            "write runtime.pmSpriteLookupById": 1
         }
     },
     "localstorage": {
@@ -579,11 +566,7 @@
             "write runtime.pmEventsExpansion": 1
         }
     },
-    "pmMotionExpansion": {
-        "internals": {
-            "._allDrawables": 2
-        }
-    },
+    "pmMotionExpansion": {},
     "pmOperatorsExpansion": {
         "random": {
             "Math.random": 4,

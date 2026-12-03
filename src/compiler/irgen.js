@@ -2479,6 +2479,15 @@ class ScriptTreeGenerator {
             return this.coreDirectCall('scratch3_sensing', 'objectTouchingObject', input, ['FULLTOUCHINGOBJECTMENU', 'SPRITETOUCHINGOBJECTMENU']);
         case 'sensing_objecttouchingclonesprite':
             return this.coreDirectCall('scratch3_sensing', 'objectTouchingCloneOfSprite', input, ['FULLTOUCHINGOBJECTMENU', 'SPRITETOUCHINGOBJECTMENU']);
+        // Desktop fork (section 373): hitboxes
+        case 'sensing_touchingxy':
+            return this.coreDirectCall('scratch3_sensing', 'touchingXY', input, ['X', 'Y']);
+        case 'sensing_touchingrect':
+            return this.coreDirectCall('scratch3_sensing', 'touchingRect', input, ['X1', 'Y1', 'X2', 'Y2']);
+        case 'sensing_hitboxdistance':
+            return this.coreDirectCall('scratch3_sensing', 'hitboxDistance', input, ['SPRITE'], {}, 'io');
+        case 'sensing_hitboxside':
+            return this.coreDirectCall('scratch3_sensing', 'hitboxSide', input, ['SPRITE'], {}, 'io');
         case 'sensing_getxyoftouchingsprite':
             if (!block.fields.XY) return null;
             return this.coreDirectCall('scratch3_sensing', 'getXYOfTouchingSprite', input, ['SPRITE'], {XY: field('XY')}, 'io');
@@ -2544,6 +2553,12 @@ class ScriptTreeGenerator {
         case 'sensing_setdragmode':
             if (!block.fields.DRAG_MODE) return null;
             return {kind: 'sensing.setDragMode', draggable: block.fields.DRAG_MODE.value === 'draggable'};
+        // Desktop fork (section 373): hitboxes
+        case 'sensing_sethitbox':
+            if (!block.fields.HITBOX) return null;
+            return this.coreDirectCall('scratch3_sensing', 'setHitbox', input, [], {HITBOX: block.fields.HITBOX.value});
+        case 'sensing_hitboxmoveout':
+            return this.coreDirectCall('scratch3_sensing', 'hitboxMoveOut', input, ['SPRITE'], {}, 'io');
         case 'motion_ifonspritebounce':
             return this.coreDirectCall('scratch3_motion', 'ifOnSpriteBounce', input, ['SPRITE'], {}, 'io');
         case 'motion_move_sprite_to_scene_side':

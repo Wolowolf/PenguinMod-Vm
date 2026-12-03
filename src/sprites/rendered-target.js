@@ -203,6 +203,12 @@ class RenderedTarget extends Target {
         this.onTargetVisualChange = null;
 
         this.cameraBound = 'default';
+
+        /**
+         * Desktop fork (section 373): the "hitbox off" block was used (see setHitboxOff).
+         * @type {boolean}
+         */
+        this.pmHitboxOff = false;
     }
     cameraUpdateEvent() {
         const {direction, scale} = this._getRenderedDirectionAndScale();
@@ -872,6 +878,7 @@ class RenderedTarget extends Target {
 
             const costume = this.getCostumes()[this.currentCostume];
             this.renderer.updateDrawableSkinId(this.drawableID, costume.skinId);
+            this.renderer.pmSetHitboxOff(this.drawableID, this.pmHitboxOff); // section 373
 
             for (const effectName in this.effects) {
                 if (!this.effects.hasOwnProperty(effectName)) continue;
@@ -971,7 +978,9 @@ class RenderedTarget extends Target {
         if (this.renderer) {
             const stageWidth = this.runtime.stageWidth;
             const stageHeight = this.runtime.stageHeight;
-            const bounds = this.getBounds();
+            // Desktop fork (section 373): the hitbox's box; none (hitbox off) touches nothing
+            const bounds = this.renderer.pmHitboxBounds(this.drawableID);
+            if (!bounds) return false;
             if (bounds.left < -stageWidth / 2 ||
                 bounds.right > stageWidth / 2 ||
                 bounds.top > stageHeight / 2 ||
@@ -1203,6 +1212,7 @@ class RenderedTarget extends Target {
         newClone.effects = Clone.flat(this.effects);
         newClone.variables = this.duplicateVariables();
         newClone.cameraBound = this.cameraBound;
+        newClone.pmHitboxOff = this.pmHitboxOff; // section 373
         newClone._edgeActivatedHatValues = Clone.simple(this._edgeActivatedHatValues);
         newClone.initDrawable(StageLayering.SPRITE_LAYER);
         newClone.updateAllDrawableProperties();
@@ -1243,6 +1253,17 @@ class RenderedTarget extends Target {
      */
     onGreenFlag () {
         this.clearEffects();
+        this.setHitboxOff(false); // section 373
+    }
+
+    /**
+     * Desktop fork (section 373): the "hitbox on / off" block. With it off the sprite touches nothing (sprites, mouse,
+     * edge) and nothing touches it; back on at the green flag and the stop sign, like graphic effects.
+     * @param {boolean} off - true: off
+     */
+    setHitboxOff (off) {
+        this.pmHitboxOff = !!off;
+        if (this.renderer) this.renderer.pmSetHitboxOff(this.drawableID, this.pmHitboxOff);
     }
 
     /**
@@ -1251,6 +1272,7 @@ class RenderedTarget extends Target {
      */
     onStopAll () {
         this.clearEffects();
+        this.setHitboxOff(false); // section 373
     }
 
     /**

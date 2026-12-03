@@ -301,6 +301,22 @@ const loadBitmap_ = function (costume, runtime, _rotationCenter) {
         });
 };
 
+/**
+ * Desktop fork (section 373): a costume's own hitbox shapes go to its skin once it has one (a costume whose
+ * picture is missing keeps them on its question mark).
+ * @param {!object} costume - the loaded costume
+ * @param {!Runtime} runtime - the runtime
+ * @returns {object} the same costume
+ */
+const applyHitboxes = function (costume, runtime) {
+    const renderer = runtime.renderer;
+    if (costume && Array.isArray(costume.hitboxes) && typeof costume.skinId === 'number' &&
+            renderer && renderer.pmSetSkinHitboxes) {
+        renderer.pmSetSkinHitboxes(costume.skinId, costume.hitboxes);
+    }
+    return costume;
+};
+
 // Handle all manner of costume errors with a Gray Question Mark (default costume)
 // and preserve as much of the original costume data as possible
 // Returns a promise of a costume
@@ -338,7 +354,7 @@ const handleCostumeLoadError = function (costume, runtime) {
         loadedCostume.broken.rotationCenterX = oldRotationX;
         loadedCostume.broken.rotationCenterY = oldRotationY;
         loadedCostume.broken.bitmapResolution = oldBitmapResolution;
-        return loadedCostume;
+        return applyHitboxes(loadedCostume, runtime);
     });
 };
 
@@ -362,6 +378,7 @@ const loadCostumeFromAsset = function (costume, runtime) {
         return Promise.resolve(costume);
     }
     const AssetType = runtime.storage.AssetType;
+    const withHitboxes = loaded => applyHitboxes(loaded, runtime);
     let rotationCenter;
     // Use provided rotation center and resolution if they are defined. Bitmap resolution
     // should only ever be 1 or 2.
@@ -371,6 +388,7 @@ const loadCostumeFromAsset = function (costume, runtime) {
     }
     if (costume.asset.assetType.runtimeFormat === AssetType.ImageVector.runtimeFormat) {
         return loadVector_(costume, runtime, rotationCenter)
+            .then(withHitboxes)
             .catch(error => {
                 log.warn(`Error loading vector image: ${error}`);
                 return handleCostumeLoadError(costume, runtime);
@@ -381,6 +399,7 @@ const loadCostumeFromAsset = function (costume, runtime) {
         loadKtx2_(costume, runtime, rotationCenter) :
         loadBitmap_(costume, runtime, rotationCenter);
     return load
+        .then(withHitboxes)
         .catch(error => {
             log.warn(`Error loading bitmap image: ${error}`);
             return handleCostumeLoadError(costume, runtime);

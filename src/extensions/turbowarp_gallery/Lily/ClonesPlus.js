@@ -289,6 +289,33 @@ module.exports = require('../../../extension-support/desktop-gallery-extension')
             extensions: ["colours_control"],
           },
           {
+            opcode: "cloneIdWithVar",
+            blockType: Scratch.BlockType.REPORTER,
+            text: Scratch.translate(
+              "ID of clone [INDEX] of [SPRITE] with [INPUTA] set to [INPUTB]"
+            ),
+            disableMonitor: true,
+            arguments: {
+              INDEX: {
+                type: Scratch.ArgumentType.NUMBER,
+                defaultValue: 1,
+              },
+              SPRITE: {
+                type: Scratch.ArgumentType.STRING,
+                menu: "spriteMenu",
+              },
+              INPUTA: {
+                type: Scratch.ArgumentType.STRING,
+                defaultValue: "my variable",
+              },
+              INPUTB: {
+                type: Scratch.ArgumentType.STRING,
+                defaultValue: "1",
+              },
+            },
+            extensions: ["colours_control"],
+          },
+          {
             opcode: "getThingOfMainSprite",
             blockType: Scratch.BlockType.REPORTER,
             text: Scratch.translate("[INPUT] of main sprite"),
@@ -536,6 +563,23 @@ module.exports = require('../../../extension-support/desktop-gallery-extension')
         util.target.sprite.clones
       );
       return getThingOfTarget(clone, args.INPUTA);
+    }
+
+    // Desktop fork (section 373): from Lazy Collisions (removed). The ID is accepted wherever a sprite's name is.
+    cloneIdWithVar(args, util) {
+      const runtime = Scratch.vm.runtime;
+      runtime.pmSpriteLookupById = true;
+      const target = runtime.getSpriteTargetByName(Scratch.Cast.toString(args.SPRITE));
+      if (!target) return "";
+      const name = Scratch.Cast.toString(args.INPUTA);
+      const value = Scratch.Cast.toString(args.INPUTB);
+      let index = Math.floor(Scratch.Cast.toNumber(args.INDEX));
+      const clones = target.sprite.clones;
+      for (let i = 1; i < clones.length; i++) {
+        const variable = clones[i].lookupVariableByNameAndType(name, "", true);
+        if (variable && Scratch.Cast.toString(variable.value) === value && --index === 0) return clones[i].id;
+      }
+      return "";
     }
 
     getThingOfMainSprite(args, util) {

@@ -115,8 +115,6 @@
       "resetKeyBlocks": {"type":"command","pure":false,"reads":[],"writes":[],"time":false,"random":false,"waits":false,"hiddenState":true,"stateReads":[],"stateWrites":["setting"],"page":true,"answer":null,"compiled":false,"direct":true},
       "getKeyBlockers": {"type":"reporter","pure":false,"reads":[],"writes":[],"time":false,"random":false,"waits":false,"hiddenState":true,"stateReads":["setting"],"stateWrites":[],"page":false,"answer":"string","compiled":false,"direct":true},
       "spritePointing": {"type":"Boolean","pure":false,"reads":["input","sprite","sprites"],"writes":["sprite"],"time":false,"random":false,"waits":false,"hiddenState":false,"page":false,"answer":"boolean","compiled":false,"note":"turns the sprite and back to test","direct":true},
-      "spriteTouchingClone": {"type":"Boolean","pure":false,"reads":["input","renderer","sprite","sprites","variables"],"writes":[],"time":false,"random":false,"waits":false,"hiddenState":false,"page":false,"answer":"boolean","compiled":false,"direct":true},
-      "spritesTouching": {"type":"reporter","pure":false,"reads":["input","renderer","sprite","sprites"],"writes":[],"time":false,"random":false,"waits":false,"hiddenState":false,"page":false,"answer":"string","compiled":false,"direct":true},
       "getNeighbors": {"type":"reporter","pure":false,"reads":["input","sprite","sprites"],"writes":[],"time":false,"random":false,"waits":false,"hiddenState":false,"page":false,"answer":"string","compiled":false,"direct":true},
       "advancedAsk": {"type":"command","pure":false,"reads":["sprite"],"writes":["events","sprite"],"time":false,"random":false,"waits":true,"hiddenState":true,"stateReads":["setting"],"stateWrites":[],"page":true,"answer":null,"compiled":false},
       "askReporter": {"type":"reporter","pure":false,"reads":["sprite"],"writes":["events","sprite"],"time":false,"random":false,"waits":true,"hiddenState":true,"stateReads":["setting"],"stateWrites":[],"page":true,"answer":"string","compiled":false},
@@ -129,19 +127,6 @@
       "screenOff": {"type":"reporter","pure":false,"reads":["stage size"],"writes":[],"time":false,"random":false,"waits":false,"hiddenState":false,"page":true,"answer":"any","compiled":false,"direct":true},
       "boolean": {"type":"Boolean","pure":true,"reads":[],"writes":[],"time":false,"random":false,"waits":false,"hiddenState":false,"page":false,"answer":"boolean","compiled":false},
       "getAllString": {"type":"reporter","pure":true,"reads":[],"writes":[],"time":false,"random":false,"waits":false,"hiddenState":false,"page":false,"answer":"string","compiled":false}
-    }
-  },
-  "LZcollisionsSP": {
-    "source": "src/extensions/sharkpool_gallery/Lazy-Collisions.js",
-    "replaces": [],
-    "hooks": ["runtime.pmSpriteLookupById (set on the first \"ID of clone\": getSpriteTargetByName accepts clone IDs)"],
-    "state": {"patched":"cache"},
-    "blocks": {
-      "isOnSprite": {"type":"Boolean","pure":false,"reads":["renderer","sprite","sprites"],"writes":[],"time":false,"random":false,"waits":false,"hiddenState":false,"page":false,"answer":"boolean","compiled":false,"direct":true},
-      "isOnSpriteSide": {"type":"Boolean","pure":false,"reads":["renderer","sprite","sprites"],"writes":[],"time":false,"random":false,"waits":false,"hiddenState":false,"page":false,"answer":"boolean","compiled":false,"direct":true},
-      "isSpriteLocation": {"type":"Boolean","pure":false,"reads":["renderer","sprite","sprites"],"writes":[],"time":false,"random":false,"waits":false,"hiddenState":false,"page":false,"answer":"boolean","compiled":false,"direct":true},
-      "setOnSprite": {"type":"command","pure":false,"reads":["renderer","sprite","sprites"],"writes":["sprite","sprites"],"time":false,"random":false,"waits":false,"hiddenState":false,"page":false,"answer":null,"compiled":false,"direct":true},
-      "findID": {"type":"reporter","pure":false,"reads":["sprite","sprites","variables"],"writes":[],"time":false,"random":false,"waits":false,"hiddenState":true,"stateReads":[],"stateWrites":["cache"],"page":false,"answer":"any","compiled":false,"note":"patches getSpriteTargetByName the first time","direct":true}
     }
   },
   "MouseCursor": {
@@ -566,25 +551,6 @@
       "isRecordingMic": {"type":"Boolean","pure":false,"reads":[],"writes":[],"time":false,"random":false,"waits":false,"hiddenState":true,"stateReads":["outside"],"stateWrites":[],"page":false,"answer":"boolean","compiled":false,"direct":true},
       "recordedAudio": {"type":"reporter","pure":false,"reads":[],"writes":[],"time":false,"random":false,"waits":true,"hiddenState":true,"stateReads":[],"stateWrites":["outside"],"page":true,"answer":"any","compiled":false,"note":"waits the first time, then answers the cached data URL"},
       "saveRecording": {"type":"command","pure":false,"reads":["sprites"],"writes":["sprites"],"time":false,"random":false,"waits":true,"hiddenState":true,"stateReads":[],"stateWrites":["outside"],"page":false,"answer":null,"compiled":false,"note":"adds a sound to a sprite"}
-    }
-  },
-  "SPrigidBody": {
-    "source": "src/extensions/sharkpool_gallery/Rigidbodies.js",
-    "replaces": [],
-    "note": "bodies are registered in the extension (allRigidbodies) or built from JSON",
-    "state": {"monitorContainer":"cache","bodyMonitors":"cache","allRigidbodies":"shared"},
-    "blocks": {
-      "isColliding": {"type":"Boolean","pure":false,"reads":[],"writes":[],"time":false,"random":false,"waits":false,"hiddenState":true,"stateReads":["shared"],"stateWrites":[],"page":false,"answer":"boolean","compiled":false,"direct":true},
-      "isCollidingPoint": {"type":"Boolean","pure":false,"reads":[],"writes":[],"time":false,"random":false,"waits":false,"hiddenState":true,"stateReads":["shared"],"stateWrites":[],"page":false,"answer":"boolean","compiled":false,"direct":true},
-      "distance": {"type":"reporter","pure":false,"reads":[],"writes":[],"time":false,"random":false,"waits":false,"hiddenState":true,"stateReads":["shared"],"stateWrites":[],"page":false,"answer":"any","compiled":false,"direct":true},
-      "boundsOfBox": {"type":"reporter","pure":false,"reads":[],"writes":[],"time":false,"random":false,"waits":false,"hiddenState":true,"stateReads":["shared"],"stateWrites":[],"page":false,"answer":"string","compiled":false,"direct":true},
-      "setBodyType": {"type":"command","pure":false,"reads":[],"writes":[],"time":false,"random":false,"waits":false,"hiddenState":true,"stateReads":["shared","cache"],"stateWrites":[],"page":true,"answer":null,"compiled":false,"note":"updates its page monitors","direct":true},
-      "setCircAccuracy": {"type":"command","pure":false,"reads":[],"writes":[],"time":false,"random":false,"waits":false,"hiddenState":true,"stateReads":["shared","cache"],"stateWrites":[],"page":true,"answer":null,"compiled":false,"note":"updates its page monitors","direct":true},
-      "setBodyPos": {"type":"command","pure":false,"reads":[],"writes":[],"time":false,"random":false,"waits":false,"hiddenState":true,"stateReads":["shared","cache"],"stateWrites":[],"page":true,"answer":null,"compiled":false,"note":"updates its page monitors","direct":true},
-      "setBodyDir": {"type":"command","pure":false,"reads":[],"writes":[],"time":false,"random":false,"waits":false,"hiddenState":true,"stateReads":["shared","cache"],"stateWrites":[],"page":true,"answer":null,"compiled":false,"note":"updates its page monitors","direct":true},
-      "setBodySize": {"type":"command","pure":false,"reads":[],"writes":[],"time":false,"random":false,"waits":false,"hiddenState":true,"stateReads":["shared","cache"],"stateWrites":[],"page":true,"answer":null,"compiled":false,"note":"updates its page monitors","direct":true},
-      "toggleMonitor": {"type":"command","pure":false,"reads":[],"writes":[],"time":false,"random":false,"waits":false,"hiddenState":true,"stateReads":["shared"],"stateWrites":["cache"],"page":true,"answer":null,"compiled":false,"direct":true},
-      "bodyTemporary": {"type":"reporter","pure":false,"reads":["blocks","script"],"writes":[],"time":false,"random":true,"waits":false,"hiddenState":false,"page":false,"answer":"any","compiled":false,"note":"an object inside its own blocks (random name), JSON text elsewhere","direct":true}
     }
   },
   "SPscenes": {
@@ -1420,6 +1386,7 @@
       "cloneExists": {"type":"Boolean","pure":false,"reads":["sprite","sprites","variables"],"writes":[],"time":false,"random":false,"waits":false,"hiddenState":false,"page":false,"answer":"boolean","compiled":false,"direct":true},
       "getThingOfClone": {"type":"reporter","pure":false,"reads":["sprite","sprites","variables"],"writes":[],"time":false,"random":false,"waits":false,"hiddenState":false,"page":false,"answer":"any","compiled":false,"direct":true},
       "getThingOfMainSprite": {"type":"reporter","pure":false,"reads":["sprite","sprites"],"writes":[],"time":false,"random":false,"waits":false,"hiddenState":false,"page":false,"answer":"any","compiled":false,"direct":true},
+      "cloneIdWithVar": {"type":"reporter","pure":false,"reads":["sprite","sprites","variables"],"writes":[],"time":false,"random":false,"waits":false,"hiddenState":false,"page":false,"answer":"any","compiled":false,"note":"from Lazy Collisions (section 373); turns on runtime.pmSpriteLookupById","direct":true},
       "stopScriptsInSprite": {"type":"command","pure":false,"reads":["sprite","sprites"],"writes":["threads"],"time":false,"random":false,"waits":false,"hiddenState":false,"page":false,"answer":null,"compiled":false},
       "stopScriptsInClone": {"type":"command","pure":false,"reads":["sprite","sprites","variables"],"writes":["threads"],"time":false,"random":false,"waits":false,"hiddenState":false,"page":false,"answer":null,"compiled":false},
       "stopScriptsInMainSprite": {"type":"command","pure":false,"reads":["sprite","sprites"],"writes":["threads"],"time":false,"random":false,"waits":false,"hiddenState":false,"page":false,"answer":null,"compiled":false},
@@ -1878,8 +1845,6 @@
       "fence": {"type":"command","pure":false,"reads":["renderer","sprite"],"writes":["sprite"],"time":false,"random":false,"waits":false,"hiddenState":false,"page":false,"answer":null,"compiled":false,"direct":true},
       "steptowards": {"type":"command","pure":false,"reads":["sprite"],"writes":["sprite"],"time":false,"random":false,"waits":false,"hiddenState":false,"page":false,"answer":null,"compiled":false,"direct":true},
       "tweentowards": {"type":"command","pure":false,"reads":["sprite"],"writes":["sprite"],"time":false,"random":false,"waits":false,"hiddenState":false,"page":false,"answer":null,"compiled":false,"direct":true},
-      "touchingxy": {"type":"Boolean","pure":false,"reads":["renderer","sprite"],"writes":[],"time":false,"random":false,"waits":false,"hiddenState":false,"page":false,"answer":"boolean","compiled":false,"direct":true},
-      "touchingrect": {"type":"Boolean","pure":false,"reads":["renderer","sprite"],"writes":[],"time":false,"random":false,"waits":false,"hiddenState":false,"page":false,"answer":"boolean","compiled":false,"direct":true},
       "setHome": {"type":"command","pure":false,"reads":["sprite","sprites"],"writes":[],"time":false,"random":false,"waits":false,"hiddenState":true,"stateReads":[],"stateWrites":["sprite"],"page":false,"answer":null,"compiled":false,"direct":true},
       "gotoHome": {"type":"command","pure":false,"reads":["sprite"],"writes":["renderer","sprite"],"time":false,"random":false,"waits":false,"hiddenState":true,"stateReads":["sprite"],"stateWrites":[],"page":false,"answer":null,"compiled":false},
       "directionto": {"type":"reporter","pure":false,"reads":["sprite"],"writes":[],"time":false,"random":false,"waits":false,"hiddenState":false,"page":false,"answer":"number","compiled":false,"direct":true},

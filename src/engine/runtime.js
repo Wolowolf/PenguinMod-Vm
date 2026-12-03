@@ -4250,7 +4250,7 @@ class Runtime extends EventEmitter {
                 return target;
             }
         }
-        // PMDESKTOP_HOOKS (section 119): sp Lazy-Collisions' clone IDs
+        // PMDESKTOP_HOOKS (sections 119, 373): clone IDs from Clones+'s "ID of clone" (Lazy Collisions' before)
         if (this.pmSpriteLookupById) return this.getTargetById(spriteName);
     }
 
