@@ -466,7 +466,7 @@ const LOOP_TYPES_KINDS = new Set([
     'procedures.call', 'procedures.return',
     'var.set', 'var.show', 'var.hide',
     'list.add', 'list.delete', 'list.deleteAll', 'list.insert', 'list.replace', 'list.show', 'list.hide',
-    'counter.clear', 'counter.increment', 'counter.decrement', 'counter.set',
+    
     'motion.changeX', 'motion.changeY', 'motion.setX', 'motion.setY', 'motion.setXY', 'motion.step',
     'motion.setDirection', 'motion.setRotationStyle', 'motion.ifOnEdgeBounce',
     'looks.show', 'looks.hide', 'looks.setSize', 'looks.changeSize', 'looks.setEffect', 'looks.changeEffect',
@@ -476,7 +476,7 @@ const LOOP_TYPES_KINDS = new Set([
     'pen.setSize', 'pen.changeSize',
     'timer.reset', 'noop',
     // values
-    'constant', 'var.get', 'args.boolean', 'args.stringNumber', 'counter.get', 'timer.get',
+    'constant', 'var.get', 'args.boolean', 'args.stringNumber', 'timer.get',
     'list.contains', 'list.contents', 'list.get', 'list.indexOf', 'list.length',
     'op.abs', 'op.acos', 'op.add', 'op.and', 'op.asin', 'op.atan', 'op.ceiling', 'op.contains', 'op.cos',
     'op.divide', 'op.power', 'op.equals', 'op.e^', 'op.floor', 'op.greater', 'op.join', 'op.length', 'op.less',
@@ -486,8 +486,8 @@ const LOOP_TYPES_KINDS = new Set([
     'motion.x', 'motion.y', 'motion.direction',
     'looks.size', 'looks.costumeName', 'looks.costumeNumber', 'looks.backdropName', 'looks.backdropNumber',
     'mouse.down', 'mouse.x', 'mouse.y', 'keyboard.pressed',
-    'sensing.answer', 'sensing.touching', 'sensing.touchingColor', 'sensing.colorTouchingColor',
-    'sensing.distance', 'sensing.of', 'sensing.daysSince2000', 'sensing.year',
+    'sensing.answer', 'sensing.touching',
+    'sensing.distance', 'sensing.of', 'sensing.year',
     'sensing.month', 'sensing.date', 'sensing.dayofweek', 'sensing.hour', 'sensing.minute', 'sensing.second'
 ]);
 
@@ -1269,8 +1269,6 @@ class JSGenerator {
 
         case 'constant':
             return this.safeConstantInput(node.value);
-        case 'counter.get':
-            return new TypedInput(shared('control_get_counter', {}), TYPE_NUMBER);
         case 'control.error':
             return new TypedInput(shared('control_error', {}), TYPE_STRING);
         case 'control.isclone':
@@ -1829,14 +1827,10 @@ class JSGenerator {
 
         case 'sensing.answer':
             return new TypedInput(shared('sensing_answer', {}), TYPE_STRING);
-        case 'sensing.colorTouchingColor':
-            return new TypedInput(shared('sensing_coloristouchingcolor', {COLOR2: this.descendInput(node.target).asColor(), COLOR: this.descendInput(node.mask).asColor()}), TYPE_BOOLEAN);
         case 'sensing.date':
             return new TypedInput(shared('sensing_current', {}, 'date'), TYPE_NUMBER);
         case 'sensing.dayofweek':
             return new TypedInput(shared('sensing_current', {}, 'dayofweek'), TYPE_NUMBER);
-        case 'sensing.daysSince2000':
-            return new TypedInput(shared('sensing_dayssince2000', {}), TYPE_NUMBER);
         case 'sensing.distance':
             // TODO: on stages, this can be computed at compile time
             return new TypedInput(shared('sensing_distanceto', {DISTANCETOMENU: this.descendInput(node.target).asString()}), TYPE_NUMBER);
@@ -1894,8 +1888,6 @@ class JSGenerator {
             return new TypedInput(shared('sensing_current', {}, 'timestamp'), TYPE_NUMBER);
         case 'sensing.touching':
             return new TypedInput(shared('sensing_touchingobject', {TOUCHINGOBJECTMENU: this.descendInput(node.object).asUnknown()}), TYPE_BOOLEAN);
-        case 'sensing.touchingColor':
-            return new TypedInput(shared('sensing_touchingcolor', {COLOR: this.descendInput(node.color).asColor()}), TYPE_BOOLEAN);
         case 'sensing.year':
             return new TypedInput(shared('sensing_current', {}, 'year'), TYPE_NUMBER);
 
@@ -2450,18 +2442,6 @@ class JSGenerator {
             this.source += `if (e === globalState.pmRetired) throw e;\n`;
 
             this.source += `}\n`;
-            break;
-        case 'counter.clear':
-            this.source += shared('control_clear_counter', {});
-            break;
-        case 'counter.increment':
-            this.source += shared('control_incr_counter', {});
-            break;
-        case 'counter.decrement':
-            this.source += shared('control_decr_counter', {});
-            break;
-        case 'counter.set':
-            this.source += shared('control_set_counter', {VALUE: this.descendInput(node.value).asNumber()});
             break;
         case 'hat.edge':
             this.isInHat = true;

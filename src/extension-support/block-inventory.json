@@ -118,7 +118,6 @@
       "spriteTouchingClone": {"type":"Boolean","pure":false,"reads":["input","renderer","sprite","sprites","variables"],"writes":[],"time":false,"random":false,"waits":false,"hiddenState":false,"page":false,"answer":"boolean","compiled":false,"direct":true},
       "spritesTouching": {"type":"reporter","pure":false,"reads":["input","renderer","sprite","sprites"],"writes":[],"time":false,"random":false,"waits":false,"hiddenState":false,"page":false,"answer":"string","compiled":false,"direct":true},
       "getNeighbors": {"type":"reporter","pure":false,"reads":["input","sprite","sprites"],"writes":[],"time":false,"random":false,"waits":false,"hiddenState":false,"page":false,"answer":"string","compiled":false,"direct":true},
-      "objTouchingColor": {"type":"reporter","pure":false,"reads":["input","renderer","sprite","sprites","stage size"],"writes":["sprite"],"time":false,"random":false,"waits":false,"hiddenState":false,"page":true,"answer":"string","compiled":false,"note":"hides the sprite while it reads the colour","direct":true},
       "advancedAsk": {"type":"command","pure":false,"reads":["sprite"],"writes":["events","sprite"],"time":false,"random":false,"waits":true,"hiddenState":true,"stateReads":["setting"],"stateWrites":[],"page":true,"answer":null,"compiled":false},
       "askReporter": {"type":"reporter","pure":false,"reads":["sprite"],"writes":["events","sprite"],"time":false,"random":false,"waits":true,"hiddenState":true,"stateReads":["setting"],"stateWrites":[],"page":true,"answer":"string","compiled":false},
       "stopAsking": {"type":"command","pure":false,"reads":[],"writes":["events"],"time":false,"random":false,"waits":false,"hiddenState":false,"page":true,"answer":null,"compiled":false,"direct":true},
@@ -626,43 +625,6 @@
       "getKeyPressedDuration": {"type":"reporter","pure":false,"reads":["input","sound"],"writes":[],"time":true,"random":false,"waits":false,"hiddenState":true,"stateReads":["outside"],"stateWrites":[],"page":true,"answer":"number","compiled":false,"direct":true}
     }
   },
-  "SPspriteEffectsV2": {
-    "source": "src/extensions/sharkpool_gallery/Sprite-Effects-V2.js",
-    "replaces": [],
-    "state": {"filterDOM":"cache","canvasFilterString":"cache","nameOffset":"cache","compatMode":"setting","canvasFilters":"shared"},
-    "blocks": {
-      "addCanvasFilter": {"type":"command","pure":false,"reads":["script"],"writes":[],"time":false,"random":false,"waits":false,"hiddenState":true,"stateReads":["setting"],"stateWrites":["shared","cache"],"page":true,"answer":null,"compiled":false,"note":"SVG filter on the stage canvas","direct":true},
-      "removeCanvasFilter": {"type":"command","pure":false,"reads":[],"writes":[],"time":false,"random":false,"waits":false,"hiddenState":true,"stateReads":["setting"],"stateWrites":["shared","cache"],"page":true,"answer":null,"compiled":false,"direct":true},
-      "removeAllFilters": {"type":"command","pure":false,"reads":[],"writes":[],"time":false,"random":false,"waits":false,"hiddenState":true,"stateReads":["setting"],"stateWrites":["shared","cache"],"page":true,"answer":null,"compiled":false,"direct":true},
-      "toggleCompat": {"type":"command","pure":false,"reads":[],"writes":[],"time":false,"random":false,"waits":false,"hiddenState":true,"stateReads":[],"stateWrites":["shared","setting","cache"],"page":true,"answer":null,"compiled":false,"direct":true},
-      "targetAsSVG": {"type":"reporter","pure":false,"reads":["sprite","sprites"],"writes":[],"time":false,"random":false,"waits":true,"hiddenState":false,"page":true,"answer":"string","compiled":false},
-      "imageAsSVG": {"type":"reporter","pure":false,"reads":[],"writes":[],"time":false,"random":false,"waits":true,"hiddenState":false,"page":true,"answer":"string","compiled":false,"note":"asks Scratch.canFetch"},
-      "expandViewBox": {"type":"reporter","pure":true,"reads":[],"writes":[],"time":false,"random":false,"waits":false,"hiddenState":false,"page":false,"answer":"string","compiled":false},
-      "applyBlend": {"type":"reporter","pure":false,"reads":[],"writes":[],"time":false,"random":false,"waits":false,"hiddenState":true,"stateReads":[],"stateWrites":["cache"],"page":false,"answer":"string","compiled":false,"note":"each call numbers its filter ID with a module counter, so the text differs every time","direct":true},
-      "applyTint": {"type":"reporter","pure":false,"reads":[],"writes":[],"time":false,"random":false,"waits":false,"hiddenState":true,"stateReads":[],"stateWrites":["cache"],"page":false,"answer":"string","compiled":false,"note":"each call numbers its filter ID with a module counter, so the text differs every time","direct":true},
-      "applySimpleEffect": {"type":"reporter","pure":false,"reads":[],"writes":[],"time":true,"random":false,"waits":false,"hiddenState":true,"stateReads":[],"stateWrites":["cache"],"page":false,"answer":"string","compiled":false,"note":"filter ID counter; \"liquify\" uses the project timer and \"grain\" Date.now","direct":true},
-      "applySpecialBlur": {"type":"reporter","pure":false,"reads":[],"writes":[],"time":false,"random":false,"waits":false,"hiddenState":true,"stateReads":[],"stateWrites":["cache"],"page":false,"answer":"string","compiled":false,"note":"each call numbers its filter ID with a module counter, so the text differs every time","direct":true},
-      "applyPixelate": {"type":"reporter","pure":false,"reads":[],"writes":[],"time":false,"random":false,"waits":false,"hiddenState":true,"stateReads":[],"stateWrites":["cache"],"page":false,"answer":"string","compiled":false,"note":"each call numbers its filter ID with a module counter, so the text differs every time","direct":true},
-      "applyOutline": {"type":"reporter","pure":false,"reads":[],"writes":[],"time":false,"random":false,"waits":false,"hiddenState":true,"stateReads":["setting"],"stateWrites":["cache"],"page":false,"answer":"string","compiled":false,"note":"filter ID counter; uses the compatibility mode setting","direct":true},
-      "applyShadow": {"type":"reporter","pure":false,"reads":[],"writes":[],"time":false,"random":false,"waits":false,"hiddenState":true,"stateReads":[],"stateWrites":["cache"],"page":false,"answer":"string","compiled":false,"note":"each call numbers its filter ID with a module counter, so the text differs every time","direct":true},
-      "applyColorSplit": {"type":"reporter","pure":false,"reads":[],"writes":[],"time":false,"random":false,"waits":false,"hiddenState":true,"stateReads":[],"stateWrites":["cache"],"page":false,"answer":"string","compiled":false,"note":"each call numbers its filter ID with a module counter, so the text differs every time","direct":true},
-      "applyWave": {"type":"reporter","pure":false,"reads":[],"writes":[],"time":false,"random":false,"waits":false,"hiddenState":true,"stateReads":[],"stateWrites":["cache"],"page":false,"answer":"string","compiled":false,"note":"each call numbers its filter ID with a module counter, so the text differs every time","direct":true},
-      "applyGlitch": {"type":"reporter","pure":false,"reads":[],"writes":[],"time":false,"random":true,"waits":false,"hiddenState":true,"stateReads":[],"stateWrites":["cache"],"page":false,"answer":"string","compiled":false,"note":"each call numbers its filter ID with a module counter, so the text differs every time","direct":true},
-      "applyVHS": {"type":"reporter","pure":false,"reads":[],"writes":[],"time":false,"random":false,"waits":false,"hiddenState":true,"stateReads":["setting"],"stateWrites":["cache"],"page":true,"answer":"string","compiled":false,"note":"filter ID counter; canvas size from the page for the canvas source","direct":true},
-      "applyTile": {"type":"reporter","pure":false,"reads":[],"writes":[],"time":false,"random":false,"waits":true,"hiddenState":true,"stateReads":["setting"],"stateWrites":["cache"],"page":true,"answer":"string","compiled":false,"note":"filter ID counter; converts images in the page and waits"},
-      "applyDither": {"type":"reporter","pure":false,"reads":[],"writes":[],"time":false,"random":false,"waits":false,"hiddenState":true,"stateReads":[],"stateWrites":["cache"],"page":false,"answer":"string","compiled":false,"note":"each call numbers its filter ID with a module counter, so the text differs every time","direct":true},
-      "distortionPreset": {"type":"reporter","pure":true,"reads":[],"writes":[],"time":false,"random":false,"waits":false,"hiddenState":false,"page":false,"answer":"string","compiled":false},
-      "applyDistortion": {"type":"reporter","pure":false,"reads":[],"writes":[],"time":false,"random":false,"waits":true,"hiddenState":true,"stateReads":["setting"],"stateWrites":["cache"],"page":true,"answer":"string","compiled":false,"note":"filter ID counter; converts images in the page and waits"},
-      "applyBasicLight": {"type":"reporter","pure":false,"reads":[],"writes":[],"time":false,"random":false,"waits":false,"hiddenState":true,"stateReads":["setting"],"stateWrites":["cache"],"page":true,"answer":"string","compiled":false,"note":"filter ID counter; canvas size from the page for the canvas source","direct":true},
-      "applyMapLight": {"type":"reporter","pure":false,"reads":[],"writes":[],"time":false,"random":false,"waits":false,"hiddenState":true,"stateReads":["setting"],"stateWrites":["cache"],"page":true,"answer":"string","compiled":false,"note":"filter ID counter; canvas size from the page for the canvas source","direct":true},
-      "applyPattern": {"type":"reporter","pure":false,"reads":[],"writes":[],"time":false,"random":false,"waits":true,"hiddenState":true,"stateReads":["cache"],"stateWrites":[],"page":true,"answer":"string","compiled":false,"note":"uses the filter ID counter; converts the pattern in the page and waits"},
-      "applyMask": {"type":"reporter","pure":false,"reads":[],"writes":[],"time":false,"random":false,"waits":false,"hiddenState":true,"stateReads":["setting"],"stateWrites":["cache"],"page":true,"answer":"string","compiled":false,"note":"filter ID counter; canvas size from the page for the canvas source","direct":true},
-      "setXY": {"type":"reporter","pure":true,"reads":[],"writes":[],"time":false,"random":false,"waits":false,"hiddenState":false,"page":false,"answer":"string","compiled":false},
-      "setDIR": {"type":"reporter","pure":true,"reads":[],"writes":[],"time":false,"random":false,"waits":false,"hiddenState":false,"page":false,"answer":"string","compiled":false},
-      "setSCALE": {"type":"reporter","pure":true,"reads":[],"writes":[],"time":false,"random":false,"waits":false,"hiddenState":false,"page":false,"answer":"string","compiled":false},
-      "setSKEW": {"type":"reporter","pure":true,"reads":[],"writes":[],"time":false,"random":false,"waits":false,"hiddenState":false,"page":false,"answer":"string","compiled":false}
-    }
-  },
   "SPspriteParent": {
     "source": "src/extensions/sharkpool_gallery/Sprite-Parenting.js",
     "replaces": [],
@@ -814,10 +776,7 @@
     "hooks": ["runtime RUNTIME_STEP_END event (counts frames per second)"],
     "blocks": {
       "importImage": {"type":"command","pure":false,"reads":[],"writes":["sprites"],"time":false,"random":false,"waits":false,"hiddenState":false,"page":true,"answer":null,"compiled":false,"note":"fetches the address, then adds to the editing target; does not wait","direct":true},
-      "importSprite": {"type":"command","pure":false,"reads":[],"writes":["sprites"],"time":false,"random":false,"waits":false,"hiddenState":false,"page":true,"answer":null,"compiled":false,"note":"does not wait","direct":true},
       "importSound": {"type":"command","pure":false,"reads":[],"writes":["sprites"],"time":false,"random":false,"waits":false,"hiddenState":false,"page":true,"answer":null,"compiled":false,"note":"fetches the address, then adds to the editing target; does not wait","direct":true},
-      "deleteSprite": {"type":"command","pure":false,"reads":["sprites"],"writes":["sprites"],"time":false,"random":false,"waits":false,"hiddenState":false,"page":true,"answer":null,"compiled":false,"note":"asks first in the editor"},
-      "deleteImage": {"type":"command","pure":false,"reads":["sprites"],"writes":["sprites"],"time":false,"random":false,"waits":false,"hiddenState":false,"page":false,"answer":null,"compiled":false,"direct":true},
       "brightnessByColor": {"type":"reporter","pure":true,"reads":[],"writes":[],"time":false,"random":false,"waits":false,"hiddenState":false,"page":false,"answer":"number","compiled":false},
       "getAllSprites": {"type":"reporter","pure":false,"reads":["sprites"],"writes":[],"time":false,"random":false,"waits":false,"hiddenState":false,"page":false,"answer":"string","compiled":false,"direct":true}
     }
@@ -1754,25 +1713,6 @@
       "getDeviceSpeed": {"type":"reporter","pure":false,"reads":["input"],"writes":[],"time":false,"random":false,"waits":true,"hiddenState":true,"stateReads":[],"stateWrites":["outside"],"page":true,"answer":"any","compiled":false}
     }
   },
-  "p7videosharing": {
-    "source": "src/extensions/penguinmod_gallery/pooiod/VideoSharing.js",
-    "replaces": [],
-    "note": "getDisplayMedia / getUserMedia into a page video element; asks with its own page dialog; \"show image\" makes renderer skins directly (global renderer)",
-    "state": {"videoElement":"outside","haswarned":"cache","mediaStream":"outside"},
-    "blocks": {
-      "startScreenSharing": {"type":"command","pure":false,"reads":[],"writes":[],"time":false,"random":false,"waits":true,"hiddenState":true,"stateReads":[],"stateWrites":["outside","cache"],"page":true,"answer":null,"compiled":false},
-      "startCameraSharing": {"type":"command","pure":false,"reads":[],"writes":[],"time":false,"random":false,"waits":true,"hiddenState":true,"stateReads":[],"stateWrites":["outside","cache"],"page":true,"answer":null,"compiled":false},
-      "stopSharing": {"type":"command","pure":false,"reads":[],"writes":[],"time":false,"random":false,"waits":false,"hiddenState":true,"stateReads":[],"stateWrites":["outside"],"page":true,"answer":null,"compiled":false,"direct":true},
-      "getHEX": {"type":"reporter","pure":false,"reads":[],"writes":[],"time":false,"random":false,"waits":false,"hiddenState":true,"stateReads":["outside"],"stateWrites":[],"page":true,"answer":"any","compiled":false,"note":"nothing when not sharing","direct":true},
-      "getPNG": {"type":"reporter","pure":false,"reads":[],"writes":[],"time":false,"random":false,"waits":false,"hiddenState":true,"stateReads":["outside"],"stateWrites":[],"page":true,"answer":"any","compiled":false,"note":"nothing when not sharing","direct":true},
-      "getWEBP": {"type":"reporter","pure":false,"reads":[],"writes":[],"time":false,"random":false,"waits":false,"hiddenState":true,"stateReads":["outside"],"stateWrites":[],"page":true,"answer":"any","compiled":false,"note":"nothing when not sharing","direct":true},
-      "getJPEG": {"type":"reporter","pure":false,"reads":[],"writes":[],"time":false,"random":false,"waits":false,"hiddenState":true,"stateReads":["outside"],"stateWrites":[],"page":true,"answer":"any","compiled":false,"note":"nothing when not sharing","direct":true},
-      "showimage": {"type":"command","pure":false,"reads":["sprite"],"writes":["renderer","sprite"],"time":false,"random":false,"waits":true,"hiddenState":false,"page":true,"answer":null,"compiled":false,"note":"fetches the image address first"},
-      "isSharing": {"type":"Boolean","pure":false,"reads":[],"writes":[],"time":false,"random":false,"waits":false,"hiddenState":true,"stateReads":["outside"],"stateWrites":[],"page":true,"answer":"boolean","compiled":false,"direct":true},
-      "canScreen": {"type":"Boolean","pure":false,"reads":[],"writes":[],"time":false,"random":false,"waits":false,"hiddenState":false,"page":true,"answer":"boolean","compiled":false,"direct":true},
-      "getAspectRatio": {"type":"reporter","pure":false,"reads":[],"writes":[],"time":false,"random":false,"waits":false,"hiddenState":true,"stateReads":["outside"],"stateWrites":[],"page":true,"answer":"string","compiled":false,"direct":true}
-    }
-  },
   "pen": {
     "replaces": [],
     "state": {"this._penSkinId":"cache","this._penDrawableId":"cache","this.bitmapCanvas":"cache","this.bitmapSkinID":"cache","this.bitmapDrawableID":"cache","this.cameraBound":"setting","this.printTextAttribute":"setting","this.preloadedImages":"shared","this._penDrawModesUsed":"cache"},
@@ -2027,7 +1967,6 @@
       "packaged": {"type":"Boolean","pure":false,"reads":["settings"],"writes":[],"time":false,"random":false,"waits":false,"hiddenState":false,"page":false,"answer":"boolean","compiled":false,"direct":true},
       "spriteName": {"type":"reporter","pure":false,"reads":["sprite"],"writes":[],"time":false,"random":false,"waits":false,"hiddenState":false,"page":false,"answer":"string","compiled":false,"direct":true},
       "currentMillisecond": {"type":"reporter","pure":false,"reads":[],"writes":[],"time":true,"random":false,"waits":false,"hiddenState":false,"page":false,"answer":"number","compiled":false,"direct":true},
-      "pickColor": {"type":"reporter","pure":false,"reads":["renderer","stage size"],"writes":[],"time":false,"random":false,"waits":false,"hiddenState":false,"page":true,"answer":"string","compiled":false,"note":"uses the canvas size on the page","direct":true},
       "maxSpriteLayers": {"type":"reporter","pure":false,"reads":["renderer"],"writes":[],"time":false,"random":false,"waits":false,"hiddenState":false,"page":false,"answer":"number","compiled":false,"direct":true},
       "averageLoudness": {"type":"reporter","pure":false,"reads":["sound"],"writes":[],"time":true,"random":false,"waits":false,"hiddenState":true,"stateReads":[],"stateWrites":["outside"],"page":false,"answer":"number","compiled":false,"note":"microphone, sampled by its own timer","direct":true},
       "currentKeyPressed": {"type":"reporter","pure":false,"reads":["input"],"writes":[],"time":false,"random":false,"waits":false,"hiddenState":false,"page":false,"answer":"string","compiled":false,"direct":true},

@@ -366,10 +366,6 @@ class ScriptTreeGenerator {
             };
         }
 
-        case 'control_get_counter':
-            return {
-                kind: 'counter.get'
-            };
         case 'control_error':
             return {
                 kind: 'control.error'
@@ -773,12 +769,6 @@ class ScriptTreeGenerator {
             return {
                 kind: 'sensing.answer'
             };
-        case 'sensing_coloristouchingcolor':
-            return {
-                kind: 'sensing.colorTouchingColor',
-                target: this.descendInputOfBlock(block, 'COLOR2'),
-                mask: this.descendInputOfBlock(block, 'COLOR')
-            };
         case 'sensing_current':
             switch (block.fields.CURRENTMENU.value.toLowerCase()) {
             case 'year':
@@ -819,10 +809,6 @@ class ScriptTreeGenerator {
                 kind: 'constant',
                 value: 0
             };
-        case 'sensing_dayssince2000':
-            return {
-                kind: 'sensing.daysSince2000'
-            };
         case 'sensing_distanceto':
             return {
                 kind: 'sensing.distance',
@@ -855,11 +841,6 @@ class ScriptTreeGenerator {
             this.usesTimer = true;
             return {
                 kind: 'timer.get'
-            };
-        case 'sensing_touchingcolor':
-            return {
-                kind: 'sensing.touchingColor',
-                color: this.descendInputOfBlock(block, 'COLOR')
             };
         case 'sensing_touchingobject':
             return {
@@ -1160,10 +1141,6 @@ class ScriptTreeGenerator {
                 },
                 code: this.descendSubstack(block, 'SUBSTACK')
             };
-        case 'control_clear_counter':
-            return {
-                kind: 'counter.clear'
-            };
         case 'control_create_clone_of':
             return {
                 kind: 'control.createClone',
@@ -1222,19 +1199,6 @@ class ScriptTreeGenerator {
                 error: this.descendInputOfBlock(block, 'ERROR'),
                 // Desktop fork (section 365): the editor puts the error's comment on this block
                 id: block.id,
-            };
-        case 'control_incr_counter':
-            return {
-                kind: 'counter.increment'
-            };
-        case 'control_decr_counter':
-            return {
-                kind: 'counter.decrement'
-            };
-        case 'control_set_counter':
-            return {
-                kind: 'counter.set',
-                value: this.descendInputOfBlock(block, 'VALUE')
             };
         case 'control_repeat':
             this.analyzeLoop();

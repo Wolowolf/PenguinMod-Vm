@@ -22,18 +22,6 @@ ${blockSeparator}
 %block4>
 %block5>
 ${blockSeparator}
-<block type="control_get_counter"/>
-<block type="control_incr_counter"/>
-<block type="control_decr_counter"/>
-<block type="control_set_counter">
-    <value name="VALUE">
-        <shadow type="math_whole_number">
-            <field name="NUM">10</field>
-        </shadow>
-    </value>
-</block>
-<block type="control_clear_counter"/>
-${blockSeparator}
 <block type="control_if">
     <value name="CONDITION">
         <shadow type="checkbox" />

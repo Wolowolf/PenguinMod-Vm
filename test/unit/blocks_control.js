@@ -220,23 +220,6 @@ test('stop', t => {
     t.end();
 });
 
-test('counter, incrCounter, clearCounter', t => {
-    const rt = new Runtime();
-    const c = rt.ext_scratch3_control;
-
-    // Default value
-    t.strictEqual(c._shared.control_get_counter(), 0);
-
-    c._shared.control_incr_counter();
-    c._shared.control_incr_counter();
-    t.strictEqual(c._shared.control_get_counter(), 2);
-
-    c._shared.control_clear_counter();
-    t.strictEqual(c._shared.control_get_counter(), 0);
-
-    t.end();
-});
-
 test('allAtOnce', t => {
     const rt = new Runtime();
     const c = new Control(rt);

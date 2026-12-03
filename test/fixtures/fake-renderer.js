@@ -60,10 +60,6 @@ FakeRenderer.prototype.drawableTouching = function (d, x, y, w, h) { // eslint-d
     return true;
 };
 
-FakeRenderer.prototype.isTouchingColor = function (d, c) { // eslint-disable-line no-unused-vars
-    return true;
-};
-
 FakeRenderer.prototype.getBounds = function (d) { // eslint-disable-line no-unused-vars
     return {left: this.x, right: this.x, top: this.y, bottom: this.y};
 };
@@ -87,10 +83,6 @@ FakeRenderer.prototype.getDrawableOrder = function (d) { // eslint-disable-line 
 
 FakeRenderer.prototype.pick = function (x, y, a, b, c) { // eslint-disable-line no-unused-vars
     return c[0];
-};
-
-FakeRenderer.prototype.isTouchingColor = function (a, b) { // eslint-disable-line no-unused-vars
-    return false;
 };
 
 FakeRenderer.prototype.setLayerGroupOrdering = function (a) {}; // eslint-disable-line no-unused-vars

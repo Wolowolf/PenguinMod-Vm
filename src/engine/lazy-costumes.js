@@ -15,7 +15,7 @@ const AsyncLimiter = require('../util/async-limiter');
  */
 
 // Pen+ keeps a costume's GL texture in its shaders' uniforms, which neither an SVG still loading nor freeing can allow.
-// Desktop fork (section 178): the others that read skin fields (Iris Text, Sprite Effects V2, Turbo Skins, Mouse Cursor,
+// Desktop fork (section 178): the others that read skin fields (Iris Text, Turbo Skins, Mouse Cursor,
 // Looks Plus, Video Sprites) read them at once or copy them: reading a put-off field makes the skin (Skin._pmDefer).
 const EAGER_EXTENSIONS = new Set(['penP']);
 // blocks that can reach any of the target's costumes (or the stage's backdrops), not only those they name

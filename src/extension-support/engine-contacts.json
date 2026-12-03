@@ -28,8 +28,7 @@
             "getComputedStyle": 1
         },
         "internals": {
-            "._answer": 1,
-            "._gl": 2
+            "._answer": 1
         }
     },
     "LZcollisionsSP": {
@@ -234,20 +233,6 @@
         }
     },
     "SPsoundWaves": {},
-    "SPspriteEffectsV2": {
-        "page": {
-            "DOMParser": 1,
-            "Image": 3,
-            "document.body": 1,
-            "document.createElement": 3,
-            "document.createElementNS": 1
-        },
-        "internals": {
-            "._allSkins": 1,
-            "._svgImage": 1,
-            "._texture": 1
-        }
-    },
     "SPspriteParent": {},
     "SPtempVars": {
         "internals": {
@@ -508,7 +493,6 @@
     },
     "lmsclonesplus": {
         "internals": {
-            "._cloneCounter": 1,
             "._createClone": 2
         }
     },
@@ -548,24 +532,6 @@
             "location.hostname": 1,
             "navigator.maxTouchPoints": 1,
             "renderer.canvas": 1
-        }
-    },
-    "p7videosharing": {
-        "page": {
-            "Image": 1,
-            "document.body": 2,
-            "document.createElement": 11,
-            "document.getElementById": 1,
-            "document.querySelector": 2,
-            "navigator.mediaDevices": 4,
-            "window.getComputedStyle": 1,
-            "window.resolve8932902095902": 2
-        },
-        "internals": {
-            "._allDrawables": 2,
-            "._allSkins": 2,
-            "._id": 9,
-            "._skin": 11
         }
     },
     "pen": {
@@ -667,9 +633,6 @@
         "page": {
             "navigator": 1,
             "navigator.vibrate": 1
-        },
-        "internals": {
-            "._gl": 2
         }
     },
     "pmTextToSpeech": {

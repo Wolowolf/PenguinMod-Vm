@@ -311,28 +311,6 @@ test('isTouchingSprite', t => {
     t.end();
 });
 
-test('isTouchingColor', t => {
-    const r = new Runtime();
-    const s = new Sprite(null, r);
-    const renderer = new FakeRenderer();
-    r.attachRenderer(renderer);
-    const a = new RenderedTarget(s, r);
-    a.renderer = renderer;
-    t.equals(a.isTouchingColor(), false);
-    t.end();
-});
-
-test('colorIsTouchingColor', t => {
-    const r = new Runtime();
-    const s = new Sprite(null, r);
-    const renderer = new FakeRenderer();
-    r.attachRenderer(renderer);
-    const a = new RenderedTarget(s, r);
-    a.renderer = renderer;
-    t.equals(a.colorIsTouchingColor(), false);
-    t.end();
-});
-
 test('layers', t => { // TODO this tests fake functionality. Move layering tests into Render.
     const r = new Runtime();
     const s = new Sprite(null, r);

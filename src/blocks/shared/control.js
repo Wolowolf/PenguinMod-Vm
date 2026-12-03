@@ -10,11 +10,6 @@
 const helpers = {};
 
 const blocks = {
-    control_get_counter: {js: 'runtime.ext_scratch3_control._counter'},
-    control_set_counter: {inputs: 'VALUE:n', stack: 'runtime.ext_scratch3_control._counter = $VALUE;\n'},
-    control_clear_counter: {stack: 'runtime.ext_scratch3_control._counter = 0;\n'},
-    control_incr_counter: {stack: 'runtime.ext_scratch3_control._counter++;\n'},
-    control_decr_counter: {stack: 'runtime.ext_scratch3_control._counter--;\n'},
     control_error: {js: 'runtime.ext_scratch3_control._error'},
     // (compiled, only the chosen value is worked out: section 281)
     control_if_return_else_return: {inputs: 'boolean:b TEXT1:r TEXT2:r', js: '($boolean ? $TEXT1 : $TEXT2)'},

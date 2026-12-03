@@ -1055,35 +1055,6 @@ class RenderedTarget extends Target {
             this.drawableID, drawableCandidates);
     }
 
-    /**
-     * Return whether touching a color.
-     * @param {Array.<number>} rgb [r,g,b], values between 0-255.
-     * @return {Promise.<boolean>} True iff the rendered target is touching the color.
-     */
-    isTouchingColor (rgb) { // used by compiler
-        if (this.renderer) {
-            return this.renderer.isTouchingColor(this.drawableID, rgb);
-        }
-        return false;
-    }
-
-    /**
-     * Return whether rendered target's color is touching a color.
-     * @param {object} targetRgb {Array.<number>} [r,g,b], values between 0-255.
-     * @param {object} maskRgb {Array.<number>} [r,g,b], values between 0-255.
-     * @return {Promise.<boolean>} True iff the color is touching the color.
-     */
-    colorIsTouchingColor (targetRgb, maskRgb) { // used by compiler
-        if (this.renderer) {
-            return this.renderer.isTouchingColor(
-                this.drawableID,
-                targetRgb,
-                maskRgb
-            );
-        }
-        return false;
-    }
-
     getLayerOrder () {
         if (this.renderer) {
             return this.renderer.getDrawableOrder(this.drawableID);

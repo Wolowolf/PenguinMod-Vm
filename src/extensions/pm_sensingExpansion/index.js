@@ -5,7 +5,6 @@ const formatMessage = require('format-message');
 const Cast = require('../../util/cast');
 // Desktop fork (section 294): blocks defined once for the interpreter and the compiler
 const SharedBlocks = require('../../blocks/shared');
-const Color = require('../../util/color');
 
 const blockSeparator = '<sep gap="36"/>'; // At default scale, about 28px
 
@@ -137,22 +136,6 @@ class pmSensingExpansion {
                     disableMonitor: false
                 },
                 {
-                    opcode: 'pickColor',
-                    blockShape: BlockShape.SQUARE, // Desktop fork (section 318): type shapes, its answer is always #rrggbb
-                    text: 'grab color at x: [X] y: [Y]',
-                    blockType: BlockType.REPORTER,
-                    arguments: {
-                        X: {
-                            type: ArgumentType.NUMBER,
-                            defaultValue: 0
-                        },
-                        Y: {
-                            type: ArgumentType.NUMBER,
-                            defaultValue: 0
-                        }
-                    }
-                },
-                {
                     opcode: 'maxSpriteLayers',
                     text: 'max sprite layers',
                     blockType: BlockType.REPORTER
@@ -267,16 +250,6 @@ class pmSensingExpansion {
         return true;
       }
       return false;
-    }
-
-    pickColor(args) {
-        const renderer = this.runtime.renderer;
-        const scratchX = Cast.toNumber(args.X);
-        const scratchY = Cast.toNumber(args.Y);
-        const clientX = Math.round((((this.runtime.stageWidth / 2) + scratchX) / this.runtime.stageWidth) * renderer._gl.canvas.clientWidth);
-        const clientY = Math.round((((this.runtime.stageHeight / 2) - scratchY) / this.runtime.stageHeight) * renderer._gl.canvas.clientHeight);
-        const colorInfo = renderer.extractColor(clientX, clientY, 20);
-        return Color.rgbToHex(colorInfo.color);
     }
 
 

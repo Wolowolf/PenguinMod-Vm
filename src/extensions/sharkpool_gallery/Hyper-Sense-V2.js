@@ -226,16 +226,6 @@ module.exports = require('../../extension-support/desktop-gallery-extension')(fu
             }
           },
           "---",
-          {
-            opcode: "objTouchingColor",
-            blockShape: Scratch.BlockShape.SQUARE, // Desktop fork (section 321): type shapes, #rrggbb or empty
-            blockType: Scratch.BlockType.REPORTER,
-            text: Scratch.translate("color touching [SPRITE]"),
-            arguments: {
-              SPRITE: { type: Scratch.ArgumentType.STRING, menu: "ALL_OBJECTS" }
-            }
-          },
-          "---",
           { blockType: Scratch.BlockType.LABEL, text: Scratch.translate("Asking") },
           {
             opcode: "advancedAsk",
@@ -393,14 +383,6 @@ module.exports = require('../../extension-support/desktop-gallery-extension')(fu
       else if (key === "capslock") key = "caps lock";
       else if (key === "contextmenu") key = "context menu";
       return key;
-    }
-
-    colorAtPos(x, y) {
-      const clientX = Math.round((((runtime.stageWidth / 2) + x) / runtime.stageWidth) * render._gl.canvas.clientWidth);
-      const clientY = Math.round((((runtime.stageHeight / 2) - y) / runtime.stageHeight) * render._gl.canvas.clientHeight);
-      const rgb = render.extractColor(clientX, clientY, 20).color;
- 
-      return `#${rgb.r.toString(16).padStart(2, "0")}${rgb.g.toString(16).padStart(2, "0")}${rgb.b.toString(16).padStart(2, "0")}`;
     }
 
     getTarget(name, util, checkMouse, checkMyself) {
@@ -580,20 +562,6 @@ module.exports = require('../../extension-support/desktop-gallery-extension')(fu
       }
 
       return JSON.stringify(list);
-    }
-
-    objTouchingColor(args, util) {
-      if (args.SPRITE === "_mouse_") return this.colorAtPos(util.ioQuery("mouse", "getScratchX"), util.ioQuery("mouse", "getScratchY"));
-      else {
-        const target = this.getTarget(args.SPRITE, util, false, true);
-        if (!target) return "";
-        const wasVisible = target.visible;
-        target.setVisible(false);
-        const hex = this.colorAtPos(target.x, target.y);
-        target.setVisible(wasVisible);
- 
-        return hex;
-      }
     }
 
     advancedAsk(args, util) {

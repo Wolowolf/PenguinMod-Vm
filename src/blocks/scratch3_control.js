@@ -13,20 +13,10 @@ class Scratch3ControlBlocks {
         this._shared = SharedBlocks.interpreterBlocks(runtime);
 
         /**
-         * The "counter" block value. For compatibility with 2.0.
-         * @type {number}
-         */
-        this._counter = 0; // used by compiler
-
-        /**
          * The "error" block value.
          * @type {string}
          */
         this._error = ''; // used by compiler
-
-        this.runtime.on('RUNTIME_DISPOSED', () => {
-            this._counter = 0;
-        });
     }
 
     /**
@@ -75,14 +65,6 @@ class Scratch3ControlBlocks {
             if (opcode.startsWith('control_')) primitives[opcode] = this._shared[opcode];
         }
         return primitives;
-    }
-
-    getMonitored () {
-        return {
-            control_get_counter: {
-                getId: () => 'get_counter'
-            }
-        };
     }
 
     backToGreenFlag(_, util) {

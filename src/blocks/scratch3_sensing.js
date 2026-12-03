@@ -191,9 +191,6 @@ class Scratch3SensingBlocks {
             sensing_timer: {
                 getId: () => 'timer'
             },
-            sensing_dayssince2000: {
-                getId: () => 'dayssince2000'
-            },
             sensing_current: {
                 // This is different from the default toolbox xml id in order to support
                 // importing multiple monitors from the same opcode from sb2 files,

@@ -50,17 +50,6 @@ module.exports = require('../../../extension-support/desktop-gallery-extension')
             },
           },
           {
-            opcode: "importSprite",
-            blockType: Scratch.BlockType.COMMAND,
-            text: Scratch.translate("import sprite from [TEXT]"),
-            arguments: {
-              TEXT: {
-                type: Scratch.ArgumentType.STRING,
-                defaultValue: Scratch.translate("Link or data URI here"),
-              },
-            },
-          },
-          {
             opcode: "importSound",
             blockType: Scratch.BlockType.COMMAND,
             text: Scratch.translate("import sound from [TEXT] name [NAME]"),
@@ -72,32 +61,6 @@ module.exports = require('../../../extension-support/desktop-gallery-extension')
               NAME: {
                 type: Scratch.ArgumentType.STRING,
                 defaultValue: "Meow",
-              },
-            },
-          },
-          {
-            opcode: "deleteSprite",
-            blockType: Scratch.BlockType.COMMAND,
-            text: Scratch.translate("delete sprite [SPRITE]"),
-            arguments: {
-              SPRITE: {
-                type: Scratch.ArgumentType.STRING,
-                defaultValue: "Sprite1",
-              },
-            },
-          },
-          {
-            opcode: "deleteImage",
-            blockType: Scratch.BlockType.COMMAND,
-            text: Scratch.translate("delete costume [COSNAME] in [SPRITE]"),
-            arguments: {
-              COSNAME: {
-                type: Scratch.ArgumentType.STRING,
-                defaultValue: "costume1",
-              },
-              SPRITE: {
-                type: Scratch.ArgumentType.STRING,
-                defaultValue: "Sprite1",
               },
             },
           },
@@ -142,35 +105,6 @@ module.exports = require('../../../extension-support/desktop-gallery-extension')
         });
     }
 
-    importSprite({ TEXT }) {
-      Scratch.fetch(TEXT)
-        .then((r) => r.arrayBuffer())
-        .then((buffer) => vm.addSprite(buffer))
-        .then(() => {
-          console.log("Done");
-        })
-        .catch((error) => {
-          console.log("Error", error);
-        });
-    }
-
-    deleteSprite({ SPRITE }) {
-      const target = vm.runtime.getSpriteTargetByName(SPRITE);
-      if (!target || target.isStage) {
-        return;
-      }
-      if (typeof ScratchBlocks !== "undefined") {
-        if (
-          !Scratch.vm.runtime.pmPage.confirm(
-            `Do you want to delete the sprite "${SPRITE}"? This cannot be undone.`
-          )
-        ) {
-          return;
-        }
-      }
-      vm.deleteSprite(target.id);
-    }
-
     importSound({ TEXT, NAME }) {
       Scratch.fetch(TEXT)
         .then((r) => r.arrayBuffer())
@@ -202,15 +136,6 @@ module.exports = require('../../../extension-support/desktop-gallery-extension')
       // https://www.w3.org/TR/AERT/#color-contrast
       const { r, g, b } = Scratch.Cast.toRgbColorObject(color);
       return (r * 299 + g * 587 + b * 114) / 1000;
-    }
-
-    deleteImage({ SPRITE, COSNAME }) {
-      // 0znzw, since shovel did not add it yet.
-      const target = vm.runtime.getSpriteTargetByName(SPRITE);
-      if (!target) {
-        return;
-      }
-      target.deleteCostume(target.getCostumeIndexByName(COSNAME));
     }
 
     getAllSprites() {

@@ -28,9 +28,6 @@ const helpers = {
     const delta = runtime.ioDevices.mouseWheel.getScrollDelta();
     return option === 'up' ? delta < 0 : option === 'down' ? delta > 0 : false;
 }`,
-    // Days since January 1st, 2000 (Date.UTC(2000, 0, 1) === 946684800000; the interpreter's old formula with the
-    // time zones of both dates came to the same number)
-    daysSince2000: `runtime => (runtime.pmDateNow() - 946684800000) / (24 * 60 * 60 * 1000)`,
     // "distance to" a sprite or the mouse; 10000 on the stage or for a sprite that does not exist
     distance: `(target, menu) => {
     if (target.isStage) return 10000;
@@ -51,16 +48,10 @@ const helpers = {
     const dy = target.y - targetY;
     return Math.sqrt((dx * dx) + (dy * dy));
 }`,
-    // A colour as [r, g, b], 0-255
-    colorToList: `color => globalState.Cast.toRgbColorList(color)`
 };
 
 const blocks = {
     sensing_touchingobject: {inputs: 'TOUCHINGOBJECTMENU:r', js: 'target.isTouchingObject($TOUCHINGOBJECTMENU)'},
-    sensing_touchingcolor: {inputs: 'COLOR:r', js: 'target.isTouchingColor(colorToList($COLOR))'},
-    // (the second colour is worked out first)
-    sensing_coloristouchingcolor: {inputs: 'COLOR2:r COLOR:r',
-        js: 'target.colorIsTouchingColor(colorToList($COLOR2), colorToList($COLOR))'},
     sensing_distanceto: {inputs: 'DISTANCETOMENU:s', js: 'distance(target, $DISTANCETOMENU)'},
     sensing_timer: {js: 'runtime.ioDevices.clock.projectTimer()'},
     sensing_resettimer: {stack: 'runtime.ioDevices.clock.resetProjectTimer();\n'},
@@ -87,7 +78,6 @@ const blocks = {
         second: '(new Date(runtime.pmDateNow()).getSeconds())',
         timestamp: '(runtime.pmDateNow())'
     }, otherwise: '0'},
-    sensing_dayssince2000: {js: 'daysSince2000(runtime)'},
     sensing_answer: {js: 'runtime.ext_scratch3_sensing._answer'},
     sensing_thing_is_number: {inputs: 'TEXT1:r', js: 'coreIsNumber($TEXT1)'},
     sensing_thing_has_number: {inputs: 'TEXT1:s', js: '(/\\d/.test($TEXT1))'},
