@@ -356,6 +356,8 @@ class Runtime extends EventEmitter {
         // Desktop fork (section 360): original sprite id -> bits 1 running / 2 waiting, sent as PM_SPRITE_ACTIVITY
         this._pmActivityPrev = new Map();
         this._pmActivityNow = new Map();
+        // Desktop fork (section 362): a clone was made or deleted since the last PM_CLONE_COUNT
+        this._pmClonesChanged = false;
 
         /**
          * Number of non-monitor threads running during the previous frame.
@@ -3524,6 +3526,11 @@ class Runtime extends EventEmitter {
         this._updateGlows(doneThreads);
         // Desktop fork (section 360): only while the editor listens (packaged games never do)
         if (this._events.PM_SPRITE_ACTIVITY) this._pmUpdateActivity(doneThreads);
+        // Desktop fork (section 362): the sprite tiles' clone counters, at most once per frame
+        if (this._pmClonesChanged && this._events.PM_CLONE_COUNT) {
+            this._pmClonesChanged = false;
+            this.emit('PM_CLONE_COUNT');
+        }
         // Add done threads so that even if a thread finishes within 1 frame, the green
         // flag will still indicate that a script ran.
         this._emitProjectRunStatus(
@@ -4323,6 +4330,7 @@ class Runtime extends EventEmitter {
      */
     changeCloneCounter (changeAmount) {
         this._cloneCounter += changeAmount;
+        this._pmClonesChanged = true;
     }
 
     /**
