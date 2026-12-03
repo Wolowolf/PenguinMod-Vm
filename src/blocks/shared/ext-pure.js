@@ -1,5 +1,5 @@
 /**
- * Desktop fork (section 294): small pure extension blocks (pure-blocks.json) of Bitwise, True Fantom Math, Number
+ * Desktop fork (section 294): small pure extension blocks (pure-blocks.json) of Bitwise, Operators Expansion (True Fantom Math and Text blocks), Number
  * Utilities and Graphics 2D, written once for the interpreter (the extensions' methods call these functions) and the
  * compiler (jsgen.js pureInlineCode writes the text inline, as section 202's pure-inline.js did). Format:
  * shared/index.js, plus:
@@ -23,7 +23,7 @@ module.exports = {
     return c <= 0.5 && c >= -0.5;
 }`,
         pmiScale: '(a, m1, M1, m2, M2) => ((a - m1) * (M2 - m2)) / (M1 - m1) + m2',
-        // True Fantom Math's is float (isTrueInt and toNaNNumber; NaN is neither)
+        // Operators Expansion's is float (from True Fantom Math) (isTrueInt and toNaNNumber; NaN is neither)
         pmiIsFraction: `val => {
     const n = Number(val);
     if (Number.isNaN(n)) return false;
@@ -52,7 +52,7 @@ module.exports = {
         pmiDistanceOfPoint: '(a1, a2, b1, b2) => ((a1 && a2 && b1 && b2) ? Math.sqrt(Math.pow(a1 - b1, 2) + Math.pow(a2 - b2, 2)) : 0)',
         // Resolution's stage anchors
         pmiStageAnchor: '(percent, size) => (-size / 2) + (size * (percent / 100))',
-        // Text "repeat" (a negative or endless count gives "")
+        // Operators Expansion "repeat" (from Text; a negative or endless count gives "")
         pmiRepeatText: `(string, count) => {
     const repeat = Math.floor(count);
     if (repeat < 0 || !Number.isFinite(repeat)) return "";
@@ -121,15 +121,15 @@ module.exports = {
         Bitwise_bitwiseXor: {inputs: 'LEFT:r RIGHT:r', js: '($LEFT ^ $RIGHT)', pure: 'int'},
         Bitwise_bitwiseNot: {inputs: 'CENTRAL:r', js: '(~$CENTRAL)', pure: 'int'},
 
-        // TurboWarp "True Fantom Math"
-        truefantommath_negative_block: {inputs: 'A:n', js: '(0 - $A)', pure: 'number'},
-        truefantommath_almost_equal_block: {inputs: 'A:c B:c', js: 'pmiAlmostEqual($A, $B)', pure: 'boolean'},
-        truefantommath_not_almost_equal_block: {inputs: 'A:c B:c', js: '!pmiAlmostEqual($A, $B)', pure: 'boolean'},
-        truefantommath_exactly_cont_block: {inputs: 'A:s B:s', js: '$A.includes($B)', pure: 'boolean'},
-        truefantommath_sign_of: {inputs: 'A:n', js: 'Math.sign($A)', pure: 'number'},
+        // Operators Expansion: TurboWarp "True Fantom Math"'s blocks (moved in by section 371)
+        pmOperatorsExpansion_negative_block: {inputs: 'A:n', js: '(0 - $A)', pure: 'number'},
+        pmOperatorsExpansion_almost_equal_block: {inputs: 'A:c B:c', js: 'pmiAlmostEqual($A, $B)', pure: 'boolean'},
+        pmOperatorsExpansion_not_almost_equal_block: {inputs: 'A:c B:c', js: '!pmiAlmostEqual($A, $B)', pure: 'boolean'},
+        pmOperatorsExpansion_exactly_cont_block: {inputs: 'A:s B:s', js: '$A.includes($B)', pure: 'boolean'},
+        pmOperatorsExpansion_sign_of: {inputs: 'A:n', js: 'Math.sign($A)', pure: 'number'},
         // (answers a number, worked out from all five)
-        truefantommath_scale_block: {inputs: 'A:n m1:n M1:n m2:n M2:n', js: 'pmiScale($A, $m1, $M1, $m2, $M2)', pure: 'number'},
-        truefantommath_true_math_op: {inputs: 'NUM:n', order: 'OPERATOR NUM', menu: 'OPERATOR', lowerCase: true, options: {
+        pmOperatorsExpansion_scale_block: {inputs: 'A:n m1:n M1:n m2:n M2:n', js: 'pmiScale($A, $m1, $M1, $m2, $M2)', pure: 'number'},
+        pmOperatorsExpansion_true_math_op: {inputs: 'NUM:n', order: 'OPERATOR NUM', menu: 'OPERATOR', lowerCase: true, options: {
             sin: 'Math.sin($NUM)',
             cos: 'Math.cos($NUM)',
             tan: 'Math.tan($NUM)',
@@ -137,9 +137,9 @@ module.exports = {
             acos: 'Math.acos($NUM)',
             atan: 'Math.atan($NUM)'
         }, otherwise: '($NUM, 0)', pure: 'number'},
-        truefantommath_is_safe_number_block: {inputs: 'A:n', js: 'Number.isSafeInteger($A)', pure: 'boolean'},
+        pmOperatorsExpansion_is_safe_number_block: {inputs: 'A:n', js: 'Number.isSafeInteger($A)', pure: 'boolean'},
         // (the value may be text that reads as a number: the direct call passes such a variable on unconverted)
-        truefantommath_is_float_block: {inputs: 'A:r', js: 'pmiIsFraction($A)', pure: 'boolean'},
+        pmOperatorsExpansion_is_float_block: {inputs: 'A:r', js: 'pmiIsFraction($A)', pure: 'boolean'},
 
         // PenguinMod "Number Utilities" (toFixed and the others throw for out-of-range digits, as the function did)
         numberUtilities_toFixed: {inputs: 'NUMBER:n DECIMALS:n', js: '$NUMBER.toFixed($DECIMALS)', pure: 'unknown'},
@@ -172,8 +172,8 @@ module.exports = {
         dogeiscutResolution_stageAnchorX: {inputs: 'PERCENT:n WIDTH:n', js: 'pmiStageAnchor($PERCENT, $WIDTH)', pure: 'number'},
         dogeiscutResolution_stageAnchorY: {inputs: 'PERCENT:n HEIGHT:n', js: 'pmiStageAnchor($PERCENT, $HEIGHT)', pure: 'number'},
         midi_noteNumberToName: {inputs: 'NOTE:r', js: 'pmiNoteNumberToName(pmiNoteNames, $NOTE)', pure: 'unknown'},
-        strings_repeat: {inputs: 'STRING:s REPEAT:n', js: 'pmiRepeatText($STRING, $REPEAT)', pure: 'unknown'},
-        strings_trim: {inputs: 'STRING:s', order: 'STRING METHOD', menu: 'METHOD', options: {
+        pmOperatorsExpansion_repeat: {inputs: 'STRING:s REPEAT:n', js: 'pmiRepeatText($STRING, $REPEAT)', pure: 'unknown'},
+        pmOperatorsExpansion_trim: {inputs: 'STRING:s', order: 'STRING METHOD', menu: 'METHOD', options: {
             start: '$STRING.trimStart()',
             end: '$STRING.trimEnd()',
             both: '$STRING.trim()'

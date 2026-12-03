@@ -842,6 +842,15 @@ class ScriptTreeGenerator {
             return {
                 kind: 'timer.get'
             };
+        // Desktop fork (section 371)
+        case 'sensing_deltatime':
+            return {
+                kind: 'sensing.deltatime'
+            };
+        case 'sensing_fps':
+            return {
+                kind: 'sensing.fps'
+            };
         case 'sensing_touchingobject':
             return {
                 kind: 'sensing.touching',

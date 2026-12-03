@@ -477,6 +477,7 @@ const LOOP_TYPES_KINDS = new Set([
     'timer.reset', 'noop',
     // values
     'constant', 'var.get', 'args.boolean', 'args.stringNumber', 'timer.get',
+    'sensing.deltatime', 'sensing.fps', // section 371
     'list.contains', 'list.contents', 'list.get', 'list.indexOf', 'list.length',
     'op.abs', 'op.acos', 'op.add', 'op.and', 'op.asin', 'op.atan', 'op.ceiling', 'op.contains', 'op.cos',
     'op.divide', 'op.power', 'op.equals', 'op.e^', 'op.floor', 'op.greater', 'op.join', 'op.length', 'op.less',
@@ -856,7 +857,8 @@ const KEEPS_PLAIN_SETUP_MORE = new Set([
     'op.true', 'op.false', 'op.and', 'op.or', 'op.nand', 'op.nor', 'op.xor', 'op.xnor', 'op.asin', 'op.acos', 'op.atan',
     'op.ln', 'op.log', 'op.log2', 'op.e^', 'op.10^', 'op.power', 'op.sign', 'op.contains', 'op.letterOf', 'op.random',
     'op.strictEquals', // section 274
-    'mouse.x', 'mouse.y', 'mouse.down', 'keyboard.pressed', 'sensing.touching', 'timer.get'
+    'mouse.x', 'mouse.y', 'mouse.down', 'keyboard.pressed', 'sensing.touching', 'timer.get',
+    'sensing.deltatime', 'sensing.fps' // section 371
 ]);
 // Whether a plain call is somewhere in a node (a pure call does no setup).
 const hasPlainCall = node => {
@@ -1893,6 +1895,11 @@ class JSGenerator {
 
         case 'timer.get':
             return new TypedInput(shared('sensing_timer', {}), TYPE_NUMBER);
+        // Desktop fork (section 371)
+        case 'sensing.deltatime':
+            return new TypedInput(shared('sensing_deltatime', {}), TYPE_NUMBER);
+        case 'sensing.fps':
+            return new TypedInput(shared('sensing_fps', {}), TYPE_NUMBER);
 
         case 'var.get':
             return this.descendVariable(node.variable);

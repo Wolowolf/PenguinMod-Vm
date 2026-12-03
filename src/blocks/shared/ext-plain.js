@@ -61,18 +61,6 @@ module.exports = {
     if (dimension === "width") return runtime.stageWidth;
     if (dimension === "height") return runtime.stageHeight;
     return 0;
-}`,
-        // Text "glitch text [STRING] by [PERCENT]%"
-        pmpGlitch: `(runtime, string, percent) => {
-    let workingText = "";
-    for (const char of string) {
-        if (runtime.pmRandom() * 100 < percent) {
-            workingText += char === char.toUpperCase() ? char.toLowerCase() : char.toUpperCase();
-        } else {
-            workingText += char;
-        }
-    }
-    return workingText;
 }`
     },
     blocks: {
@@ -88,7 +76,6 @@ module.exports = {
         randomutils_rndchance: {inputs: 'RND:r', js: 'pmpRandomChance(runtime, $RND)', plain: 'unknown'},
         runtimeoptions_getEnabled: {js: 'runtime.turboMode', plain: 'unknown'},
         runtimeoptions_getFramerate: {js: 'runtime.frameLoop.framerate', plain: 'unknown'},
-        runtimeoptions_getDimension: {inputs: 'dimension:r', js: 'pmpStageDimension(runtime, $dimension)', plain: 'unknown'},
-        strings_glitch: {inputs: 'STRING:s PERCENT:n', js: 'pmpGlitch(runtime, $STRING, $PERCENT)', plain: 'unknown'}
+        runtimeoptions_getDimension: {inputs: 'dimension:r', js: 'pmpStageDimension(runtime, $dimension)', plain: 'unknown'}
     }
 };

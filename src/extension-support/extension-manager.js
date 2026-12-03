@@ -142,7 +142,6 @@ const defaultBuiltinExtensions = {
     cloudlink: () => import(/* webpackChunkName: "ext-cloudlink" */ '../extensions/turbowarp_gallery/cloudlink'),
     cst1229zip: () => import(/* webpackChunkName: "ext-cst1229zip" */ '../extensions/turbowarp_gallery/CST1229/zip'),
     cubesterWindowControls: () => import(/* webpackChunkName: "ext-cubesterWindowControls" */ '../extensions/turbowarp_gallery/CubesterYT/WindowControls'),
-    dtbyxeroname: () => import(/* webpackChunkName: "ext-dtbyxeroname" */ '../extensions/turbowarp_gallery/XeroName/Deltatime'),
     // Desktop fork (extension merges): Video Sensing, Camera Sensing+ and Face Sensing as one camera extension, in Face Sensing's place
     videoSensing: () => import(/* webpackChunkName: "ext-videoSensing" */ '../extensions/turbowarp_gallery/lab/face-sensing'),
     gsaWebsocket: () => import(/* webpackChunkName: "ext-gsaWebsocket" */ '../extensions/turbowarp_gallery/godslayerakp/ws'),
@@ -160,9 +159,7 @@ const defaultBuiltinExtensions = {
     runtimeoptions: () => import(/* webpackChunkName: "ext-runtimeoptions" */ '../extensions/turbowarp_gallery/runtime-options'),
     shovelColorPicker: () => import(/* webpackChunkName: "ext-shovelColorPicker" */ '../extensions/turbowarp_gallery/TheShovel/ColorPicker'),
     steamworks: () => import(/* webpackChunkName: "ext-steamworks" */ '../extensions/turbowarp_gallery/steamworks'),
-    strings: () => import(/* webpackChunkName: "ext-strings" */ '../extensions/turbowarp_gallery/text'),
     theshovelcanvaseffects: () => import(/* webpackChunkName: "ext-theshovelcanvaseffects" */ '../extensions/turbowarp_gallery/TheShovel/CanvasEffects'),
-    truefantommath: () => import(/* webpackChunkName: "ext-truefantommath" */ '../extensions/turbowarp_gallery/true-fantom/math'),
     truefantomnetwork: () => import(/* webpackChunkName: "ext-truefantomnetwork" */ '../extensions/turbowarp_gallery/true-fantom/network'),
     xeltallivSimple3D: () => import(/* webpackChunkName: "ext-xeltallivSimple3D" */ '../extensions/turbowarp_gallery/Xeltalliv/simple3D'),
     xeltallivclipblend: () => import(/* webpackChunkName: "ext-xeltallivclipblend" */ '../extensions/turbowarp_gallery/Xeltalliv/clippingblending'),

@@ -353,7 +353,6 @@
             "window.innerWidth": 3
         }
     },
-    "dtbyxeroname": {},
     "embintranslation": {
         "page": {
             "navigator.userLanguage": 2
@@ -696,7 +695,6 @@
     },
     "steamworks": {},
     "steve0greatnesstimers": {},
-    "strings": {},
     "theshovelcanvaseffects": {
         "page": {
             "MutationObserver": 1,
@@ -718,7 +716,6 @@
             "navigator.serviceWorker": 1
         }
     },
-    "truefantommath": {},
     "truefantomnetwork": {
         "page": {
             "window.screen": 8

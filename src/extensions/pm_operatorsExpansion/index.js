@@ -10,6 +10,47 @@ const SharedBlocks = require("../../blocks/shared");
 // Desktop fork (section 281): "or else" as a single block and as a modular chain "A or else B or else C…"
 const OR_ELSE = { prefix: "VALUE", shadow: "text", sep: "or else", exemptFromNormalization: true };
 
+// Desktop fork (section 371): moved in from True Fantom Math (section 282): "≈" and "≉" are single blocks of the
+// shared modular maker (`modular` with `locked`), and "almost_equal_modular" is their own modular comparison block
+// (only these two symbols), chained like the core comparison ("a ≈ b ≈ c" is "a ≈ b and b ≈ c").
+const APPROX_MODULAR = { prefix: "VALUE", shadow: "text", symbols: [["≈", "a"], ["≉", "n"]] };
+
+// Desktop fork (section 371): moved in from Text (TurboWarp's text.js; section 259 added Text Case's cases)
+const CaseParam = {
+  LOWERCASE: "lowercase",
+  UPPERCASE: "uppercase",
+  MIXEDCASE: "mixedcase",
+  TITLECASE: "titlecase",
+  EXACTTITLECASE: "exacttitlecase",
+  RANDOMCASE: "randomcase",
+  SENTENCECASE: "sentencecase",
+  CAMELCASE: "camelcase",
+  CAPITALIZED: "capitalized",
+  FIRSTCAPITAL: "firstcapital",
+  SENTENCESTARTS: "sentencestarts",
+  MIXEDCASELOW: "mixedcaselow",
+  MIXEDLETTERS: "mixedletters",
+  MIXEDLETTERSLOW: "mixedletterslow",
+  INVERTCASE: "invertcase",
+};
+const CASE_MENU = [
+  { text: "lowercase", value: CaseParam.LOWERCASE },
+  { text: "UPPERCASE", value: CaseParam.UPPERCASE },
+  { text: "Capitalized", value: CaseParam.CAPITALIZED },
+  { text: "First letter capital", value: CaseParam.FIRSTCAPITAL },
+  { text: "Sentence case", value: CaseParam.SENTENCECASE },
+  { text: "Sentence starts capital", value: CaseParam.SENTENCESTARTS },
+  { text: "Title Case", value: CaseParam.TITLECASE },
+  { text: "Exactly Title Case", value: CaseParam.EXACTTITLECASE },
+  { text: "MiXeD CaSe", value: CaseParam.MIXEDCASE },
+  { text: "mIxEd cAsE", value: CaseParam.MIXEDCASELOW },
+  { text: "MiXeD lEtTeRs", value: CaseParam.MIXEDLETTERS },
+  { text: "mIxEd LeTtErS", value: CaseParam.MIXEDLETTERSLOW },
+  { text: "RAndoMCaSe", value: CaseParam.RANDOMCASE },
+  { text: "iNVERTED cASE", value: CaseParam.INVERTCASE },
+  { text: "camelCase", value: CaseParam.CAMELCASE },
+];
+
 /**
  * Operators Expansion Class
  * @constructor
@@ -26,6 +67,8 @@ class pmOperatorsExpansion {
     this.shared = SharedBlocks.interpreterBlocks(runtime);
 
     this.replacers = Object.create(null);
+    // Desktop fork (section 371): "item of split by" keeps its last split
+    this._splitCache = null;
   }
 
   /**
@@ -353,6 +396,112 @@ class pmOperatorsExpansion {
             },
           }
         },
+        // Desktop fork (section 371): TurboWarp's True Fantom Math blocks, moved in (that extension is removed)
+        "---",
+        {
+          opcode: "negative_block",
+          blockType: BlockType.REPORTER,
+          text: "- [A]",
+          arguments: {
+            A: {
+              type: ArgumentType.NUMBER,
+              defaultValue: "",
+            },
+          },
+          extensions: ["colours_operators"],
+        },
+        {
+          opcode: "sign_of",
+          blockType: BlockType.REPORTER,
+          text: "sign of [A]",
+          arguments: {
+            A: {
+              type: ArgumentType.NUMBER,
+              defaultValue: 0.1,
+            },
+          },
+          extensions: ["colours_operators"],
+        },
+        {
+          opcode: "scale_block",
+          blockType: BlockType.REPORTER,
+          text: "map [A] from range [m1] - [M1] to range [m2] - [M2]",
+          arguments: {
+            A: { type: ArgumentType.NUMBER, defaultValue: "" },
+            m1: { type: ArgumentType.NUMBER, defaultValue: "0" },
+            M1: { type: ArgumentType.NUMBER, defaultValue: "100" },
+            m2: { type: ArgumentType.NUMBER, defaultValue: "0" },
+            M2: { type: ArgumentType.NUMBER, defaultValue: "1" },
+          },
+          extensions: ["colours_operators"],
+        },
+        {
+          opcode: "true_math_op",
+          blockType: BlockType.REPORTER,
+          text: "true [OPERATOR] [NUM]",
+          arguments: {
+            OPERATOR: {
+              type: ArgumentType.STRING,
+              menu: "trueMathOp",
+            },
+            NUM: {
+              type: ArgumentType.NUMBER,
+            },
+          },
+          extensions: ["colours_operators"],
+        },
+        {
+          opcode: "is_safe_number_block",
+          blockType: BlockType.BOOLEAN,
+          text: "is safe number [A]?",
+          arguments: {
+            A: {
+              type: ArgumentType.NUMBER,
+              defaultValue: "",
+            },
+          },
+          extensions: ["colours_operators"],
+        },
+        {
+          opcode: "is_float_block",
+          blockType: BlockType.BOOLEAN,
+          text: "is float [A]?",
+          arguments: {
+            A: {
+              type: ArgumentType.NUMBER,
+              defaultValue: "",
+            },
+          },
+          extensions: ["colours_operators"],
+        },
+        {
+          opcode: "almost_equal_block",
+          modular: { ...APPROX_MODULAR, locked: "a" },
+          blockType: BlockType.BOOLEAN,
+          text: "[A] ≈ [B]",
+          arguments: {
+            A: { type: ArgumentType.STRING, defaultValue: "" },
+            B: { type: ArgumentType.STRING, defaultValue: 50 },
+          },
+          extensions: ["colours_operators"],
+        },
+        {
+          opcode: "not_almost_equal_block",
+          modular: { ...APPROX_MODULAR, locked: "n" },
+          blockType: BlockType.BOOLEAN,
+          text: "[A] ≉ [B]",
+          arguments: {
+            A: { type: ArgumentType.STRING, defaultValue: "" },
+            B: { type: ArgumentType.STRING, defaultValue: 50 },
+          },
+          extensions: ["colours_operators"],
+        },
+        {
+          opcode: "almost_equal_modular",
+          blockType: BlockType.BOOLEAN,
+          modular: APPROX_MODULAR,
+          extensions: ["colours_operators"],
+        },
         "---",
         {
           blockType: BlockType.XML,
@@ -489,6 +638,88 @@ class pmOperatorsExpansion {
             </block>
           `
         },
+        // Desktop fork (section 371): TurboWarp's Text blocks, moved in (that extension is removed; its "glitch text"
+        // is gone)
+        {
+          opcode: "exactly_cont_block",
+          blockType: BlockType.BOOLEAN,
+          text: "[A] exactly contains [B]?",
+          arguments: {
+            A: { type: ArgumentType.STRING, defaultValue: "apple" },
+            B: { type: ArgumentType.STRING, defaultValue: "a" },
+          },
+          extensions: ["colours_operators"],
+        },
+        {
+          opcode: "split",
+          blockType: BlockType.REPORTER,
+          text: "item [ITEM] of [STRING] split by [SPLIT]",
+          arguments: {
+            ITEM: { type: ArgumentType.NUMBER, defaultValue: 3 },
+            STRING: { type: ArgumentType.STRING, defaultValue: "apple" },
+            SPLIT: { type: ArgumentType.STRING, defaultValue: "p" },
+          },
+          extensions: ["colours_operators"],
+        },
+        {
+          opcode: "repeat",
+          blockType: BlockType.REPORTER,
+          text: "repeat [STRING] [REPEAT] times",
+          arguments: {
+            STRING: { type: ArgumentType.STRING, defaultValue: "apple " },
+            REPEAT: { type: ArgumentType.NUMBER, defaultValue: 3 },
+          },
+          extensions: ["colours_operators"],
+        },
+        {
+          opcode: "reverse",
+          blockType: BlockType.REPORTER,
+          text: "reverse text [STRING]",
+          arguments: {
+            STRING: { type: ArgumentType.STRING, defaultValue: "apple" },
+          },
+          extensions: ["colours_operators"],
+        },
+        {
+          opcode: "trim",
+          blockType: BlockType.REPORTER,
+          text: "trim whitespace [STRING] from [METHOD]",
+          arguments: {
+            STRING: { type: ArgumentType.STRING, defaultValue: "    apple    " },
+            METHOD: { type: ArgumentType.STRING, menu: "trimMethod" },
+          },
+          extensions: ["colours_operators"],
+        },
+        {
+          opcode: "caseOf",
+          blockShape: BlockShape.SQUARE, // Desktop fork (section 319): type shapes, always a case name or empty
+          blockType: BlockType.REPORTER,
+          text: "case of [STRING]",
+          arguments: {
+            STRING: { type: ArgumentType.STRING, defaultValue: "Apple" },
+          },
+          extensions: ["colours_operators"],
+        },
+        {
+          opcode: "isCase",
+          blockType: BlockType.BOOLEAN,
+          text: "is [STRING] [TEXTCASE]?",
+          arguments: {
+            STRING: { type: ArgumentType.STRING, defaultValue: "apple" },
+            TEXTCASE: { type: ArgumentType.STRING, menu: "textCase", defaultValue: CaseParam.LOWERCASE },
+          },
+          extensions: ["colours_operators"],
+        },
+        {
+          opcode: "toCase",
+          blockType: BlockType.REPORTER,
+          text: "convert [STRING] to [TEXTCASE]",
+          arguments: {
+            STRING: { type: ArgumentType.STRING, defaultValue: "apple" },
+            TEXTCASE: { type: ArgumentType.STRING, menu: "textCase", defaultValue: CaseParam.UPPERCASE },
+          },
+          extensions: ["colours_operators"],
+        },
         "---",
         {
           opcode: "setReplacer",
@@ -589,6 +820,23 @@ class pmOperatorsExpansion {
           items: [
             { text: "first", value: "first" },
             { text: "last", value: "last" },
+          ]
+        },
+        // Desktop fork (section 371): the menus of the moved True Fantom Math and Text blocks
+        trueMathOp: {
+          acceptReporters: false /* Desktop fork (section 265): only its own items work */,
+          items: ["sin", "cos", "tan", "asin", "acos", "atan"],
+        },
+        textCase: {
+          acceptReporters: false /* Desktop fork (section 265): only its own items work */,
+          items: CASE_MENU,
+        },
+        trimMethod: {
+          acceptReporters: false /* Desktop fork (section 265): only its own items work */,
+          items: [
+            { text: "both sides", value: "both" },
+            { text: "the end", value: "end" },
+            { text: "the start", value: "start" },
           ]
         }
       }
@@ -771,6 +1019,212 @@ class pmOperatorsExpansion {
   speedToPitch(args, util) { return this.shared.pmOperatorsExpansion_speedToPitch(args, util); }
   pitchToSpeed(args, util) { return this.shared.pmOperatorsExpansion_pitchToSpeed(args, util); }
   atan2(args, util) { return this.shared.pmOperatorsExpansion_atan2(args, util); }
+
+  // Desktop fork (section 371): True Fantom Math's blocks (src/blocks/shared/ext-pure.js)
+  negative_block(args, util) { return this.shared.pmOperatorsExpansion_negative_block(args, util); }
+  almost_equal_block(args, util) { return this.shared.pmOperatorsExpansion_almost_equal_block(args, util); }
+  not_almost_equal_block(args, util) { return this.shared.pmOperatorsExpansion_not_almost_equal_block(args, util); }
+  almost_equal_modular(args) {
+    return ExpandableBlocks.runCompareChain(
+      args,
+      { prefix: APPROX_MODULAR.prefix, symbols: ["a", "n"], convert: Cast.toString },
+      (symbol, A, B) => (symbol === "n" ? this.not_almost_equal_block({ A, B }) : this.almost_equal_block({ A, B }))
+    );
+  }
+  exactly_cont_block(args, util) { return this.shared.pmOperatorsExpansion_exactly_cont_block(args, util); }
+  sign_of(args, util) { return this.shared.pmOperatorsExpansion_sign_of(args, util); }
+  scale_block(args, util) { return this.shared.pmOperatorsExpansion_scale_block(args, util); }
+  true_math_op(args, util) { return this.shared.pmOperatorsExpansion_true_math_op(args, util); }
+  is_safe_number_block(args, util) { return this.shared.pmOperatorsExpansion_is_safe_number_block(args, util); }
+  is_float_block(args, util) { return this.shared.pmOperatorsExpansion_is_float_block(args, util); }
+
+  // Desktop fork (section 371): Text's blocks
+  split(args) {
+    const string = Cast.toString(args.STRING);
+    const split = Cast.toString(args.SPLIT);
+    const item = Cast.toNumber(args.ITEM);
+    // Cache the last split
+    const cache = this._splitCache;
+    if (!(cache && cache.string === string && cache.split === split)) {
+      const regex = new RegExp(split.replaceAll(/[^a-zA-Z0-9]/g, "\\$&"), "gi");
+      this._splitCache = { string, split, arr: string.split(regex) };
+    }
+    return this._splitCache.arr[item - 1] || "";
+  }
+  repeat(args, util) { return this.shared.pmOperatorsExpansion_repeat(args, util); }
+  reverse(args) {
+    return Array.from(Cast.toString(args.STRING)).reverse().join("");
+  }
+  trim(args, util) { return this.shared.pmOperatorsExpansion_trim(args, util); }
+  // A letter is a character with a capital and a small form; text without letters has no case ("").
+  caseOf(args) {
+    let low = 0;
+    let up = 0;
+    for (const char of Cast.toString(args.STRING)) {
+      if (char.toLowerCase() === char.toUpperCase()) continue;
+      if (char === char.toLowerCase()) low++;
+      else up++;
+    }
+    if (low === 0 && up === 0) return "";
+    if (up === 0) return "lowercase";
+    if (low === 0) return "UPPERCASE";
+    if (up === low) return "mixed";
+    return up > low ? "mostly UPPERCASE" : "mostly lowercase";
+  }
+  isCase(args) {
+    const string = Cast.toString(args.STRING);
+    const textCase = Cast.toString(args.TEXTCASE);
+    switch (textCase) {
+      case CaseParam.LOWERCASE:
+        return string.toLowerCase() === string;
+      case CaseParam.UPPERCASE:
+        return string.toUpperCase() === string;
+      case CaseParam.MIXEDCASE:
+        return !(string.toUpperCase() === string || string.toLowerCase() === string);
+      case CaseParam.TITLECASE:
+        return string.split(/\b/g).every((word) => {
+          if (!word) return true;
+          const titleCased = word[0].toUpperCase() + word.substring(1);
+          return word === titleCased;
+        });
+      case CaseParam.EXACTTITLECASE:
+        return string.split(/\b/g).every((word) => {
+          if (!word) return true;
+          const titleCased = word[0].toUpperCase() + word.substring(1).toLowerCase();
+          return word === titleCased;
+        });
+      case CaseParam.CAMELCASE:
+        return /^[^A-Z\s][^\s]*$/.test(string);
+      case CaseParam.RANDOMCASE:
+        return true;
+      case CaseParam.SENTENCECASE:
+        return /^[A-Z][^?.!]*(?:[?.!]\s+[A-Z][^?.!]*)*$/.test(string);
+      // the text is in that case when converting it changes nothing
+      case CaseParam.CAPITALIZED:
+      case CaseParam.FIRSTCAPITAL:
+      case CaseParam.SENTENCESTARTS:
+      case CaseParam.MIXEDCASELOW:
+      case CaseParam.MIXEDLETTERS:
+      case CaseParam.MIXEDLETTERSLOW:
+      case CaseParam.INVERTCASE:
+        return string === this.toCase({ STRING: string, TEXTCASE: textCase });
+      default:
+        return false;
+    }
+  }
+  toCase(args) {
+    const string = Cast.toString(args.STRING);
+    const textCase = Cast.toString(args.TEXTCASE);
+    let workingText = "";
+    let sentenceCapitalFlag = false;
+    switch (textCase) {
+      case CaseParam.LOWERCASE:
+        return string.toLowerCase();
+      case CaseParam.UPPERCASE:
+        return string.toUpperCase();
+      case CaseParam.MIXEDCASE:
+        return Array.from(string)
+          .map((char, index) => (index % 2 === 0 ? char.toUpperCase() : char.toLowerCase()))
+          .join("");
+      case CaseParam.TITLECASE:
+        return string
+          .split(/\b/g)
+          .map((word) => {
+            if (!word) return "";
+            return word[0].toUpperCase() + word.substring(1);
+          })
+          .join("");
+      case CaseParam.EXACTTITLECASE:
+        return string
+          .split(/\b/g)
+          .map((word) => {
+            if (!word) return "";
+            return word[0].toUpperCase() + word.substring(1).toLowerCase();
+          })
+          .join("");
+      case CaseParam.SENTENCECASE:
+        for (let i = 0; i < string.length; i++) {
+          if (
+            /^\s*$/.test(string[i - 1] ?? " ") &&
+            !sentenceCapitalFlag &&
+            string[i].toUpperCase() != string[i].toLowerCase()
+          ) {
+            workingText += string[i].toUpperCase();
+            sentenceCapitalFlag = true;
+          } else {
+            if (string[i] == "." || string[i] == "!" || string[i] == "?") {
+              sentenceCapitalFlag = false;
+            }
+            workingText += string[i].toLowerCase();
+          }
+        }
+        return workingText;
+      case CaseParam.RANDOMCASE:
+        for (let i = 0; i < string.length; i++) {
+          // Desktop fork (section 154): the runtime's random numbers
+          if (this.runtime.pmRandom() > 0.5) {
+            workingText += string[i].toUpperCase();
+          } else {
+            workingText += string[i].toLowerCase();
+          }
+        }
+        return workingText;
+      case CaseParam.CAMELCASE:
+        for (let i = 0; i < string.length; i++) {
+          if (/^\s*$/.test(string[i - 1] ?? "x")) {
+            workingText += string[i].toUpperCase();
+          } else {
+            workingText += string[i].toLowerCase();
+          }
+        }
+        return workingText.replace(/\s/g, "");
+      case CaseParam.CAPITALIZED:
+        return Array.from(string)
+          .map((char, index) => (index === 0 ? char.toUpperCase() : char.toLowerCase()))
+          .join("");
+      case CaseParam.FIRSTCAPITAL:
+        return Array.from(string)
+          .map((char, index) => (index === 0 ? char.toUpperCase() : char))
+          .join("");
+      case CaseParam.SENTENCESTARTS: {
+        let startOfSentence = true;
+        for (const char of string) {
+          if (startOfSentence) {
+            workingText += char.toUpperCase();
+            if (char.toUpperCase() !== char.toLowerCase()) startOfSentence = false;
+          } else {
+            workingText += char;
+            if (char === "." || char === "!" || char === "?") startOfSentence = true;
+          }
+        }
+        return workingText;
+      }
+      case CaseParam.MIXEDCASELOW:
+        return Array.from(string)
+          .map((char, index) => (index % 2 === 1 ? char.toUpperCase() : char.toLowerCase()))
+          .join("");
+      case CaseParam.MIXEDLETTERS:
+      case CaseParam.MIXEDLETTERSLOW: {
+        const firstUp = textCase === CaseParam.MIXEDLETTERS;
+        let letters = 0;
+        for (const char of string) {
+          if (char.toUpperCase() === char.toLowerCase()) {
+            workingText += char;
+          } else {
+            workingText += (letters % 2 === 0) === firstUp ? char.toUpperCase() : char.toLowerCase();
+            letters++;
+          }
+        }
+        return workingText;
+      }
+      case CaseParam.INVERTCASE:
+        return Array.from(string)
+          .map((char) => (char === char.toUpperCase() ? char.toLowerCase() : char.toUpperCase()))
+          .join("");
+      default:
+        return string;
+    }
+  }
 }
 
 module.exports = pmOperatorsExpansion;

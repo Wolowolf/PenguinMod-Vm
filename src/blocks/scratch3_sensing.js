@@ -54,6 +54,38 @@ class Scratch3SensingBlocks {
         this.runtime.on('PROJECT_STOP_ALL', this._clearAllQuestions.bind(this));
         this.runtime.on('STOP_FOR_TARGET', this._clearTargetQuestions.bind(this));
         this.runtime.on('RUNTIME_DISPOSED', this._resetAnswer.bind(this));
+
+        // Desktop fork (section 371): "delta time" and "fps" (from TurboWarp's Delta Time, whose extension is removed):
+        // the seconds between the last two frames (measured before each frame's scripts run; the first frame guesses
+        // 1 / framerate) and the frames counted over the last second (section 259). Kept on the runtime, where the
+        // shared definitions read them (src/blocks/shared/sensing.js).
+        this.runtime.pmDeltaTime = 0;
+        this.runtime.pmFps = this.runtime.frameLoop.framerate;
+        this._previousFrameTime = 0;
+        this._frameTimes = [];
+        this.runtime.on('BEFORE_EXECUTE', this._measureDeltaTime.bind(this));
+        this.runtime.on('RUNTIME_STEP_END', this._countFrames.bind(this));
+    }
+
+    // Desktop fork (section 371)
+    // (first frame, or a clock that went back: a guess from the frame rate; 0 = the screen's rate, guessed 60)
+    _measureDeltaTime () {
+        const now = this.runtime.pmPerfNow();
+        const framerate = this.runtime.frameLoop.framerate;
+        this.runtime.pmDeltaTime = (this._previousFrameTime === 0 || now < this._previousFrameTime) ?
+            1 / (framerate > 0 ? framerate : 60) :
+            (now - this._previousFrameTime) / 1000;
+        this._previousFrameTime = now;
+    }
+
+    // Desktop fork (section 371): based on https://www.growingwiththeweb.com/2017/12/fast-simple-js-fps-counter.html
+    // (frame times later than now, from a clock that went back, are dropped too: else they would stay forever)
+    _countFrames () {
+        const now = this.runtime.pmPerfNow();
+        const frameTimes = this._frameTimes;
+        while (frameTimes.length > 0 && (frameTimes[0] <= now - 1000 || frameTimes[0] > now)) frameTimes.shift();
+        frameTimes.push(now);
+        this.runtime.pmFps = frameTimes.length;
     }
 
     /**
@@ -190,6 +222,13 @@ class Scratch3SensingBlocks {
             },
             sensing_timer: {
                 getId: () => 'timer'
+            },
+            // Desktop fork (section 371)
+            sensing_deltatime: {
+                getId: () => 'deltatime'
+            },
+            sensing_fps: {
+                getId: () => 'fps'
             },
             sensing_current: {
                 // This is different from the default toolbox xml id in order to support

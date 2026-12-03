@@ -54,6 +54,9 @@ const blocks = {
     sensing_touchingobject: {inputs: 'TOUCHINGOBJECTMENU:r', js: 'target.isTouchingObject($TOUCHINGOBJECTMENU)'},
     sensing_distanceto: {inputs: 'DISTANCETOMENU:s', js: 'distance(target, $DISTANCETOMENU)'},
     sensing_timer: {js: 'runtime.ioDevices.clock.projectTimer()'},
+    // Desktop fork (section 371): measured by scratch3_sensing.js
+    sensing_deltatime: {js: 'runtime.pmDeltaTime'},
+    sensing_fps: {js: 'runtime.pmFps'},
     sensing_resettimer: {stack: 'runtime.ioDevices.clock.resetProjectTimer();\n'},
     sensing_mousex: {js: 'runtime.ioDevices.mouse.getScratchX()'},
     sensing_mousey: {js: 'runtime.ioDevices.mouse.getScratchY()'},
