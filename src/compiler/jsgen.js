@@ -2270,7 +2270,9 @@ class JSGenerator {
             break;
         case 'control.throwError': {
             const error = this.descendInput(node.error).asString();
-            this.source += `throw ${error};\n`;
+            // Desktop fork (section 365): thread.stack[0] names the block an error comes from (an extension block's
+            // call sets it too, CompatibilityLayerBlockUtility.init), set after the message, which may call one
+            this.source += `{\nconst pmThrown = ${error};\nthread.stack[0] = "${sanitize(node.id)}";\nthrow pmThrown;\n}\n`;
             break;
         }
         case 'control.repeat': {
@@ -4344,7 +4346,10 @@ class JSGenerator {
             script += 'console.error(err);';
             script += `runtime.emit("BLOCK_STACK_ERROR", {`;
             script += `id:"${sanitize(this.script.topBlockId)}",`;
-            script += `value:String(err)`;
+            script += `value:String(err),`;
+            // Desktop fork (section 365): the block it most likely came from (the "throw error" block or the last
+            // extension block this script called) and whether a clone ran it, for the editor's error comment
+            script += `block:thread.stack[0],clone:!thread.target.isOriginal`;
             script += `});\n`;
             script += '}\n';
             script += 'retire();\n';

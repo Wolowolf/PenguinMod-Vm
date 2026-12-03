@@ -1220,6 +1220,8 @@ class ScriptTreeGenerator {
             return {
                 kind: 'control.throwError',
                 error: this.descendInputOfBlock(block, 'ERROR'),
+                // Desktop fork (section 365): the editor puts the error's comment on this block
+                id: block.id,
             };
         case 'control_incr_counter':
             return {

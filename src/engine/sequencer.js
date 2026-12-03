@@ -476,7 +476,10 @@ class Sequencer {
         console.error(error);
         this.runtime.emit('BLOCK_STACK_ERROR', {
             id: thread.topBlock,
-            value: String(error)
+            value: String(error),
+            // (section 365) the block that threw, and whether a clone ran it, for the editor's error comment
+            block: thread.peekStack(),
+            clone: !thread.target.isOriginal
         });
         this.retireThread(thread);
     }
