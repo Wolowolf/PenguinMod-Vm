@@ -112,10 +112,12 @@ class Sequencer {
         // Conditions for continuing to stepping threads:
         // 1. We must have threads in the list, and some must be active.
         // 2. Time elapsed must be less than WORK_TIME (checked at the end of a tick, adaptively).
-        // 3. Either turbo mode, or no redraw has been requested by a primitive.
+        // 3. Either turbo mode, or the first tick of this frame.
+        // Desktop fork (section 363): outside turbo mode every script runs one tick per frame,
+        // shown or hidden, instead of repeating until something visible asks for a redraw.
         while (this.runtime.threads.length > 0 &&
                numActiveThreads > 0 &&
-               (this.runtime.turboMode || !this.runtime.redrawRequested)) {
+               (this.runtime.turboMode || !ranFirstTick)) {
             if (this.runtime.profiler !== null) {
                 if (stepThreadsInnerProfilerId === -1) {
                     stepThreadsInnerProfilerId = this.runtime.profiler.idByName(stepThreadsInnerProfilerFrame);
