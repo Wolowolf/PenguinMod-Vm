@@ -295,26 +295,7 @@
               SPRITE2: { type: Scratch.ArgumentType.STRING, menu: "TARGETS" }
             }
           },
-          {
-            opcode: "spriteTouchingClone",
-            blockType: Scratch.BlockType.BOOLEAN,
-            text: Scratch.translate("is [SPRITE1] touching clone of [SPRITE2] with [VAR] set to [VAL]?"),
-            arguments: {
-              SPRITE1: { type: Scratch.ArgumentType.STRING, menu: "ALL_OBJECTS" },
-              SPRITE2: { type: Scratch.ArgumentType.STRING, menu: "TARGETS" },
-              VAR: { type: Scratch.ArgumentType.STRING, defaultValue: Scratch.translate("my variable") },
-              VAL: { type: Scratch.ArgumentType.STRING, defaultValue: 0 }
-            }
-          },
           "---",
-          {
-            opcode: "spritesTouching",
-            blockType: Scratch.BlockType.REPORTER,
-            text: Scratch.translate("sprites touching [SPRITE]"),
-            arguments: {
-              SPRITE: { type: Scratch.ArgumentType.STRING, menu: "ALL_OBJECTS" }
-            }
-          },
           {
             opcode: "getNeighbors",
             blockType: Scratch.BlockType.REPORTER,
@@ -794,50 +775,6 @@
           return render.isTouchingDrawables(target1.drawableID, cloneIds);
         }
       }
-    }
-
-    spriteTouchingClone(args, util) {
-      const target1 = this.getTarget(args.SPRITE1, util, true, true);
-      const target2 = runtime.getSpriteTargetByName(args.SPRITE2);
-      if (!target1 || !target2) return false;
-
-      const clones = target2.sprite.clones;
-      for (var i = 1; i < clones.length; i++) {
-        const variable = clones[i].lookupVariableByNameAndType(args.VAR, "", clones[i]);
-        if (variable && Cast.toString(variable.value) === Cast.toString(args.VAL)) {
-          if (target1 === "_mouse_") {
-            if (clones[i].isTouchingObject("_mouse_")) return true;
-          } else {
-            if (render.isTouchingDrawables(target1.drawableID, [clones[i].drawableID])) return true;
-          }
-        }
-      }
-
-      return false;
-    }
-
-    spritesTouching(args, util) {
-      const list = [];
-      const thisSprite = this.getTarget(args.SPRITE, util, true, true);
-      if (!thisSprite) return "[]";
-      const targets = runtime.targets;
-      if (thisSprite === "_mouse_") {
-        for (let i = 1; i < targets.length; i++) {
-          const target = targets[i];
-          const name = `${target.getName()}${target.isOriginal ? "" : " (Clone)"}`;
-          if (target.isTouchingObject(thisSprite)) list.push(name);
-        }
-      } else {
-        for (let i = 1; i < targets.length; i++) {
-          const target = targets[i];
-          if (target.id === thisSprite.id) continue;
-
-          const name = `${target.getName()}${target.isOriginal ? "" : " (Clone)"}`;
-          if (render.isTouchingDrawables(thisSprite.drawableID, [target.drawableID])) list.push(name);
-        }
-      }
-
-      return JSON.stringify(list);
     }
 
     getNeighbors(args, util) {
