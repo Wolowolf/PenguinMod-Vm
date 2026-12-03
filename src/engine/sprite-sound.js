@@ -1,14 +1,20 @@
 /**
- * Desktop fork (section 361): a sprite can be muted from its tile in the editor (its clones too, they share its
- * sounds), and the editor is told when a sprite has a sound playing. A muted sound still plays, silently, so its
- * timing ("play until done", "is sound playing") stays the same, and it still counts as playing. Covers the sprite's
- * own sounds (Sound blocks and the extensions that play them through its sound bank) and Music notes and drums.
- * Not saved with the project; nothing mutes a sprite in a packaged game.
+ * Desktop fork (sections 361, 366): a sprite can be muted from its tile in the editor (its clones too, they share its
+ * sounds), and the editor is told when a sprite has a sound playing and when a block stops one of its sounds. A muted
+ * sound still plays, silently, so its timing ("play until done", "is sound playing") stays the same, and it still
+ * counts as playing. Covers the sprite's own sounds (Sound blocks and the extensions that play them through its sound
+ * bank), Music notes and drums, and the extensions with their own audio that send it through the sprite's channel
+ * (channel(); section 366: Sound Waves, Tune Shark V3). Not saved with the project; nothing mutes a sprite in a
+ * packaged game.
+ * Events: PM_SPRITE_SOUND (original sprite id, on) when the sprite starts or stops having a sound playing;
+ * PM_SPRITE_SOUND_STOPPED (original sprite id) when a stop block (inside forced()) stops one of its playing sounds.
  */
 
 class SpriteSound {
     constructor (runtime) {
         this.runtime = runtime;
+        /** More than 0 while a block that stops sounds runs (forced()). */
+        this.forcing = 0;
     }
 
     /**
@@ -31,8 +37,12 @@ class SpriteSound {
                 if (effects) effects.inputNode.gain.value = sprite.pmMuted ? 0 : 1;
                 update();
             });
-            // 'stop' is also sent while a playing sound restarts: count after it settles
-            player.on('stop', () => Promise.resolve().then(update));
+            player.on('stop', () => {
+                // a player only sends 'stop' while it plays
+                if (this.forcing) this._stopped(sprite);
+                // 'stop' is also sent while a playing sound restarts: count after it settles
+                Promise.resolve().then(update);
+            });
         };
         for (const soundId in bank.soundPlayers) follow(bank.soundPlayers[soundId]);
         const {addSoundPlayer} = bank;
@@ -43,19 +53,65 @@ class SpriteSound {
     }
 
     /**
-     * A sound played outside the sprite's bank (Music) counts as the sprite's until the player's next 'stop'.
+     * Run a block that stops sounds: the playing sounds it stops make their sprites' tiles flash.
+     * @param {function} fn - the block's work
+     * @returns {*} what fn returns
+     */
+    forced (fn) {
+        this.forcing++;
+        try {
+            return fn();
+        } finally {
+            this.forcing--;
+        }
+    }
+
+    /**
+     * One more sound of the sprite plays outside its bank, until the returned function is called.
+     * @param {Sprite} sprite - the sprite that plays it
+     * @returns {function} end(): the sound is over (called inside forced(): a block stopped it); later calls do nothing
+     */
+    start (sprite) {
+        sprite.pmExtraSounds = (sprite.pmExtraSounds || 0) + 1;
+        this._update(sprite);
+        let ended = false;
+        return () => {
+            if (ended) return;
+            ended = true;
+            sprite.pmExtraSounds--;
+            if (this.forcing) this._stopped(sprite);
+            this._update(sprite);
+        };
+    }
+
+    /**
+     * A Music note or drum counts as the sprite's sound until the player's next 'stop'.
      * @param {Sprite} sprite - the sprite that plays it
      * @param {SoundPlayer} player - its player, already playing
      * @returns {number} the gain to play it at: 0 when the sprite is muted, else 1
      */
     track (sprite, player) {
-        sprite.pmExtraSounds = (sprite.pmExtraSounds || 0) + 1;
-        player.once('stop', () => {
-            sprite.pmExtraSounds--;
-            this._update(sprite);
-        });
-        this._update(sprite);
+        player.once('stop', this.start(sprite));
         return sprite.pmMuted ? 0 : 1;
+    }
+
+    /**
+     * The sprite's own gain node in front of an extension's output: an extension connects a sound there instead of
+     * to its output, and muting the sprite sets it to 0. One per sprite and output, made when first needed.
+     * @param {Sprite} sprite - the sprite that plays the sound
+     * @param {AudioNode} destination - where the extension's sounds go otherwise
+     * @returns {GainNode} the node to connect the sound to
+     */
+    channel (sprite, destination) {
+        if (!sprite.pmChannels) sprite.pmChannels = new Map();
+        let node = sprite.pmChannels.get(destination);
+        if (!node) {
+            node = destination.context.createGain();
+            node.gain.value = sprite.pmMuted ? 0 : 1;
+            node.connect(destination);
+            sprite.pmChannels.set(destination, node);
+        }
+        return node;
     }
 
     /**
@@ -77,10 +133,24 @@ class SpriteSound {
         if (!target || !target.sprite) return;
         const sprite = target.sprite;
         sprite.pmMuted = !!muted;
+        const gain = sprite.pmMuted ? 0 : 1;
         const bank = sprite.soundBank;
         if (bank) bank.soundEffects.forEach(effects => {
-            effects.inputNode.gain.value = sprite.pmMuted ? 0 : 1;
+            effects.inputNode.gain.value = gain;
         });
+        if (sprite.pmChannels) sprite.pmChannels.forEach(node => {
+            node.gain.value = gain;
+        });
+    }
+
+    _originalId (sprite) {
+        const original = sprite.clones.find(t => t.isOriginal);
+        return original ? original.id : null;
+    }
+
+    _stopped (sprite) {
+        const id = this._originalId(sprite);
+        if (id) this.runtime.emit('PM_SPRITE_SOUND_STOPPED', id);
     }
 
     _update (sprite) {
@@ -96,8 +166,8 @@ class SpriteSound {
         }
         if (on === !!sprite.pmSounding) return;
         sprite.pmSounding = on;
-        const original = sprite.clones.find(t => t.isOriginal);
-        if (original) this.runtime.emit('PM_SPRITE_SOUND', original.id, on);
+        const id = this._originalId(sprite);
+        if (id) this.runtime.emit('PM_SPRITE_SOUND', id, on);
     }
 }
 

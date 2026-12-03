@@ -47,9 +47,11 @@ module.exports = require('../../../extension-support/desktop-gallery-extension')
       this.oscillators = new Map();
       this.gainNodes = new Map();
       this.playingStatus = new Map();
+      // Desktop fork (section 366): each note goes through the channel of the sprite that played it (mute, tile light)
+      this.pmEnds = new Map();
       this.registerKeyEvents();
       Scratch.vm.runtime.on("PROJECT_STOP_ALL", () => {
-        this.stopNote();
+        this._stopNote();
       });
     }
     getInfo() {
@@ -241,26 +243,42 @@ module.exports = require('../../../extension-support/desktop-gallery-extension')
       return `${noteName}${octave}`;
     }
 
-    playNoteV2(args) { this.playNote(args) }
-    playNote({ WAVE, NOTE, DURATION, ID }) {
-      this.stopID({ ID });
+    playNoteV2(args, util) { this.playNote(args, util) }
+    playNote({ WAVE, NOTE, DURATION, ID }, util) {
+      this._stopID({ ID });
       const realNote = this.convertScratchNoteToRealNote(Math.round(NOTE));
       const frequency = this.noteToFrequency(realNote);
-      this.playSound(frequency, DURATION, WAVE, ID);
+      this.playSound(frequency, DURATION, WAVE, ID, util);
     }
 
-    playNoteContinuouslyV2(args) { this.playNoteContinuously(args) }
-    playNoteContinuously({ WAVE, NOTE, ID }) {
-      this.stopID({ ID });
+    playNoteContinuouslyV2(args, util) { this.playNoteContinuously(args, util) }
+    playNoteContinuously({ WAVE, NOTE, ID }, util) {
+      this._stopID({ ID });
       const realNote = this.convertScratchNoteToRealNote(Math.round(NOTE));
       const frequency = this.noteToFrequency(realNote);
       this.playingNote = true;
       this.noteStopTime = Infinity;
-      this.playSound(frequency, this.noteStopTime, WAVE, ID);
+      this.playSound(frequency, this.noteStopTime, WAVE, ID, util);
     }
 
+    // Desktop fork (section 366): the blocks stop inside forced() (their sprites' tiles flash), the stop sign does not
     stopNote() {
+      Scratch.vm.runtime.pmSpriteSound.forced(() => this._stopNote());
+    }
+
+    stopID(args) {
+      Scratch.vm.runtime.pmSpriteSound.forced(() => this._stopID(args));
+    }
+
+    _endNote(ID) {
+      const end = this.pmEnds.get(ID);
+      if (end) end();
+      this.pmEnds.delete(ID);
+    }
+
+    _stopNote() {
       this.oscillators.forEach((oscillator) => { oscillator.stop() });
+      this.oscillators.forEach((oscillator, ID) => this._endNote(ID));
       this.oscillators.clear();
       this.playingNote = false;
       this.playingStatus.forEach((value, key) => {
@@ -268,10 +286,11 @@ module.exports = require('../../../extension-support/desktop-gallery-extension')
       });
     }
 
-    stopID({ ID }) {
+    _stopID({ ID }) {
       const oscillator = this.oscillators.get(ID);
       if (oscillator) {
         oscillator.stop();
+        this._endNote(ID);
         this.oscillators.delete(ID);
         this.playingStatus.set(ID, false);
       }
@@ -335,7 +354,9 @@ module.exports = require('../../../extension-support/desktop-gallery-extension')
       return 0;
     }
 
-    playSound(frequency, duration, waveform, ID) {
+    playSound(frequency, duration, waveform, ID, util) {
+      const sprite = util && util.target ? util.target.sprite : null;
+      const spriteSound = Scratch.vm.runtime.pmSpriteSound;
       const oscillator = this.audioContext.createOscillator();
       const gainNode = this.audioContext.createGain();
       oscillator.type = waveform;
@@ -343,15 +364,16 @@ module.exports = require('../../../extension-support/desktop-gallery-extension')
       gainNode.gain.setValueAtTime(1.0, this.audioContext.currentTime);
 
       oscillator.connect(gainNode);
-      gainNode.connect(this.gainNode);
+      gainNode.connect(sprite ? spriteSound.channel(sprite, this.gainNode) : this.gainNode);
       oscillator.start();
+      if (sprite) this.pmEnds.set(ID, spriteSound.start(sprite));
 
       this.oscillators.set(ID, oscillator);
       this.gainNodes.set(ID, gainNode);
       this.playingStatus.set(ID, true);
       if (duration !== Infinity) {
         Scratch.vm.runtime.pmSetTimeout(() => {
-          this.stopID({ ID });
+          this._stopID({ ID });
         }, duration * 1000);
       }
     }

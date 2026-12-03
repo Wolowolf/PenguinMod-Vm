@@ -212,6 +212,8 @@ class Sprite {
         if (this.soundBank) {
             this.soundBank.dispose();
         }
+        // Desktop fork (section 366): the sprite's extension sound channels (engine/sprite-sound.js)
+        if (this.pmChannels) this.pmChannels.forEach(node => node.disconnect());
     }
 }
 

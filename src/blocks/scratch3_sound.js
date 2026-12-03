@@ -331,7 +331,8 @@ class Scratch3SoundBlocks {
         const soundBank = sprite.soundBank
         if (!soundBank) return;
 
-        soundBank.stop(target, soundId);
+        // Desktop fork (section 366): a sound this block stops makes its sprite's tile flash
+        this.runtime.pmSpriteSound.forced(() => soundBank.stop(target, soundId));
     }
 
     playSound (args, util) {
@@ -412,8 +413,10 @@ class Scratch3SoundBlocks {
         return util.target.getSoundIndexByName(soundName); // Desktop fork (section 306): the target's lookup
     }
 
-    stopAllSounds () {
+    stopAllSounds (args, util) {
         if (this.runtime.targets === null) return;
+        // Desktop fork (section 366): as a block (util given; not the stop sign), the sounds it stops flash their tiles
+        if (util) return this.runtime.pmSpriteSound.forced(() => this.stopAllSounds());
         const allTargets = this.runtime.targets;
         for (let i = 0; i < allTargets.length; i++) {
             this._stopAllSoundsForTarget(allTargets[i]);

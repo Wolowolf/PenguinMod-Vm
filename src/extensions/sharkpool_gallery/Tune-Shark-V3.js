@@ -1011,7 +1011,44 @@ module.exports = require('../../extension-support/desktop-gallery-extension')(fu
       }
     }
 
-    playSound(sound, atTime) {
+    // Desktop fork (section 366): a sound belongs to the sprite that last started it; its output goes through that
+    // sprite's channel (runtime.pmSpriteSound: mute, tile light), its own effects and Tune Shark's volume stay
+    pmOwn(ctx, util) {
+      const sprite = util && util.target ? util.target.sprite : null;
+      if (!sprite || !ctx.masterVolume) return;
+      const spriteSound = runtime.pmSpriteSound;
+      if (ctx.pmSprite !== sprite) {
+        try {
+          ctx.masterVolume.disconnect(ctx.pmDest || Pizzicato.masterGainNode);
+        } catch {}
+        ctx.pmDest = spriteSound.channel(sprite, Pizzicato.masterGainNode);
+        ctx.masterVolume.connect(ctx.pmDest);
+        if (ctx.pmEnd) {
+          const end = ctx.pmEnd;
+          ctx.pmEnd = null;
+          end();
+        }
+        ctx.pmSprite = sprite;
+      }
+      if (!ctx.pmFollowed) {
+        ctx.pmFollowed = true;
+        ctx.on("play", () => {
+          if (!ctx.pmEnd && ctx.pmSprite) ctx.pmEnd = runtime.pmSpriteSound.start(ctx.pmSprite);
+        });
+        const ended = () => {
+          if (!ctx.pmEnd) return;
+          const end = ctx.pmEnd;
+          ctx.pmEnd = null;
+          end();
+        };
+        ctx.on("stop", ended);
+        ctx.on("pause", ended);
+        ctx.on("end", ended);
+      }
+      if (ctx.playing && !ctx.pmEnd) ctx.pmEnd = spriteSound.start(sprite);
+    }
+
+    playSound(sound, atTime, util) {
       const context = sound.context;
       try {
         if (context.playing && sound.overlap) {
@@ -1030,6 +1067,7 @@ module.exports = require('../../extension-support/desktop-gallery-extension')(fu
             binds: {},
           };
           clone.play(0, atTime);
+          this.pmOwn(clone, util);
           clone.sourceNode.playbackRate.value = sound.pitch;
           clone.sourceNode.gainSuccessor.gain.value = sound.gain;
 
@@ -1045,6 +1083,7 @@ module.exports = require('../../extension-support/desktop-gallery-extension')(fu
         } else {
           if (!context.playing) sound.currentTime = atTime;
           context.play(0, atTime);
+          this.pmOwn(context, util);
           const srcNode = context.sourceNode;
           this.updateAudioNodes(srcNode, sound);
 
@@ -1054,6 +1093,7 @@ module.exports = require('../../extension-support/desktop-gallery-extension')(fu
               const bindedContext = bindedSound.context;
               if (!bindedContext.playing) bindedSound.currentTime = atTime;
               bindedContext.play(0, atTime);
+              this.pmOwn(bindedContext, util);
               this.updateAudioNodes(bindedContext.sourceNode, bindedSound);
             });
           }
@@ -1267,15 +1307,15 @@ module.exports = require('../../extension-support/desktop-gallery-extension')(fu
       }
     }
 
-    startSound(args) {
+    startSound(args, util) {
       const sound = soundBank[args.NAME];
-      if (sound !== undefined) this.playSound(sound, 0);
+      if (sound !== undefined) this.playSound(sound, 0, util);
     }
 
-    startSoundAt(args) {
+    startSoundAt(args, util) {
       const sound = soundBank[args.NAME];
       const time = Cast.toNumber(args.TIME);
-      if (sound !== undefined) this.playSound(sound, time);
+      if (sound !== undefined) this.playSound(sound, time, util);
     }
 
     playAndStop(args, util) {
@@ -1283,7 +1323,7 @@ module.exports = require('../../extension-support/desktop-gallery-extension')(fu
       if (sound === undefined) return;
       if (util.stackFrame.awaitingSound === undefined) {
         util.stackFrame.awaitingSound = true;
-        this.playSound(sound, Cast.toNumber(args.TIME));
+        this.playSound(sound, Cast.toNumber(args.TIME), util);
         util.yield();
       } else if (util.stackFrame.awaitingSound) {
         const ctx = sound.context;
@@ -1299,7 +1339,8 @@ module.exports = require('../../extension-support/desktop-gallery-extension')(fu
 
     stopSound(args) {
       const sound = soundBank[args.NAME];
-      if (sound !== undefined) this.audioControlDo(sound, "stop");
+      // Desktop fork (section 366): the sound this block stops makes its sprite's tile flash
+      if (sound !== undefined) runtime.pmSpriteSound.forced(() => this.audioControlDo(sound, "stop"));
     }
 
     pauseSound(args) {
@@ -1309,9 +1350,13 @@ module.exports = require('../../extension-support/desktop-gallery-extension')(fu
       else this.audioControlDo(sound, "unpause");
     }
 
-    ctrlSounds(args) {
+    ctrlSounds(args, util) {
+      // Desktop fork (section 366): as a block (util given; not the green flag or the stop sign) a stop flashes tiles
+      if (util && Cast.toString(args.CONTROL) === "stop") {
+        return runtime.pmSpriteSound.forced(() => this.ctrlSounds(args));
+      }
       const controlFuncs = {
-        start: (sound) => this.playSound(sound, 0),
+        start: (sound) => this.playSound(sound, 0, util),
         pause: (sound) => this.audioControlDo(sound, "pause"),
         unpause: (sound) => this.audioControlDo(sound, "unpause"),
         stop: (sound) => {
