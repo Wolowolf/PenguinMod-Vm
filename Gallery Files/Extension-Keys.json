@@ -8,14 +8,6 @@
       "tags": ["Utility", "Dangerous", "Math"],
       "date": "Last Updated: 07/21/2025"
     },
-    "Tune-Shark-V3": {
-      "desc": "Advanced Audio Engine with complex Sound Control, Audio Effects and more",
-      "creator": "SharkPool",
-      "url": "Tune-Shark-V3.js",
-      "banner": "Tune-Shark-V3.svg",
-      "tags": ["Utility", "Sound", "Category Expansion"],
-      "date": "Last Updated: 07/12/2026"
-    },
     "Hyper-Sense": {
       "desc": "New Sensing Blocks",
       "creator": "SharkPool",
