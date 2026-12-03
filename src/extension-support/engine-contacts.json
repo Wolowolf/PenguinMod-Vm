@@ -240,29 +240,6 @@
         }
     },
     "SPtimeCalc": {},
-    "SPtuneShark3": {
-        "random": {
-            "Math.random": 2
-        },
-        "clock": {
-            "setTimeout": 1,
-            "window.setTimeout": 1
-        },
-        "page": {
-            "navigator.getUserMedia": 4,
-            "navigator.mediaDevices": 4,
-            "navigator.mozGetUserMedia": 1,
-            "navigator.msGetUserMedia": 1,
-            "navigator.webkitGetUserMedia": 1,
-            "window": 1,
-            "window.AudioContext": 1,
-            "window.setTimeout": 1,
-            "window.webkitAudioContext": 1
-        },
-        "internals": {
-            "._pushThread": 1
-        }
-    },
     "SPturboSkins": {
         "page": {
             "Image": 1
@@ -471,6 +448,7 @@
     "lmsSoundExpanded": {
         "internals": {
             "._addWaitingSound": 2,
+            "._pushThread": 1,
             "._removeWaitingSound": 1,
             "write runtime.audioEngine": 2
         }

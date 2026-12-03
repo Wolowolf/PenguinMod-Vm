@@ -28,7 +28,6 @@
     "SPspriteParent": "https://sharkpools-extensions.vercel.app/extension-code/Sprite-Parenting.js",
     "SPtempVars": "https://sharkpools-extensions.vercel.app/extension-code/Temporary-Variables.js",
     "SPtimeCalc": "https://sharkpools-extensions.vercel.app/extension-code/Time-Calculation.js",
-    "SPtuneShark3": "https://sharkpools-extensions.vercel.app/extension-code/Tune-Shark-V3.js",
     "SPturboSkins": "https://sharkpools-extensions.vercel.app/extension-code/Turbo-Skins.js",
     "SharkPoolSharktilities": "https://sharkpools-extensions.vercel.app/extension-code/Sharktilities.js",
     "ShovelUtils": "https://extensions.turbowarp.org/TheShovel/ShovelUtils.js",

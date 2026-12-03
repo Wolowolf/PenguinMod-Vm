@@ -4,7 +4,7 @@
  * sound still plays, silently, so its timing ("play until done", "is sound playing") stays the same, and it still
  * counts as playing. Covers the sprite's own sounds (Sound blocks and the extensions that play them through its sound
  * bank), Music notes and drums, and the extensions with their own audio that send it through the sprite's channel
- * (channel(); section 366: Sound Waves, Tune Shark V3). Not saved with the project; nothing mutes a sprite in a
+ * (channel(); section 366: Sound Waves). Not saved with the project; nothing mutes a sprite in a
  * packaged game.
  * Events: PM_SPRITE_SOUND (original sprite id, on) when the sprite starts or stops having a sound playing;
  * PM_SPRITE_SOUND_STOPPED (original sprite id) when a stop block (inside forced()) stops one of its playing sounds.

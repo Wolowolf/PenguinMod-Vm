@@ -9,8 +9,8 @@ const log = require('../util/log');
  * Extensions that read decoded audio themselves (EAGER_EXTENSIONS) switch back to decoding every sound at once.
  */
 
-// read sound players' buffers directly: Sound Expanded, Tune Shark V3
-const EAGER_EXTENSIONS = new Set(['lmsSoundExpanded', 'SPtuneShark3']);
+// read sound players' buffers directly: Sound Expanded
+const EAGER_EXTENSIONS = new Set(['lmsSoundExpanded']);
 const ALL_TARGETS = '*';
 
 let lastId = 0;

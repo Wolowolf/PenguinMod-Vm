@@ -186,7 +186,6 @@ const defaultBuiltinExtensions = {
     SPspriteParent: () => import(/* webpackChunkName: "ext-SPspriteParent" */ '../extensions/sharkpool_gallery/Sprite-Parenting'),
     SPtempVars: () => import(/* webpackChunkName: "ext-SPtempVars" */ '../extensions/sharkpool_gallery/Temporary-Variables'),
     SPtimeCalc: () => import(/* webpackChunkName: "ext-SPtimeCalc" */ '../extensions/sharkpool_gallery/Time-Calculation'),
-    SPtuneShark3: () => import(/* webpackChunkName: "ext-SPtuneShark3" */ '../extensions/sharkpool_gallery/Tune-Shark-V3'),
     SPturboSkins: () => import(/* webpackChunkName: "ext-SPturboSkins" */ '../extensions/sharkpool_gallery/Turbo-Skins'),
     SharkPoolSharktilities: () => import(/* webpackChunkName: "ext-SharkPoolSharktilities" */ '../extensions/sharkpool_gallery/Sharktilities'),
     enderKeysPlusV2: () => import(/* webpackChunkName: "ext-enderKeysPlusV2" */ '../extensions/sharkpool_gallery/KeysPlusV2'),
