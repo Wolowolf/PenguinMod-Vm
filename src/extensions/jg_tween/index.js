@@ -365,8 +365,9 @@ class Tween {
         const easeDirection = Cast.toString(args.DIRECTION);
         const start = Cast.toNumber(args.START);
         const end = Cast.toNumber(args.END);
-        const params = util.thread.tweenValue;
-        if (typeof params === "undefined") util.thread.stackFrames[0].tweenValue = start;
+        // Desktop fork: the value lives on the thread, not on a recycled stack frame (which kept an old script's value)
+        const params = util.thread.pmTweenValue;
+        if (typeof params === "undefined") util.thread.pmTweenValue = start;
         let easingFunction;
         if (Object.prototype.hasOwnProperty.call(EasingMethods, easeMethod)) easingFunction = EasingMethods[easeMethod];
         else easingFunction = EasingMethods.linear;
@@ -377,7 +378,7 @@ class Tween {
         };
         util.startBranch(1, true);
       } else if (util.stackTimerFinished()) {
-        util.thread.stackFrames[0].tweenValue = util.stackFrame[id].end;
+        util.thread.pmTweenValue = util.stackFrame[id].end;
         if (util.stackFrame[id].canContinue !== "stop") {
           util.stackFrame[id].canContinue = "stop";
           util.startBranch(1, true);
@@ -385,13 +386,13 @@ class Tween {
       } else {
         const progress = util.stackFrame.timer.timeElapsed() / util.stackFrame.duration;
         const tweened = state.easingFunction(progress, state.easeDirection);
-        util.thread.stackFrames[0].tweenValue =  interpolate(tweened, state.start, state.end);
+        util.thread.pmTweenValue =  interpolate(tweened, state.start, state.end);
         if (util.stackFrame[id].canContinue !== "stop") util.startBranch(1, true);
       }
     }
 
     tweenVal(_, util) {
-        return util.thread.stackFrames[0].tweenValue ?? "";
+        return util.thread.pmTweenValue ?? "";
     }
 }
 

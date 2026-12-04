@@ -212,23 +212,21 @@ module.exports = require('../../extension-support/desktop-gallery-extension')(fu
     }
 
     whenChanged(args, util) {
-      if (typeof util.thread.sharktilsPars === "undefined") util.thread.stackFrames[0].sharktilsPars = {};
+      if (typeof util.thread.sharktilsPars === "undefined") util.thread.sharktilsPars = {}; // Desktop fork: on the thread, not on a recycled stack frame
       const blockId = `${util.target.id}${util.thread.peekStack()}`;
       const input = args.INPUT;
       // Desktop fork (section 262): "nothing stored yet" is checked by key, so an old value of 0, "" or false is
       // kept and its change is seen (a falsy stored value was overwritten with the new one before the comparison)
       if (!Object.prototype.hasOwnProperty.call(lastValues, blockId)) lastValues[blockId] = input;
       if (lastValues[blockId] !== input) {
-        util.thread.stackFrames[0].sharktilsPars.diff = lastValues[blockId];
+        util.thread.sharktilsPars.diff = lastValues[blockId];
         lastValues[blockId] = input;
         return true;
       }
       return false;
     }
     changeV(args, util) {
-      const stack = util.thread.stackFrames;
-      if (typeof stack === "undefined") return "";
-      const params = stack[0].sharktilsPars;
+      const params = util.thread.sharktilsPars;
       if (typeof params === "undefined") return "";
       return params.diff ?? ""; // Desktop fork (section 262): an old value of 0 or false is answered, not ""
     }
