@@ -302,12 +302,14 @@ const loadBitmap_ = function (costume, runtime, _rotationCenter) {
 };
 
 /**
- * Desktop fork (section 383): what a costume's automatic hitbox fit was made for: its picture and rotation center.
+ * Desktop fork (section 383): what a costume's automatic hitbox fit was made for: its picture and rotation center,
+ * and how the picture is read (section 384: `s2` = the sharp fixed-resolution reading; fits saved before it were
+ * read from a blurred outline and are made again).
  * @param {!object} costume - the costume
  * @returns {string} the key
  */
 const pmHitboxKey = costume => [costume.assetId, costume.rotationCenterX, costume.rotationCenterY,
-    costume.bitmapResolution || 1].join(':');
+    costume.bitmapResolution || 1, 's2'].join(':');
 
 /**
  * Desktop fork (section 383): a costume's hitboxes as the renderer takes them: an automatic hitbox's saved fit only
