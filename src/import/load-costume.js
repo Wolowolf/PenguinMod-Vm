@@ -302,6 +302,28 @@ const loadBitmap_ = function (costume, runtime, _rotationCenter) {
 };
 
 /**
+ * Desktop fork (section 383): what a costume's automatic hitbox fit was made for: its picture and rotation center.
+ * @param {!object} costume - the costume
+ * @returns {string} the key
+ */
+const pmHitboxKey = costume => [costume.assetId, costume.rotationCenterX, costume.rotationCenterY,
+    costume.bitmapResolution || 1].join(':');
+
+/**
+ * Desktop fork (section 383): a costume's hitboxes as the renderer takes them: an automatic hitbox's saved fit only
+ * while it matches the costume (a picture changed since keeps its level and gets the quick fit until the editor
+ * fits it again).
+ * @param {!object} costume - the costume
+ * @returns {?Array<object>} the hitboxes
+ */
+const pmRendererHitboxes = costume => {
+    const shapes = costume.hitboxes;
+    if (!Array.isArray(shapes) || shapes.length !== 1 || !shapes[0] || shapes[0].type !== 'auto' ||
+        !shapes[0].fit || shapes[0].key === pmHitboxKey(costume)) return shapes || null;
+    return [{type: 'auto', level: shapes[0].level}];
+};
+
+/**
  * Desktop fork (section 373): a costume's own hitbox shapes go to its skin once it has one (a costume whose
  * picture is missing keeps them on its question mark).
  * @param {!object} costume - the loaded costume
@@ -312,7 +334,7 @@ const applyHitboxes = function (costume, runtime) {
     const renderer = runtime.renderer;
     if (costume && Array.isArray(costume.hitboxes) && typeof costume.skinId === 'number' &&
             renderer && renderer.pmSetSkinHitboxes) {
-        renderer.pmSetSkinHitboxes(costume.skinId, costume.hitboxes);
+        renderer.pmSetSkinHitboxes(costume.skinId, pmRendererHitboxes(costume));
     }
     return costume;
 };
@@ -488,5 +510,7 @@ const loadCostume = function (md5ext, costume, runtime) {
 
 module.exports = {
     loadCostume,
-    loadCostumeFromAsset
+    loadCostumeFromAsset,
+    pmHitboxKey,
+    pmRendererHitboxes
 };

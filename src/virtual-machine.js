@@ -26,7 +26,7 @@ const ExtensionStorage = require('./util/deprecated-extension-storage.js');
 const Variable = require('./engine/variable');
 const newBlockIds = require('./util/new-block-ids');
 
-const {loadCostume} = require('./import/load-costume.js');
+const {loadCostume, pmHitboxKey, pmRendererHitboxes} = require('./import/load-costume.js');
 const {loadSound} = require('./import/load-sound.js');
 const {serializeSounds, serializeCostumes} = require('./serialization/serialize-assets');
 require('canvas-toBlob');
@@ -1077,9 +1077,34 @@ class VirtualMachine extends EventEmitter {
         if (Array.isArray(shapes)) costume.hitboxes = JSON.parse(JSON.stringify(shapes));
         else delete costume.hitboxes;
         if (this.runtime.renderer && typeof costume.skinId === 'number') {
-            this.runtime.renderer.pmSetSkinHitboxes(costume.skinId, costume.hitboxes || null);
+            this.runtime.renderer.pmSetSkinHitboxes(costume.skinId, pmRendererHitboxes(costume));
         }
         this.runtime.emitProjectChanged();
+    }
+
+    /**
+     * Desktop fork (section 383): what a costume's automatic hitbox fit is made for (its picture and rotation
+     * center): a saved fit counts only while its key is the costume's.
+     * @param {!object} costume - the costume
+     * @returns {string} the key
+     */
+    pmCostumeHitboxKey (costume) {
+        return pmHitboxKey(costume);
+    }
+
+    /**
+     * Desktop fork (section 383): save the editor's fit of a costume's automatic hitbox (shapes for its level), and
+     * give it to the renderer. Not a change of the project by the user (no "project changed"): the fit goes into the
+     * next save, and without it the editor would only fit the costume again.
+     * @param {!object} costume - the costume, of any sprite
+     * @param {number} level - 1 (tight) .. 20 (cheap)
+     * @param {Array<object>} fit - the shapes, costume units around the rotation center, y up
+     */
+    pmSetCostumeAutoFit (costume, level, fit) {
+        costume.hitboxes = [{type: 'auto', level, key: pmHitboxKey(costume), fit}];
+        if (this.runtime.renderer && typeof costume.skinId === 'number') {
+            this.runtime.renderer.pmSetSkinHitboxes(costume.skinId, costume.hitboxes);
+        }
     }
 
     duplicateCostume (costumeIndex) {
