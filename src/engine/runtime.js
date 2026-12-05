@@ -2010,7 +2010,6 @@ class Runtime extends EventEmitter {
                 width: blockInfo.branchIndicatorWidth ?? 24,
                 height: blockInfo.branchIndicatorHeight ?? 24,
                 alt: '*', // TODO remove this since we don't use collapsed blocks in scratch
-                flip_rtl: true
             }];
             ++outLineNum;
         }
@@ -2190,11 +2189,7 @@ class Runtime extends EventEmitter {
             src: argInfo.dataURI || '',
             // TODO these probably shouldn't be hardcoded...?
             width: argInfo.width ?? 24,
-            height: argInfo.height ?? 24,
-            // Whether or not the inline image should be flipped horizontally
-            // in RTL languages. Defaults to false, indicating that the
-            // image will not be flipped.
-            flip_rtl: argInfo.flipRTL || false
+            height: argInfo.height ?? 24
         };
     }
 
