@@ -637,10 +637,13 @@ class Thread {
         // cached versions of scripts breaking projects.
         const canCache = !this.stackClick;
 
+        // Desktop fork (section 401): a thread that only works out its top reporter (pmReportValue) is compiled
+        // differently from a script starting at the same block, so it is cached under its own key
         const topBlock = this.topBlock;
+        const cacheKey = this.pmReportValue ? `${topBlock}\u0000value` : topBlock;
         // Flyout blocks are stored in a special block container.
         const blocks = this.blockContainer.getBlock(topBlock) ? this.blockContainer : this.target.runtime.flyoutBlocks;
-        const cachedResult = canCache && blocks.getCachedCompileResult(topBlock);
+        const cachedResult = canCache && blocks.getCachedCompileResult(cacheKey);
         // If there is a cached error, do not attempt to recompile.
         if (cachedResult && !cachedResult.success) {
             return;
@@ -653,12 +656,12 @@ class Thread {
             try {
                 result = compile(this);
                 if (canCache) {
-                    blocks.cacheCompileResult(topBlock, result);
+                    blocks.cacheCompileResult(cacheKey, result);
                 }
             } catch (error) {
                 log.error('cannot compile script', this.target.getName(), error);
                 if (canCache) {
-                    blocks.cacheCompileError(topBlock, error);
+                    blocks.cacheCompileError(cacheKey, error);
                 }
                 this.target.runtime.emitCompileError(this.target, error);
                 return;

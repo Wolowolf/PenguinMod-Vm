@@ -402,6 +402,21 @@ const _prepareBlockProfiling = function (profiler, blockCached) {
 const execute = function (sequencer, thread) {
     const runtime = sequencer.runtime;
 
+    // Desktop fork (section 401), tests only: no script may reach the interpreter
+    if (runtime.pmNoInterpreter) {
+        const blockId = thread.peekStack();
+        const block = blockId && (thread.blockContainer.getBlock(blockId) || runtime.flyoutBlocks.getBlock(blockId));
+        runtime.pmInterpreterRuns.push({
+            topBlock: thread.topBlock,
+            blockId,
+            opcode: block ? block.opcode : null,
+            target: thread.target ? thread.target.getName() : null,
+            stackClick: thread.stackClick,
+            updateMonitor: thread.updateMonitor
+        });
+        throw new Error(`interpreter ran: ${block ? block.opcode : blockId}`);
+    }
+
     // store sequencer and thread so block functions can access them through
     // convenience methods.
     blockUtility.sequencer = sequencer;

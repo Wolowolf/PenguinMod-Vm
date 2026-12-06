@@ -1020,6 +1020,10 @@ class ScriptTreeGenerator {
                 }
             }
 
+            // Desktop fork (section 401): a block with a function but no compiler code calls its function, as the
+            // interpreter did when the script fell back to it
+            if (opcodeFunction) return this.descendCompatLayer(block);
+
             // It might be a menu.
             const inputs = Object.keys(block.inputs);
             const fields = Object.keys(block.fields);
@@ -1030,8 +1034,13 @@ class ScriptTreeGenerator {
                 };
             }
 
+            // Desktop fork (section 401): an unknown or removed reporter is empty text (the script still compiles)
             log.warn(`IR: Unknown input: ${block.opcode}`, block);
-            throw new Error(`IR: Unknown input: ${block.opcode}`);
+            return {
+                kind: 'constant',
+                value: '',
+                pmUnknown: true
+            };
         }
         }
     }
@@ -1992,6 +2001,8 @@ class ScriptTreeGenerator {
             if (this.thread.stackClick) {
                 try {
                     const inputNode = this.descendInput(block);
+                    // (section 401: an unknown block clicked shows no value; it does nothing below)
+                    if (inputNode.pmUnknown) throw new Error('unknown');
                     return {
                         kind: 'visualReport',
                         input: inputNode
@@ -2001,8 +2012,13 @@ class ScriptTreeGenerator {
                 }
             }
 
+            // Desktop fork (section 401): a block with a function but no compiler code calls its function, as the
+            // interpreter did when the script fell back to it; an unknown or removed block does nothing
+            if (opcodeFunction) return this.descendCompatLayer(block);
             log.warn(`IR: Unknown stacked block: ${block.opcode}`, block);
-            throw new Error(`IR: Unknown stacked block: ${block.opcode}`);
+            return {
+                kind: 'noop'
+            };
         }
         }
     }
@@ -3211,9 +3227,8 @@ class ScriptTreeGenerator {
 
             const flags = line.split(' ');
             for (const flag of flags) {
+                // Desktop fork (section 401): no "nocompile"; every script is compiled
                 switch (flag) {
-                case 'nocompile':
-                    throw new Error('Script explicitly disables compilation');
                 case 'stuck':
                     this.script.warpTimer = true;
                     break;
@@ -3322,11 +3337,36 @@ class ScriptTreeGenerator {
                 // Empty procedure
                 return this.script;
             }
-            throw new Error('Cannot find top block');
+            // Desktop fork (section 401): a script whose top block is gone does nothing
+            return this.script;
         }
 
         if (topBlock.comment) {
             this.readTopBlockComment(topBlock.comment);
+        }
+
+        // Desktop fork (section 401): a monitor's thread reports its block's value. Variable and list monitors call
+        // their block's own function, as in the interpreter: a monitor of no sprite runs on the editing target, so the
+        // variable is looked up (or made) on each run, and the list monitor's copy of the list comes from it.
+        if (this.thread.updateMonitor) {
+            const viaFunction = topBlock.opcode === 'data_variable' || topBlock.opcode === 'data_listcontents';
+            this.script.stack = [{
+                kind: 'monitor.report',
+                targetId: topBlock.targetId || null,
+                input: viaFunction ?
+                    this.descendCompatLayer(topBlock) :
+                    this.descendInput(topBlock)
+            }];
+            return this.script;
+        }
+        // Desktop fork (section 401): a thread that works out one reporter on its own (thread.pmReportValue, set by
+        // the code that makes it) hands the value to thread.pushReportedValue, as the interpreter did
+        if (this.thread.pmReportValue) {
+            this.script.stack = [{
+                kind: 'thread.report',
+                input: this.descendInput(topBlock)
+            }];
+            return this.script;
         }
 
         // We do need to evaluate empty hats

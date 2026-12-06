@@ -382,7 +382,7 @@ module.exports = require('../../extension-support/desktop-gallery-extension')(fu
     pushThreadTarget(id, newT, oldT, stack) {
       const thread = runtime._pushThread(id, oldT, { stackClick: stack });
       thread.target = newT; thread.ogTarget = oldT;
-      if (runtime.compilerOptions.enabled) thread.tryCompile();
+      if (!runtime.pmNoCompiler) thread.tryCompile();
       return thread;
     }
 
@@ -394,7 +394,7 @@ module.exports = require('../../extension-support/desktop-gallery-extension')(fu
         thread.target = util.target;
         thread.ogTarget = target;
       }
-      if (runtime.compilerOptions.enabled) thread.tryCompile();
+      if (!runtime.pmNoCompiler) thread.tryCompile();
       return thread;
     }
 
@@ -414,7 +414,7 @@ module.exports = require('../../extension-support/desktop-gallery-extension')(fu
         runtime.threads.push(tempThread);
         if (!tempThread.stackClick && !tempThread.updateMonitor) runtime.threadMap.set(tempThread.getId(), tempThread);
         runtime._pmThreadMapChanged = true; // Desktop fork (section 255)
-        if (runtime.compilerOptions.enabled) tempThread.tryCompile();
+        if (!runtime.pmNoCompiler) tempThread.tryCompile();
       });
     }
 

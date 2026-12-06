@@ -48,9 +48,12 @@ const evaluateBlock = (runtime, block, target) => new Promise(resolve => {
     thread.target = target;
     thread.stackClick = false;
     thread.pushReportedValue = value => resolve(value);
+    // Desktop fork (section 401): compiled like every thread (it reports its value as the interpreter did)
+    thread.pmReportValue = true;
     runtime.threads.push(thread);
     runtime.threadMap.set(thread.getId(), thread);
     runtime._pmThreadMapChanged = true; // Desktop fork (section 255)
+    if (!runtime.pmNoCompiler) thread.tryCompile();
 });
 
 const blockSeparator = '<sep gap="36"/>'; // At default scale, about 28px

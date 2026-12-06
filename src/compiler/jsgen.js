@@ -2988,6 +2988,21 @@ class JSGenerator {
             this.source += shared('data_showvariable', {ID: `"${sanitize(node.variable.id)}"`});
             break;
 
+        case 'monitor.report': {
+            // Desktop fork (section 401): a compiled monitor thread (what the interpreter's handleReport did for it)
+            const value = this.localVariables.next();
+            const targetId = node.targetId === null ? 'null' : `"${sanitize(node.targetId)}"`;
+            this.source += `const ${value} = ${this.descendInput(node.input, true).asUnknown()};\n`;
+            this.source += `if (${value} !== undefined) runtime.pmReportMonitor("${sanitize(this.script.topBlockId)}", ${targetId}, ${value});\n`;
+            break;
+        }
+        case 'thread.report': {
+            // Desktop fork (section 401): see IRGenerator.generate (thread.pmReportValue)
+            const value = this.localVariables.next();
+            this.source += `const ${value} = ${this.descendInput(node.input).asUnknown()};\n`;
+            this.source += `thread.pushReportedValue(${value});\n`;
+            break;
+        }
         case 'visualReport': {
             const value = this.localVariables.next();
             this.source += `const ${value} = ${this.descendInput(node.input, true).asUnknown()};\n`;

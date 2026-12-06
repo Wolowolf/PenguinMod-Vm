@@ -1,5 +1,5 @@
 const EventEmitter = require('events');
-const {OrderedMap} = require('immutable');
+const {OrderedMap, Map: ImmutableMap} = require('immutable');
 const ExtendedJSON = require('@turbowarp/json');
 
 const ArgumentType = require('../extension-support/argument-type');
@@ -387,6 +387,22 @@ class Runtime extends EventEmitter {
         this.pmEveryFrameHats = false;
 
         /**
+         * Desktop fork (section 401), tests only: true runs every script in the interpreter (block-eq.mjs mode
+         * interp). Users have no way to turn the compiler off.
+         * @type {boolean}
+         */
+        this.pmNoCompiler = false;
+
+        /**
+         * Desktop fork (section 401), tests only: true makes the interpreter (execute.js) throw whenever it would run,
+         * after adding the thread to pmInterpreterRuns.
+         * @type {boolean}
+         */
+        this.pmNoInterpreter = false;
+        /** @type {Array.<object>} */
+        this.pmInterpreterRuns = [];
+
+        /**
          * Desktop fork (section 158): the hidden state that extensions and the engine keep for themselves
          * (pmRegisterState).
          * @type {Map.<string, {save: Function, restore: Function, notRestored: (Array.<string>|undefined)}>}
@@ -639,7 +655,6 @@ class Runtime extends EventEmitter {
         };
 
         this.compilerOptions = {
-            enabled: true,
             warpTimer: false
         };
 
@@ -2691,8 +2706,8 @@ class Runtime extends EventEmitter {
             this._pmThreadMapChanged = true;
         }
 
-        // tw: compile new threads. Do not attempt to compile monitor threads.
-        if (!(opts && opts.updateMonitor) && this.compilerOptions.enabled) {
+        // tw: compile new threads (Desktop fork, section 401: monitor threads too)
+        if (!this.pmNoCompiler) {
             thread.tryCompile();
         }
 
@@ -2732,7 +2747,7 @@ class Runtime extends EventEmitter {
         newThread.blockContainer = thread.blockContainer;
         newThread.pushStack(thread.topBlock);
         // tw: when a thread is restarted, we have to check whether the previous script was attempted to be compiled.
-        if (thread.triedToCompile && this.compilerOptions.enabled) {
+        if (thread.triedToCompile && !this.pmNoCompiler) {
             newThread.tryCompile();
         }
         if (!newThread.stackClick && !newThread.updateMonitor) {
@@ -4129,6 +4144,23 @@ class Runtime extends EventEmitter {
         }
         for (let i = 0; i < this.pmVisualReportHooks.length; i++) value = this.pmVisualReportHooks[i](value);
         this.emit(Runtime.VISUAL_REPORT, {id: blockId, value});
+    }
+
+    /**
+     * Desktop fork (section 401): the value a compiled monitor thread reports, as the interpreter's handleReport
+     * passed it on: nothing when the monitor's sprite no longer exists.
+     * @param {string} blockId The monitor's block ID.
+     * @param {?string} targetId The monitor's sprite, null for a monitor of no sprite.
+     * @param {*} value The monitored block's value.
+     */
+    pmReportMonitor (blockId, targetId, value) {
+        let spriteName = null;
+        if (targetId) {
+            const target = this.getTargetById(targetId);
+            if (!target) return;
+            spriteName = target.getName();
+        }
+        this.requestUpdateMonitor(ImmutableMap({id: blockId, spriteName, value}));
     }
 
     /**
