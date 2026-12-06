@@ -22,9 +22,7 @@ test('spec', t => {
     t.type(th.pushParam, 'function');
     t.type(th.peekStack, 'function');
     t.type(th.getParam, 'function');
-    t.type(th.atStackTop, 'function');
     t.type(th.goToNextBlock, 'function');
-    t.type(th.isRecursiveCall, 'function');
 
     t.end();
 });
@@ -41,17 +39,6 @@ test('popStack', t => {
     th.pushStack('arbitraryString');
     t.strictEquals(th.popStack(), 'arbitraryString');
     t.strictEquals(th.popStack(), undefined);
-
-    t.end();
-});
-
-test('atStackTop', t => {
-    const th = new Thread('arbitraryString');
-    th.pushStack('arbitraryString');
-    th.pushStack('secondString');
-    t.strictEquals(th.atStackTop(), false);
-    th.popStack();
-    t.strictEquals(th.atStackTop(), true);
 
     t.end();
 });
@@ -224,62 +211,6 @@ test('stopThisScript', t => {
     th.pushStack('secondString');
     th.stopThisScript();
     t.strictEquals(th.peekStack(), 'secondString');
-
-    t.end();
-});
-
-test('isRecursiveCall', t => {
-    const th = new Thread('arbitraryString');
-    const r = new Runtime();
-    const s = new Sprite(null, r);
-    const rt = new RenderedTarget(s, r);
-    const block1 = {fields: Object,
-        id: 'arbitraryString',
-        inputs: Object,
-        STEPS: Object,
-        block: 'fakeBlock',
-        name: 'STEPS',
-        next: null,
-        opcode: 'motion_movesteps',
-        parent: null,
-        shadow: false,
-        topLevel: true,
-        x: 0,
-        y: 0
-    };
-    const block2 = {fields: Object,
-        id: 'secondString',
-        inputs: Object,
-        STEPS: Object,
-        block: 'fakeBlock',
-        name: 'STEPS',
-        next: null,
-        opcode: 'procedures_call',
-        mutation: {proccode: 'fakeCode'},
-        parent: null,
-        shadow: false,
-        topLevel: true,
-        x: 0,
-        y: 0
-    };
-
-    rt.blocks.createBlock(block1);
-    rt.blocks.createBlock(block2);
-    th.target = rt;
-
-    t.strictEquals(th.isRecursiveCall('fakeCode'), false);
-    th.pushStack('secondString');
-    t.strictEquals(th.isRecursiveCall('fakeCode'), false);
-    th.pushStack('arbitraryString');
-    t.strictEquals(th.isRecursiveCall('fakeCode'), true);
-    th.pushStack('arbitraryString');
-    t.strictEquals(th.isRecursiveCall('fakeCode'), true);
-    th.popStack();
-    t.strictEquals(th.isRecursiveCall('fakeCode'), true);
-    th.popStack();
-    t.strictEquals(th.isRecursiveCall('fakeCode'), false);
-    th.popStack();
-    t.strictEquals(th.isRecursiveCall('fakeCode'), false);
 
     t.end();
 });

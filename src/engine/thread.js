@@ -27,12 +27,8 @@ let _compile = null;
  */
 class _StackFrame {
     constructor (warpMode) {
-        /**
-         * Whether this level of the stack is a loop.
-         * @type {boolean}
-         */
-        this.isLoop = false;
-
+        // Desktop fork (section 402): only what compiled scripts and the compatibility layer use; the interpreter's
+        // fields (isLoop, justReported, reporting, reported, waitingReporter, executionContext, op) went with it.
         /**
          * Whether this level is in warp mode.  Is set by some legacy blocks and
          * "turbo mode"
@@ -41,47 +37,10 @@ class _StackFrame {
         this.warpMode = warpMode;
 
         /**
-         * Reported value from just executed block.
-         * @type {Any}
-         */
-        this.justReported = null;
-
-        /**
-         * The active block that is waiting on a promise.
-         * @type {string}
-         */
-        this.reporting = '';
-
-        /**
-         * Persists reported inputs during async block.
-         * @type {Object}
-         */
-        this.reported = null;
-
-        /**
-         * Name of waiting reporter.
-         * @type {string}
-         */
-        this.waitingReporter = null;
-
-        /**
          * Procedure parameters.
          * @type {Object}
          */
         this.params = null;
-
-        /**
-         * A context passed to block implementations.
-         * @type {Object}
-         */
-        this.executionContext = null;
-
-        /**
-         * Internal block object being executed. This is *not* the same as the object found
-         * in target.blocks.
-         * @type {object}
-         */
-        this.op = null;
     }
 
     /**
@@ -90,16 +49,8 @@ class _StackFrame {
      * @return {_StackFrame} this
      */
     reset () {
-
-        this.isLoop = false;
         this.warpMode = false;
-        this.justReported = null;
-        this.reported = null;
-        this.waitingReporter = null;
         this.params = null;
-        this.executionContext = null;
-        this.op = null;
-
         return this;
     }
 
@@ -207,16 +158,7 @@ class Thread {
          */
         this.blockGlowInFrame = null;
 
-        /**
-         * A timer for when the thread enters warp mode.
-         * Substitutes the sequencer's count toward WORK_TIME on a per-thread basis.
-         * @type {?Timer}
-         */
-        this.warpTimer = null;
-
         this.justReported = null;
-
-        this.triedToCompile = false;
 
         this.isCompiled = false;
 
@@ -442,9 +384,6 @@ class Thread {
         let blockID = this.peekStack();
         while (blockID !== null) {
             const block = this.target.blocks.getBlock(blockID);
-            // Reporter form of procedures_call
-            if (this.peekStackFrame().waitingReporter) break;
-
             // Command form of procedures_call
             if (typeof block !== 'undefined' && block.opcode === 'procedures_call') {
                 // By definition, if we get here, the procedure is done, so skip ahead so
@@ -527,12 +466,7 @@ class Thread {
         this.status = this.originalStatus;
 
         // reference the SA/TurboWarp pause addon for this
-        // we need to update compat & execution context timers when unpausing
-        const stackFrame = this.peekStackFrame();
-        if (stackFrame && stackFrame.executionContext && stackFrame.executionContext.timer) {
-            stackFrame.executionContext.timer.startTime += dt;
-        }
-
+        // we need to update compat timers when unpausing
         if (this.compatibilityStackFrame && this.compatibilityStackFrame.timer) {
             this.compatibilityStackFrame.timer.startTime += dt;
         }
@@ -577,15 +511,6 @@ class Thread {
     }
 
     /**
-     * Whether the current execution of a thread is at the top of the stack.
-     * @return {boolean} True if execution is at top of the stack.
-     */
-    atStackTop () {
-        return this.peekStack() === this.topBlock;
-    }
-
-
-    /**
      * Switch the thread to the next block at the current level of the stack.
      * For example, this is used in a standard sequence of blocks,
      * where execution proceeds from one block to the next.
@@ -593,29 +518,6 @@ class Thread {
     goToNextBlock () {
         const nextBlockId = this.target.blocks.getNextBlock(this.peekStack());
         this.reuseStackForNextBlock(nextBlockId);
-    }
-
-    /**
-     * Attempt to determine whether a procedure call is recursive,
-     * by examining the stack.
-     * @param {!string} procedureCode Procedure code of procedure being called.
-     * @return {boolean} True if the call appears recursive.
-     */
-    isRecursiveCall (procedureCode) {
-        let callCount = 5; // Max number of enclosing procedure calls to examine.
-        const sp = this.stackFrames.length - 1;
-        for (let i = sp - 1; i >= 0; i--) {
-            // PMDESKTOP (section 122): op is set by execute.js now; frames that ran no block yet are skipped
-            const op = this.stackFrames[i].op;
-            const block = op && (this.target.blocks.getBlock(op.id) ||
-                this.target.runtime.flyoutBlocks.getBlock(op.id));
-            if (block && block.opcode === 'procedures_call' &&
-                block.mutation.proccode === procedureCode) {
-                return true;
-            }
-            if (--callCount < 0) return false;
-        }
-        return false;
     }
 
     /**
@@ -629,8 +531,6 @@ class Thread {
         // importing the compiler here avoids circular dependency issues; only the first call asks require()
         if (!_compile) _compile = require('../compiler/compile');
         const compile = _compile;
-
-        this.triedToCompile = true;
 
         // stackClick === true disables hat block generation
         // It would be great to cache these separately, but for now it's easiest to just disable them to avoid

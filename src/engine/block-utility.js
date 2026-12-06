@@ -56,18 +56,6 @@ class BlockUtility {
     }
 
     /**
-     * The stack frame used by loop and other blocks to track internal state.
-     * @type {object}
-     */
-    get stackFrame () {
-        const frame = this.thread.peekStackFrame();
-        if (frame.executionContext === null) {
-            frame.executionContext = {};
-        }
-        return frame.executionContext;
-    }
-
-    /**
      * Check the stack timer and return a boolean based on whether it has finished or not.
      * @return {boolean} - true if the stack timer has finished.
      */
@@ -123,15 +111,6 @@ class BlockUtility {
     }
 
     /**
-     * Start a branch in the current block.
-     * @param {number} branchNum Which branch to step to (i.e., 1, 2).
-     * @param {boolean} isLoop Whether this block is a loop.
-     */
-    startBranch (branchNum, isLoop) {
-        this.sequencer.stepToBranch(this.thread, branchNum, isLoop);
-    }
-
-    /**
      * Get the branch for a particular C-shaped block, and it's target.
      * @param {string} id ID for block to get the branch for.
      * @param {string} branchId Which branch to select (e.g. for if-else).
@@ -165,14 +144,6 @@ class BlockUtility {
      */
     stopThisScript () {
         this.thread.stopThisScript();
-    }
-
-    /**
-     * Start a specified procedure on this thread.
-     * @param {string} procedureCode Procedure code for procedure to start.
-     */
-    startProcedure (procedureCode) {
-        this.sequencer.stepToProcedure(this.thread, procedureCode);
     }
 
     /**

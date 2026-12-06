@@ -1,6 +1,5 @@
 const Timer = require('../util/timer');
 const Thread = require('./thread');
-const execute = require('./execute.js');
 const compilerExecute = require('../compiler/jsexecute');
 
 /**
@@ -16,12 +15,6 @@ const stepThreadProfilerFrame = 'Sequencer.stepThread';
 const stepThreadsInnerProfilerFrame = 'Sequencer.stepThreads#inner';
 
 /**
- * Profiler frame name for execute.
- * @const {string}
- */
-const executeProfilerFrame = 'execute';
-
-/**
  * Profiler frame ID for stepThreadProfilerFrame.
  * @type {number}
  */
@@ -32,12 +25,6 @@ let stepThreadProfilerId = -1;
  * @type {number}
  */
 let stepThreadsInnerProfilerId = -1;
-
-/**
- * Profiler frame ID for executeProfilerFrame.
- * @type {number}
- */
-let executeProfilerId = -1;
 
 class Sequencer {
     constructor (runtime) {
@@ -69,14 +56,6 @@ class Sequencer {
                 }
             });
         }
-    }
-
-    /**
-     * Time to run a warp-mode thread, in ms.
-     * @type {number}
-     */
-    static get WARP_TIME () {
-        return 500;
     }
 
     /**
@@ -177,7 +156,6 @@ class Sequencer {
                     } catch (error) {
                         this.pmThreadFailed(activeThread, error);
                     }
-                    activeThread.warpTimer = null;
                 }
                 if (activeThread.status === Thread.STATUS_RUNNING) {
                     numActiveThreads++;
@@ -244,226 +222,16 @@ class Sequencer {
 
     /**
      * Step the requested thread for as long as necessary.
+     * Desktop fork (section 402): every script runs compiled; one the compiler could not compile ends here.
      * @param {!Thread} thread Thread object to step.
      */
     stepThread (thread) {
         if (this.pmThreadEvents && this.runtime._events.BEFORE_THREAD_STEP) this.runtime.emit('BEFORE_THREAD_STEP', thread);
-        
-        if (thread.isCompiled) {
-            compilerExecute(thread);
-            if (this.pmThreadEvents && this.runtime._events.AFTER_THREAD_STEP) this.runtime.emit('AFTER_THREAD_STEP', thread);
-            return;
-        }
-
-        let currentBlockId = thread.peekStack();
-        if (!currentBlockId) {
-            // A "null block" - empty branch.
-            thread.popStack();
-
-            // Did the null follow a hat block?
-            if (thread.stack.length === 0) {
-                thread.status = Thread.STATUS_DONE;
-                if (this.runtime._events.THREAD_FINISHED) this.runtime.emit('THREAD_FINISHED', thread);
-                if (this.pmThreadEvents && this.runtime._events.AFTER_THREAD_STEP) this.runtime.emit('AFTER_THREAD_STEP', thread);
-                return;
-            }
-        }
-        // Save the current block ID to notice if we did control flow.
-        while ((currentBlockId = thread.peekStack())) {
-            let isWarpMode = thread.peekStackFrame().warpMode;
-            if (isWarpMode && !thread.warpTimer) {
-                // Initialize warp-mode timer if it hasn't been already.
-                // This will start counting the thread toward `Sequencer.WARP_TIME`.
-                thread.warpTimer = new Timer();
-                thread.warpTimer.start();
-            }
-            // Execute the current block.
-            if (this.runtime.profiler !== null) {
-                if (executeProfilerId === -1) {
-                    executeProfilerId = this.runtime.profiler.idByName(executeProfilerFrame);
-                }
-
-                // Increment the number of times execute is called.
-                this.runtime.profiler.increment(executeProfilerId);
-            }
-            if (thread.target === null) {
-                this.retireThread(thread);
-            } else {
-                // Desktop fork (section 261): a block inside an interpreted try / catch that throws starts its catch branch
-                try {
-                    execute(this, thread);
-                } catch (error) {
-                    if (!this.pmCatchError(thread, error)) throw error;
-                }
-            }
-            thread.blockGlowInFrame = currentBlockId;
-            // If the thread has yielded or is waiting, yield to other threads.
-            if (thread.status === Thread.STATUS_YIELD) {
-                // Mark as running for next iteration.
-                thread.status = Thread.STATUS_RUNNING;
-                // In warp mode, yielded blocks are re-executed immediately.
-                if (isWarpMode &&
-                    thread.warpTimer.timeElapsed() <= Sequencer.WARP_TIME) {
-                    continue;
-                }
-                return;
-            } else if (thread.status === Thread.STATUS_PROMISE_WAIT) {
-                // A promise was returned by the primitive. Yield the thread
-                // until the promise resolves. Promise resolution should reset
-                // thread.status to Thread.STATUS_RUNNING.
-                if (this.pmThreadEvents && this.runtime._events.AFTER_THREAD_STEP) this.runtime.emit('AFTER_THREAD_STEP', thread);
-                return;
-            } else if (thread.status === Thread.STATUS_YIELD_TICK) {
-                // stepThreads will reset the thread to Thread.STATUS_RUNNING
-                if (this.pmThreadEvents && this.runtime._events.AFTER_THREAD_STEP) this.runtime.emit('AFTER_THREAD_STEP', thread);
-                return;
-            } else if (thread.status === Thread.STATUS_DONE) {
-                // Nothing more to execute.
-                if (this.pmThreadEvents && this.runtime._events.AFTER_THREAD_STEP) this.runtime.emit('AFTER_THREAD_STEP', thread);
-                return;
-            }
-            // If no control flow has happened, switch to next block.
-            if (thread.peekStack() === currentBlockId) {
-                thread.goToNextBlock();
-            }
-            // If no next block has been found at this point, look on the stack.
-            while (!thread.peekStack()) {
-                thread.popStack();
-
-                if (thread.stack.length === 0) {
-                    // No more stack to run!
-                    thread.status = Thread.STATUS_DONE;
-                    if (this.runtime._events.THREAD_FINISHED) this.runtime.emit('THREAD_FINISHED', thread);
-                    if (this.pmThreadEvents && this.runtime._events.AFTER_THREAD_STEP) this.runtime.emit('AFTER_THREAD_STEP', thread);
-                    return;
-                }
-
-                const stackFrame = thread.peekStackFrame();
-                isWarpMode = stackFrame.warpMode;
-
-                // Desktop fork (section 279): the "check" blocks (scratch3_control.js). A branch of an "is" block
-                // ended: leave the check, as the compiled "break" does. A branch of a check ended: start the next
-                // one it still has to run (the branch below "is, also run next", "otherwise").
-                const pmSwitch = stackFrame.executionContext === null ? null : stackFrame.executionContext.pmSwitch;
-                if (pmSwitch) {
-                    if (pmSwitch === 1) {
-                        thread.popStack();
-                        thread.goToNextBlock();
-                        continue;
-                    }
-                    if (pmSwitch.length > 0) {
-                        this.stepToBranch(thread, pmSwitch.shift(), false);
-                        continue;
-                    }
-                }
-
-                if (stackFrame.isLoop) {
-                    // The current level of the stack is marked as a loop.
-                    // Return to yield for the frame/tick in general.
-                    // Unless we're in warp mode - then only return if the
-                    // warp timer is up.
-                    if (!isWarpMode ||
-                        thread.warpTimer.timeElapsed() > Sequencer.WARP_TIME) {
-                        // Don't do anything to the stack, since loops need
-                        // to be re-executed.
-                        if (this.pmThreadEvents && this.runtime._events.AFTER_THREAD_STEP) this.runtime.emit('AFTER_THREAD_STEP', thread);
-                        return;
-                    }
-                    // Don't go to the next block for this level of the stack,
-                    // since loops need to be re-executed.
-                    if (this.pmThreadEvents && this.runtime._events.AFTER_THREAD_STEP) this.runtime.emit('AFTER_THREAD_STEP', thread);
-                    continue;
-
-                } else if (stackFrame.waitingReporter) {
-                    // This level of the stack was waiting for a value.
-                    // This means a reporter has just returned - so don't go
-                    // to the next block for this level of the stack.
-                    if (this.pmThreadEvents && this.runtime._events.AFTER_THREAD_STEP) this.runtime.emit('AFTER_THREAD_STEP', thread);
-                    return;
-                }
-                // Get next block of existing block on the stack.
-                thread.goToNextBlock();
-            }
-        }
-
+        if (thread.isCompiled) compilerExecute(thread);
+        else this.retireThread(thread);
         if (this.pmThreadEvents && this.runtime._events.AFTER_THREAD_STEP) this.runtime.emit('AFTER_THREAD_STEP', thread);
     }
 
-    /**
-     * Step a thread into a block's branch.
-     * @param {!Thread} thread Thread object to step to branch.
-     * @param {number} branchNum Which branch to step to (i.e., 1, 2).
-     * @param {boolean} isLoop Whether this block is a loop.
-     */
-    stepToBranch (thread, branchNum, isLoop) {
-        if (!branchNum) {
-            branchNum = 1;
-        }
-        const currentBlockId = thread.peekStack();
-        const branchId = thread.target.blocks.getBranch(
-            currentBlockId,
-            branchNum
-        );
-        thread.peekStackFrame().isLoop = isLoop;
-        if (branchId) {
-            // Push branch ID to the thread's stack.
-            thread.pushStack(branchId);
-        } else {
-            thread.pushStack(null);
-        }
-    }
-
-    /**
-     * Step a procedure.
-     * @param {!Thread} thread Thread object to step to procedure.
-     * @param {!string} procedureCode Procedure code of procedure to step to.
-     */
-    stepToProcedure (thread, procedureCode) {
-        const definition = thread.target.blocks.getProcedureDefinition(procedureCode);
-        if (!definition) {
-            return;
-        }
-        // Check if the call is recursive.
-        // If so, set the thread to yield after pushing.
-        const isRecursive = thread.isRecursiveCall(procedureCode);
-        // To step to a procedure, we put its definition on the stack.
-        // Execution for the thread will proceed through the definition hat
-        // and on to the main definition of the procedure.
-        // When that set of blocks finishes executing, it will be popped
-        // from the stack by the sequencer, returning control to the caller.
-        thread.pushStack(definition);
-        // In known warp-mode threads, only yield when time is up.
-        if (thread.peekStackFrame().warpMode &&
-            thread.warpTimer.timeElapsed() > Sequencer.WARP_TIME) {
-            thread.status = Thread.STATUS_YIELD;
-        } else {
-            // Look for warp-mode flag on definition, and set the thread
-            // to warp-mode if needed.
-            const definitionBlock = thread.target.blocks.getBlock(definition);
-            const innerBlock = thread.target.blocks.getBlock(
-                definitionBlock.inputs.custom_block.block);
-            let doWarp = false;
-            if (innerBlock && innerBlock.mutation) {
-                const warp = innerBlock.mutation.warp;
-                if (typeof warp === 'boolean') {
-                    doWarp = warp;
-                } else if (typeof warp === 'string') {
-                    doWarp = JSON.parse(warp);
-                }
-            }
-            if (doWarp) {
-                thread.peekStackFrame().warpMode = true;
-            } else if (isRecursive) {
-                // In normal-mode threads, yield any time we have a recursive call.
-                thread.status = Thread.STATUS_YIELD;
-            }
-        }
-    }
-
-    /**
-     * Retire a thread in the middle, without considering further blocks.
-     * @param {!Thread} thread Thread object to retire.
-     */
     /**
      * Desktop fork (section 215): a block of this script threw. Like a compiled script (jsgen.js wraps each one): the
      * error is logged and shown on the script (BLOCK_STACK_ERROR), and only this script stops. Before, the error left
@@ -485,31 +253,9 @@ class Sequencer {
     }
 
     /**
-     * Desktop fork (section 261): a block of an interpreted script threw. If it ran inside the try branch of a try / catch
-     * (its frame marked by scratch3_control's tryCatch), the frames above that one are dropped, the error is kept for the
-     * "error" reporter and the catch branch is pushed; stepThread then goes on with it (or, for an empty catch branch,
-     * with the block after the try / catch), like the compiled block's JavaScript catch.
-     * @param {!Thread} thread The interpreted thread whose block threw.
-     * @param {*} error What it threw.
-     * @return {boolean} true if a try / catch took the error.
+     * Retire a thread in the middle, without considering further blocks.
+     * @param {!Thread} thread Thread object to retire.
      */
-    pmCatchError (thread, error) {
-        const stack = thread.stack;
-        const frames = thread.stackFrames;
-        for (let i = stack.length - 1; i >= 0; i--) {
-            const context = frames[i] && frames[i].executionContext;
-            if (!context || context.pmTry !== 1) continue;
-            while (stack.length > i + 1) thread.popStack();
-            context.pmTry = 2;
-            this.runtime.ext_scratch3_control._error = String(error);
-            thread.status = Thread.STATUS_RUNNING;
-            thread.justReported = null;
-            thread.pushStack(thread.target.blocks.getBranch(stack[i], 2) || null);
-            return true;
-        }
-        return false;
-    }
-
     retireThread (thread) {
         thread.stack = [];
         thread.stackFrame = [];

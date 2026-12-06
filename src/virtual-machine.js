@@ -277,8 +277,8 @@ class VirtualMachine extends EventEmitter {
             Comment,
             StageLayering,
             Variable,
-            Thread: require('./engine/thread.js'),
-            execute: require('./engine/execute.js')
+            Thread: require('./engine/thread.js')
+            // Desktop fork (section 402): no "execute": there is no interpreter
         };
 
         /**
@@ -295,15 +295,13 @@ class VirtualMachine extends EventEmitter {
                 'property. Below is a map of all elements here to their vm.exports ' +
                 'counterpart:\n' +
                 'IRGenerator -> IRGenerator\nJSGenerator -> JSGenerator\nThread -> Thread\n' +
-                'execute -> execute\n' +
                 'ScriptTreeGenerator -> IRGenerator.exports.ScriptTreeGenerator'
             );
             return {
                 IRGenerator,
                 JSGenerator,
                 ScriptTreeGenerator: IRGenerator.exports.ScriptTreeGenerator,
-                Thread: this.exports.Thread,
-                execute: this.exports.execute
+                Thread: this.exports.Thread
             }
         }
     }

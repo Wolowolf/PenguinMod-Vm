@@ -382,7 +382,7 @@ module.exports = require('../../extension-support/desktop-gallery-extension')(fu
     pushThreadTarget(id, newT, oldT, stack) {
       const thread = runtime._pushThread(id, oldT, { stackClick: stack });
       thread.target = newT; thread.ogTarget = oldT;
-      if (!runtime.pmNoCompiler) thread.tryCompile();
+      thread.tryCompile();
       return thread;
     }
 
@@ -394,7 +394,7 @@ module.exports = require('../../extension-support/desktop-gallery-extension')(fu
         thread.target = util.target;
         thread.ogTarget = target;
       }
-      if (!runtime.pmNoCompiler) thread.tryCompile();
+      thread.tryCompile();
       return thread;
     }
 
@@ -414,13 +414,13 @@ module.exports = require('../../extension-support/desktop-gallery-extension')(fu
         runtime.threads.push(tempThread);
         if (!tempThread.stackClick && !tempThread.updateMonitor) runtime.threadMap.set(tempThread.getId(), tempThread);
         runtime._pmThreadMapChanged = true; // Desktop fork (section 255)
-        if (!runtime.pmNoCompiler) tempThread.tryCompile();
+        tempThread.tryCompile();
       });
     }
 
     getThisBlock(util, branch, optBranch) {
       if (branch) return util.thread.blockContainer.getBranch(util.thread.peekStack(), optBranch ? optBranch : 1);
-      else return util.thread.blockContainer.getBlock(util.thread.isCompiled ? util.thread.peekStack() : util.thread.peekStackFrame().op.id);
+      else return util.thread.blockContainer.getBlock(util.thread.peekStack());
     }
 
     // Block Functions

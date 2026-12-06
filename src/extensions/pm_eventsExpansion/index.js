@@ -53,7 +53,7 @@ const evaluateBlock = (runtime, block, target) => new Promise(resolve => {
     runtime.threads.push(thread);
     runtime.threadMap.set(thread.getId(), thread);
     runtime._pmThreadMapChanged = true; // Desktop fork (section 255)
-    if (!runtime.pmNoCompiler) thread.tryCompile();
+    thread.tryCompile();
 });
 
 const blockSeparator = '<sep gap="36"/>'; // At default scale, about 28px

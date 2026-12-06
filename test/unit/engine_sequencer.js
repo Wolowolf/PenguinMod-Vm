@@ -16,8 +16,6 @@ test('spec', t => {
     
     t.type(s.stepThreads, 'function');
     t.type(s.stepThread, 'function');
-    t.type(s.stepToBranch, 'function');
-    t.type(s.stepToProcedure, 'function');
     t.type(s.retireThread, 'function');
 
     t.end();
@@ -98,38 +96,15 @@ const generateThread = function (runtime) {
     return th;
 };
 
+// Desktop fork (section 402): there is no interpreter; a thread the compiler did not compile ends at its first step
 test('stepThread', t => {
     const r = new Runtime();
     const s = new Sequencer(r);
-    let th = generateThread(r);
+    const th = generateThread(r);
     t.notEquals(th.status, Thread.STATUS_DONE);
     s.stepThread(th);
     t.strictEquals(th.status, Thread.STATUS_DONE);
-    th = generateThread(r);
-    th.status = Thread.STATUS_YIELD;
-    s.stepThread(th);
-    t.notEquals(th.status, Thread.STATUS_DONE);
-    th.status = Thread.STATUS_PROMISE_WAIT;
-    s.stepThread(th);
-    t.notEquals(th.status, Thread.STATUS_DONE);
-    
-    t.end();
-});
 
-test('stepToBranch', t => {
-    const r = new Runtime();
-    const s = new Sequencer(r);
-    const th = generateThread(r);
-    s.stepToBranch(th, 2, false);
-    t.strictEquals(th.peekStack(), null);
-    th.popStack();
-    s.stepToBranch(th, 1, false);
-    t.strictEquals(th.peekStack(), null);
-    th.popStack();
-    th.popStack();
-    s.stepToBranch(th, 1, false);
-    t.notEquals(th.peekStack(), null);
-    
     t.end();
 });
 
@@ -141,35 +116,6 @@ test('retireThread', t => {
     s.retireThread(th);
     t.strictEquals(th.stack.length, 0);
     t.strictEquals(th.status, Thread.STATUS_DONE);
-    
-    t.end();
-});
-
-test('stepToProcedure', t => {
-    const r = new Runtime();
-    const s = new Sequencer(r);
-    const th = generateThread(r);
-    let expectedBlock = th.peekStack();
-    s.stepToProcedure(th, '');
-    t.strictEquals(th.peekStack(), expectedBlock);
-    s.stepToProcedure(th, 'faceCode');
-    t.strictEquals(th.peekStack(), expectedBlock);
-
-    th.target.blocks.createBlock({
-        id: 'internalId',
-        opcode: 'procedures_prototype',
-        mutation: {
-            proccode: 'othercode'
-        }
-    });
-    expectedBlock = th.stack[th.stack.length - 4];
-    th.target.blocks.getBlock(expectedBlock).inputs.custom_block = {
-        type: 'custom_block',
-        block: 'internalId'
-    };
-    s.stepToProcedure(th, 'othercode');
-    t.strictEquals(th.peekStack(), expectedBlock);
-    
     
     t.end();
 });

@@ -11,14 +11,10 @@ const BlockShape = require('../extension-support/block-shape');
 const KNOWN_SHAPES = new Set(Object.values(BlockShape));
 const Profiler = require('./profiler');
 const Sequencer = require('./sequencer');
-const execute = require('./execute.js');
 const compilerExecute = require('../compiler/jsexecute');
 const ScratchBlocksConstants = require('./scratch-blocks-constants');
 const TargetType = require('../extension-support/target-type');
 const Thread = require('./thread');
-// Desktop fork (section 360): interpreted blocks during which a script waits (Runtime._pmThreadActivity)
-const PM_WAIT_OPCODES = new Set(['control_wait', 'control_wait_until', 'control_waitsecondsoruntil',
-    'event_broadcastandwait']);
 const pmFindFromEnds = require('../util/pm-find-from-ends');
 const log = require('../util/log');
 const maybeFormatMessage = require('../util/maybe-format-message');
@@ -61,8 +57,8 @@ const defaultBlockPackages = {
     scratch3_operators: require('../blocks/scratch3_operators'),
     scratch3_sound: require('../blocks/scratch3_sound'),
     scratch3_sensing: require('../blocks/scratch3_sensing'),
-    scratch3_data: require('../blocks/scratch3_data'),
-    scratch3_procedures: require('../blocks/scratch3_procedures')
+    scratch3_data: require('../blocks/scratch3_data')
+    // Desktop fork (section 402): scratch3_procedures only served the interpreter; the compiler builds custom blocks
 };
 
 // PMDESKTOP_STAGE_PATCH: options that are always on (section 21)
@@ -385,22 +381,6 @@ class Runtime extends EventEmitter {
          * @type {boolean}
          */
         this.pmEveryFrameHats = false;
-
-        /**
-         * Desktop fork (section 401), tests only: true runs every script in the interpreter (block-eq.mjs mode
-         * interp). Users have no way to turn the compiler off.
-         * @type {boolean}
-         */
-        this.pmNoCompiler = false;
-
-        /**
-         * Desktop fork (section 401), tests only: true makes the interpreter (execute.js) throw whenever it would run,
-         * after adding the thread to pmInterpreterRuns.
-         * @type {boolean}
-         */
-        this.pmNoInterpreter = false;
-        /** @type {Array.<object>} */
-        this.pmInterpreterRuns = [];
 
         /**
          * Desktop fork (section 158): the hidden state that extensions and the engine keep for themselves
@@ -2706,10 +2686,8 @@ class Runtime extends EventEmitter {
             this._pmThreadMapChanged = true;
         }
 
-        // tw: compile new threads (Desktop fork, section 401: monitor threads too)
-        if (!this.pmNoCompiler) {
-            thread.tryCompile();
-        }
+        // tw: compile new threads (Desktop fork, section 401: monitor threads too; section 402: there is no interpreter)
+        thread.tryCompile();
 
         // Desktop fork (section 181): emit makes an array even with no listener.
         if (this._events.THREAD_STARTED) this.emit(Runtime.THREAD_STARTED, thread);
@@ -2746,10 +2724,8 @@ class Runtime extends EventEmitter {
         newThread.updateMonitor = thread.updateMonitor;
         newThread.blockContainer = thread.blockContainer;
         newThread.pushStack(thread.topBlock);
-        // tw: when a thread is restarted, we have to check whether the previous script was attempted to be compiled.
-        if (thread.triedToCompile && !this.pmNoCompiler) {
-            newThread.tryCompile();
-        }
+        // Desktop fork (section 402): every thread runs compiled
+        newThread.tryCompile();
         if (!newThread.stackClick && !newThread.updateMonitor) {
             this.threadMap.set(newThread.getId(), newThread);
             this._pmThreadMapChanged = true;
@@ -3136,17 +3112,13 @@ class Runtime extends EventEmitter {
             const thread = newThreads[i];
             // just incase, pause any new threads that appear while we are paused
             if (this.paused) thread.pause();
-            if (thread.isCompiled) {
-                if (thread.executableHat) {
-                    // It is quite likely that we are currently executing a block, so make sure
-                    // that we leave the compiler's state intact at the end.
-                    compilerExecute.saveGlobalState();
-                    compilerExecute(thread);
-                    compilerExecute.restoreGlobalState();
-                }
-            } else {
-                execute(this.sequencer, thread);
-                thread.goToNextBlock();
+            // Desktop fork (section 402): a script the compiler could not compile ends at its first step
+            if (thread.isCompiled && thread.executableHat) {
+                // It is quite likely that we are currently executing a block, so make sure
+                // that we leave the compiler's state intact at the end.
+                compilerExecute.saveGlobalState();
+                compilerExecute(thread);
+                compilerExecute.restoreGlobalState();
             }
             // Desktop fork (section 360): a script whose hat answered no did not run (no activity shown for it)
             if (thread.status === Thread.STATUS_DONE) thread.pmHatFailed = true;
@@ -4009,9 +3981,8 @@ class Runtime extends EventEmitter {
 
     /**
      * Desktop fork (section 360): whether a thread is doing work or waiting, for the editor's activity display.
-     * Waiting: a wait, wait until, wait or until, broadcast and wait (compiled: thread.pmWait; interpreted: the block
-     * it is at), a block that waits for a promise (ask and wait, play sound until done, ...), a one-frame pause
-     * (yieldTick) or a paused project.
+     * Waiting: a wait, wait until, wait or until, broadcast and wait (thread.pmWait), a block that waits for a promise
+     * (ask and wait, play sound until done, ...), a one-frame pause (yieldTick) or a paused project.
      * @param {!Thread} thread A thread of runtime.threads.
      * @return {number} 1 running, 2 waiting.
      */
@@ -4019,11 +3990,6 @@ class Runtime extends EventEmitter {
         const status = thread.status;
         if (thread.pmWait || status === Thread.STATUS_PROMISE_WAIT || status === Thread.STATUS_YIELD_TICK ||
             status === Thread.STATUS_PAUSED) return 2;
-        if (!thread.isCompiled && status !== Thread.STATUS_DONE) {
-            const id = thread.peekStack();
-            const block = id && thread.blockContainer.getBlock(id);
-            if (block && PM_WAIT_OPCODES.has(block.opcode)) return 2;
-        }
         return 1;
     }
 

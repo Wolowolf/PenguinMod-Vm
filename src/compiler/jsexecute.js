@@ -346,9 +346,7 @@ const directExtensionSetupAudit = (inputs, isWarp, blockId) => {
         const stackFrame = thread.compatibilityStackFrame;
         if (!stackFrame || Object.keys(stackFrame).length) wrong.push('compatibilityStackFrame');
         if (frame.warpMode !== Boolean(isWarp)) wrong.push('warpMode');
-        for (const field of ['isLoop', 'justReported', 'reported', 'waitingReporter', 'params', 'executionContext', 'op']) {
-            if (frame[field] !== (field === 'isLoop' ? false : null)) wrong.push(field);
-        }
+        if (frame.params !== null) wrong.push('params');
         if (wrong.length) {
             const runtime = thread.target.runtime;
             (runtime.pmSetupAuditFails = runtime.pmSetupAuditFails || []).push(blockId + ': ' + wrong.join(' '));

@@ -69,7 +69,6 @@ module.exports = require('../../extension-support/desktop-gallery-extension')(fu
 
   let extensionRemovable = false;
   let ext; // extension object
-  let execute, Thread; // set by exports
 
   function themeifyColor(hex) {
     if (isPM) return [hex];
@@ -668,7 +667,6 @@ module.exports = require('../../extension-support/desktop-gallery-extension')(fu
       return JSON.stringify(string).slice(1, -1);
     };
 
-    Thread = vm.exports.Thread; execute = vm.exports.execute;
     const exp = vm.exports.JSGenerator.getExtensionImports();
     runtime.pmProcedureCallIrHooks.push((generator, block) => {
       const proc = block.mutation.proccode;
@@ -1220,8 +1218,8 @@ module.exports = require('../../extension-support/desktop-gallery-extension')(fu
   });
   // Desktop fork (section 121): VirtualMachine.prototype.toJSON (only acted outside PenguinMod),
   // Runtime.prototype.getOpcodeFunction ("procedures_call") and Sequencer.prototype.stepToProcedure are not
-  // replaced any more: global custom blocks are found through the Blocks hooks in patchTarget(), so the engine's own
-  // procedures_call and stepToProcedure run them (currentValue reads the call from the thread's stack).
+  // replaced any more: global custom blocks are found through the Blocks hooks in patchTarget(), so the compiler finds
+  // them like the sprite's own.
 
   // Internals
   // Remove unused procedures before saving
@@ -1799,44 +1797,11 @@ module.exports = require('../../extension-support/desktop-gallery-extension')(fu
       thread.stack[0] = "";
     }
 
-    // Desktop fork (section 270): the input the custom block was called with, worked out again (interpreted scripts)
+    // Desktop fork (section 270): compiled through the call hook (thread.mbpCur, registerCompiledExtensionBlocks
+    // above); section 402: the interpreted path (the call's input run again in a Thread of its own) went with the
+    // interpreter, so this only answers the parameter's value
     currentValue(args, util) {
-      const thread = util.thread;
-      const param = Scratch.Cast.toString(args.PARAM);
-      const frozen = thread.getParam(param) ?? "";
-      if (!Thread || !execute) return frozen;
-      // the call is the innermost stack frame with parameters
-      let frameIndex = thread.stackFrames.length - 1;
-      while (frameIndex >= 0 && thread.stackFrames[frameIndex].params === null) frameIndex--;
-      if (frameIndex < 0) return frozen;
-      const block = thread.blockContainer.getBlock(thread.stack[frameIndex]);
-      if (!block || !block.mutation) return frozen;
-      const params = thread.blockContainer.getProcedureParamNamesIdsAndDefaults(block.mutation.proccode);
-      if (!params) return frozen;
-      const index = params[0].indexOf(param);
-      if (index === -1) return frozen;
-      const blockValue = block.inputs[params[1][index]];
-      if (!blockValue || !blockValue.block) return frozen;
-      const inputBlock = thread.blockContainer.getBlock(blockValue.block);
-      if (!inputBlock) return frozen;
-      // a typed-in value never changes
-      if (inputBlock.shadow) {
-        const field = Object.values(inputBlock.fields || {})[0];
-        return field ? field.value : frozen;
-      }
-      // the caller's own parameters, for an input that reads them
-      let outer = frameIndex - 1;
-      while (outer >= 0 && thread.stackFrames[outer].params === null) outer--;
-      let result = frozen, got = false;
-      const tempThread = new Thread;
-      tempThread.topBlock = blockValue.block;
-      tempThread.pushStack(blockValue.block);
-      if (outer >= 0) tempThread.peekStackFrame().params = Object.assign({}, thread.stackFrames[outer].params);
-      tempThread.blockContainer = thread.blockContainer;
-      tempThread.target = thread.target;
-      tempThread.pushReportedValue = (value) => { result = value; got = true; };
-      execute(runtime.sequencer, tempThread);
-      return got ? result : frozen;
+      return util.thread.getParam(Scratch.Cast.toString(args.PARAM)) ?? "";
     }
 
     stopCallerScript(_, util) {
