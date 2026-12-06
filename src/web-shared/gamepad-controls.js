@@ -1,6 +1,7 @@
 // Used by the editor (GUI gamepad addon) and by packaged games (packager gamepad addon):
 // turns a gamepad into the project's keys, mouse button and a virtual cursor.
 import GamepadLib from "./gamepadlib.js";
+import {usedKeys} from "../engine/block-scan.js";
 
 const GAMEPAD_CONFIG_MAGIC = " // _gamepad_";
 
@@ -28,16 +29,8 @@ const getKeysUsedByProject = (vm) => {
     .map((i) => i.blocks);
   const result = new Set();
   for (const blocks of allBlocks) {
-    for (const block of Object.values(blocks._blocks)) {
-      if (block.opcode === "event_whenkeypressed" || block.opcode === "event_whenkeyhit" || block.opcode === "sensing_keyoptions") {
-        // For blocks like "key (my variable) pressed?", the sensing_keyoptions still exists but has a null parent.
-        if (block.opcode === "sensing_keyoptions" && !block.parent) {
-          continue;
-        }
-        const key = block.fields.KEY_OPTION.value;
-        result.add(scratchKeyToKey(key));
-      }
-    }
+    // Desktop fork (section 404): engine/block-scan.js (also read from a compiled table)
+    for (const key of usedKeys(blocks)) result.add(scratchKeyToKey(key));
   }
   return result;
 };

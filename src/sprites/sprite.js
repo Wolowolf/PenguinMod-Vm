@@ -185,6 +185,8 @@ class Sprite {
         copiedBlocks.forEach(block => {
             newSprite.blocks.createBlock(block);
         });
+        // Desktop fork (section 404): a sprite of a protected export has its compiled scripts instead of blocks
+        if (this.blocks._pmTable) newSprite.blocks.pmInstallTable(this.blocks._pmTable);
 
 
         const allNames = this.runtime.targets.map(t => t.sprite.name);

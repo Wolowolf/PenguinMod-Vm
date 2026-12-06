@@ -72,6 +72,8 @@ const patchBank = (bank, lazy) => {
 
 // every field value in a target's blocks (sound menus, extension menus, typed text)
 const fieldValues = blocks => {
+    // Desktop fork (section 404): a container loaded from a compiled table keeps those that name a costume or sound
+    if (blocks._pmTable) return new Set(blocks._pmTable.scan.names);
     const values = new Set();
     for (const id in blocks._blocks) {
         const fields = blocks._blocks[id].fields;
@@ -313,5 +315,8 @@ class LazySounds {
         }
     }
 }
+
+// Desktop fork (section 404): compiled-table.js keeps its answer for each target
+LazySounds.fieldValues = fieldValues;
 
 module.exports = LazySounds;

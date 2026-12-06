@@ -8,6 +8,7 @@ if (typeof TextEncoder === 'undefined') {
 const EventEmitter = require('events');
 const JSZip = require('jszip');
 const ExtendedJSON = require('@turbowarp/json');
+const {broadcastIds} = require('./engine/block-scan');
 
 const Buffer = require('buffer').Buffer;
 const ExtensionManager = require('./extension-support/extension-manager');
@@ -1990,15 +1991,12 @@ class VirtualMachine extends EventEmitter {
         // broadcast ids from the list.
         for (let i = 0; i < this.runtime.targets.length; i++) {
             const currTarget = this.runtime.targets[i];
-            const currBlocks = currTarget.blocks._blocks;
-            for (const blockId in currBlocks) {
-                if (currBlocks[blockId].fields.BROADCAST_OPTION) {
-                    const id = currBlocks[blockId].fields.BROADCAST_OPTION.id;
-                    const index = messageIds.indexOf(id);
-                    if (index !== -1) {
-                        messageIds = messageIds.slice(0, index)
-                            .concat(messageIds.slice(index + 1));
-                    }
+            // Desktop fork (section 404): engine/block-scan.js (also read from a compiled table)
+            for (const id of broadcastIds(currTarget.blocks)) {
+                const index = messageIds.indexOf(id);
+                if (index !== -1) {
+                    messageIds = messageIds.slice(0, index)
+                        .concat(messageIds.slice(index + 1));
                 }
             }
         }

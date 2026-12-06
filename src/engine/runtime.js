@@ -3912,6 +3912,28 @@ class Runtime extends EventEmitter {
     }
 
     /**
+     * Desktop fork (section 404): compiles every hat script and monitor of the loaded project and returns them as
+     * plain data, for a protected export without blocks (compiler/compiled-table.js). {readers: [...]} instead when
+     * the project has blocks that read blocks while it runs.
+     * @param {object} [options] See makeCompiledTable.
+     * @returns {object} The table.
+     */
+    pmMakeCompiledTable (options) {
+        return require('../compiler/compiled-table').makeCompiledTable(this, options);
+    }
+
+    /**
+     * Desktop fork (section 404): gives these targets their part of a compiled table, as loading a protected export
+     * does (tests: the targets keep their blocks until they are given empty containers).
+     * @param {object} table The table (plain data).
+     * @param {Array<Target>} targets The targets.
+     * @param {function} jsonIdOf A target's key in the table.
+     */
+    pmInstallCompiledTable (table, targets, jsonIdOf) {
+        require('../compiler/compiled-table').installCompiledTable(this, table, targets, jsonIdOf);
+    }
+
+    /**
      * Eagerly (re)compile all scripts within this project.
      */
     precompile () {

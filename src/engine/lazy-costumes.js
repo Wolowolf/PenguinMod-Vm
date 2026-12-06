@@ -165,6 +165,9 @@ const idle = callback => {
 
 // what a target's blocks can reach: costumes they name, or every costume / backdrop
 const scanBlocks = target => {
+    // Desktop fork (section 404): a container loaded from a compiled table has no blocks; the table keeps this
+    const table = target.blocks._pmTable;
+    if (table) return {names: new Set(table.scan.names), allCostumes: table.scan.allCostumes, allBackdrops: table.scan.allBackdrops};
     const names = new Set();
     let allCostumes = false;
     let allBackdrops = false;
@@ -476,5 +479,8 @@ class LazyCostumes {
         });
     }
 }
+
+// Desktop fork (section 404): compiled-table.js keeps its answer for each target
+LazyCostumes.scanBlocks = scanBlocks;
 
 module.exports = LazyCostumes;

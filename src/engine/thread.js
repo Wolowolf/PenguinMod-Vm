@@ -542,7 +542,9 @@ class Thread {
         const topBlock = this.topBlock;
         const cacheKey = this.pmReportValue ? `${topBlock}\u0000value` : topBlock;
         // Flyout blocks are stored in a special block container.
-        const blocks = this.blockContainer.getBlock(topBlock) ? this.blockContainer : this.target.runtime.flyoutBlocks;
+        // Desktop fork (section 404): a container loaded from a compiled table has the code without the blocks
+        const blocks = (this.blockContainer._pmTable || this.blockContainer.getBlock(topBlock)) ?
+            this.blockContainer : this.target.runtime.flyoutBlocks;
         const cachedResult = canCache && blocks.getCachedCompileResult(cacheKey);
         // If there is a cached error, do not attempt to recompile.
         if (cachedResult && !cachedResult.success) {

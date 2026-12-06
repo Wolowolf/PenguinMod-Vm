@@ -11,9 +11,10 @@
  * A set of cached data about the top block of a script.
  * @param {Blocks} container - Container holding the block and related data
  * @param {string} blockId - Id for whose block data is cached in this instance
+ * @param {object} [hat] - Desktop fork (section 404): the hat's entry in a compiled table (no blocks)
  */
 class RuntimeScriptCache {
-    constructor (container, blockId) {
+    constructor (container, blockId, hat) {
         /**
          * Container with block data for blockId.
          * @type {Blocks}
@@ -32,6 +33,12 @@ class RuntimeScriptCache {
          * @type {object|boolean|undefined}
          */
         this.edgeHatPlan = undefined;
+
+        if (hat) {
+            this.edgeHatPlan = hat.plan;
+            this.fieldsOfInputs = hat.fields;
+            return;
+        }
 
         const block = container.getBlock(blockId);
         const fields = container.getFields(block);

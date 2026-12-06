@@ -4394,6 +4394,8 @@ class JSGenerator {
 
         const factory = this.createScriptFactory();
         const fn = jsexecute.scopedEval(factory);
+        // Desktop fork (section 404): compiled-table.js keeps the source of every script it compiles
+        if (JSGenerator.pmKeepSource) fn.pmSource = factory;
 
         if (this.debug) {
             log.info(`JS: ${this.target.getName()}: compiled ${this.script.procedureCode || 'script'}`, factory);
@@ -4409,5 +4411,7 @@ class JSGenerator {
 
 // Test hook used by automated snapshot testing.
 JSGenerator.testingApparatus = null;
+// Desktop fork (section 404): set by compiled-table.js while it compiles a project for export
+JSGenerator.pmKeepSource = false;
 
 module.exports = JSGenerator;

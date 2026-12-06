@@ -370,6 +370,7 @@ const compressInputTree = function (block, blocks) {
 
 // Desktop fork (section 306): shared with the extension manager
 const getExtensionIdForOpcode = require('../extension-support/extension-id-for-opcode');
+const {installCompiledTable} = require('../compiler/compiled-table');
 
 /**
  * @param {Runtime} runtime The runtime to check in
@@ -1698,6 +1699,9 @@ const deserialize = function (json, runtime, zip, isSingleSprite) {
     // the targets, not as temporary properties on them: deleting a property afterwards switched every target to
     // V8's slow dictionary mode, which slowed each later read of target.x, target.variables, ...
     const layerOrder = new Map();
+    // Desktop fork (section 404): each target's id in project.json (the runtime may give it another one when that
+    // id is taken), which keys its part of a compiled table
+    const jsonIds = new Map();
 
     return fontPromise.then(() => targetObjects.map(target => parseScratchAssets(target, runtime, zip)))
         // Force this promise to wait for the next loop in the js tick. Let
@@ -1711,6 +1715,7 @@ const deserialize = function (json, runtime, zip, isSingleSprite) {
         .then(targets => targets // Re-sort targets back into original sprite-pane ordering
             .map((target, index) => {
                 if (target) layerOrder.set(target, index);
+                if (target) jsonIds.set(target, targetObjects[index].id);
                 return {target, paneOrder: targetObjects[index].targetPaneOrder};
             })
             .sort((a, b) => a.paneOrder - b.paneOrder)
@@ -1752,6 +1757,8 @@ const deserialize = function (json, runtime, zip, isSingleSprite) {
             }
 
             monitorObjects.map(monitorDesc => deserializeMonitor(monitorDesc, runtime, targets, extensions));
+            // Desktop fork (section 404): a protected export's compiled scripts (it has no blocks)
+            if (!isSingleSprite) installCompiledTable(runtime, json.pmCompiled, targets, target => jsonIds.get(target));
             return targets;
         })
         .then(targets => ({

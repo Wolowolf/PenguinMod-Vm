@@ -104,6 +104,22 @@ class Blocks {
          * @type {boolean}
          */
         this.forceNoGlow = optNoGlow || false;
+
+        /**
+         * Desktop fork (section 404): the compiled scripts of a protected export (compiler/compiled-table.js),
+         * which has no blocks: its hats and their code. Null otherwise.
+         * @type {?object}
+         */
+        Object.defineProperty(this, '_pmTable', {writable: true, enumerable: false, value: null});
+    }
+
+    /**
+     * Desktop fork (section 404): gives this container a compiled table (or null to remove it).
+     * @param {?object} table The container's CompiledTable.
+     */
+    pmInstallTable (table) {
+        this._pmTable = table;
+        this.resetCache();
     }
 
     /**
@@ -115,6 +131,8 @@ class Blocks {
         if (this._cache.compiledScripts.hasOwnProperty(blockId)) {
             return this._cache.compiledScripts[blockId];
         }
+        // Desktop fork (section 404)
+        if (this._pmTable !== null) return this._pmTable.result(blockId);
         return null;
     }
 
@@ -1483,6 +1501,16 @@ BlocksRuntimeCache.getScripts = function (blocks, opcode) {
     let scripts = blocks._cache.scripts[opcode];
     if (!scripts) {
         scripts = blocks._cache.scripts[opcode] = [];
+
+        // Desktop fork (section 404): the hats of a compiled table, in script order
+        const table = blocks._pmTable;
+        if (table) {
+            for (let i = 0; i < table.hats.length; i++) {
+                const hat = table.hats[i];
+                if (hat.opcode === opcode) scripts.push(new RuntimeScriptCache(blocks, hat.id, hat));
+            }
+            return scripts;
+        }
 
         const allScripts = blocks._scripts;
         for (let i = 0; i < allScripts.length; i++) {
