@@ -71,14 +71,9 @@ module.exports = require('../../extension-support/desktop-gallery-extension')(fu
 
   // thread patcher for special threads
   // Desktop fork (section 121): blocks missing in a container are looked up in the other sprites through
-  // runtime.pmForeignBlockHooks instead of replacing Blocks.prototype.getNextBlock / getBranch
-  runtime.pmForeignBlockHooks.push((blocks, id) => {
-    for (const target of runtime.targets) {
-      if (!target.isOriginal || target.blocks === blocks) continue;
-      const targetBlock = target.blocks._blocks[id];
-      if (targetBlock) return targetBlock;
-    }
-  });
+  // runtime.pmForeignBlockHooks instead of replacing Blocks.prototype.getNextBlock / getBranch; section 405: the
+  // runtime's hook, shared with My Blocks Plus (also finds what a protected export's table keeps of a block)
+  runtime.pmLookUpBlocksInOtherSprites();
 
   Thread = vm.exports.Thread;
   class SPadvControl {

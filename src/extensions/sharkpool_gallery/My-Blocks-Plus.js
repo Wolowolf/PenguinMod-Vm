@@ -1169,13 +1169,8 @@ module.exports = require('../../extension-support/desktop-gallery-extension')(fu
       const target = globalBlocksCache[name];
       if (target && target.blocks !== blocks) return target.blocks;
     });
-    runtime.pmForeignBlockHooks.push((blocks, id) => {
-      for (const target of runtime.targets) {
-        if (!target.isOriginal || target.blocks === blocks) continue;
-        const thisBlock = target.blocks._blocks[id];
-        if (thisBlock) return thisBlock;
-      }
-    });
+    // section 405: the runtime's hook, shared with Extra Controls
+    runtime.pmLookUpBlocksInOtherSprites();
     runtime.pmBlockInputsHooks.push((blocks, block, inputs) => {
       // custom branch inputs are not inputs to run
       if (block.opcode !== "procedures_call") return;

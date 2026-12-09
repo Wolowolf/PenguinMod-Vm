@@ -187,10 +187,44 @@ class Blocks {
      * @return {?object} The block, or undefined.
      */
     _getForeignBlock (blockId) {
+        if (blockId === null || typeof blockId === 'undefined') return;
+        // Desktop fork (section 405): a protected export's table keeps the next block and input ids of the blocks that
+        // extensions read while the project runs (compiler/compiled-table.js); its own come before other sprites'
+        if (this._pmTable !== null) {
+            const link = this._pmTable.link(blockId);
+            if (link) return link;
+        }
         const hooks = this.runtime && this.runtime.pmForeignBlockHooks;
-        if (!hooks || hooks.length === 0 || blockId === null || typeof blockId === 'undefined') return;
+        if (!hooks || hooks.length === 0) return;
         for (let i = 0; i < hooks.length; i++) {
             const block = hooks[i](this, blockId);
+            if (block) return block;
+        }
+    }
+
+    /**
+     * Desktop fork (section 405): a block of this container only (no other sprite's): its own, or in a protected export
+     * what its table keeps of it (_getForeignBlock).
+     * @param {string} blockId ID of the block.
+     * @return {?object} The block, or undefined.
+     */
+    pmOwnBlock (blockId) {
+        const block = this._blocks[blockId];
+        if (typeof block !== 'undefined' || this._pmTable === null) return block;
+        return this._pmTable.link(blockId);
+    }
+
+    /**
+     * Desktop fork (section 405): the runtime.pmForeignBlockHooks entry of Extra Controls and My Blocks Plus, which run
+     * blocks of one sprite in another (Runtime.pmLookUpBlocksInOtherSprites): a block of another original sprite.
+     * @param {Blocks} blocks The container that does not have the block.
+     * @param {string} blockId ID of the block.
+     * @return {?object} The block, or undefined.
+     */
+    static pmOtherSpriteBlock (blocks, blockId) {
+        for (const target of blocks.runtime.targets) {
+            if (!target.isOriginal || target.blocks === blocks) continue;
+            const block = target.blocks.pmOwnBlock(blockId);
             if (block) return block;
         }
     }

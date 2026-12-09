@@ -419,6 +419,7 @@ class Runtime extends EventEmitter {
          * exists (the targetWasCreated event comes before it).
          * Section 121 (blocks.js, compiler): pmForeignBlockHooks: (blocks, id) => a block of another container, asked
          * only when `blocks` has no block with that ID (getBlock, getNextBlock, getBranch).
+         * Section 405: pmLookUpBlocksInOtherSprites() adds the one such hook that looks in the other sprites.
          * pmForeignProcedureHooks: (blocks, proccode) => the Blocks that define it, asked only when `blocks` has no
          * definition (getProcedureDefinition, getProcedureParamNamesIdsAndDefaults; the answer is cached).
          * pmBlockInputsHooks: (blocks, block, inputs) while a block's input list is made for the cache; may delete entries.
@@ -3913,8 +3914,7 @@ class Runtime extends EventEmitter {
 
     /**
      * Desktop fork (section 404): compiles every hat script and monitor of the loaded project and returns them as
-     * plain data, for a protected export without blocks (compiler/compiled-table.js). {readers: [...]} instead when
-     * the project has blocks that read blocks while it runs.
+     * plain data, for a protected export without blocks (compiler/compiled-table.js).
      * @param {object} [options] See makeCompiledTable.
      * @returns {object} The table.
      */
@@ -3931,6 +3931,16 @@ class Runtime extends EventEmitter {
      */
     pmInstallCompiledTable (table, targets, jsonIdOf) {
         require('../compiler/compiled-table').installCompiledTable(this, table, targets, jsonIdOf);
+    }
+
+    /**
+     * Desktop fork (section 405): a block missing in a container is looked up in the other original sprites (Extra
+     * Controls and My Blocks Plus run blocks of one sprite in another; one hook for both, added once).
+     */
+    pmLookUpBlocksInOtherSprites () {
+        if (!this.pmForeignBlockHooks.includes(Blocks.pmOtherSpriteBlock)) {
+            this.pmForeignBlockHooks.push(Blocks.pmOtherSpriteBlock);
+        }
     }
 
     /**

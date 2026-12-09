@@ -545,7 +545,12 @@ class Thread {
         // Desktop fork (section 404): a container loaded from a compiled table has the code without the blocks
         const blocks = (this.blockContainer._pmTable || this.blockContainer.getBlock(topBlock)) ?
             this.blockContainer : this.target.runtime.flyoutBlocks;
-        const cachedResult = canCache && blocks.getCachedCompileResult(cacheKey);
+        let cachedResult = canCache && blocks.getCachedCompileResult(cacheKey);
+        // Desktop fork (section 405): a clicked thread in a protected export (Extra Controls "get in sprite" runs its
+        // input so) takes the code compiled at export against the target it runs on, from that target's table
+        if (!canCache && this.target.blocks._pmTable) {
+            cachedResult = this.target.blocks._pmTable.result(`${topBlock}\u0000click`);
+        }
         // If there is a cached error, do not attempt to recompile.
         if (cachedResult && !cachedResult.success) {
             return;

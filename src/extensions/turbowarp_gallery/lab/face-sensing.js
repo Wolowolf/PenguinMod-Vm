@@ -10,6 +10,7 @@
 // and hides the names a bundler would act on (require, module, exports, define, global, process, Buffer, setImmediate, __dirname, __filename): they are undefined, as in the gallery's <script>.
 const VideoMotionSensing = require('../../scratch3_video_sensing/motion');
 const initializeDetector = require('./face-detector');
+const BlockScan = require('../../../engine/block-scan');
 module.exports = require('../../../extension-support/desktop-gallery-extension')(function (Scratch, require, module, exports, define, global, process, Buffer, setImmediate, __dirname, __filename) {
 // Name: Camera Sensing
 // ID: videoSensing
@@ -120,27 +121,13 @@ const blockIconURI = 'data:image/svg+xml;base64,PD94bWwgdmVyc2lvbj0iMS4wIiBlbmNv
     };
   };
 
-  const FACE_OPCODES = new Set([
-    "videoSensing_goToPart",
-    "videoSensing_pointInFaceTiltDirection",
-    "videoSensing_setSizeToFaceSize",
-    "videoSensing_whenTilted",
-    "videoSensing_whenSpriteTouchesPart",
-    "videoSensing_whenFaceDetected",
-    "videoSensing_faceIsDetected",
-    "videoSensing_faceTilt",
-    "videoSensing_faceSize",
-  ]);
   // Whether the project has face blocks (null: look again). The face detector (about 2 MB of libraries) is loaded,
-  // and faces are looked for, only then and while the camera is on.
+  // and faces are looked for, only then and while the camera is on. Desktop fork (section 405): engine/block-scan.js,
+  // which a protected export answers from its compiled table.
   let faceBlocksUsed = null;
   const projectUsesFaceBlocks = () => {
     if (faceBlocksUsed === null) {
-      faceBlocksUsed = runtime.targets.some(
-        (target) =>
-          target.isOriginal &&
-          Object.values(target.blocks._blocks).some((block) => FACE_OPCODES.has(block.opcode))
-      );
+      faceBlocksUsed = runtime.targets.some((target) => target.isOriginal && BlockScan.usesFaceBlocks(target.blocks));
     }
     return faceBlocksUsed;
   };

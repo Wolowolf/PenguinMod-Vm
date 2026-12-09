@@ -3,6 +3,7 @@ const ArgumentType = require('../../extension-support/argument-type');
 const TargetType = require('../../extension-support/target-type');
 const Cast = require('../../util/cast');
 const Thread = require('../../engine/thread');
+const {hatMessage} = require('../../engine/block-scan');
 // Desktop fork (section 304): "is broadcast received" is defined once for the interpreter and the compiler
 // (src/blocks/shared/ext-lookups.js)
 const SharedBlocks = require('../../blocks/shared');
@@ -37,13 +38,10 @@ const CORE_EVENTS = {
 };
 
 // Evaluates a reporter block of a script on its own and gives back what it reports.
-const evaluateBlock = (runtime, block, target) => new Promise(resolve => {
-    if (!block) {
-        resolve('');
-        return;
-    }
-    const thread = new Thread(block.id);
-    thread.pushStack(block.id);
+// Desktop fork (section 405): by the block's id (a protected export has its code, not the block)
+const evaluateBlock = (runtime, blockId, target) => new Promise(resolve => {
+    const thread = new Thread(blockId);
+    thread.pushStack(blockId);
     thread.blockContainer = target.blocks;
     thread.target = target;
     thread.stackClick = false;
@@ -298,22 +296,20 @@ class pmEventsExpansion {
         }
         if (this._hatExists('whenMsgReceived')) {
             runtime.allScriptsByOpcodeDo('pmEventsExpansion_whenMsgReceived', (script, target) => {
-                const hat = target.blocks.getBlock(script.blockId);
-                const input = hat && hat.inputs.MSG && target.blocks.getBlock(hat.inputs.MSG.block);
-                if (!input) return;
+                // Desktop fork (section 405): engine/block-scan.js, which a protected export answers from its table
+                const message = hatMessage(target.blocks, script.blockId);
+                if (!message) return;
                 const start = () => {
                     const existing = runtime.threadMap.get(Thread.getIdFromTargetAndBlock(target, script.blockId));
                     const thread = existing ? runtime._restartThread(existing) : runtime._pushThread(script.blockId, target);
                     thread.__evex_message = name;
                     threads.push(thread);
                 };
-                if (input.opcode === 'text') {
-                    if (Cast.toString(input.fields.TEXT.value).toUpperCase() === name) start();
-                } else if (input.opcode === 'event_broadcast_menu') {
-                    if (Cast.toString(input.fields.BROADCAST_OPTION.value).toUpperCase() === name) start();
+                if (!message.reporter) {
+                    if (Cast.toString(message.name).toUpperCase() === name) start();
                 } else {
                     // a reporter: its value is only known after it has run
-                    evaluateBlock(runtime, input, target).then(value => {
+                    evaluateBlock(runtime, message.reporter, target).then(value => {
                         if (Cast.toString(value).toUpperCase() === name) start();
                     });
                 }

@@ -40,4 +40,50 @@ const broadcastIds = blocks => {
     return ids;
 };
 
-module.exports = {usedKeys, broadcastIds};
+/**
+ * Section 405: the camera's face blocks (turbowarp_gallery/lab/face-sensing.js loads its face detector only for a
+ * project that has one of them).
+ */
+const FACE_OPCODES = new Set([
+    'videoSensing_goToPart',
+    'videoSensing_pointInFaceTiltDirection',
+    'videoSensing_setSizeToFaceSize',
+    'videoSensing_whenTilted',
+    'videoSensing_whenSpriteTouchesPart',
+    'videoSensing_whenFaceDetected',
+    'videoSensing_faceIsDetected',
+    'videoSensing_faceTilt',
+    'videoSensing_faceSize'
+]);
+
+/**
+ * Section 405: whether the container has a face block.
+ * @param {Blocks} blocks The block container.
+ * @returns {boolean} True if it has one.
+ */
+const usesFaceBlocks = blocks => {
+    if (blocks._pmTable) return blocks._pmTable.scan.face === true;
+    for (const id in blocks._blocks) {
+        if (FACE_OPCODES.has(blocks._blocks[id].opcode)) return true;
+    }
+    return false;
+};
+
+/**
+ * Section 405: the message an Events Expansion "when I receive (reporter)" hat waits for (its MSG input).
+ * @param {Blocks} blocks The block container.
+ * @param {string} hatId The hat's id.
+ * @returns {?object} {name} for a typed or chosen message (as the block holds it), {reporter: <block id>} for a
+ *     reporter, which must run to give the message; null when the hat has no input.
+ */
+const hatMessage = (blocks, hatId) => {
+    if (blocks._pmTable) return blocks._pmTable.hatMessage(hatId);
+    const hat = blocks.getBlock(hatId);
+    const input = hat && hat.inputs.MSG && blocks.getBlock(hat.inputs.MSG.block);
+    if (!input) return null;
+    if (input.opcode === 'text') return {name: input.fields.TEXT.value};
+    if (input.opcode === 'event_broadcast_menu') return {name: input.fields.BROADCAST_OPTION.value};
+    return {reporter: input.id};
+};
+
+module.exports = {usedKeys, broadcastIds, usesFaceBlocks, hatMessage};
