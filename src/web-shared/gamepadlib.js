@@ -1,4 +1,4 @@
-// Used by the editor (GUI gamepad addon, whose settings editor is GUI addons/gamepad/gamepad-editor.js) and by packaged games (packager).
+// Used by packaged games (packager gamepad addon, through gamepad-controls.js).
 import {EventTarget, CustomEvent} from "./event-target.js";
 
 let console = window.console;
@@ -119,14 +119,6 @@ const transformAndCopyMapping = (mapping) => {
   }
   return copy;
 };
-const prepareMappingForExport = (mapping) => Object.assign({}, mapping);
-const prepareAxisMappingForExport = prepareMappingForExport;
-const prepareButtonMappingForExport = (mapping) => {
-  const copy = prepareMappingForExport(mapping);
-  delete copy.deadZone;
-  delete copy.low;
-  return copy;
-};
 
 const padWithEmptyMappings = (array, length) => {
   // Keep adding empty mappings until the list is full
@@ -137,8 +129,6 @@ const padWithEmptyMappings = (array, length) => {
   array.length = length;
   return array;
 };
-
-const createEmptyMappingList = (length) => padWithEmptyMappings([], length);
 
 const getMovementConfiguration = (usedKeys) => ({
   usesArrows:
@@ -165,10 +155,6 @@ class GamepadData {
     this.axesMappings = this.getDefaultAxisMappings().map(transformAndCopyMapping);
   }
 
-  clearMappings() {
-    this.buttonMappings = createEmptyMappingList(this.gamepad.buttons.length);
-    this.axesMappings = createEmptyMappingList(this.gamepad.axes.length);
-  }
 
   getDefaultButtonMappings() {
     let buttons;
@@ -425,10 +411,6 @@ class GamepadLib extends EventTarget {
       modified: false,
     };
 
-    this._editor = null;
-
-    this.connectCallbacks = [];
-
     this.keysPressedThisFrame = new Set();
     this.oldKeysPressed = new Set();
 
@@ -443,20 +425,6 @@ class GamepadLib extends EventTarget {
     window.addEventListener("gamepaddisconnected", this.handleDisconnect);
   }
 
-  removeEventHandlers() {
-    window.removeEventListener("gamepadconnected", this.handleConnect);
-    window.removeEventListener("gamepaddisconnected", this.handleDisconnect);
-  }
-
-  gamepadConnected() {
-    if (this.gamepads.size > 0) {
-      return Promise.resolve();
-    }
-    return new Promise((resolve) => {
-      this.connectCallbacks.push(resolve);
-    });
-  }
-
   getHints() {
     return Object.assign(defaultHints(), this.getUserHints());
   }
@@ -466,23 +434,7 @@ class GamepadLib extends EventTarget {
     return {};
   }
 
-  resetControls() {
-    for (const gamepad of this.gamepads.values()) {
-      gamepad.resetMappings();
-    }
-  }
-
-  clearControls() {
-    for (const gamepad of this.gamepads.values()) {
-      gamepad.clearMappings();
-    }
-  }
-
   handleConnect(e) {
-    for (const callback of this.connectCallbacks) {
-      callback();
-    }
-    this.connectCallbacks = [];
     const gamepad = e.gamepad;
     const id = getGamepadId(gamepad);
     console.log("connected", gamepad);
@@ -491,16 +443,13 @@ class GamepadLib extends EventTarget {
     if (this.animationFrame === null) {
       this.animationFrame = requestAnimationFrame(this.update);
     }
-    this.dispatchEvent(new CustomEvent("gamepadconnected", { detail: gamepadData }));
   }
 
   handleDisconnect(e) {
     const gamepad = e.gamepad;
     const id = getGamepadId(gamepad);
     console.log("disconnected", gamepad);
-    const gamepadData = this.gamepads.get(id);
     this.gamepads.delete(id);
-    this.dispatchEvent(new CustomEvent("gamepaddisconnected", { detail: gamepadData }));
     if (this.gamepads.size === 0) {
       cancelAnimationFrame(this.animationFrame);
       this.animationFrame = null;
@@ -606,10 +555,6 @@ class GamepadLib extends EventTarget {
       }
     }
 
-    if (this._editor) {
-      this._editor.update(gamepads);
-    }
-
     for (const key of this.keysPressedThisFrame) {
       if (!this.oldKeysPressed.has(key)) {
         this.dispatchKey(key, true);
@@ -651,35 +596,6 @@ class GamepadLib extends EventTarget {
   }
 }
 
-GamepadLib.browserHasBrokenGamepadAPI = () => {
-  // Check that the gamepad API is supported at all
-  if (!navigator.getGamepads) {
-    return true;
-  }
-  // Firefox on Linux has a broken gamepad API implementation that results in strange and sometimes unusable mappings
-  // https://bugzilla.mozilla.org/show_bug.cgi?id=1643358
-  // https://bugzilla.mozilla.org/show_bug.cgi?id=1643835
-  if (navigator.userAgent.includes("Firefox") && navigator.userAgent.includes("Linux")) {
-    return true;
-  }
-  // Firefox on macOS has other bugs that result in strange and unusable mappings
-  // eg. https://bugzilla.mozilla.org/show_bug.cgi?id=1434408
-  if (navigator.userAgent.includes("Firefox") && navigator.userAgent.includes("Mac OS")) {
-    return true;
-  }
-  return false;
-};
-
 GamepadLib.setConsole = (n) => (console = n);
 
 export default GamepadLib;
-
-// Used by the editor's gamepad settings editor
-export {
-  defaultAxesMappings,
-  emptyMapping,
-  transformAndCopyMapping,
-  getGamepadId,
-  prepareAxisMappingForExport,
-  prepareButtonMappingForExport
-};

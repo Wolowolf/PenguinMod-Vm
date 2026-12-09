@@ -1,4 +1,4 @@
-// Used by the editor (GUI gamepad addon) and by packaged games (packager gamepad addon):
+// Used by packaged games (packager gamepad addon):
 // turns a gamepad into the project's keys, mouse button and a virtual cursor.
 import GamepadLib from "./gamepadlib.js";
 import {usedKeys} from "../engine/block-scan.js";
@@ -101,12 +101,11 @@ const createGamepad = (vm, console) => {
  * @param {GamepadLib} options.gamepad from createGamepad
  * @param {object} options.vm the VM, with its renderer
  * @param {string} options.cursorSrc image of the virtual cursor
- * @param {function} [options.isDisabled] true while nothing should be sent
  * @param {boolean} [options.pointerlock] move a locked pointer instead of the virtual cursor
  * @param {function} [options.getLayersRect] the stage's size on screen (pointerlock only)
  * @returns {HTMLImageElement} the virtual cursor, for the caller to place over the stage
  */
-const connectGamepad = ({ gamepad, vm, cursorSrc, isDisabled = () => false, pointerlock = false, getLayersRect }) => {
+const connectGamepad = ({ gamepad, vm, cursorSrc, pointerlock = false, getLayersRect }) => {
   const vmStarted = () => vm.runtime._steppingInterval !== null;
 
   const renderer = vm.runtime.renderer;
@@ -179,7 +178,7 @@ const connectGamepad = ({ gamepad, vm, cursorSrc, isDisabled = () => false, poin
   let virtualX = 0;
   let virtualY = 0;
   const postMouseData = (data) => {
-    if (isDisabled() || !vmStarted()) return;
+    if (!vmStarted()) return;
     const [rectWidth, rectHeight] = getCanvasSize();
     vm.postIOData("mouse", {
       ...data,
@@ -190,7 +189,7 @@ const connectGamepad = ({ gamepad, vm, cursorSrc, isDisabled = () => false, poin
     });
   };
   const postKeyboardData = (key, isDown) => {
-    if (isDisabled() || !vmStarted()) return;
+    if (!vmStarted()) return;
     vm.postIOData("keyboard", {
       key,
       isDown,
@@ -249,4 +248,4 @@ const connectGamepad = ({ gamepad, vm, cursorSrc, isDisabled = () => false, poin
   return virtualCursorElement;
 };
 
-export { GAMEPAD_CONFIG_MAGIC, waitForProject, findOptionsComment, createGamepad, connectGamepad };
+export { waitForProject, createGamepad, connectGamepad };
