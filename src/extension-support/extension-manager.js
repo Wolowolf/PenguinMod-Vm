@@ -92,6 +92,8 @@ const defaultBuiltinExtensions = {
     pmTilemap: () => require('../extensions/pm_tilemap'),
     // Desktop fork (section 420): Rays, cast by the renderer against hitboxes and tile maps
     pmRays: () => require('../extensions/pm_rays'),
+    // Desktop fork (section 421): Pathfinding, A* over a grid kept in typed arrays
+    pmPathfinding: () => require('../extensions/pm_pathfinding'),
 
     // sharkpool: insert sharkpools epic introduction here
     // sharkpoolPrinting: ...

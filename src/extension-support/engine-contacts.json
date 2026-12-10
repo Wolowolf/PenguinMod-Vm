@@ -543,6 +543,7 @@
     },
     "pmTilemap": {},
     "pmRays": {},
+    "pmPathfinding": {},
     "pmControlsExpansion": {
         "internals": {
             "._pushThread": 2,
