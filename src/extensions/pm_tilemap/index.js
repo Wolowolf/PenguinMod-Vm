@@ -12,11 +12,13 @@
 // is then x + (1 - speed) * camera x, which drawing, touching and the point <-> cell blocks all use.
 const BlockType = require('../../extension-support/block-type');
 const ArgumentType = require('../../extension-support/argument-type');
+const BlockShape = require('../../extension-support/block-shape');
 const TargetType = require('../../extension-support/target-type');
 const Cast = require('../../util/cast');
 const StageLayering = require('../../engine/stage-layering');
 const {translateForCamera} = require('../../util/pos-math');
 const TileLayer = require('./tile-layer');
+const {pushSide, moveByPush} = require('../../util/pm-hitbox-push');
 
 /** Most tiles one block changes or reads at once (fill, put, as text). */
 const MAX_TILES = 1 << 22;
@@ -309,6 +311,39 @@ class Tilemaps {
                     arguments: {TILE: tile, MAP: map},
                     filter: [TargetType.SPRITE]
                 },
+                {
+                    opcode: 'moveOut',
+                    blockType: BlockType.COMMAND,
+                    text: 'move out of tilemap [MAP]',
+                    arguments: {MAP: map},
+                    filter: [TargetType.SPRITE]
+                },
+                {
+                    opcode: 'sideOf',
+                    blockType: BlockType.REPORTER,
+                    text: 'side of tilemap [MAP] touched',
+                    blockShape: BlockShape.SQUARE,
+                    arguments: {MAP: map},
+                    filter: [TargetType.SPRITE]
+                },
+                {
+                    opcode: 'setSolid',
+                    blockType: BlockType.COMMAND,
+                    text: 'make tile [TILE] of [MAP] [SOLID]',
+                    arguments: {TILE: tile, MAP: map, SOLID: menu('solids', 'not solid')}
+                },
+                {
+                    opcode: 'setAllSolid',
+                    blockType: BlockType.COMMAND,
+                    text: 'make all tiles of [MAP] [SOLID]',
+                    arguments: {MAP: map, SOLID: menu('solids', 'solid')}
+                },
+                {
+                    opcode: 'isSolid',
+                    blockType: BlockType.BOOLEAN,
+                    text: 'tile at column [COLUMN] row [ROW] of [MAP] solid?',
+                    arguments: {COLUMN: column, ROW: row, MAP: map}
+                },
                 '---',
                 {
                     opcode: 'exists',
@@ -354,7 +389,8 @@ class Tilemaps {
                 ]},
                 effects: {acceptReporters: false, items: ['color', 'brightness', 'ghost']},
                 styles: {acceptReporters: false, items: ['pixelated', 'smooth']},
-                follow: {acceptReporters: false, items: ['follow', 'ignore']}
+                follow: {acceptReporters: false, items: ['follow', 'ignore']},
+                solids: {acceptReporters: true, items: ['solid', 'not solid']}
             }
         };
     }
@@ -982,6 +1018,60 @@ class Tilemaps {
         return renderer.pmTilesTouched(util.target.drawableID, map.drawableID).includes(number);
     }
 
+    // ---- solid tiles (section 425): touching the map, rays, "move out of" and Pathfinding see only these
+
+    /**
+     * @param {*} value - the menu's value: "not solid", "false" or 0 make tiles not solid, anything else solid
+     * @returns {boolean} solid
+     */
+    _solidValue (value) {
+        const text = Cast.toString(value).trim().toLowerCase();
+        return !(text === 'not solid' || text === 'false' || text === '0' || text === 'no');
+    }
+
+    _solidChanged (map) {
+        const renderer = this.runtime.renderer;
+        if (renderer && map.drawableID !== null) renderer.pmTilemapChanged(map.drawableID);
+    }
+
+    setSolid (args) {
+        const number = this._tileNumber(args.TILE);
+        if (!number) return;
+        const map = this._map(args.MAP, true);
+        map.layer.setSolid(number, this._solidValue(args.SOLID));
+        this._solidChanged(map);
+    }
+
+    setAllSolid (args) {
+        const map = this._map(args.MAP, true);
+        map.layer.setAllSolid(this._solidValue(args.SOLID));
+        this._solidChanged(map);
+    }
+
+    isSolid (args) {
+        const map = this._map(args.MAP, false);
+        const column = this._cell(args.COLUMN);
+        const row = this._cell(args.ROW);
+        if (!map || !TileLayer.inRange(column, row)) return false;
+        const number = map.layer.tileAt(column, row) & 0xffff;
+        return number !== 0 && map.layer.isSolid(number);
+    }
+
+    _push (args, util) {
+        const map = this._map(args.MAP, false);
+        const renderer = this.runtime.renderer;
+        if (!map || !renderer || map.drawableID === null || util.target.isStage) return null;
+        return renderer.pmTilemapPush(util.target.drawableID, map.drawableID);
+    }
+
+    moveOut (args, util) {
+        moveByPush(util.target, this._push(args, util));
+    }
+
+    sideOf (args, util) {
+        return pushSide(util.target, this._push(args, util));
+    }
+
     // ---- maps
 
     exists (args) {
@@ -1024,6 +1114,7 @@ class Tilemaps {
                     spacing: map.tileset.spacing,
                     margin: map.tileset.margin
                 } : null,
+                solid: map.layer.solidRuns(),
                 tiles: map.layer.toJSON()
             }))
         };
@@ -1071,6 +1162,7 @@ class Tilemaps {
                 };
             }
             map.layer.load(saved.tiles);
+            map.layer.loadSolidRuns(saved.solid);
             this.maps.set(map.name, map);
             this._makeDrawable(map);
         }

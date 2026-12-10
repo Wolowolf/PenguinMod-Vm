@@ -1,7 +1,7 @@
 // Desktop fork (section 420): Rays. A ray cast by the renderer (RenderWebGL.pmRaycast): where it first meets a
-// sprite's hitbox (exact against its boxes, circles, pills and polygons, sections 373-388) or a tile of a tile map
-// (section 419), so raycaster and shooter games need no loop stepping a point forward. Same rules as touching:
-// hidden sprites, sprites with their hitbox off and the sprite casting it are never hit.
+// sprite's hitbox (exact against its boxes, circles, pills and polygons, sections 373-388) or a solid tile (section
+// 425) of a tile map (section 419), so raycaster and shooter games need no loop stepping a point forward. Same rules as
+// touching: hidden sprites, sprites with their hitbox off and the sprite casting it are never hit.
 // Section 424: the ray is given in stage coordinates (as sprites use) and cast where things are drawn, through the
 // camera of the target casting it, so it meets sprites and tile maps (parallax included) where they show.
 const BlockType = require('../../extension-support/block-type');

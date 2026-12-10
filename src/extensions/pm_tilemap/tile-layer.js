@@ -22,6 +22,66 @@ class TileLayer {
         /** Changes whenever chunks are added or removed. */
         this.serial = 0;
         this._chunksChanged = false;
+        /** Section 425: which tile numbers are solid, 1 each (index = tile number); null while all are. */
+        this.solid = null;
+    }
+
+    /**
+     * Section 425: touching the map, rays, "move out of" and Pathfinding see only solid tiles.
+     * @param {int} number - a tile number (1..65535)
+     * @returns {boolean} whether tiles with that number are solid
+     */
+    isSolid (number) {
+        return this.solid === null || this.solid[number] === 1;
+    }
+
+    /**
+     * @param {int} number - a tile number (1..65535)
+     * @param {boolean} solid - solid or not
+     */
+    setSolid (number, solid) {
+        if (this.isSolid(number) === solid) return;
+        if (this.solid === null) this.solid = new Uint8Array(0x10000).fill(1);
+        this.solid[number] = solid ? 1 : 0;
+    }
+
+    /**
+     * @param {boolean} solid - make every tile number solid, or none
+     */
+    setAllSolid (solid) {
+        this.solid = solid ? null : new Uint8Array(0x10000);
+    }
+
+    /**
+     * @returns {?Array<Array<int>>} the solid tile numbers as [first, last] runs; null while all are solid
+     */
+    solidRuns () {
+        if (this.solid === null) return null;
+        const runs = [];
+        for (let n = 1; n <= 0xffff; n++) {
+            if (this.solid[n] !== 1) continue;
+            const start = n;
+            while (n < 0xffff && this.solid[n + 1] === 1) n++;
+            runs.push([start, n]);
+        }
+        return runs;
+    }
+
+    /**
+     * @param {?Array<Array<int>>} runs - as solidRuns gives them
+     */
+    loadSolidRuns (runs) {
+        if (!Array.isArray(runs)) {
+            this.solid = null;
+            return;
+        }
+        this.solid = new Uint8Array(0x10000);
+        for (const run of runs) {
+            if (!Array.isArray(run)) continue;
+            const first = Math.max(1, Math.floor(Number(run[0])));
+            const last = Math.min(0xffff, Math.floor(Number(run[1])));
+            if (first <= last) this.solid.fill(1, first, last + 1);
+        }
     }
 
     /**

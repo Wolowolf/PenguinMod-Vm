@@ -1,7 +1,7 @@
 // Desktop fork (section 421): Pathfinding. A* over a grid of cells kept in typed arrays, with a binary heap, so games
 // need no A* written in blocks. One grid per project (made by scripts, not saved); the last path each sprite found is
 // kept per sprite until its next search. A grid can be made from a tile map of the Tilemaps extension (section 419):
-// its cells are then numbered like the map's columns and rows.
+// its cells are then numbered like the map's columns and rows, and its solid tiles (section 425) block.
 const BlockType = require('../../extension-support/block-type');
 const ArgumentType = require('../../extension-support/argument-type');
 const Cast = require('../../util/cast');
@@ -21,32 +21,6 @@ const NO_PATH = {found: false, xs: null, ys: null, cost: 0};
 const cellNumber = value => {
     const number = Math.floor(Cast.toNumber(value));
     return Number.isFinite(number) ? number : NaN;
-};
-
-/**
- * @param {string} text - "all", or tile numbers and ranges: "1, 4, 7-9"
- * @returns {?function(int): boolean} which tile numbers block (null = all)
- */
-const tileFilter = text => {
-    const trimmed = text.trim().toLowerCase();
-    if (trimmed === '' || trimmed === 'all') return null;
-    const singles = new Set();
-    const ranges = [];
-    for (const part of trimmed.split(/[\s,;]+/)) {
-        const range = /^(\d+)-(\d+)$/.exec(part);
-        if (range) {
-            ranges.push([Number(range[1]), Number(range[2])]);
-        } else if (/^\d+$/.test(part)) {
-            singles.add(Number(part));
-        }
-    }
-    return tile => {
-        if (singles.has(tile)) return true;
-        for (const [low, high] of ranges) {
-            if (tile >= low && tile <= high) return true;
-        }
-        return false;
-    };
 };
 
 class Pathfinding {
@@ -78,10 +52,9 @@ class Pathfinding {
                 {
                     opcode: 'makeGridFromMap',
                     blockType: BlockType.COMMAND,
-                    text: 'make grid from tile map [MAP] blocking tiles [TILES]',
+                    text: 'make grid from tile map [MAP]',
                     arguments: {
-                        MAP: {type: ArgumentType.STRING, defaultValue: 'map'},
-                        TILES: {type: ArgumentType.STRING, defaultValue: 'all'}
+                        MAP: {type: ArgumentType.STRING, defaultValue: 'map'}
                     }
                 },
                 {
@@ -215,14 +188,13 @@ class Pathfinding {
         const height = area.bottom - area.top + 1;
         if (width * height > MAX_CELLS) return;
         this._setGrid(width, height, area.left, area.top);
-        const blocks = tileFilter(Cast.toString(args.TILES));
         const layer = map.layer;
         const blocked = this.blocked;
         let i = 0;
         for (let row = area.top; row <= area.bottom; row++) {
             for (let column = area.left; column <= area.right; column++) {
                 const tile = layer.tileAt(column, row) & 0xffff;
-                if (tile !== 0 && (blocks === null || blocks(tile))) blocked[i] = 1;
+                if (tile !== 0 && layer.isSolid(tile)) blocked[i] = 1;
                 i++;
             }
         }

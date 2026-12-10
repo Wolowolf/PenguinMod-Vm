@@ -2,6 +2,7 @@ const Cast = require('../util/cast');
 const Timer = require('../util/timer');
 const getMonitorIdForBlockWithArgs = require('../util/get-monitor-id');
 const SharedBlocks = require('./shared');
+const {pushSide, moveByPush} = require('../util/pm-hitbox-push');
 
 class Scratch3SensingBlocks {
     constructor (runtime) {
@@ -425,11 +426,7 @@ class Scratch3SensingBlocks {
         if (!renderer || util.target.isStage) return '';
         const others = this._hitboxOthers(args.SPRITE, util);
         if (!others) return '';
-        const push = renderer.pmHitboxPush(util.target.drawableID, others.ids, others.point);
-        if (!push) return '';
-        // The side of the other that this sprite is on: the way the deepest overlap pushes it out
-        if (Math.abs(push.firstY) >= Math.abs(push.firstX)) return push.firstY > 0 ? 'top' : 'bottom';
-        return push.firstX > 0 ? 'right' : 'left';
+        return pushSide(util.target, renderer.pmHitboxPush(util.target.drawableID, others.ids, others.point));
     }
 
     hitboxMoveOut (args, util) {
@@ -437,8 +434,7 @@ class Scratch3SensingBlocks {
         if (!renderer || util.target.isStage) return;
         const others = this._hitboxOthers(args.SPRITE, util);
         if (!others) return;
-        const push = renderer.pmHitboxPush(util.target.drawableID, others.ids, others.point);
-        if (push) util.target.setXY(util.target.x + push.x, util.target.y + push.y);
+        moveByPush(util.target, renderer.pmHitboxPush(util.target.drawableID, others.ids, others.point));
     }
 
     getTimer (args, util) { // called by Pen Plus
