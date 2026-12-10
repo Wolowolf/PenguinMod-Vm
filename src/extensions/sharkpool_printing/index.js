@@ -153,7 +153,7 @@ class sharkpoolPrinting {
                 {
                     opcode: "imgPos",
                     blockType: BlockType.COMMAND,
-                    text: "set image position to x [x] y [y]",
+                    text: "set image position to x: [x] y: [y]",
                     arguments: {
                         x: {
                             type: ArgumentType.NUMBER,

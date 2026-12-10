@@ -138,7 +138,7 @@ class Tween {
                 "---",
                 {
                     opcode: "tweenVariableCancel",
-                    text: "cancel tween for variable [VAR]",
+                    text: "stop tween for variable [VAR]",
                     blockType: BlockType.COMMAND,
                     arguments: {
                         VAR: {
@@ -149,7 +149,7 @@ class Tween {
                 },
                 {
                     opcode: "tweenPropertyCancel",
-                    text: "cancel tween for [PROPERTY]",
+                    text: "stop tween for [PROPERTY]",
                     blockType: BlockType.COMMAND,
                     arguments: {
                         PROPERTY: {
@@ -161,7 +161,7 @@ class Tween {
                 "---",
                 {
                     opcode: "tweenC", blockType: BlockType.LOOP,
-                    text: "[MODE] ease [DIRECTION] [CHANGE] [START] to [END] in [SEC] secs",
+                    text: "[MODE] ease [DIRECTION] [CHANGE] [START] to [END] in [SEC] seconds",
                     arguments: {
                         MODE: {
                             type: ArgumentType.STRING,

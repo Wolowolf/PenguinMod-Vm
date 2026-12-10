@@ -453,7 +453,7 @@ module.exports = require('../../../extension-support/desktop-gallery-extension')
           //Transparency
           //Same story as color
           case 7:
-            valuetoSet = pmMathUtil.clamp(value, 0, 1000) * 0.01;
+            valuetoSet = /* section 428: ghost, 100 = invisible */ pmMathUtil.clamp(100 - value, 0, 1000) * 0.01;
             break;
 
           //Just break if value isn't valid
@@ -2479,7 +2479,7 @@ module.exports = require('../../../extension-support/desktop-gallery-extension')
             disableMonitor: true,
             opcode: "removeCubemapfromDURI",
             blockType: Scratch.BlockType.COMMAND,
-            text: Scratch.translate("remove cubemap named [name]"),
+            text: Scratch.translate("delete cubemap named [name]"),
             arguments: {
               name: {
                 type: Scratch.ArgumentType.STRING,
@@ -2638,7 +2638,7 @@ module.exports = require('../../../extension-support/desktop-gallery-extension')
           {
             opcode: "removeRenderTexture",
             blockType: Scratch.BlockType.COMMAND,
-            text: Scratch.translate("remove render texture named [name]"),
+            text: Scratch.translate("delete render texture named [name]"),
             arguments: {
               name: {
                 type: Scratch.ArgumentType.STRING,
@@ -2755,7 +2755,7 @@ module.exports = require('../../../extension-support/desktop-gallery-extension')
           {
             opcode: "clearDepth",
             blockType: Scratch.BlockType.COMMAND,
-            text: Scratch.translate("Erase Depth"),
+            text: Scratch.translate("erase depth"),
           },
           {
             opcode: "setPrefix",
@@ -2789,7 +2789,7 @@ module.exports = require('../../../extension-support/desktop-gallery-extension')
                 value: "brightness",
               },
               {
-                text: Scratch.translate("opacity"),
+                text: Scratch.translate("ghost"),
                 value: "transparency",
               },
               {
@@ -2815,7 +2815,7 @@ module.exports = require('../../../extension-support/desktop-gallery-extension')
               { text: Scratch.translate("red Tint"), value: "7" },
               { text: Scratch.translate("green Tint"), value: "8" },
               { text: Scratch.translate("blue Tint"), value: "9" },
-              { text: Scratch.translate("opacity"), value: "10" },
+              { text: Scratch.translate("ghost"), value: "10" },
               { text: Scratch.translate("depth value"), value: "11" },
             ],
             acceptReporters: false /* Desktop fork (section 265): only its own items work */,
@@ -2827,7 +2827,7 @@ module.exports = require('../../../extension-support/desktop-gallery-extension')
               { text: Scratch.translate("red tint"), value: "2" },
               { text: Scratch.translate("green tint"), value: "3" },
               { text: Scratch.translate("blue tint"), value: "4" },
-              { text: Scratch.translate("opacity"), value: "7" },
+              { text: Scratch.translate("ghost"), value: "7" },
               { text: Scratch.translate("corner pinch"), value: "6" },
               { text: Scratch.translate("depth value"), value: "5" },
             ],
@@ -2838,7 +2838,7 @@ module.exports = require('../../../extension-support/desktop-gallery-extension')
               { text: Scratch.translate("red tint"), value: "2" },
               { text: Scratch.translate("green tint"), value: "3" },
               { text: Scratch.translate("blue tint"), value: "4" },
-              { text: Scratch.translate("opacity"), value: "7" },
+              { text: Scratch.translate("ghost"), value: "7" },
               { text: Scratch.translate("depth value"), value: "5" },
             ],
             acceptReporters: false /* Desktop fork (section 265): only its own items work */,
@@ -3007,7 +3007,7 @@ module.exports = require('../../../extension-support/desktop-gallery-extension')
                 value: "blue tint",
               },
               {
-                text: Scratch.translate("transparency"),
+                text: Scratch.translate("ghost"),
                 value: "transparency",
               },
             ],
@@ -3588,6 +3588,8 @@ module.exports = require('../../../extension-support/desktop-gallery-extension')
         11
       );
 
+      /* section 428: ghost, 100 = invisible */
+      if (attributeNum === 10) valuetoSet = 100 - pmMathUtil.clamp(valuetoSet, 0, 100);
       //Prevent it from setting the z to a color value;
       if (attributeNum >= 7 && attributeNum != 11) {
         this.squareAttributesOfAllSprites[curTarget.id][attributeNum] =
@@ -3605,6 +3607,8 @@ module.exports = require('../../../extension-support/desktop-gallery-extension')
           this._getDefaultSquareAttributes();
       }
 
+      /* section 428: ghost, 100 = invisible */
+      if (Scratch.Cast.toNumber(target) === 10) return 100 - this.squareAttributesOfAllSprites[curTarget.id][10] * 100;
       return this.squareAttributesOfAllSprites[curTarget.id][
         Scratch.Cast.toNumber(target)
       ];
@@ -3751,8 +3755,10 @@ module.exports = require('../../../extension-support/desktop-gallery-extension')
           trianglePointStart + Scratch.Cast.toNumber(attribute) /* Desktop fork (section 265): the menu gives text */
         ];
 
-      if ((attribute >= 2 && attribute <= 4) || attribute == 7) {
+      if (attribute >= 2 && attribute <= 4) {
         value *= 100;
+      } else if (attribute == 7) {
+        value = /* section 428: ghost, 100 = invisible */ 100 - value * 100;
       }
       return value;
     }
@@ -5970,7 +5976,7 @@ module.exports = require('../../../extension-support/desktop-gallery-extension')
 
         case "transparency":
           if (!parsed["a_color"]) break;
-          parsed["a_color"][id * 4 + 3] = value / 100;
+          parsed["a_color"][id * 4 + 3] = /* section 428: ghost, 100 = invisible */ (100 - value) / 100;
           break;
 
         case "U value":

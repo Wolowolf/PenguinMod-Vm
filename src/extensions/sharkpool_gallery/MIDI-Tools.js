@@ -239,12 +239,12 @@ module.exports = require('../../extension-support/desktop-gallery-extension')(fu
           {
             opcode: 'getCurrentTime',
             blockType: Scratch.BlockType.REPORTER,
-            text: 'MIDI current time (secs)'
+            text: 'MIDI current time (seconds)'
           },
           {
             opcode: 'getDuration',
             blockType: Scratch.BlockType.REPORTER,
-            text: 'MIDI total duration (secs)'
+            text: 'MIDI total duration (seconds)'
           },
           {
             opcode: 'getCurrentMeasure',

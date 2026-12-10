@@ -424,8 +424,8 @@ self.onmessage = ({ data: msg }) => {
         async openRenderSettings() {
             const ScratchBlocks = window.ScratchBlocks;
             if (!ScratchBlocks || !ScratchBlocks.customPrompt) {
-                const op = parseFloat(Scratch.vm.runtime.pmPage.prompt('Overlay Opacity (0-1):', this.shadowOpacity));
-                if (!isNaN(op)) this.shadowOpacity = pmMathUtil.clamp(op, 0, 1);
+                const op = parseFloat(Scratch.vm.runtime.pmPage.prompt('Overlay ghost (0-100):', Math.round((1 - this.shadowOpacity) * 100)));
+                if (!isNaN(op)) this.shadowOpacity = 1 - pmMathUtil.clamp(op, 0, 100) / 100;
                 const amb = Scratch.vm.runtime.pmPage.prompt('Ambient color (hex):', this.ambient);
                 if (amb) {
                     this.ambient = amb;
@@ -557,19 +557,19 @@ self.onmessage = ({ data: msg }) => {
                 return [sl, val];
             };
 
-            const [shadowSlider, shadowVal] = makeSlider(0, 100, 1, Math.round(this.shadowOpacity * 100), v => {
-                pending.shadowOpacity = v / 100;
-                return (v / 100).toFixed(2);
+            const [shadowSlider, shadowVal] = makeSlider(0, 100, 1, Math.round((1 - this.shadowOpacity) * 100), v => {
+                pending.shadowOpacity = 1 - v / 100;
+                return String(v);
             });
-            shadowVal.textContent = this.shadowOpacity.toFixed(2);
-            container.appendChild(makeRow('Overlay Opacity', shadowSlider, shadowVal));
+            shadowVal.textContent = String(Math.round((1 - this.shadowOpacity) * 100));
+            container.appendChild(makeRow('Overlay ghost', shadowSlider, shadowVal));
 
-            const [bgOpacitySlider, bgOpacityVal] = makeSlider(0, 100, 1, Math.round(this.bgOpacity * 100), v => {
-                pending.bgOpacity = v / 100;
-                return (v / 100).toFixed(2);
+            const [bgOpacitySlider, bgOpacityVal] = makeSlider(0, 100, 1, Math.round((1 - this.bgOpacity) * 100), v => {
+                pending.bgOpacity = 1 - v / 100;
+                return String(v);
             });
-            bgOpacityVal.textContent = this.bgOpacity.toFixed(2);
-            container.appendChild(makeRow('Background Opacity', bgOpacitySlider, bgOpacityVal));
+            bgOpacityVal.textContent = String(Math.round((1 - this.bgOpacity) * 100));
+            container.appendChild(makeRow('Background ghost', bgOpacitySlider, bgOpacityVal));
 
             const ambientInput = document.createElement('input');
             ambientInput.type = 'color';
@@ -770,10 +770,10 @@ self.onmessage = ({ data: msg }) => {
                     inclusionMode: 'Blacklist',
                     inclusionList: []
                 };
-                shadowSlider.value = Math.round(RENDER_DEFAULTS.shadowOpacity * 100);
-                shadowVal.textContent = RENDER_DEFAULTS.shadowOpacity.toFixed(2);
-                bgOpacitySlider.value = Math.round(RENDER_DEFAULTS.bgOpacity * 100);
-                bgOpacityVal.textContent = RENDER_DEFAULTS.bgOpacity.toFixed(2);
+                shadowSlider.value = Math.round((1 - RENDER_DEFAULTS.shadowOpacity) * 100);
+                shadowVal.textContent = String(Math.round((1 - RENDER_DEFAULTS.shadowOpacity) * 100));
+                bgOpacitySlider.value = Math.round((1 - RENDER_DEFAULTS.bgOpacity) * 100);
+                bgOpacityVal.textContent = String(Math.round((1 - RENDER_DEFAULTS.bgOpacity) * 100));
                 ambientInput.value = RENDER_DEFAULTS.ambient;
                 bloomSlider.value = Math.round(RENDER_DEFAULTS.bloomAmount * 100);
                 bloomVal.textContent = RENDER_DEFAULTS.bloomAmount.toFixed(2);
@@ -1784,13 +1784,13 @@ self.onmessage = ({ data: msg }) => {
         }
 
         settingSetShadowOpacity(args) {
-            this.shadowOpacity = pmMathUtil.clamp(Scratch.Cast.toNumber(args.OPACITY), 0, 1);
+            this.shadowOpacity = /* section 428: ghost, 100 = invisible */ 1 - pmMathUtil.clamp(Scratch.Cast.toNumber(args.OPACITY), 0, 100) / 100;
             this._saveRenderSettings();
             this._markDirty();
         }
 
         settingSetBgOpacity(args) {
-            this.bgOpacity = pmMathUtil.clamp(Scratch.Cast.toNumber(args.OPACITY), 0, 1);
+            this.bgOpacity = /* section 428: ghost, 100 = invisible */ 1 - pmMathUtil.clamp(Scratch.Cast.toNumber(args.OPACITY), 0, 100) / 100;
             this._saveRenderSettings();
             this._markDirty();
         }
@@ -1874,9 +1874,9 @@ self.onmessage = ({ data: msg }) => {
             const key = Scratch.Cast.toString(args.SETTING);
             switch (key) {
                 case 'shadowOpacity':
-                    return this.shadowOpacity;
+                    return /* section 428: ghost, 100 = invisible */ Math.round((1 - this.shadowOpacity) * 10000) / 100;
                 case 'bgOpacity':
-                    return this.bgOpacity;
+                    return /* section 428: ghost, 100 = invisible */ Math.round((1 - this.bgOpacity) * 10000) / 100;
                 case 'ambient':
                     return this.ambient;
                 case 'bloomAmount':
@@ -2077,7 +2077,7 @@ self.onmessage = ({ data: msg }) => {
                     {
                         opcode: 'setShadowOpacity',
                         blockType: Scratch.BlockType.COMMAND,
-                        text: 'set overlay opacity to [OPACITY]%',
+                        text: 'set overlay ghost to [OPACITY]%',
                         arguments: {
                             OPACITY: {
                                 type: Scratch.ArgumentType.NUMBER,
@@ -2088,7 +2088,7 @@ self.onmessage = ({ data: msg }) => {
                     {
                         opcode: 'setBgOpacity',
                         blockType: Scratch.BlockType.COMMAND,
-                        text: 'set background opacity to [OPACITY]%',
+                        text: 'set background ghost to [OPACITY]%',
                         arguments: {
                             OPACITY: {
                                 type: Scratch.ArgumentType.NUMBER,
@@ -2350,7 +2350,7 @@ self.onmessage = ({ data: msg }) => {
                         opcode: 'settingSetShadowOpacity',
                         blockType: Scratch.BlockType.COMMAND,
                         hideFromPalette: false,
-                        text: 'set overlay opacity to [OPACITY]',
+                        text: 'set overlay ghost to [OPACITY]',
                         arguments: {
                             OPACITY: {
                                 type: Scratch.ArgumentType.NUMBER,
@@ -2362,7 +2362,7 @@ self.onmessage = ({ data: msg }) => {
                         opcode: 'settingSetBgOpacity',
                         blockType: Scratch.BlockType.COMMAND,
                         hideFromPalette: false,
-                        text: 'set background opacity to [OPACITY]',
+                        text: 'set background ghost to [OPACITY]',
                         arguments: {
                             OPACITY: {
                                 type: Scratch.ArgumentType.NUMBER,
@@ -2541,7 +2541,7 @@ self.onmessage = ({ data: msg }) => {
                     },
                     settingMenu: {
                         acceptReporters: false,
-                        items: ['shadowOpacity', 'bgOpacity', 'ambient', 'bloomAmount', 'bloomRadius', 'bloomThreshold', 'pixelated', 'pixelSize', 'contrast', 'colorTemp', 'resetLightsOnStart', 'cameraFollow', 'cameraFollowName']
+                        items: [{text: 'overlay ghost', value: 'shadowOpacity'}, {text: 'background ghost', value: 'bgOpacity'}, 'ambient', 'bloomAmount', 'bloomRadius', 'bloomThreshold', 'pixelated', 'pixelSize', 'contrast', 'colorTemp', 'resetLightsOnStart', 'cameraFollow', 'cameraFollowName']
                     },
                 }
             };
@@ -2558,12 +2558,12 @@ self.onmessage = ({ data: msg }) => {
         }
 
         setShadowOpacity(args) {
-            this.shadowOpacity = pmMathUtil.clamp(Scratch.Cast.toNumber(args.OPACITY), 0, 100) / 100;
+            this.shadowOpacity = /* section 428: ghost, 100 = invisible */ 1 - pmMathUtil.clamp(Scratch.Cast.toNumber(args.OPACITY), 0, 100) / 100;
             this._markDirty();
         }
 
         setBgOpacity(args) {
-            this.bgOpacity = pmMathUtil.clamp(Scratch.Cast.toNumber(args.OPACITY), 0, 100) / 100;
+            this.bgOpacity = /* section 428: ghost, 100 = invisible */ 1 - pmMathUtil.clamp(Scratch.Cast.toNumber(args.OPACITY), 0, 100) / 100;
             this._markDirty();
         }
 

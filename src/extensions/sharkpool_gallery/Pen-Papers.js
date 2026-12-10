@@ -56,7 +56,7 @@ module.exports = require('../../extension-support/desktop-gallery-extension')(fu
           {
             opcode: "createPaper",
             blockType: Scratch.BlockType.COMMAND,
-            text: "create new paper named [NAME]",
+            text: "create paper named [NAME]",
             arguments: {
               NAME: { type: Scratch.ArgumentType.STRING, defaultValue: "my-paper" }
             },
@@ -64,7 +64,7 @@ module.exports = require('../../extension-support/desktop-gallery-extension')(fu
           {
             opcode: "removePaper",
             blockType: Scratch.BlockType.COMMAND,
-            text: "remove paper named [NAME]",
+            text: "delete paper named [NAME]",
             arguments: {
               NAME: { type: Scratch.ArgumentType.STRING, menu: "PAPERS" }
             },
@@ -119,7 +119,7 @@ module.exports = require('../../extension-support/desktop-gallery-extension')(fu
           {
             opcode: "paperVisibe",
             blockType: Scratch.BlockType.BOOLEAN,
-            text: "is paper [NAME] showing?",
+            text: "is paper [NAME] shown?",
             arguments: {
               NAME: { type: Scratch.ArgumentType.STRING, menu: "PAPERS" }
             },
@@ -136,7 +136,7 @@ module.exports = require('../../extension-support/desktop-gallery-extension')(fu
           {
             opcode: "touchingPaperPoint",
             blockType: Scratch.BlockType.BOOLEAN,
-            text: "is paper [NAME] touching x [X] y [Y] ?",
+            text: "is paper [NAME] touching x: [X] y: [Y] ?",
             arguments: {
               NAME: { type: Scratch.ArgumentType.STRING, menu: "PAPERS" },
               X: { type: Scratch.ArgumentType.NUMBER },

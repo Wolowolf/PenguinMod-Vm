@@ -172,7 +172,7 @@ module.exports = require('../../extension-support/desktop-gallery-extension')(fu
           {
             opcode: "arrowPos",
             blockType: Scratch.BlockType.COMMAND,
-            text: "set arrow position of [SPRITE] to x [x] y [y]",
+            text: "set arrow position of [SPRITE] to x: [x] y: [y]",
             arguments: {
               x: { type: Scratch.ArgumentType.NUMBER, defaultValue: 0 },
               y: { type: Scratch.ArgumentType.NUMBER, defaultValue: 0 },
@@ -182,7 +182,7 @@ module.exports = require('../../extension-support/desktop-gallery-extension')(fu
           {
             opcode: "bubbleOffset",
             blockType: Scratch.BlockType.COMMAND,
-            text: "set bubble offset of [SPRITE] to x [x] y [y]",
+            text: "set bubble offset of [SPRITE] to x: [x] y: [y]",
             arguments: {
               x: { type: Scratch.ArgumentType.NUMBER, defaultValue: 10 },
               y: { type: Scratch.ArgumentType.NUMBER, defaultValue: 10 },
@@ -202,7 +202,7 @@ module.exports = require('../../extension-support/desktop-gallery-extension')(fu
           {
             opcode: "setStretch",
             blockType: Scratch.BlockType.COMMAND,
-            text: "stretch [TYPE] of [SPRITE] to x [x] y [y]",
+            text: "stretch [TYPE] of [SPRITE] to x: [x] y: [y]",
             arguments: {
               TYPE: { type: Scratch.ArgumentType.STRING, menu: "ELEMENT" },
               x: { type: Scratch.ArgumentType.NUMBER, defaultValue: 200 },
@@ -213,7 +213,7 @@ module.exports = require('../../extension-support/desktop-gallery-extension')(fu
           {
             opcode: "setGlow",
             blockType: Scratch.BlockType.COMMAND,
-            text: "set glow of [SPRITE] to x [x] y [y] z [z] color [COLOR]",
+            text: "set glow of [SPRITE] to x: [x] y: [y] z: [z] color [COLOR]",
             arguments: {
               x: { type: Scratch.ArgumentType.NUMBER, defaultValue: 0 },
               y: { type: Scratch.ArgumentType.NUMBER, defaultValue: 0 },
@@ -286,7 +286,7 @@ module.exports = require('../../extension-support/desktop-gallery-extension')(fu
     getEffects(enable) {
       return [
         "blur", "saturation", "contrast",
-        "brightness", "hue", "opacity",
+        "brightness", "hue", { text: "ghost", value: "opacity" },
         "sepia", "invert", "direction",
         ...(enable ? ["scale x", "scale y"] : []),
         "skew x", "skew y"

@@ -1006,7 +1006,7 @@ module.exports = require('../../extension-support/desktop-gallery-extension')(fu
           {
             opcode: "onNewVar",
             blockType: Scratch.BlockType.HAT,
-            text: Scratch.translate("When I receive new [TYPE] data for [VAR]"),
+            text: Scratch.translate("when I receive new [TYPE] data for [VAR]"),
             isEdgeActivated: true,
             pmEdgeHat: { signals: ["cloudlink"] }, // Desktop fork (section 127)
             arguments: {

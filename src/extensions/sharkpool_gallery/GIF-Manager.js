@@ -69,7 +69,7 @@ module.exports = require('../../extension-support/desktop-gallery-extension')(fu
           {
             opcode: "createGif",
             blockType: Scratch.BlockType.COMMAND,
-            text: "create new GIF named [NAME]",
+            text: "create GIF named [NAME]",
             arguments: {
               NAME: { type: Scratch.ArgumentType.STRING, defaultValue: "my-gif-1" }
             },

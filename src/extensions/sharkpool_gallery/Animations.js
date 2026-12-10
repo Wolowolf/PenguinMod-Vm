@@ -156,7 +156,7 @@ module.exports = require('../../extension-support/desktop-gallery-extension')(fu
           {
             opcode: "createAnimation",
             blockType: Scratch.BlockType.COMMAND,
-            text: "make new animation named [NAME]",
+            text: "create animation named [NAME]",
             arguments: {
               NAME: { type: Scratch.ArgumentType.STRING, defaultValue: "animation-1" }
             },
@@ -299,7 +299,7 @@ module.exports = require('../../extension-support/desktop-gallery-extension')(fu
           {
             opcode: "playBackWait",
             blockType: Scratch.BlockType.COMMAND,
-            text: "play animation [NAME] [TYPE] until done",
+            text: "play animation [NAME] [TYPE] and wait",
             arguments: {
               NAME: { type: Scratch.ArgumentType.STRING, defaultValue: "animation-1" },
               TYPE: { type: Scratch.ArgumentType.STRING, menu: "playBack" }
@@ -342,7 +342,7 @@ module.exports = require('../../extension-support/desktop-gallery-extension')(fu
           {
             opcode: "addPosition",
             blockType: Scratch.BlockType.COMMAND,
-            text: "add keyframe position to [NAME] with ID [ID] start x [x] y [y] end x [x2] y [y2]",
+            text: "add keyframe position to [NAME] with ID [ID] start x: [x] y: [y] end x: [x2] y: [y2]",
             arguments: {
               NAME: { type: Scratch.ArgumentType.STRING, defaultValue: "animation-1" },
               ID: { type: Scratch.ArgumentType.STRING, defaultValue: "key1" },

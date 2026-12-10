@@ -246,7 +246,7 @@ module.exports = require('../../extension-support/desktop-gallery-extension')(fu
           {
             opcode: "createScene",
             blockType: Scratch.BlockType.COMMAND,
-            text: "create new scene named [NAME]",
+            text: "create scene named [NAME]",
             arguments: {
               NAME: { type: Scratch.ArgumentType.STRING, defaultValue: "scene-1" }
             },
@@ -254,7 +254,7 @@ module.exports = require('../../extension-support/desktop-gallery-extension')(fu
           {
             opcode: "deleteScene",
             blockType: Scratch.BlockType.COMMAND,
-            text: "remove scene named [NAME]",
+            text: "delete scene named [NAME]",
             arguments: {
               NAME: { type: Scratch.ArgumentType.STRING, defaultValue: "scene-1" }
             },

@@ -382,7 +382,7 @@ class pmOperatorsExpansion {
         },
         {
           opcode: "atan2",
-          text: "atan2 of x [X] y [Y]",
+          text: "atan2 of x: [X] y: [Y]",
           blockType: BlockType.REPORTER,
           extensions: ["colours_operators"],
           arguments: {

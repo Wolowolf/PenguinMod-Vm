@@ -77,7 +77,7 @@ module.exports = require('../../extension-support/desktop-gallery-extension')(fu
           {
             opcode: "averageLoudness",
             blockType: Scratch.BlockType.REPORTER,
-            text: Scratch.translate("average loudness"),
+            text: Scratch.translate("average volume heard"),
           },
           "---",
           {

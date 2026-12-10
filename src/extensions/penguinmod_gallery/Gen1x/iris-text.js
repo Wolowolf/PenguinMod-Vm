@@ -4650,7 +4650,7 @@ Enjoy!! :D
                     {
                         opcode: 'setTextShadowOpacity',
                         blockType: Scratch.BlockType.COMMAND,
-                        text: 'set shadow opacity to [PCT] %',
+                        text: 'set shadow ghost to [PCT] %',
                         arguments: {
                             PCT: {
                                 type: Scratch.ArgumentType.NUMBER,
@@ -4672,7 +4672,7 @@ Enjoy!! :D
                     {
                         opcode: 'setTextShadowOffset',
                         blockType: Scratch.BlockType.COMMAND,
-                        text: 'set shadow offset x [X] y [Y]',
+                        text: 'set shadow offset x: [X] y: [Y]',
                         arguments: {
                             X: {
                                 type: Scratch.ArgumentType.NUMBER,
@@ -4714,7 +4714,7 @@ Enjoy!! :D
                     {
                         opcode: 'setTextBackgroundOpacity',
                         blockType: Scratch.BlockType.COMMAND,
-                        text: 'set text background opacity to [PCT] %',
+                        text: 'set text background ghost to [PCT] %',
                         arguments: {
                             PCT: {
                                 type: Scratch.ArgumentType.NUMBER,
@@ -4819,11 +4819,11 @@ Enjoy!! :D
                     {
                         opcode: 'setTextBorderOpacity',
                         blockType: Scratch.BlockType.COMMAND,
-                        text: 'set text border opacity to [PCT] %',
+                        text: 'set text border ghost to [PCT] %',
                         arguments: {
                             PCT: {
                                 type: Scratch.ArgumentType.NUMBER,
-                                defaultValue: 100
+                                defaultValue: 0
                             }
                         }
                     },
@@ -5144,7 +5144,7 @@ Enjoy!! :D
                     {
                         opcode: 'setCharOpacity',
                         blockType: Scratch.BlockType.COMMAND,
-                        text: 'set character [INDEX] opacity to [PCT] %',
+                        text: 'set character [INDEX] ghost to [PCT] %',
                         arguments: {
                             INDEX: {
                                 type: Scratch.ArgumentType.NUMBER,
@@ -5152,7 +5152,7 @@ Enjoy!! :D
                             },
                             PCT: {
                                 type: Scratch.ArgumentType.NUMBER,
-                                defaultValue: 100
+                                defaultValue: 0
                             }
                         }
                     },
@@ -5186,7 +5186,7 @@ Enjoy!! :D
                     {
                         opcode: 'animateCharNew',
                         blockType: Scratch.BlockType.COMMAND,
-                        text: 'animate character [INDEX] [PROPERTY] to [VALUE] over [SECS] secs easing [EASING] [DIRECTION] and [WAIT]',
+                        text: 'animate character [INDEX] [PROPERTY] to [VALUE] over [SECS] seconds easing [EASING] [DIRECTION] and [WAIT]',
                         arguments: {
                             INDEX: {
                                 type: Scratch.ArgumentType.NUMBER,
@@ -5384,7 +5384,7 @@ Enjoy!! :D
                     {
                         opcode: 'setCharacterMaskOpacity',
                         blockType: Scratch.BlockType.COMMAND,
-                        text: 'set character [START] to [END] mask opacity to [OPACITY] %',
+                        text: 'set character [START] to [END] mask ghost to [OPACITY] %',
                         arguments: {
                             START: {
                                 type: Scratch.ArgumentType.NUMBER,
@@ -5396,7 +5396,7 @@ Enjoy!! :D
                             },
                             OPACITY: {
                                 type: Scratch.ArgumentType.NUMBER,
-                                defaultValue: 100
+                                defaultValue: 0
                             }
                         }
                     },
@@ -5423,7 +5423,7 @@ Enjoy!! :D
                     {
                         opcode: 'setCharacterMaskPosition',
                         blockType: Scratch.BlockType.COMMAND,
-                        text: 'set character [START] to [END] mask position to x [X] y [Y]',
+                        text: 'set character [START] to [END] mask position to x: [X] y: [Y]',
                         arguments: {
                             START: {
                                 type: Scratch.ArgumentType.NUMBER,
@@ -5446,7 +5446,7 @@ Enjoy!! :D
                     {
                         opcode: 'changeCharacterMaskPosition',
                         blockType: Scratch.BlockType.COMMAND,
-                        text: 'change character [START] to [END] mask position by x [X] y [Y]',
+                        text: 'change character [START] to [END] mask position by x: [X] y: [Y]',
                         arguments: {
                             START: {
                                 type: Scratch.ArgumentType.NUMBER,
@@ -5665,7 +5665,7 @@ Enjoy!! :D
                         opcode: 'shadowMarkup',
                         blockShape: Scratch.BlockShape.SQUARE, // Desktop fork (section 322): type shapes, markup text starting with [
                         blockType: Scratch.BlockType.REPORTER,
-                        text: 'shadow [TEXT] with color [COLOR] opacity [OPACITY] % blur [BLUR] offset x [OFFSET_X] y [OFFSET_Y]',
+                        text: 'shadow [TEXT] with color [COLOR] ghost [OPACITY] % blur [BLUR] offset x: [OFFSET_X] y: [OFFSET_Y]',
                         arguments: {
                             TEXT: {
                                 type: Scratch.ArgumentType.STRING,
@@ -5696,7 +5696,7 @@ Enjoy!! :D
                         opcode: 'borderMarkup',
                         blockShape: Scratch.BlockShape.SQUARE, // Desktop fork (section 322): type shapes, markup text starting with [
                         blockType: Scratch.BlockType.REPORTER,
-                        text: 'border [TEXT] with color [COLOR] opacity [OPACITY] % size [SIZE]',
+                        text: 'border [TEXT] with color [COLOR] ghost [OPACITY] % size [SIZE]',
                         arguments: {
                             TEXT: {
                                 type: Scratch.ArgumentType.STRING,
@@ -5707,7 +5707,7 @@ Enjoy!! :D
                             },
                             OPACITY: {
                                 type: Scratch.ArgumentType.NUMBER,
-                                defaultValue: 100
+                                defaultValue: 0
                             },
                             SIZE: {
                                 type: Scratch.ArgumentType.NUMBER,
@@ -5845,7 +5845,7 @@ Enjoy!! :D
                         items: ['x', 'y']
                     },
                     ANIMATE_PROPERTY: {
-                        items: ['x', 'y', 'rotation', 'opacity', 'scale']
+                        items: ['x', 'y', 'rotation', {text: 'ghost', value: 'opacity'}, 'scale']
                     },
                     EASING: {
                         items: ['linear', 'sine', 'quad', 'cubic', 'quart', 'quint', 'expo', 'circ', 'back', 'elastic', 'bounce']
@@ -6266,7 +6266,7 @@ Enjoy!! :D
 
         setTextShadowOpacity(args, util) {
             const state = getState(util.target);
-            state.textShadow.opacity = clampPercent(Scratch.Cast.toNumber(args.PCT));
+            state.textShadow.opacity = /* section 428: ghost, 100 = invisible */ clampPercent(100 - Scratch.Cast.toNumber(args.PCT));
             schedulePaint(util.target, state);
         }
 
@@ -6299,7 +6299,7 @@ Enjoy!! :D
 
         setTextBackgroundOpacity(args, util) {
             const state = getState(util.target);
-            state.textBackground.opacity = clampPercent(Scratch.Cast.toNumber(args.PCT));
+            state.textBackground.opacity = /* section 428: ghost, 100 = invisible */ clampPercent(100 - Scratch.Cast.toNumber(args.PCT));
             schedulePaint(util.target, state);
         }
 
@@ -6331,7 +6331,7 @@ Enjoy!! :D
 
         setTextBorderOpacity(args, util) {
             const state = getState(util.target);
-            state.textBorder.opacity = clampPercent(Scratch.Cast.toNumber(args.PCT));
+            state.textBorder.opacity = /* section 428: ghost, 100 = invisible */ clampPercent(100 - Scratch.Cast.toNumber(args.PCT));
             schedulePaint(util.target, state);
         }
 
@@ -6555,7 +6555,7 @@ Enjoy!! :D
         setCharOpacity(args, util) {
             const state = getState(util.target);
             const idx = Scratch.Cast.toNumber(args.INDEX) - 1;
-            const opacity = clampPercentToUnit(Scratch.Cast.toNumber(args.PCT));
+            const opacity = /* section 428: ghost, 100 = invisible */ clampPercentToUnit(100 - Scratch.Cast.toNumber(args.PCT));
             const exists = !!state.charOverrides[idx];
             const o = getCharOverride(state, idx);
             if (exists && o.opacity === opacity) return;
@@ -6612,7 +6612,7 @@ Enjoy!! :D
                     return;
                 }
                 let targetValue = Scratch.Cast.toNumber(args.VALUE);
-                if (property === 'opacity') targetValue = clampPercentToUnit(targetValue);
+                if (property === 'opacity') targetValue = /* section 428: ghost, 100 = invisible */ clampPercentToUnit(100 - targetValue);
                 if (property === 'scale') targetValue = Math.max(0, targetValue) / 100;
                 const duration = Math.max(0, Scratch.Cast.toNumber(args.SECS));
                 const easingName = Scratch.Cast.toString(args.EASING).toLowerCase();
@@ -6806,7 +6806,7 @@ Enjoy!! :D
                 start,
                 end
             } = indexRange(Scratch.Cast.toNumber(args.START), Scratch.Cast.toNumber(args.END));
-            const opacity = Scratch.Cast.toNumber(args.OPACITY);
+            const opacity = /* section 428: ghost, 100 = invisible */ 100 - Scratch.Cast.toNumber(args.OPACITY);
             let changed = false;
             for (let idx = start; idx <= end; idx++) {
                 const existing = state.charMasks[idx];
@@ -7088,7 +7088,7 @@ Enjoy!! :D
         shadowMarkup(args) {
             const text = Scratch.Cast.toString(args.TEXT);
             const color = Scratch.Cast.toString(args.COLOR);
-            const opacity = clampPercent(Scratch.Cast.toNumber(args.OPACITY));
+            const opacity = /* section 428: ghost, 100 = invisible */ clampPercent(100 - Scratch.Cast.toNumber(args.OPACITY));
             const blur = Math.max(0, Scratch.Cast.toNumber(args.BLUR));
             const offsetX = Scratch.Cast.toNumber(args.OFFSET_X);
             const offsetY = Scratch.Cast.toNumber(args.OFFSET_Y);
@@ -7098,7 +7098,7 @@ Enjoy!! :D
         borderMarkup(args) {
             const text = Scratch.Cast.toString(args.TEXT);
             const color = Scratch.Cast.toString(args.COLOR);
-            const opacity = clampPercent(Scratch.Cast.toNumber(args.OPACITY));
+            const opacity = /* section 428: ghost, 100 = invisible */ clampPercent(100 - Scratch.Cast.toNumber(args.OPACITY));
             const size = Math.max(0, Scratch.Cast.toNumber(args.SIZE));
             return `[border=${color}|${opacity}|${size}]${text}[/border]`;
         }

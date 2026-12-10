@@ -294,7 +294,7 @@ module.exports = require('../../../extension-support/desktop-gallery-extension')
             opcode: "startVideoAndWait",
             blockType: Scratch.BlockType.COMMAND,
             text: Scratch.translate(
-              "start video [NAME] at [DURATION] seconds and wait until done"
+              "start video [NAME] at [DURATION] seconds and wait"
             ),
             arguments: {
               NAME: {

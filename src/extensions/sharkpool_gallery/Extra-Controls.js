@@ -116,7 +116,7 @@ module.exports = require('../../extension-support/desktop-gallery-extension')(fu
             opcode: "repeatSecUntil",
             extensions: ["colours_control"],
             blockType: Scratch.BlockType.LOOP,
-            text: "repeat for [NUM] secs or until [CON]",
+            text: "repeat for [NUM] seconds or until [CON]",
             arguments: {
               // Desktop fork (section 321): type shapes, only turned into a number
               NUM: { type: Scratch.ArgumentType.STRING, shape: Scratch.BlockShape.ROUND, defaultValue: 1 },

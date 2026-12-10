@@ -347,7 +347,7 @@ class Scratch3PenBlocks {
             {
                 text: formatMessage({
                     id: 'pen.colorMenu.transparency',
-                    default: 'transparency',
+                    default: 'ghost',
                     description: 'label for transparency element in color picker for pen extension'
                 }),
                 value: ColorParam.TRANSPARENCY
@@ -640,7 +640,7 @@ class Scratch3PenBlocks {
                 {
                     opcode: 'unloadUriImage',
                     blockType: BlockType.COMMAND,
-                    text: 'unload image [NAME]',
+                    text: 'delete image [NAME]',
                     arguments: {
                         NAME: {
                             type: ArgumentType.STRING,

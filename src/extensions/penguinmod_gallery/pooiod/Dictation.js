@@ -696,33 +696,33 @@ module.exports = require('../../../extension-support/desktop-gallery-extension')
                     {
                         opcode: "canUse",
                         blockType: Scratch.BlockType.BOOLEAN,
-                        text: "Can use dictation",
+                        text: "can use dictation",
                     },
                     {
                         opcode: "WaitAndrecognizeSpeech",
                         blockType: Scratch.BlockType.COMMAND,
-                        text: "Recognize speech and wait",
+                        text: "recognize speech and wait",
                     },
                     {
                         opcode: "getRecognizedSpeech",
                         blockType: Scratch.BlockType.REPORTER,
-                        text: "Last recognized speech",
+                        text: "last recognized speech",
                     },
                     {
                         opcode: "GetSpeech",
                         blockType: Scratch.BlockType.REPORTER,
-                        text: "Wait for recognized speech",
+                        text: "wait for recognized speech",
                         disableMonitor: true,
                     },
                     {
                         opcode: "speechSoFar",
                         blockType: Scratch.BlockType.REPORTER,
-                        text: "Speech so far",
+                        text: "speech so far",
                     },
                     {
                         opcode: "whenIHear",
                         blockType: Scratch.BlockType.HAT,
-                        text: "When I hear [PHRASE]",
+                        text: "when I hear [PHRASE]",
                         isEdgeActivated: false,
                         arguments: {
                             PHRASE: { type: Scratch.ArgumentType.STRING, defaultValue: "hello" },

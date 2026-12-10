@@ -679,7 +679,7 @@ void main() {
             opcode: "setEngineSize",
             blockType: Scratch.BlockType.COMMAND,
             text: Scratch.translate(
-              "set size of [TARGET] engine to x [x] y [y]"
+              "set size of [TARGET] engine to x: [x] y: [y]"
             ),
             arguments: {
               TARGET: { type: Scratch.ArgumentType.STRING, menu: "TARGETS" },
@@ -797,7 +797,7 @@ void main() {
             opcode: "setEmitPos",
             blockType: Scratch.BlockType.COMMAND,
             text: Scratch.translate(
-              "set position of emitter [NAME] in [TARGET] to x [x] y [y]"
+              "set position of emitter [NAME] in [TARGET] to x: [x] y: [y]"
             ),
             arguments: {
               NAME: {

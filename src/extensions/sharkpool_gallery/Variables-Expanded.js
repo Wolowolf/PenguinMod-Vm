@@ -342,7 +342,7 @@ module.exports = require('../../extension-support/desktop-gallery-extension')(fu
           {
             opcode: "isShowing",
             blockType: Scratch.BlockType.BOOLEAN,
-            text: "is variable [VARIABLE] showing?",
+            text: "is variable [VARIABLE] shown?",
             arguments: {
               VARIABLE: { type: Scratch.ArgumentType.STRING, menu: "variableMenu" }
             },
@@ -527,7 +527,7 @@ module.exports = require('../../extension-support/desktop-gallery-extension')(fu
             acceptReporters: false /* Desktop fork (section 265): only its own items work */,
             items: [
               "blur", "saturation", "contrast", "brightness",
-              "hue", "opacity", "sepia", "invert", "grayscale", "direction", /* Desktop fork (section 265) */
+              "hue", { text: "ghost", value: "opacity" }, "sepia", "invert", "grayscale", "direction", /* Desktop fork (section 265) */
               "scale", "scale x", "scale y", "skew x", "skew y"
             ]
           },
@@ -954,6 +954,7 @@ module.exports = require('../../extension-support/desktop-gallery-extension')(fu
         EFFECT = EFFECT.replace("x", "X").replace("y", "Y").replaceAll(" ", "");
       }
       else if (EFFECT === "brightness") value = value + 100;
+      else if (EFFECT === "opacity") value = /* section 428: ghost, 100 = invisible */ 100 - value;
       else if (EFFECT === "skew x") EFFECT = "skewX";
       else if (EFFECT === "skew y") EFFECT = "skewY";
 
@@ -985,7 +986,7 @@ module.exports = require('../../extension-support/desktop-gallery-extension')(fu
       const defaultV = {
         saturation: 100, hue: 0,
         direction: 90, scale: 100, "scale x": 100, "scale y": 100,
-        brightness: 0, opacity: 100
+        brightness: 0
       }[args.EFFECT] || 0;
 
       const regex = new RegExp(`${setEffect}\\(([^)]+)\\)`);
@@ -995,6 +996,7 @@ module.exports = require('../../extension-support/desktop-gallery-extension')(fu
         const unitValue = (filterMatch || transformMatch)[1];
         const numericValue = parseFloat(unitValue.replace(/[^0-9.-]/g, ""));
         if (setEffect === "brightness") return numericValue - 100;
+        else if (setEffect === "opacity") return /* section 428: ghost, 100 = invisible */ 100 - numericValue;
         else if (setEffect === "rotate") return numericValue + 90;
         else if (setEffect.includes("scale")) return numericValue * 100;
         else return numericValue;

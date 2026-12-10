@@ -36,7 +36,7 @@ module.exports = require('../../../extension-support/desktop-gallery-extension')
           {
             opcode: "createGrid",
             blockType: Scratch.BlockType.COMMAND,
-            text: "create new grid named [NAME]",
+            text: "create grid named [NAME]",
             arguments: {
               NAME: {
                 type: Scratch.ArgumentType.STRING,
@@ -115,7 +115,7 @@ module.exports = require('../../../extension-support/desktop-gallery-extension')
           {
             opcode: "placeOnGrid",
             blockType: Scratch.BlockType.COMMAND,
-            text: "[FIT] [SPRITE] on grid [NAME] at x [X] y [Y]",
+            text: "[FIT] [SPRITE] on grid [NAME] at x: [X] y: [Y]",
             arguments: {
               FIT: {
                 type: Scratch.ArgumentType.STRING,

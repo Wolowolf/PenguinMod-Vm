@@ -326,7 +326,7 @@ module.exports = require('../../../extension-support/desktop-gallery-extension')
           value: "sepia",
         },
         {
-          text: Scratch.translate("transparency"),
+          text: Scratch.translate("ghost"),
           value: "transparency",
         },
         ...(isGetter

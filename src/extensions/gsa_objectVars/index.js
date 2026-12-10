@@ -74,7 +74,7 @@ class canvas {
                 {
                     opcode: 'createNewCanvas',
                     blockType: BlockType.BUTTON,
-                    text: 'create new canvas'
+                    text: 'create canvas'
                 },
                 {
                     opcode: 'canvasGetter',

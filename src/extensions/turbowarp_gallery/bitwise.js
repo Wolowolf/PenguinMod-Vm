@@ -38,7 +38,7 @@ module.exports = require('../../extension-support/desktop-gallery-extension')(fu
   const MODULAR = {
     prefix: "NUM",
     shadow: "math_number",
-    symbols: [[">>", "r"], ["<<", "l"], [">>>", "u"], ["↻", "R"], ["↺", "L"], ["and", "a"], ["or", "o"], ["xor", "x"]],
+    symbols: [[">>", "r"], ["<<", "l"], [">>>", "u"], ["rotate bits right", "R"], ["rotate bits left", "L"], ["and", "a"], ["or", "o"], ["xor", "x"]],
   };
   const LEVELS = { o: 1, x: 2, a: 3, r: 4, l: 4, u: 4, R: 4, L: 4 };
 
@@ -107,7 +107,7 @@ module.exports = require('../../extension-support/desktop-gallery-extension')(fu
             opcode: "bitwiseCircularRightShift",
             modular: { ...MODULAR, locked: "R" },
             blockType: Scratch.BlockType.REPORTER,
-            text: "[LEFT] ↻ [RIGHT]",
+            text: "[LEFT] rotate bits right [RIGHT]",
             arguments: {
               LEFT: {
                 type: Scratch.ArgumentType.NUMBER,
@@ -123,7 +123,7 @@ module.exports = require('../../extension-support/desktop-gallery-extension')(fu
             opcode: "bitwiseCircularLeftShift",
             modular: { ...MODULAR, locked: "L" },
             blockType: Scratch.BlockType.REPORTER,
-            text: "[LEFT] ↺ [RIGHT]",
+            text: "[LEFT] rotate bits left [RIGHT]",
             arguments: {
               LEFT: {
                 type: Scratch.ArgumentType.NUMBER,

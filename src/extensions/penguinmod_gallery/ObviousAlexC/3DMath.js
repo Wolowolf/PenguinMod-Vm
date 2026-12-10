@@ -35,9 +35,9 @@ module.exports = require('../../../extension-support/desktop-gallery-extension')
   let wasObject = false;
   // Desktop fork (section 283): the modular blocks' symbols (text, code); each code is also one single block.
   // * and / before + and -, equal ones from the left (quaternion * is not commutative: the order is kept).
-  const V3_MODULAR = { prefix: "a", shadow: "text", label: "V3:", symbols: [["+", "+"], ["-", "-"], ["*", "*"], ["/", "/"]] };
+  const V3_MODULAR = { prefix: "a", shadow: "text", label: "V3:", symbols: [["+", "+"], ["-", "-"], ["×", "*"], ["÷", "/"]] };
   const V2_MODULAR = { ...V3_MODULAR, label: "V2:" };
-  const QUAT_MODULAR = { prefix: "a", shadow: "text", label: "Q:", symbols: [["+", "+"], ["-", "-"], ["*", "*"]] };
+  const QUAT_MODULAR = { prefix: "a", shadow: "text", label: "Q:", symbols: [["+", "+"], ["-", "-"], ["×", "*"]] };
   const CHAIN_LEVELS = { "+": 1, "-": 1, "*": 2, "/": 2 };
   const QUAT_LEVELS = { "+": 1, "-": 1, "*": 2 };
   const V3_SINGLES = { "+": "addV3", "-": "subV3", "*": "mulV3", "/": "divV3" };
@@ -167,7 +167,7 @@ module.exports = require('../../../extension-support/desktop-gallery-extension')
             blockShape: Scratch.BlockShape.SQUARE, // Desktop fork (section 322): type shapes, a vector or quaternion as a JSON list (or a list in "return parsed objects" mode)
             modular: { ...V3_MODULAR, locked: "*" },
             blockType: Scratch.BlockType.REPORTER,
-            text: "V3: [a] * [b]",
+            text: "V3: [a] × [b]",
             arguments: {
               a: { type: Scratch.ArgumentType.STRING, defaultValue: "[0,0,0]" },
               b: { type: Scratch.ArgumentType.STRING, defaultValue: "[0,0,0]" },
@@ -179,7 +179,7 @@ module.exports = require('../../../extension-support/desktop-gallery-extension')
             blockShape: Scratch.BlockShape.SQUARE, // Desktop fork (section 322): type shapes, a vector or quaternion as a JSON list (or a list in "return parsed objects" mode)
             modular: { ...V3_MODULAR, locked: "/" },
             blockType: Scratch.BlockType.REPORTER,
-            text: "V3: [a] / [b]",
+            text: "V3: [a] ÷ [b]",
             arguments: {
               a: { type: Scratch.ArgumentType.STRING, defaultValue: "[0,0,0]" },
               b: { type: Scratch.ArgumentType.STRING, defaultValue: "[0,0,0]" },
@@ -556,7 +556,7 @@ module.exports = require('../../../extension-support/desktop-gallery-extension')
             blockShape: Scratch.BlockShape.SQUARE, // Desktop fork (section 322): type shapes, a vector or quaternion as a JSON list (or a list in "return parsed objects" mode)
             modular: { ...V2_MODULAR, locked: "*" },
             blockType: Scratch.BlockType.REPORTER,
-            text: "V2: [a] * [b]",
+            text: "V2: [a] × [b]",
             arguments: {
               a: { type: Scratch.ArgumentType.STRING, defaultValue: "[0,0]" },
               b: { type: Scratch.ArgumentType.STRING, defaultValue: "[0,0]" },
@@ -568,7 +568,7 @@ module.exports = require('../../../extension-support/desktop-gallery-extension')
             blockShape: Scratch.BlockShape.SQUARE, // Desktop fork (section 322): type shapes, a vector or quaternion as a JSON list (or a list in "return parsed objects" mode)
             modular: { ...V2_MODULAR, locked: "/" },
             blockType: Scratch.BlockType.REPORTER,
-            text: "V2: [a] / [b]",
+            text: "V2: [a] ÷ [b]",
             arguments: {
               a: { type: Scratch.ArgumentType.STRING, defaultValue: "[0,0]" },
               b: { type: Scratch.ArgumentType.STRING, defaultValue: "[0,0]" },
@@ -997,7 +997,7 @@ module.exports = require('../../../extension-support/desktop-gallery-extension')
         menus: {
           // Desktop fork (section 259): the quaternion blocks' menus
           quatOperationMenu: {
-            items: ["+", "-", "*"] /* Desktop fork (section 283): the modular symbols */,
+            items: ["+", "-", { text: "×", value: "*" }] /* Desktop fork (section 283): the modular symbols */,
             acceptReporters: false /* Desktop fork (section 265): only its own items work */,
           },
           quatFunctionMenu: {

@@ -95,7 +95,7 @@ module.exports = require('../../../extension-support/desktop-gallery-extension')
     prefix: "NUM",
     shadow: "text",
     shape: Scratch.BlockShape.ROUND,
-    symbols: [["+", "+"], ["-", "-"], ["*", "*"], ["/", "/"], ["mod", "%"], ["^", "^"]],
+    symbols: [["+", "+"], ["-", "-"], ["×", "*"], ["÷", "/"], ["mod", "%"], ["^", "^"]],
   };
   const MATH_SINGLES = { "+": "add", "-": "sub", "*": "mul", "/": "div", "%": "mod", "^": "pow" };
   const MATH_LEVELS = { "+": 1, "-": 1, "*": 2, "/": 2, "%": 2, "^": 3 };
@@ -381,7 +381,7 @@ module.exports = require('../../../extension-support/desktop-gallery-extension')
             opcode: "mul",
             modular: { ...MATH_MODULAR, locked: "*" },
             blockType: Scratch.BlockType.REPORTER,
-            text: "[NUM] * [NUM2]",
+            text: "[NUM] × [NUM2]",
             arguments: {
               NUM: {
                 type: Scratch.ArgumentType.STRING,
@@ -397,7 +397,7 @@ module.exports = require('../../../extension-support/desktop-gallery-extension')
             opcode: "div",
             modular: { ...MATH_MODULAR, locked: "/" },
             blockType: Scratch.BlockType.REPORTER,
-            text: "[NUM] / [NUM2]",
+            text: "[NUM] ÷ [NUM2]",
             arguments: {
               NUM: {
                 type: Scratch.ArgumentType.STRING,

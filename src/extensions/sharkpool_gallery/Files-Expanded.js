@@ -883,7 +883,7 @@ module.exports = require('../../extension-support/desktop-gallery-extension')(fu
                 value: "outer",
               },
               {
-                text: Scratch.translate("overlay opacity"),
+                text: Scratch.translate("overlay ghost"),
                 value: "shadow",
               },
               {
@@ -957,7 +957,7 @@ module.exports = require('../../extension-support/desktop-gallery-extension')(fu
                 value: "border radius",
               },
               {
-                text: Scratch.translate("overlay opacity"),
+                text: Scratch.translate("overlay ghost"),
                 value: "overlay opacity",
               },
             ],
@@ -1267,7 +1267,7 @@ module.exports = require('../../extension-support/desktop-gallery-extension')(fu
           selectorOptions.borderRadius = amtIn;
           break;
         case "overlay opacity":
-          selectorOptions.shadow = Scratch.Cast.toNumber(amtIn) / 100;
+          selectorOptions.shadow = /* section 428: ghost, 100 = invisible */ (100 - Scratch.Cast.toNumber(amtIn)) / 100;
           break;
         default:
           selectorOptions.border = amtIn;
@@ -1286,7 +1286,8 @@ module.exports = require('../../extension-support/desktop-gallery-extension')(fu
     }
 
     currentX(args) {
-      if (args.THING === "shadow" || args.THING === "sizeFont") {
+      if (args.THING === "shadow") return /* section 428: ghost, 100 = invisible */ 100 - selectorOptions.shadow * 100;
+      if (args.THING === "sizeFont") {
         const multiplier = args.THING === "shadow" ? 100 : 10;
         return selectorOptions[args.THING] * multiplier;
       }

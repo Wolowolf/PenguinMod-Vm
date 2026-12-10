@@ -347,7 +347,7 @@ const menuIconURI = 'data:image/svg+xml;base64,PD94bWwgdmVyc2lvbj0iMS4wIiBlbmNvZ
           {
             opcode: "setVideoTransparency",
             blockType: Scratch.BlockType.COMMAND,
-            text: "set video transparency to [TRANSPARENCY]",
+            text: "set video ghost to [TRANSPARENCY]",
             arguments: {
               TRANSPARENCY: {
                 type: Scratch.ArgumentType.NUMBER,

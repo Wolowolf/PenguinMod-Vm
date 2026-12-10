@@ -213,7 +213,7 @@ module.exports = require('../../extension-support/desktop-gallery-extension')(fu
           {
             opcode: "setRotation",
             blockType: Scratch.BlockType.COMMAND,
-            text: "set rotation center of skin [NAME] to x [x] y [y]",
+            text: "set rotation center of skin [NAME] to x: [x] y: [y]",
             arguments: {
               NAME: { type: Scratch.ArgumentType.STRING, defaultValue: "skin-1" },
               x: { type: Scratch.ArgumentType.NUMBER, defaultValue: 0 },

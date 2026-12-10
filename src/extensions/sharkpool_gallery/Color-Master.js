@@ -160,7 +160,7 @@ module.exports = require('../../extension-support/desktop-gallery-extension')(fu
         menus: {
           COLORS: { acceptReporters: false /* Desktop fork (section 265): only its own items work */, items: ["hex", "rgb", "hsv", "decimal"] },
           COLCONV: ["rgb", "hsv", "decimal"],
-          COLATTS: ["hue", "saturation", "brightness", "opacity"],
+          COLATTS: ["hue", "saturation", "brightness", { text: "ghost", value: "opacity" }],
         }
       };
     }

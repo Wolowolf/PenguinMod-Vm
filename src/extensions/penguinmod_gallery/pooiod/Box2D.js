@@ -104,7 +104,7 @@ but has since deviated to be its own thing. (made with box2D js es6) */
 					{
 						opcode: 'setBodyAttrs',
 						blockType: Scratch.BlockType.COMMAND,
-						text: 'Define base, Type: [BODYTYPE] Density: [DENSITY] Friction: [FRICTION] Bounce: [BOUNCE]',
+						text: 'define base, type: [BODYTYPE] density: [DENSITY] friction: [FRICTION] bounce: [BOUNCE]',
 						arguments: {
 							BODYTYPE: {
 								type: Scratch.ArgumentType.STRING,
@@ -128,7 +128,7 @@ but has since deviated to be its own thing. (made with box2D js es6) */
 					{
 						opcode: 'defineCircle',
 						blockType: Scratch.BlockType.COMMAND,
-						text: 'Define Circle, Size: [SIZE]',
+						text: 'define circle, size: [SIZE]',
 						arguments: {
 							SIZE: {
 								type: Scratch.ArgumentType.NUMBER,
@@ -139,7 +139,7 @@ but has since deviated to be its own thing. (made with box2D js es6) */
 					{
 						opcode: 'defineRect',
 						blockType: Scratch.BlockType.COMMAND,
-						text: 'Define Box, Width: [WIDTH] Height: [HEIGHT]',
+						text: 'define box, width: [WIDTH] height: [HEIGHT]',
 						arguments: {
 							WIDTH: {
 								type: Scratch.ArgumentType.NUMBER,
@@ -154,7 +154,7 @@ but has since deviated to be its own thing. (made with box2D js es6) */
 					{
 						opcode: 'definePoly',
 						blockType: Scratch.BlockType.COMMAND,
-						text: 'Define polygon, Points: [POINTS]',
+						text: 'define polygon, points: [POINTS]',
 						arguments: {
 							POINTS: {
 								type: Scratch.ArgumentType.STRING,
@@ -166,7 +166,7 @@ but has since deviated to be its own thing. (made with box2D js es6) */
 						opcode: 'difineCostume',
 						blockType: Scratch.BlockType.COMMAND,
 						filter: [Scratch.TargetType.SPRITE],
-						text: 'Define polygon as this costume',
+						text: 'define polygon as this costume',
 						arguments: {
 							TYPE: {
 								type: Scratch.ArgumentType.STRING,
@@ -177,7 +177,7 @@ but has since deviated to be its own thing. (made with box2D js es6) */
 					{
 						opcode: 'placeBody',
 						blockType: Scratch.BlockType.COMMAND,
-						text: 'Make object [NAME] at X: [X]  y: [Y]  Dir: [DIR]',
+						text: 'create object [NAME] at x: [X] y: [Y] direction: [DIR]',
 						arguments: {
 							NAME: {
 								type: Scratch.ArgumentType.STRING,
@@ -201,7 +201,7 @@ but has since deviated to be its own thing. (made with box2D js es6) */
 					{
 						opcode: 'attachSprite',
 						blockType: Scratch.BlockType.COMMAND,
-						text: 'Attach this sprite to object [NAME]',
+						text: 'attach this sprite to object [NAME]',
 						filter: [Scratch.TargetType.SPRITE],
 						arguments: {
 							NAME: {
@@ -213,7 +213,7 @@ but has since deviated to be its own thing. (made with box2D js es6) */
 					{
 						opcode: 'detachSprite',
 						blockType: Scratch.BlockType.COMMAND,
-						text: 'Detach this sprite from its object',
+						text: 'detach this sprite from its object',
 						filter: [Scratch.TargetType.SPRITE],
 					},
 
@@ -221,7 +221,7 @@ but has since deviated to be its own thing. (made with box2D js es6) */
 					{
 						opcode: 'destroyBody',
 						blockType: Scratch.BlockType.COMMAND,
-						text: 'Destroy object [NAME]',
+						text: 'delete object [NAME]',
 						arguments: {
 							NAME: {
 								type: Scratch.ArgumentType.STRING,
@@ -232,12 +232,12 @@ but has since deviated to be its own thing. (made with box2D js es6) */
 					{ // I know this opcode is spelled wrong
 						opcode: 'destroyBodys',
 						blockType: Scratch.BlockType.COMMAND,
-						text: 'Destroy every object',
+						text: 'delete every object',
 					},
 					{
 						opcode: 'setObjectLayer',
 						blockType: Scratch.BlockType.COMMAND,
-						text: 'Set object [NAME] to be on collision layer [LAYERS]',
+						text: 'set object [NAME] to be on collision layer [LAYERS]',
 						arguments: {
 							LAYERS: {
 								type: Scratch.ArgumentType.STRING,
@@ -252,7 +252,7 @@ but has since deviated to be its own thing. (made with box2D js es6) */
 					{
 						opcode: 'setBodyAttr',
 						blockType: Scratch.BlockType.COMMAND,
-						text: 'Set [BODYATTR] of object [NAME] to [VALUE]',
+						text: 'set [BODYATTR] of object [NAME] to [VALUE]',
 						arguments: {
 							BODYATTR: {
 								type: Scratch.ArgumentType.STRING,
@@ -271,7 +271,7 @@ but has since deviated to be its own thing. (made with box2D js es6) */
 					{
 						opcode: 'applyForceToBody',
 						blockType: Scratch.BlockType.COMMAND,
-						text: 'Apply [FORCETYPE] to object [NAME] at X: [X] Y: [Y] with power [POWER] in direction [DIR]',
+						text: 'apply [FORCETYPE] to object [NAME] at x: [X] y: [Y] with power [POWER] in direction [DIR]',
 						arguments: {
 							FORCETYPE: {
 								type: Scratch.ArgumentType.STRING,
@@ -303,7 +303,7 @@ but has since deviated to be its own thing. (made with box2D js es6) */
 					{
 						opcode: 'applyAngForceToBody',
 						blockType: Scratch.BlockType.COMMAND,
-						text: 'Apply Angular Impulse to object [NAME] power: [POWER]',
+						text: 'apply angular impulse to object [NAME] power: [POWER]',
 						arguments: {
 							ANGFORCETYPE: {
 								type: Scratch.ArgumentType.STRING,
@@ -323,7 +323,7 @@ but has since deviated to be its own thing. (made with box2D js es6) */
 					{
 						opcode: 'changevel',
 						blockType: Scratch.BlockType.COMMAND,
-						text: 'Set Velocity of object [NAME] to X: [X] Y: [Y] Dir: [DIR]',
+						text: 'set velocity of object [NAME] to x: [X] y: [Y] direction: [DIR]',
 						arguments: {
 							X: {
 								type: Scratch.ArgumentType.NUMBER,
@@ -346,7 +346,7 @@ but has since deviated to be its own thing. (made with box2D js es6) */
 					{
 						opcode: 'moveto',
 						blockType: Scratch.BlockType.COMMAND,
-						text: 'Move object [NAME] to X: [X] Y: [Y]',
+						text: 'move object [NAME] to x: [X] y: [Y]',
 						arguments: {
 							X: {
 								type: Scratch.ArgumentType.NUMBER,
@@ -365,7 +365,7 @@ but has since deviated to be its own thing. (made with box2D js es6) */
 					{
 						opcode: 'rotateto',
 						blockType: Scratch.BlockType.COMMAND,
-						text: 'Set rotation of object [NAME] to [ROT]',
+						text: 'set rotation of object [NAME] to [ROT]',
 						arguments: {
 							ROT: {
 								type: Scratch.ArgumentType.NUMBER,
@@ -380,7 +380,7 @@ but has since deviated to be its own thing. (made with box2D js es6) */
 					{
 						opcode: 'clearvel',
 						blockType: Scratch.BlockType.COMMAND,
-						text: 'Clear velocity of object [NAME]',
+						text: 'clear velocity of object [NAME]',
 						arguments: {
 							NAME: {
 								type: Scratch.ArgumentType.STRING,
@@ -392,7 +392,7 @@ but has since deviated to be its own thing. (made with box2D js es6) */
 					{
 						blockType: Scratch.BlockType.HAT,
 						opcode: 'whenImpactDetected',
-						text: 'When [NAME] has an impact',
+						text: 'when [NAME] has an impact',
 						shouldRestartExistingThreads: false,
 						isEdgeActivated: false,
 						arguments: {
@@ -430,7 +430,7 @@ but has since deviated to be its own thing. (made with box2D js es6) */
 					{
 						opcode: 'getTouching',
 						blockType: Scratch.BlockType.REPORTER,
-						text: 'Get all objects touching [NAME]',
+						text: 'get all objects touching [NAME]',
 						arguments: {
 							NAME: {
 								type: Scratch.ArgumentType.STRING,
@@ -441,7 +441,7 @@ but has since deviated to be its own thing. (made with box2D js es6) */
 					{
 						opcode: 'getBodyIDAt',
 						blockType: Scratch.BlockType.REPORTER,
-						text: 'Get object of type [type] at x: [X]  y: [Y]',
+						text: 'get object of type [type] at x: [X] y: [Y]',
 						arguments: {
 							type: {
 								type: Scratch.ArgumentType.STRING,
@@ -461,7 +461,7 @@ but has since deviated to be its own thing. (made with box2D js es6) */
 					{
 						opcode: 'getBodyAttr',
 						blockType: Scratch.BlockType.REPORTER,
-						text: 'Get [BODYATTRREAD] from object [NAME]',
+						text: 'get [BODYATTRREAD] from object [NAME]',
 						arguments: {
 							BODYATTRREAD: {
 								type: Scratch.ArgumentType.STRING,
@@ -477,14 +477,14 @@ but has since deviated to be its own thing. (made with box2D js es6) */
 						opcode: 'getobjects',
 						disableMonitor: true,
 						blockType: Scratch.BlockType.REPORTER,
-						text: 'All objects',
+						text: 'all objects',
 					},
 
 					{ blockType: Scratch.BlockType.LABEL, text: "Define joints" }, // ---- Define joints -----
 					{
 						opcode: 'defineSpring',
 						blockType: Scratch.BlockType.COMMAND,
-						text: 'Define Spring, Length: [LENGTH] Damping: [DAMPING] Freq: [FREQ]',
+						text: 'define spring, length: [LENGTH] damping: [DAMPING] freq: [FREQ]',
 						arguments: {
 							LENGTH: {
 								type: Scratch.ArgumentType.NUMBER,
@@ -503,7 +503,7 @@ but has since deviated to be its own thing. (made with box2D js es6) */
 					{
 						opcode: 'definePrismatic',
 						blockType: Scratch.BlockType.COMMAND,
-						text: 'Define Slider, Angle: [DIR] Lower stop: [LOW] Upper stop: [HIGH]',
+						text: 'define slider, angle: [DIR] lower stop: [LOW] upper stop: [HIGH]',
 						arguments: {
 							DIR: {
 								type: Scratch.ArgumentType.NUMBER,
@@ -522,7 +522,7 @@ but has since deviated to be its own thing. (made with box2D js es6) */
 					{
 						opcode: 'createJointOfType',
 						blockType: Scratch.BlockType.COMMAND,
-						text: 'Create joint [JOINTID] of type [JOINTTYPE] between [BODY1] at [X1] [Y1] and [BODY2] at [X2] [Y2]',
+						text: 'create joint [JOINTID] of type [JOINTTYPE] between [BODY1] at [X1] [Y1] and [BODY2] at [X2] [Y2]',
 						arguments: {
 							JOINTID: {
 								type: Scratch.ArgumentType.STRING,
@@ -562,7 +562,7 @@ but has since deviated to be its own thing. (made with box2D js es6) */
 					{
 						opcode: 'CreateMouseJoint',
 						blockType: Scratch.BlockType.COMMAND,
-						text: 'Create pin [JOINTID] with force [FORCE] for [BODY1] at [X1] [Y1]',
+						text: 'create pin [JOINTID] with force [FORCE] for [BODY1] at [X1] [Y1]',
 						arguments: {
 							JOINTID: {
 								type: Scratch.ArgumentType.STRING,
@@ -591,7 +591,7 @@ but has since deviated to be its own thing. (made with box2D js es6) */
 					{
 						opcode: 'destroyJoint',
 						blockType: Scratch.BlockType.COMMAND,
-						text: 'Destroy Joint [JOINTID]',
+						text: 'delete joint [JOINTID]',
 						arguments: {
 							JOINTID: {
 								type: Scratch.ArgumentType.STRING,
@@ -602,12 +602,12 @@ but has since deviated to be its own thing. (made with box2D js es6) */
 					{
 						opcode: 'destroyJoints',
 						blockType: Scratch.BlockType.COMMAND,
-						text: 'Destroy every joint',
+						text: 'delete every joint',
 					},
 					{
 						opcode: 'setJointAttr',
 						blockType: Scratch.BlockType.COMMAND,
-						text: 'Set [JOINTATTR] of joint [JOINTID] to [VALUE]',
+						text: 'set [JOINTATTR] of joint [JOINTID] to [VALUE]',
 						arguments: {
 							JOINTATTR: {
 								type: Scratch.ArgumentType.STRING,
@@ -627,7 +627,7 @@ but has since deviated to be its own thing. (made with box2D js es6) */
 					{
 						opcode: 'getJointAttr',
 						blockType: Scratch.BlockType.REPORTER,
-						text: 'Get [JOINTATTRREAD] of joint: [JOINTID]',
+						text: 'get [JOINTATTRREAD] of joint: [JOINTID]',
 						arguments: {
 							JOINTATTRREAD: {
 								type: Scratch.ArgumentType.STRING,
@@ -643,14 +643,14 @@ but has since deviated to be its own thing. (made with box2D js es6) */
 						opcode: 'getjoints',
 						disableMonitor: true,
 						blockType: Scratch.BlockType.REPORTER,
-						text: 'All joints',
+						text: 'all joints',
 					},
 
 					{ blockType: Scratch.BlockType.LABEL, text: "World functions" }, // --- World functions --
 					{
 						opcode: 'init',
 						blockType: Scratch.BlockType.COMMAND,
-						text: 'Make world, Scale 1m: [SCALE] Gravity: [GRAVITY] Wind: [WIND] Scene: [SCENE]',
+						text: 'create world, scale 1m: [SCALE] gravity: [GRAVITY] wind: [WIND] scene: [SCENE]',
 						arguments: {
 							SCALE: {
 								type: Scratch.ArgumentType.NUMBER,
@@ -674,7 +674,7 @@ but has since deviated to be its own thing. (made with box2D js es6) */
 					{
 						opcode: 'physoptions',
 						blockType: Scratch.BlockType.COMMAND,
-						text: 'Set physics options, Position iterations: [POS] Velocity iterations: [VEL] Continuous physics: [CONPHYS] Warm starting: [WARMSTART]',
+						text: 'set physics options, position iterations: [POS] velocity iterations: [VEL] continuous physics: [CONPHYS] warm starting: [WARMSTART]',
 						arguments: {
 							POS: {
 								type: Scratch.ArgumentType.NUMBER,
@@ -697,7 +697,7 @@ but has since deviated to be its own thing. (made with box2D js es6) */
 					{
 						opcode: 'setWorldForces',
 						blockType: Scratch.BlockType.COMMAND,
-						text: 'Set world options, Gravity: [GRAVITY] Wind: [WIND]',
+						text: 'set world options, gravity: [GRAVITY] wind: [WIND]',
 						arguments: {
 							GRAVITY: {
 								type: Scratch.ArgumentType.NUMBER,
@@ -712,12 +712,12 @@ but has since deviated to be its own thing. (made with box2D js es6) */
 					{
 						opcode: 'getsimspeed',
 						blockType: Scratch.BlockType.REPORTER,
-						text: 'Slow motion',
+						text: 'slow motion',
 					},
 					{
 						opcode: 'setsimspeed',
 						blockType: Scratch.BlockType.COMMAND,
-						text: 'Set slow motion to [VALUE]',
+						text: 'set slow motion to [VALUE]',
 						arguments: {
 							VALUE: {
 								type: Scratch.ArgumentType.NUMBER,
@@ -728,14 +728,14 @@ but has since deviated to be its own thing. (made with box2D js es6) */
 					{
 						opcode: 'stepSimulation',
 						blockType: Scratch.BlockType.COMMAND,
-						text: 'Step Simulation',
+						text: 'step simulation',
 					},
 
 					{ blockType: Scratch.BlockType.LABEL, text: "Math functions" }, // ---- Math functions -----
 					{
 						opcode: 'rotatePoint',
 						blockType: Scratch.BlockType.REPORTER,
-						text: 'Get [PART] from point x [X] y [Y] rotated by [ANGLE]',
+						text: 'get [PART] from point x: [X] y: [Y] rotated by [ANGLE]',
 						arguments: {
 							X: {
 								type: Scratch.ArgumentType.NUMBER,
@@ -759,7 +759,7 @@ but has since deviated to be its own thing. (made with box2D js es6) */
 					{
 						opcode: 'rotationFromPoint',
 						blockType: Scratch.BlockType.REPORTER,
-						text: 'Get rotation from x [x1] y [y1] to x [x2] y [y2]',
+						text: 'get rotation from x: [x1] y: [y1] to x: [x2] y: [y2]',
 						arguments: {
 							x1: {
 								type: Scratch.ArgumentType.NUMBER,
@@ -782,7 +782,7 @@ but has since deviated to be its own thing. (made with box2D js es6) */
 					{
 						opcode: "magnitudeOfPoint",
 						blockType: Scratch.BlockType.REPORTER,
-						text: "Magnitude of x [a1] y [a2]",
+						text: "magnitude of x: [a1] y: [a2]",
 						arguments: {
 							a1: { 
 								type: Scratch.ArgumentType.STRING, 
@@ -799,7 +799,7 @@ but has since deviated to be its own thing. (made with box2D js es6) */
 					{
 						opcode: "distanceOfPoint",
 						blockType: Scratch.BlockType.REPORTER,
-						text: "Distance between x [a1] y [a2] and x [b1] y [b2]",
+						text: "distance between x: [a1] y: [a2] and x: [b1] y: [b2]",
 						arguments: {
 							a1: { 
 								type: Scratch.ArgumentType.STRING, 
@@ -837,8 +837,8 @@ but has since deviated to be its own thing. (made with box2D js es6) */
 					JointAttrRead: ['Angle', 'Speed', 'Motor Torque', 'Reaction Torque', 'tension'],
 					xy: ['x', 'y'],
 					costumeType: [
-						{ text: "Convex Hull", value: "hull" },
-						{ text: "Edge points", value: "img" }
+						{ text: "convex hull", value: "hull" },
+						{ text: "edge points", value: "img" }
 					],
 				},
 			};

@@ -574,7 +574,7 @@ module.exports = require('../../../extension-support/desktop-gallery-extension')
           {
             opcode: "stopLooping",
             blockType: Scratch.BlockType.COMMAND,
-            text: Scratch.translate("end looping [SOUND]"),
+            text: Scratch.translate("stop looping [SOUND]"),
             arguments: {
               SOUND: {
                 type: Scratch.ArgumentType.SOUND,
@@ -589,7 +589,7 @@ module.exports = require('../../../extension-support/desktop-gallery-extension')
             opcode: "playSoundToAndWait",
             blockType: Scratch.BlockType.COMMAND,
             text: Scratch.translate(
-              "play sound [SOUND] from [START] to [END] seconds until done"
+              "play sound [SOUND] from [START] to [END] seconds and wait"
             ),
             arguments: {
               SOUND: {
@@ -864,7 +864,7 @@ module.exports = require('../../../extension-support/desktop-gallery-extension')
             opcode: "setPan3D",
             blockType: Scratch.BlockType.COMMAND,
             text: Scratch.translate(
-              "set pan 3D of sound [SOUND] to x [X] y [Y] z [Z]"
+              "set pan 3D of sound [SOUND] to x: [X] y: [Y] z: [Z]"
             ),
             arguments: {
               SOUND: { type: Scratch.ArgumentType.SOUND },
@@ -1099,7 +1099,7 @@ module.exports = require('../../../extension-support/desktop-gallery-extension')
           atTime: {
             acceptReporters: false,
             items: [
-              { text: Scratch.translate("loudness"), value: "loudness" },
+              { text: Scratch.translate("volume heard"), value: "loudness" },
               { text: Scratch.translate("raw noise"), value: "raw noise" },
               { text: Scratch.translate("tone"), value: "tone" },
             ],

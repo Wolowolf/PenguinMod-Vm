@@ -142,7 +142,7 @@ class pmSensingExpansion {
                 },
                 {
                     opcode: 'averageLoudness',
-                    text: 'average loudness',
+                    text: 'average volume heard',
                     blockType: BlockType.REPORTER
                 },
                 {

@@ -290,7 +290,7 @@ module.exports = require('../../extension-support/desktop-gallery-extension')(fu
           {
             opcode: "rumble",
             blockType: Scratch.BlockType.COMMAND,
-            text: "rumble strong [s] and weak [w] for [t] sec. on pad [i]",
+            text: "rumble strong [s] and weak [w] for [t] seconds on pad [i]",
             arguments: {
               s: {
                 type: Scratch.ArgumentType.NUMBER,

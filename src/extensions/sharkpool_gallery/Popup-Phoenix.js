@@ -68,7 +68,7 @@ module.exports = require('../../extension-support/desktop-gallery-extension')(fu
   const validEffects = [
     createMenuItem("blur", "blur"),
     createMenuItem("brightness", "brightness"),
-    createMenuItem("opacity", "opacity"),
+    createMenuItem("ghost", "opacity"),
     createMenuItem("saturation", "saturate"),
     createMenuItem("hue", "hue-rotate"),
     createMenuItem("invert", "invert"),
@@ -670,7 +670,7 @@ module.exports = require('../../extension-support/desktop-gallery-extension')(fu
           {
             opcode: "createPopup",
             blockType: Scratch.BlockType.COMMAND,
-            text: Scratch.translate("create new popup with ID [ID]"),
+            text: Scratch.translate("create popup with ID [ID]"),
             arguments: {
               ID: {
                 type: Scratch.ArgumentType.STRING,
@@ -796,7 +796,7 @@ module.exports = require('../../extension-support/desktop-gallery-extension')(fu
           {
             opcode: "createPopInput",
             blockType: Scratch.BlockType.COMMAND,
-            text: Scratch.translate("create new [TYPE] input with ID [ID]"),
+            text: Scratch.translate("create [TYPE] input with ID [ID]"),
             arguments: {
               TYPE: { type: Scratch.ArgumentType.STRING, menu: "INPUTS" },
               ID: {
@@ -888,7 +888,7 @@ module.exports = require('../../extension-support/desktop-gallery-extension')(fu
           {
             opcode: "createBtnRow",
             blockType: Scratch.BlockType.COMMAND,
-            text: Scratch.translate("create new button row with ID [ID]"),
+            text: Scratch.translate("create button row with ID [ID]"),
             arguments: {
               ID: {
                 type: Scratch.ArgumentType.STRING,

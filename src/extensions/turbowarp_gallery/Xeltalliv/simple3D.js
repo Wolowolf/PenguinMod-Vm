@@ -4210,7 +4210,7 @@ void main() {
     {
       opcode: "matMove",
       blockType: BlockType.COMMAND,
-      text: "move X: [X] Y: [Y] Z: [Z]",
+      text: "move x: [X] y: [Y] z: [Z]",
       arguments: {
         X: {
           type: ArgumentType.NUMBER,
@@ -4259,7 +4259,7 @@ void main() {
     {
       opcode: "matScale",
       blockType: BlockType.COMMAND,
-      text: "scale X: [X] Y: [Y] Z: [Z]",
+      text: "scale x: [X] y: [Y] z: [Z]",
       arguments: {
         X: {
           type: ArgumentType.NUMBER,
@@ -4421,7 +4421,7 @@ void main() {
     {
       opcode: "matTransform",
       blockType: BlockType.COMMAND,
-      text: "transform X: [X] Y: [Y] Z: [Z]",
+      text: "transform x: [X] y: [Y] z: [Z]",
       arguments: {
         X: {
           type: ArgumentType.NUMBER,
@@ -4442,7 +4442,7 @@ void main() {
     {
       opcode: "matTransformFromTo",
       blockType: BlockType.COMMAND,
-      text: "transform X: [X] Y: [Y] Z: [Z] from [FROM] to [TO]",
+      text: "transform x: [X] y: [Y] z: [Z] from [FROM] to [TO]",
       arguments: {
         X: {
           type: ArgumentType.NUMBER,
@@ -4509,7 +4509,7 @@ void main() {
     {
       opcode: "matTransformFromToDir",
       blockType: BlockType.COMMAND,
-      text: "transform direction X: [X] Y: [Y] Z: [Z] from [FROM] to [TO]",
+      text: "transform direction x: [X] y: [Y] z: [Z] from [FROM] to [TO]",
       arguments: {
         X: {
           type: ArgumentType.NUMBER,
@@ -4727,7 +4727,7 @@ void main() {
     {
       opcode: "setRenderTargetBox",
       blockType: BlockType.COMMAND,
-      text: "set [BOXTYPE] to X1:[X1] Y1:[Y1] X2:[X2] Y2:[Y2]",
+      text: "set [BOXTYPE] to x1: [X1] y1: [Y1] x2: [X2] y2: [Y2]",
       arguments: {
         BOXTYPE: {
           type: ArgumentType.STRING,
@@ -4900,7 +4900,7 @@ void main() {
     {
       opcode: "setFogPosition",
       blockType: BlockType.COMMAND,
-      text: "set fog [SPACE] origin at X: [X] Y: [Y] Z: [Z]",
+      text: "set fog [SPACE] origin at x: [X] y: [Y] z: [Z]",
       arguments: {
         SPACE: {
           type: ArgumentType.STRING,
@@ -4972,7 +4972,7 @@ void main() {
     {
       opcode: "setCanvasSize",
       blockType: BlockType.COMMAND,
-      text: "set canvas [SIZE] to X: [X] Y: [Y]",
+      text: "set canvas [SIZE] to x: [X] y: [Y]",
       arguments: {
         SIZE: {
           type: ArgumentType.STRING,

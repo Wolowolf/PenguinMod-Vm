@@ -39,7 +39,7 @@ module.exports = require('../../extension-support/desktop-gallery-extension')(fu
           {
             opcode: "makeLink",
             blockType: Scratch.BlockType.COMMAND,
-            text: "make new sprite family named [NAME]",
+            text: "create sprite family named [NAME]",
             arguments: {
               NAME: {
                 type: Scratch.ArgumentType.STRING,

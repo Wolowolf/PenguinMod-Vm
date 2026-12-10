@@ -140,7 +140,7 @@ module.exports = require('../../../extension-support/desktop-gallery-extension')
           {
             opcode: "removeFont",
             blockType: Scratch.BlockType.COMMAND,
-            text: Scratch.translate("remove font [NAME]"),
+            text: Scratch.translate("delete font [NAME]"),
             arguments: {
               NAME: {
                 type: Scratch.ArgumentType.STRING,
