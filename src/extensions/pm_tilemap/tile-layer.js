@@ -146,6 +146,29 @@ class TileLayer {
     }
 
     /**
+     * Calls visit once per chunk over a rectangle of tiles (inclusive, inRange corners) with the part of the chunk
+     * inside it: visit(chunk, top, bottom, left, right) in the chunk's own rows and columns (0..CHUNK - 1).
+     * @param {int} column1 - left column
+     * @param {int} row1 - top row
+     * @param {int} column2 - right column
+     * @param {int} row2 - bottom row
+     * @param {boolean} make - make missing chunks (otherwise they are skipped)
+     * @param {Function} visit - called for each chunk
+     */
+    _eachChunk (column1, row1, column2, row2, make, visit) {
+        for (let cy = row1 >> SHIFT; cy <= row2 >> SHIFT; cy++) {
+            for (let cx = column1 >> SHIFT; cx <= column2 >> SHIFT; cx++) {
+                const chunk = this._chunk(cx, cy, make);
+                if (!chunk) continue;
+                visit(chunk,
+                    Math.max(row1, cy * CHUNK) - (cy * CHUNK), Math.min(row2, (cy * CHUNK) + CHUNK - 1) - (cy * CHUNK),
+                    Math.max(column1, cx * CHUNK) - (cx * CHUNK),
+                    Math.min(column2, (cx * CHUNK) + CHUNK - 1) - (cx * CHUNK));
+            }
+        }
+    }
+
+    /**
      * Set every tile of a rectangle (inclusive, inRange corners).
      * @param {int} column1 - left column
      * @param {int} row1 - top row
@@ -154,19 +177,30 @@ class TileLayer {
      * @param {int} value - number | turn << 16
      */
     fill (column1, row1, column2, row2, value) {
-        for (let cy = row1 >> SHIFT; cy <= row2 >> SHIFT; cy++) {
-            for (let cx = column1 >> SHIFT; cx <= column2 >> SHIFT; cx++) {
-                const chunk = this._chunk(cx, cy, value !== 0);
-                if (!chunk) continue;
-                const top = Math.max(row1, cy * CHUNK) - (cy * CHUNK);
-                const bottom = Math.min(row2, (cy * CHUNK) + CHUNK - 1) - (cy * CHUNK);
-                const left = Math.max(column1, cx * CHUNK) - (cx * CHUNK);
-                const right = Math.min(column2, (cx * CHUNK) + CHUNK - 1) - (cx * CHUNK);
-                for (let y = top; y <= bottom; y++) {
-                    for (let x = left; x <= right; x++) this._write(chunk, ((y * CHUNK) + x) * 4, value);
-                }
+        this._eachChunk(column1, row1, column2, row2, value !== 0, (chunk, top, bottom, left, right) => {
+            for (let y = top; y <= bottom; y++) {
+                for (let x = left; x <= right; x++) this._write(chunk, ((y * CHUNK) + x) * 4, value);
             }
-        }
+        });
+    }
+
+    /**
+     * Section 426: set a rectangle of tiles from an array, row by row (one chunk lookup per chunk, not per tile).
+     * @param {int} column - its left column (it and its right column inRange)
+     * @param {int} row - its top row (it and its bottom row inRange)
+     * @param {int} width - columns, at least 1
+     * @param {int} height - rows, at least 1
+     * @param {Uint32Array} values - width * height tile values (number | turn << 16, 0 = empty)
+     */
+    putGrid (column, row, width, height, values) {
+        this._eachChunk(column, row, column + width - 1, row + height - 1, true, (chunk, top, bottom, left, right) => {
+            const dx = (chunk.cx * CHUNK) - column;
+            const dy = (chunk.cy * CHUNK) - row;
+            for (let y = top; y <= bottom; y++) {
+                const start = ((y + dy) * width) + dx;
+                for (let x = left; x <= right; x++) this._write(chunk, ((y * CHUNK) + x) * 4, values[start + x]);
+            }
+        });
     }
 
     clear () {

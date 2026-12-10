@@ -10,6 +10,8 @@
 // number that was placed, so a script asks about "lava" once, whatever frame it shows. Parallax: a map following the
 // camera moves by its scroll speed (100 % = with the camera, 0 % = fixed on screen); its origin in stage coordinates
 // is then x + (1 - speed) * camera x, which drawing, touching and the point <-> cell blocks all use.
+// Section 426: maps made in Tiled (tiled.js): one tile layer and one tileset at a time replace a map's tiles, written
+// chunk by chunk (TileLayer.putGrid); a "solid" tile property in the tileset sets which tiles are solid.
 const BlockType = require('../../extension-support/block-type');
 const ArgumentType = require('../../extension-support/argument-type');
 const BlockShape = require('../../extension-support/block-shape');
@@ -18,6 +20,7 @@ const Cast = require('../../util/cast');
 const StageLayering = require('../../engine/stage-layering');
 const {translateForCamera} = require('../../util/pos-math');
 const TileLayer = require('./tile-layer');
+const Tiled = require('./tiled');
 const {pushSide, moveByPush} = require('../../util/pm-hitbox-push');
 
 /** Most tiles one block changes or reads at once (fill, put, as text). */
@@ -72,6 +75,9 @@ class Tilemaps {
         /** Maps with animated tiles. */
         this._animated = new Set();
         runtime.on('RUNTIME_STEP_START', () => this._tick());
+        /** Section 426: the last Tiled map text read and what it gave, so its blocks don't read it again. */
+        this._tiledText = null;
+        this._tiledMap = null;
     }
 
     getInfo () {
@@ -148,6 +154,23 @@ class Tilemaps {
                         LIST: {type: ArgumentType.STRING, menu: 'lists'},
                         MAP: map, COLUMN: column, ROW: row
                     }
+                },
+                {
+                    opcode: 'loadTiled',
+                    blockType: BlockType.COMMAND,
+                    text: 'load Tiled map [TEXT] layer [LAYER] tileset [TILESET] into [MAP] at column [COLUMN] row [ROW]',
+                    arguments: {
+                        TEXT: {type: ArgumentType.STRING, defaultValue: ''},
+                        LAYER: {type: ArgumentType.STRING, defaultValue: '1'},
+                        TILESET: {type: ArgumentType.STRING, defaultValue: '1'},
+                        MAP: map, COLUMN: column, ROW: row
+                    }
+                },
+                {
+                    opcode: 'tiledInfo',
+                    blockType: BlockType.REPORTER,
+                    text: '[INFO] of Tiled map [TEXT]',
+                    arguments: {INFO: menu('tiled', 'layer names'), TEXT: {type: ArgumentType.STRING, defaultValue: ''}}
                 },
                 {
                     opcode: 'clearTiles',
@@ -390,7 +413,10 @@ class Tilemaps {
                 effects: {acceptReporters: false, items: ['color', 'brightness', 'ghost']},
                 styles: {acceptReporters: false, items: ['pixelated', 'smooth']},
                 follow: {acceptReporters: false, items: ['follow', 'ignore']},
-                solids: {acceptReporters: true, items: ['solid', 'not solid']}
+                solids: {acceptReporters: true, items: ['solid', 'not solid']},
+                tiled: {acceptReporters: false, items: [
+                    'layer names', 'tileset names', 'width', 'height', 'tile width', 'tile height'
+                ]}
             }
         };
     }
@@ -693,6 +719,77 @@ class Tilemaps {
         const list = util.target.lookupVariableByNameAndType(Cast.toString(args.LIST), 'list');
         if (!list) return;
         this._putRows(this._map(args.MAP, true), list.value, this._cell(args.COLUMN), this._cell(args.ROW));
+    }
+
+    // ---- maps made in Tiled (section 426)
+
+    /**
+     * @param {*} value - a Tiled map's JSON text
+     * @returns {?object} the map read from it, null when it is not one
+     */
+    _tiled (value) {
+        const text = Cast.toString(value);
+        if (text !== this._tiledText) {
+            this._tiledText = text;
+            this._tiledMap = Tiled.parse(text);
+        }
+        return this._tiledMap;
+    }
+
+    loadTiled (args) {
+        const column = this._cell(args.COLUMN);
+        const row = this._cell(args.ROW);
+        const tiled = this._tiled(args.TEXT);
+        if (!tiled || !TileLayer.inRange(column, row)) return;
+        const plan = Tiled.layerPlan(tiled, args.LAYER, args.TILESET, MAX_TILES);
+        if (!plan) return;
+        const ids = plan.parts.map(part => part.ids);
+        if (!ids.some(item => typeof item.then === 'function')) return this._placeTiled(args.MAP, column, row, plan, ids);
+        // compressed: the tiles are placed once every part is read (the script waits)
+        return Promise.all(ids).then(read => this._placeTiled(args.MAP, column, row, plan, read));
+    }
+
+    /**
+     * Replace a map's tiles with a Tiled layer's; nothing changes when a part is unreadable or out of range.
+     * @param {*} name - the map's name
+     * @param {int} column - where Tiled's column 0 goes
+     * @param {int} row - where its row 0 goes
+     * @param {object} plan - Tiled.layerPlan's answer
+     * @param {Array<?Uint32Array>} ids - each part's global ids
+     */
+    _placeTiled (name, column, row, plan, ids) {
+        const parts = plan.parts;
+        for (let i = 0; i < parts.length; i++) {
+            const {x, y, width, height} = parts[i];
+            if (!ids[i] || !TileLayer.inRange(column + x, row + y) ||
+                !TileLayer.inRange(column + x + width - 1, row + y + height - 1)) return;
+        }
+        const map = this._map(name, true);
+        map.layer.clear();
+        for (let i = 0; i < parts.length; i++) {
+            const {x, y, width, height} = parts[i];
+            map.layer.putGrid(column + x, row + y, width, height, Tiled.toValues(ids[i], plan.first, plan.last));
+        }
+        if (plan.solid) {
+            map.layer.setAllSolid(false);
+            for (const number of plan.solid) map.layer.setSolid(number, true);
+        }
+        this._changed(map);
+    }
+
+    tiledInfo (args) {
+        const tiled = this._tiled(args.TEXT);
+        if (!tiled) return '';
+        const whole = value => (Number.isInteger(value) ? value : '');
+        switch (Cast.toString(args.INFO)) {
+        case 'layer names': return JSON.stringify(Tiled.tileLayers(tiled).map(layer => Cast.toString(layer.name)));
+        case 'tileset names': return JSON.stringify(Tiled.tilesets(tiled).map(Tiled.tilesetName));
+        case 'width': return whole(tiled.width);
+        case 'height': return whole(tiled.height);
+        case 'tile width': return whole(tiled.tilewidth);
+        case 'tile height': return whole(tiled.tileheight);
+        }
+        return '';
     }
 
     clearTiles (args) {

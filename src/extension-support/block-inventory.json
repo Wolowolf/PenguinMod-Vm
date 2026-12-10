@@ -1792,7 +1792,7 @@
   "pmTilemap": {
     "note": "Desktop fork (section 419): maps saved with the project through serialize",
     "replaces": [],
-    "state": {"this.maps":"shared"},
+    "state": {"this.maps":"shared","this._tiledText":"cache","this._tiledMap":"cache"},
     "blocks": {
       "setTileset": {"type":"command","pure":false,"reads":["sprite"],"writes":["renderer"],"time":false,"random":false,"waits":false,"hiddenState":true,"stateReads":[],"stateWrites":["shared"],"page":false,"answer":null,"compiled":false,"note":"sprite = the costume it names","direct":true},
       "setTilesetGaps": {"type":"command","pure":false,"reads":[],"writes":["renderer"],"time":false,"random":false,"waits":false,"hiddenState":true,"stateReads":[],"stateWrites":["shared"],"page":false,"answer":null,"compiled":false,"direct":true},
@@ -1802,6 +1802,8 @@
       "fill": {"type":"command","pure":false,"reads":[],"writes":["renderer"],"time":false,"random":false,"waits":false,"hiddenState":true,"stateReads":[],"stateWrites":["shared"],"page":false,"answer":null,"compiled":false,"direct":true},
       "putText": {"type":"command","pure":false,"reads":[],"writes":["renderer"],"time":false,"random":false,"waits":false,"hiddenState":true,"stateReads":[],"stateWrites":["shared"],"page":false,"answer":null,"compiled":false,"direct":true},
       "putList": {"type":"command","pure":false,"reads":["variables"],"writes":["renderer"],"time":false,"random":false,"waits":false,"hiddenState":true,"stateReads":[],"stateWrites":["shared"],"page":false,"answer":null,"compiled":false,"direct":true},
+      "loadTiled": {"type":"command","pure":false,"reads":[],"writes":["renderer"],"time":false,"random":false,"waits":true,"hiddenState":true,"stateReads":[],"stateWrites":["shared","cache"],"page":false,"answer":null,"compiled":false,"note":"section 426: waits only for compressed (zlib, gzip) layers, read through DecompressionStream"},
+      "tiledInfo": {"type":"reporter","pure":false,"reads":[],"writes":[],"time":false,"random":false,"waits":false,"hiddenState":true,"stateReads":[],"stateWrites":["cache"],"page":false,"answer":"any","compiled":false,"direct":true},
       "clearTiles": {"type":"command","pure":false,"reads":[],"writes":["renderer"],"time":false,"random":false,"waits":false,"hiddenState":true,"stateReads":[],"stateWrites":["shared"],"page":false,"answer":null,"compiled":false,"direct":true},
       "tileAt": {"type":"reporter","pure":false,"reads":[],"writes":[],"time":false,"random":false,"waits":false,"hiddenState":true,"stateReads":["shared"],"stateWrites":[],"page":false,"answer":"number","compiled":false,"direct":true},
       "turnAt": {"type":"reporter","pure":false,"reads":[],"writes":[],"time":false,"random":false,"waits":false,"hiddenState":true,"stateReads":["shared"],"stateWrites":[],"page":false,"answer":"number","compiled":false,"direct":true},

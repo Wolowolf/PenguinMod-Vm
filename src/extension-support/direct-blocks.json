@@ -989,6 +989,7 @@
   "pmTilemap_fill",
   "pmTilemap_putText",
   "pmTilemap_putList",
+  "pmTilemap_tiledInfo",
   "pmTilemap_clearTiles",
   "pmTilemap_tileAt",
   "pmTilemap_turnAt",
