@@ -130,8 +130,8 @@ class Scratch3ControlBlocks {
     }
 
     /**
-     * Compiled scripts call this for an "escape loop" or "continue loop" that is not inside a loop (jsgen.js
-     * control.exitLoop / control.continueLoop). Desktop fork (section 402): it fails with the message the interpreter's
+     * Compiled scripts call this for an "escape loop" that is not inside a loop (jsgen.js control.exitLoop;
+     * "continue loop" throws its own message there, section 416). Desktop fork (section 402): it fails with the message the interpreter's
      * search for the loop around it gave there.
      */
     exitLoop () {

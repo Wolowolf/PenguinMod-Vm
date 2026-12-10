@@ -2219,7 +2219,8 @@ class JSGenerator {
                     this.source += `}\n`;
                     this.source += `continue ${this.compatBranchInfo.label};\n`;
                 } else {
-                    this.source += `yield* executeInCompatibilityLayer({}, runtime.getOpcodeFunction("control_exitLoop"), false, false, "${node.id}", null);\n`;
+                    // Desktop fork (section 416): its own message (it used "escape loop"'s through control_exitLoop)
+                    this.source += `throw 'All "continue loop" blocks must be inside of a looping block.';\n`;
                 }
             }
             break;
