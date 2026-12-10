@@ -468,9 +468,7 @@
       "currentPaper": {"type":"reporter","pure":false,"reads":["renderer"],"writes":[],"time":false,"random":false,"waits":false,"hiddenState":true,"stateReads":["shared"],"stateWrites":[],"page":false,"answer":"any","compiled":false,"direct":true},
       "paperDrawing": {"type":"reporter","pure":false,"reads":["renderer"],"writes":[],"time":false,"random":false,"waits":false,"hiddenState":true,"stateReads":["shared"],"stateWrites":[],"page":true,"answer":"string","compiled":false,"direct":true},
       "paperVisibility": {"type":"command","pure":false,"reads":[],"writes":["renderer"],"time":false,"random":false,"waits":false,"hiddenState":true,"stateReads":["shared"],"stateWrites":[],"page":false,"answer":null,"compiled":false,"direct":true},
-      "paperVisibe": {"type":"Boolean","pure":false,"reads":["renderer"],"writes":[],"time":false,"random":false,"waits":false,"hiddenState":true,"stateReads":["shared"],"stateWrites":[],"page":false,"answer":"boolean","compiled":false,"direct":true},
-      "touchingPaper": {"type":"Boolean","pure":false,"reads":["renderer","sprite","sprites"],"writes":[],"time":false,"random":false,"waits":false,"hiddenState":true,"stateReads":["shared"],"stateWrites":[],"page":false,"answer":"boolean","compiled":false,"direct":true},
-      "touchingPaperPoint": {"type":"Boolean","pure":false,"reads":["renderer"],"writes":[],"time":false,"random":false,"waits":false,"hiddenState":true,"stateReads":["shared"],"stateWrites":[],"page":false,"answer":"boolean","compiled":false,"direct":true}
+      "paperVisibe": {"type":"Boolean","pure":false,"reads":["renderer"],"writes":[],"time":false,"random":false,"waits":false,"hiddenState":true,"stateReads":["shared"],"stateWrites":[],"page":false,"answer":"boolean","compiled":false,"direct":true}
     }
   },
   "SPpopups": {

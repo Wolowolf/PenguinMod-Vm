@@ -1,6 +1,8 @@
 /* eslint-disable */
 // Desktop fork (docs/EXTENSION-ROADMAP.md step 3): the SharkPool gallery's Pen-Papers.js, moved into
-// the VM as a built-in extension. The code is the gallery file unchanged.
+// the VM as a built-in extension. The code is the gallery file, changed only where marked "Desktop fork".
+// Desktop fork (section 430): the "touching paper" and "paper touching x y" blocks are removed (they read the paper's
+// pixels; touching uses hitboxes, and a paper has no shape of its own).
 // It runs inside a function that gives it the gallery's Scratch object (extension-support/desktop-gallery-extension.js)
 // and hides the names a bundler would act on (require, module, exports, define, global, process, Buffer, setImmediate, __dirname, __filename): they are undefined, as in the gallery's <script>.
 module.exports = require('../../extension-support/desktop-gallery-extension')(function (Scratch, require, module, exports, define, global, process, Buffer, setImmediate, __dirname, __filename) {
@@ -124,28 +126,8 @@ module.exports = require('../../extension-support/desktop-gallery-extension')(fu
               NAME: { type: Scratch.ArgumentType.STRING, menu: "PAPERS" }
             },
           },
-          {
-            opcode: "touchingPaper",
-            blockType: Scratch.BlockType.BOOLEAN,
-            text: "is [TARGET] touching paper [NAME] ?",
-            arguments: {
-              TARGET: { type: Scratch.ArgumentType.STRING, menu: "TARGETS" },
-              NAME: { type: Scratch.ArgumentType.STRING, menu: "PAPERS" }
-            },
-          },
-          {
-            opcode: "touchingPaperPoint",
-            blockType: Scratch.BlockType.BOOLEAN,
-            text: "is paper [NAME] touching x: [X] y: [Y] ?",
-            arguments: {
-              NAME: { type: Scratch.ArgumentType.STRING, menu: "PAPERS" },
-              X: { type: Scratch.ArgumentType.NUMBER },
-              Y: { type: Scratch.ArgumentType.NUMBER }
-            },
-          },
         ],
         menus: {
-          TARGETS: { acceptReporters: true, items: "getTargets" },
           PAPERS: { acceptReporters: true, items: "getPapers" },
           VISIBILITY: ["show", "hide"]
         },
@@ -155,15 +137,6 @@ module.exports = require('../../extension-support/desktop-gallery-extension')(fu
     // Helper Funcs
     getPapers() {
       return Object.keys(papers);
-    }
-
-    getTarget(name, util) {
-      return runtime.getTargetFromMenu(name, util.target, true);
-    }
-
-    getTargets() {
-      const spriteNames = [{ text: "myself", value: "_myself_" }, { text: "Stage", value: "_stage_" }];
-      return runtime.getSpriteMenu(spriteNames);
     }
 
     // Block Funcs
@@ -243,28 +216,6 @@ module.exports = require('../../extension-support/desktop-gallery-extension')(fu
       if (papers[name] !== undefined) {
         const drawable = render._allDrawables[papers[name].drawable];
         return drawable._visible;
-      }
-      return false;
-    }
-
-    touchingPaper(args, util) {
-      const target = this.getTarget(args.TARGET, util);
-      if (!target) return false;
-
-      const name = Scratch.Cast.toString(args.NAME);
-      if (papers[name] !== undefined) return render.isTouchingDrawables(target.drawableID, [papers[name].drawable]);
-      return false;
-    }
-
-    touchingPaperPoint(args, util) {
-      const name = Scratch.Cast.toString(args.NAME);
-      if (papers[name] !== undefined) {
-        const drawable = render._allDrawables[papers[name].drawable];
-        drawable.updateCPURenderAttributes();
-        return drawable.isTouching([
-          Scratch.Cast.toNumber(args.X),
-          Scratch.Cast.toNumber(args.Y)
-        ]);
       }
       return false;
     }

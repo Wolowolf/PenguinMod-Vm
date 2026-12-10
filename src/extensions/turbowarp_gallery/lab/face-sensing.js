@@ -784,12 +784,8 @@ const menuIconURI = 'data:image/svg+xml;base64,PD94bWwgdmVyc2lvbj0iMS4wIiBlbmNvZ
       if (!part) {
         return false;
       }
-      const drawable = renderer._allDrawables[util.target.drawableID];
-      if (!drawable) {
-        return false;
-      }
-      drawable.updateCPURenderAttributes();
-      return drawable.isTouching(part);
+      // Desktop fork (section 430): by the sprite's hitbox, as every touching block
+      return renderer.pmHitboxTouchingRect(util.target.drawableID, part[0], part[0], part[1], part[1]);
     }
 
     whenFaceDetected() {

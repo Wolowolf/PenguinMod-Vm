@@ -229,6 +229,9 @@ class RenderedTarget extends Target {
     initDrawable (layerGroup) {
         if (this.renderer) {
             this.drawableID = this.renderer.createDrawable(layerGroup);
+            // Section 430: a sprite's or the stage's drawable touches by a box when it wears a picture that is not a
+            // costume (other drawables without a costume touch nothing)
+            if (this.renderer.pmMarkSpriteDrawable) this.renderer.pmMarkSpriteDrawable(this.drawableID);
         }
         if (this.sprite && this.sprite.clearTouchingCandidates) this.sprite.clearTouchingCandidates();
         // If we're a clone, start the hats.

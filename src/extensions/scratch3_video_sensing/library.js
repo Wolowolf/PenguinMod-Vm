@@ -289,14 +289,14 @@ class VideoMotion {
                 _curr: curr
             } = this;
 
-            // The public APIs for Renderer#isTouching manage keeping the matrix and
-            // silhouette up-to-date, which is needed for drawable#isTouching to work (used below)
-            drawable.updateCPURenderAttributes();
+            // Desktop fork (section 430): the sprite's area is its hitbox (as touching sees it), not its pixels
+            const area = drawable._renderer.pmHitboxArea(drawable._id) ||
+                {left: 0, right: -1, bottom: 0, top: -1, contains: () => false};
 
             // Restrict the region the amount and direction are built from to
             // the area of the current frame overlapped by the given drawable's
-            // bounding box.
-            const boundingRect = drawable.getFastBounds();
+            // hitbox.
+            const boundingRect = area;
             // Transform the bounding box from scratch space to a space from 0,
             // 0 to WIDTH, HEIGHT.
             const xmin = Math.max(Math.floor(boundingRect.left + (WIDTH / 2)), 1);
@@ -311,8 +311,6 @@ class VideoMotion {
             let C2 = 0;
             let scaleFactor = 0;
 
-            const position = [0, 0, 0];
-
             // This is a performance critical math region.
             for (let i = ymin; i < ymax; i++) {
                 for (let j = xmin; j < xmax; j++) {
@@ -320,12 +318,8 @@ class VideoMotion {
                     // HEIGHT and 0 to WIDTH. Transform that into Scratch's
                     // range of HEIGHT / 2 to -HEIGHT / 2 and -WIDTH / 2 to
                     // WIDTH / 2;
-                    position[0] = j - (WIDTH / 2);
-                    position[1] = (HEIGHT / 2) - i;
-                    // Consider only pixels in the drawable that can touch the
-                    // edge or other drawables. Empty space in the current skin
-                    // is skipped.
-                    if (drawable.isTouching(position)) {
+                    // Consider only pixels inside the drawable's hitbox.
+                    if (area.contains(j - (WIDTH / 2), (HEIGHT / 2) - i)) {
                         const address = (i * WIDTH) + j;
                         // The difference in color between the last frame and
                         // the current frame.
