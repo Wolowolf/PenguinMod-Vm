@@ -506,8 +506,7 @@
             "._allSkins": 2,
             "._customState": 1,
             "._setTexture": 1,
-            "._size": 2,
-            "._translatePossitionToCamera": 1
+            "._size": 2
         }
     },
     "penP": {
@@ -536,11 +535,7 @@
             "write runtime.extensionStorage": 6
         }
     },
-    "pmCamera": {
-        "internals": {
-            "._customState": 1
-        }
-    },
+    "pmCamera": {},
     "pmTilemap": {},
     "pmRays": {},
     "pmPathfinding": {},

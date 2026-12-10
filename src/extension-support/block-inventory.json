@@ -1641,7 +1641,7 @@
   },
   "pen": {
     "replaces": [],
-    "state": {"this._penSkinId":"cache","this._penDrawableId":"cache","this.bitmapCanvas":"cache","this.bitmapSkinID":"cache","this.bitmapDrawableID":"cache","this.cameraBound":"setting","this.printTextAttribute":"setting","this.preloadedImages":"shared","this._penDrawModesUsed":"cache"},
+    "state": {"this._penSkinId":"cache","this._penDrawableId":"cache","this.bitmapCanvas":"cache","this.bitmapSkinID":"cache","this.bitmapDrawableID":"cache","this.printTextAttribute":"setting","this.preloadedImages":"shared","this._penDrawModesUsed":"cache"},
     "blocks": {
       "clear": {"type":"command","pure":false,"reads":[],"writes":["renderer"],"time":false,"random":false,"waits":false,"hiddenState":false,"page":false,"answer":null,"compiled":false,"note":"first use creates the pen layer (and a page canvas)"},
       "stamp": {"type":"command","pure":false,"reads":["sprite"],"writes":["renderer"],"time":false,"random":false,"waits":false,"hiddenState":false,"page":false,"answer":null,"compiled":false},
@@ -1764,31 +1764,29 @@
   },
   "pmCamera": {
     "replaces": [],
+    "note": "section 427: one camera (runtime.pmCamera); sprite = which target is fixed to the screen",
     "blocks": {
-      "moveSteps": {"type":"command","pure":false,"reads":["camera","sprite"],"writes":["camera"],"time":false,"random":false,"waits":false,"hiddenState":false,"page":false,"answer":null,"compiled":false,"note":"sprite = which camera it uses","direct":true},
-      "turnRight": {"type":"command","pure":false,"reads":["camera","sprite"],"writes":["camera"],"time":false,"random":false,"waits":false,"hiddenState":false,"page":false,"answer":null,"compiled":false,"note":"sprite = which camera it uses","direct":true},
-      "turnLeft": {"type":"command","pure":false,"reads":["camera","sprite"],"writes":["camera"],"time":false,"random":false,"waits":false,"hiddenState":false,"page":false,"answer":null,"compiled":false,"note":"sprite = which camera it uses","direct":true},
-      "bindTarget": {"type":"command","pure":false,"reads":["sprites"],"writes":["input","sprite","sprites"],"time":false,"random":false,"waits":false,"hiddenState":false,"page":false,"answer":null,"compiled":false,"note":"input = mouse pointer binding","direct":true},
-      "unbindTarget": {"type":"command","pure":false,"reads":["sprites"],"writes":["input","sprite","sprites"],"time":false,"random":false,"waits":false,"hiddenState":false,"page":false,"answer":null,"compiled":false,"note":"input = mouse pointer binding","direct":true},
-      "setCurrentCamera": {"type":"command","pure":false,"reads":[],"writes":["sprite"],"time":false,"random":false,"waits":false,"hiddenState":false,"page":false,"answer":null,"compiled":false,"direct":true},
-      "setRenderImediat": {"type":"command","pure":false,"reads":["sprite"],"writes":["camera"],"time":false,"random":false,"waits":false,"hiddenState":false,"page":false,"answer":null,"compiled":false,"direct":true},
-      "manualRender": {"type":"command","pure":false,"reads":["sprite"],"writes":["camera"],"time":false,"random":false,"waits":false,"hiddenState":false,"page":false,"answer":null,"compiled":false,"direct":true},
-      "gotoXY": {"type":"command","pure":false,"reads":["sprite"],"writes":["camera"],"time":false,"random":false,"waits":false,"hiddenState":false,"page":false,"answer":null,"compiled":false,"direct":true},
-      "setSize": {"type":"command","pure":false,"reads":["sprite"],"writes":["camera"],"time":false,"random":false,"waits":false,"hiddenState":false,"page":false,"answer":null,"compiled":false,"direct":true},
-      "changeSize": {"type":"command","pure":false,"reads":["camera","sprite"],"writes":["camera"],"time":false,"random":false,"waits":false,"hiddenState":false,"page":false,"answer":null,"compiled":false,"note":"sprite = which camera it uses","direct":true},
-      "pointTowards": {"type":"command","pure":false,"reads":["sprite"],"writes":["camera"],"time":false,"random":false,"waits":false,"hiddenState":false,"page":false,"answer":null,"compiled":false,"direct":true},
-      "pointTowardsPoint": {"type":"command","pure":false,"reads":["camera","sprite"],"writes":["camera"],"time":false,"random":false,"waits":false,"hiddenState":false,"page":false,"answer":null,"compiled":false,"note":"sprite = which camera it uses","direct":true},
-      "changeXpos": {"type":"command","pure":false,"reads":["camera","sprite"],"writes":["camera"],"time":false,"random":false,"waits":false,"hiddenState":false,"page":false,"answer":null,"compiled":false,"note":"sprite = which camera it uses","direct":true},
-      "setXpos": {"type":"command","pure":false,"reads":["camera","sprite"],"writes":["camera"],"time":false,"random":false,"waits":false,"hiddenState":false,"page":false,"answer":null,"compiled":false,"note":"sprite = which camera it uses","direct":true},
-      "changeYpos": {"type":"command","pure":false,"reads":["camera","sprite"],"writes":["camera"],"time":false,"random":false,"waits":false,"hiddenState":false,"page":false,"answer":null,"compiled":false,"note":"sprite = which camera it uses","direct":true},
-      "setYpos": {"type":"command","pure":false,"reads":["camera","sprite"],"writes":["camera"],"time":false,"random":false,"waits":false,"hiddenState":false,"page":false,"answer":null,"compiled":false,"note":"sprite = which camera it uses","direct":true},
-      "xPosition": {"type":"reporter","pure":false,"reads":["camera","sprite"],"writes":[],"time":false,"random":false,"waits":false,"hiddenState":false,"page":false,"answer":"any","compiled":false,"direct":true},
-      "yPosition": {"type":"reporter","pure":false,"reads":["camera","sprite"],"writes":[],"time":false,"random":false,"waits":false,"hiddenState":false,"page":false,"answer":"any","compiled":false,"direct":true},
-      "direction": {"type":"reporter","pure":false,"reads":["camera","sprite"],"writes":[],"time":false,"random":false,"waits":false,"hiddenState":false,"page":false,"answer":"any","compiled":false,"direct":true},
-      "getSize": {"type":"reporter","pure":false,"reads":["camera","sprite"],"writes":[],"time":false,"random":false,"waits":false,"hiddenState":false,"page":false,"answer":"number","compiled":false,"direct":true},
-      "getCurrentCamera": {"type":"reporter","pure":false,"reads":["sprite"],"writes":[],"time":false,"random":false,"waits":false,"hiddenState":false,"page":false,"answer":"any","compiled":false,"direct":true}
+      "moveSteps": {"type":"command","pure":false,"reads":["camera"],"writes":["camera"],"time":false,"random":false,"waits":false,"hiddenState":false,"page":false,"answer":null,"compiled":false,"direct":true},
+      "turnRight": {"type":"command","pure":false,"reads":["camera"],"writes":["camera"],"time":false,"random":false,"waits":false,"hiddenState":false,"page":false,"answer":null,"compiled":false,"direct":true},
+      "turnLeft": {"type":"command","pure":false,"reads":["camera"],"writes":["camera"],"time":false,"random":false,"waits":false,"hiddenState":false,"page":false,"answer":null,"compiled":false,"direct":true},
+      "gotoXY": {"type":"command","pure":false,"reads":[],"writes":["camera"],"time":false,"random":false,"waits":false,"hiddenState":false,"page":false,"answer":null,"compiled":false,"direct":true},
+      "changeXpos": {"type":"command","pure":false,"reads":["camera"],"writes":["camera"],"time":false,"random":false,"waits":false,"hiddenState":false,"page":false,"answer":null,"compiled":false,"direct":true},
+      "setXpos": {"type":"command","pure":false,"reads":[],"writes":["camera"],"time":false,"random":false,"waits":false,"hiddenState":false,"page":false,"answer":null,"compiled":false,"direct":true},
+      "changeYpos": {"type":"command","pure":false,"reads":["camera"],"writes":["camera"],"time":false,"random":false,"waits":false,"hiddenState":false,"page":false,"answer":null,"compiled":false,"direct":true},
+      "setYpos": {"type":"command","pure":false,"reads":[],"writes":["camera"],"time":false,"random":false,"waits":false,"hiddenState":false,"page":false,"answer":null,"compiled":false,"direct":true},
+      "setSize": {"type":"command","pure":false,"reads":[],"writes":["camera"],"time":false,"random":false,"waits":false,"hiddenState":false,"page":false,"answer":null,"compiled":false,"direct":true},
+      "changeSize": {"type":"command","pure":false,"reads":["camera"],"writes":["camera"],"time":false,"random":false,"waits":false,"hiddenState":false,"page":false,"answer":null,"compiled":false,"direct":true},
+      "pointTowards": {"type":"command","pure":false,"reads":[],"writes":["camera"],"time":false,"random":false,"waits":false,"hiddenState":false,"page":false,"answer":null,"compiled":false,"direct":true},
+      "pointTowardsPoint": {"type":"command","pure":false,"reads":["camera"],"writes":["camera"],"time":false,"random":false,"waits":false,"hiddenState":false,"page":false,"answer":null,"compiled":false,"direct":true},
+      "xPosition": {"type":"reporter","pure":false,"reads":["camera"],"writes":[],"time":false,"random":false,"waits":false,"hiddenState":false,"page":false,"answer":"number","compiled":false,"direct":true},
+      "yPosition": {"type":"reporter","pure":false,"reads":["camera"],"writes":[],"time":false,"random":false,"waits":false,"hiddenState":false,"page":false,"answer":"number","compiled":false,"direct":true},
+      "getSize": {"type":"reporter","pure":false,"reads":["camera"],"writes":[],"time":false,"random":false,"waits":false,"hiddenState":false,"page":false,"answer":"number","compiled":false,"direct":true},
+      "direction": {"type":"reporter","pure":false,"reads":["camera"],"writes":[],"time":false,"random":false,"waits":false,"hiddenState":false,"page":false,"answer":"number","compiled":false,"direct":true},
+      "setFixed": {"type":"command","pure":false,"reads":["sprite"],"writes":["sprite","stage"],"time":false,"random":false,"waits":false,"hiddenState":false,"page":false,"answer":null,"compiled":false,"direct":true},
+      "isFixed": {"type":"Boolean","pure":false,"reads":["sprite","stage"],"writes":[],"time":false,"random":false,"waits":false,"hiddenState":false,"page":false,"answer":"boolean","compiled":false,"direct":true}
     }
   },
+
   "pmTilemap": {
     "note": "Desktop fork (section 419): maps saved with the project through serialize",
     "replaces": [],
@@ -1923,7 +1921,6 @@
     "state": {"this.spriteHomes":"sprite","this.cloneHomes":"sprite"},
     "blocks": {
       "rotationStyle": {"type":"reporter","pure":false,"reads":["sprite"],"writes":[],"time":false,"random":false,"waits":false,"hiddenState":false,"page":false,"answer":"string","compiled":false,"direct":true},
-      "fence": {"type":"command","pure":false,"reads":["renderer","sprite"],"writes":["sprite"],"time":false,"random":false,"waits":false,"hiddenState":false,"page":false,"answer":null,"compiled":false,"direct":true},
       "steptowards": {"type":"command","pure":false,"reads":["sprite"],"writes":["sprite"],"time":false,"random":false,"waits":false,"hiddenState":false,"page":false,"answer":null,"compiled":false,"direct":true},
       "tweentowards": {"type":"command","pure":false,"reads":["sprite"],"writes":["sprite"],"time":false,"random":false,"waits":false,"hiddenState":false,"page":false,"answer":null,"compiled":false,"direct":true},
       "setHome": {"type":"command","pure":false,"reads":["sprite","sprites"],"writes":[],"time":false,"random":false,"waits":false,"hiddenState":true,"stateReads":[],"stateWrites":["sprite"],"page":false,"answer":null,"compiled":false,"direct":true},

@@ -59,6 +59,15 @@ class Scratch3LooksBlocks {
 
         // Reset all bubbles on start/stop
         this.runtime.on('PROJECT_STOP_ALL', this._onResetBubbles);
+        // Section 427: bubbles are fixed to the screen; a moved camera moves the sprites they belong to
+        this.runtime.on('CAMERA_CHANGED', () => {
+            const targets = this.runtime.targets;
+            for (let i = 0; i < targets.length; i++) {
+                if (!targets[i].pmFixed && targets[i].onTargetVisualChange === this._onTargetChanged) {
+                    this._onTargetChanged(targets[i]);
+                }
+            }
+        });
         this.runtime.on('targetWasRemoved', this._onTargetWillExit);
 
         // Enable other blocks to use bubbles like ask/answer
@@ -216,12 +225,13 @@ class Scratch3LooksBlocks {
             targetBounds = target.getBoundsForBubble();
         } catch (error_) {
             // Bounds calculation could fail (e.g. on empty costumes), in that case
-            // use the x/y position of the target.
+            // use the x/y position of the target (section 427: on the screen).
+            const [x, y] = this.runtime.pmTargetToScreen(target, target.x, target.y);
             targetBounds = {
-                left: target.x,
-                right: target.x,
-                top: target.y,
-                bottom: target.y
+                left: x,
+                right: x,
+                top: y,
+                bottom: y
             };
         }
         const stageSize = this.runtime.renderer.getNativeSize();
@@ -284,6 +294,7 @@ class Scratch3LooksBlocks {
         } else {
             target.onTargetVisualChange = this._onTargetChanged;
             bubbleState.drawableId = this.runtime.renderer.createDrawable(StageLayering.SPRITE_LAYER);
+            this.runtime.renderer.pmSetDrawableFixed(bubbleState.drawableId, true); // section 427
             bubbleState.skinId = this.runtime.renderer.createTextSkin(type, text,
                 bubbleState.onSpriteRight, bubbleState.props);
             this.runtime.renderer.updateDrawableSkinId(bubbleState.drawableId, bubbleState.skinId);

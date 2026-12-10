@@ -1,24 +1,22 @@
 // Desktop fork (sections 373, 425): what a hitbox push (RenderWebGL.pmHitboxPush, pmTilemapPush) means for a sprite.
-// The renderer works after the camera (pos-math.js translateForCamera: moved, turned by its direction, scaled), so a
-// move of a camera-bound sprite is turned back and unscaled before it is added to the sprite's own x and y.
+// Section 427: the renderer works in the world; a sprite fixed to the screen has screen coordinates, so its move is
+// turned and scaled through the camera before it is added to its own x and y.
+const {cameraStill, turnOf} = require('./pos-math');
 
 /**
  * @param {RenderedTarget} target - the sprite
- * @param {object} push - {x, y, firstX, firstY} in renderer coordinates
+ * @param {object} push - {x, y, firstX, firstY} in renderer (world) coordinates
  * @returns {object} the same in the sprite's coordinates
  */
 const toSprite = (target, push) => {
-    if (!target.cameraBound) return push;
-    const {scale, dir} = target.runtime.getCamera(target.cameraBound);
-    if (scale === 1 && dir === 0) return push;
-    const radians = (-dir / 180) * Math.PI;
-    const sin = Math.sin(radians) / scale;
-    const cos = Math.cos(radians) / scale;
+    const camera = target.runtime.pmCamera;
+    if (!target.pmFixed || cameraStill(camera)) return push;
+    const [cos, sin, scale] = turnOf(camera);
     return {
-        x: (push.x * cos) - (push.y * sin),
-        y: (push.x * sin) + (push.y * cos),
-        firstX: (push.firstX * cos) - (push.firstY * sin),
-        firstY: (push.firstX * sin) + (push.firstY * cos)
+        x: scale * ((push.x * cos) - (push.y * sin)),
+        y: scale * ((push.x * sin) + (push.y * cos)),
+        firstX: scale * ((push.firstX * cos) - (push.firstY * sin)),
+        firstY: scale * ((push.firstX * sin) + (push.firstY * cos))
     };
 };
 

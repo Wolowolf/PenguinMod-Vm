@@ -22,8 +22,7 @@ for (const file of ['empty-comment.sb3', 'no-comment.sb3']) {
             vm.setInterpolation(true);
             vm.setRuntimeOptions({
                 maxClones: Infinity,
-                miscLimits: false,
-                fencing: false
+                miscLimits: false
             });
             vm.setStageSize(100, 101);
             vm.storeProjectOptions();

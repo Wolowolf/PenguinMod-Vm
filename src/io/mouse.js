@@ -1,5 +1,5 @@
 const MathUtil = require('../util/math-util');
-const { translateScreenPos } = require('../util/pos-math');
+const {cameraStill, screenToWorld} = require('../util/pos-math');
 
 const roundToThreeDecimals = number => Math.round(number * 1000) / 1000;
 
@@ -25,7 +25,6 @@ class Mouse {
          * @type{!Runtime}
          */
         this.runtime = runtime;
-        this.cameraBound = null;
 
         /**
          * PMDESKTOP_HOOKS (section 119): pointer lock (tw Mouse Cursor's pointer lock blocks, merged in from Pointerlock). While true, only data posted with
@@ -41,14 +40,6 @@ class Mouse {
                 this._isClicked = false;
             }
         });
-    }
-
-    bindToCamera(screen) {
-        this.cameraBound = screen;
-    }
-
-    removeCameraBinding() {
-        this.cameraBound = null;
     }
 
     /**
@@ -174,14 +165,15 @@ class Mouse {
 
     /**
      * Get the X position of the mouse in scratch coordinates.
+     * Section 427: in the world, through the camera; on the screen for a sprite fixed to the screen.
+     * @param {?Target} target - the sprite asking (its coordinates); none: the world
      * @return {number} Clamped and integer rounded X position of the mouse cursor.
      */
-    getScratchX () {
+    getScratchX (target) {
         if (this.pointerLocked) return this._scratchX;
-        const mouseX = this.cameraBound
-            ? translateScreenPos(this.runtime, this.cameraBound, this._scratchX, this._scratchY)[0]
-            // ? (this._scratchX * cameraState.scale) - cameraState.pos[0]
-            : this._scratchX;
+        const camera = this.runtime.pmCamera;
+        const mouseX = (target && target.pmFixed) || cameraStill(camera) ? this._scratchX :
+            screenToWorld(camera, this._scratchX, this._scratchY)[0];
         if (this.runtime.runtimeOptions.miscLimits) {
             return Math.round(mouseX);
         }
@@ -190,14 +182,15 @@ class Mouse {
 
     /**
      * Get the Y position of the mouse in scratch coordinates.
+     * Section 427: see getScratchX.
+     * @param {?Target} target - the sprite asking; none: the world
      * @return {number} Clamped and integer rounded Y position of the mouse cursor.
      */
-    getScratchY () {
+    getScratchY (target) {
         if (this.pointerLocked) return this._scratchY;
-        const mouseY = this.cameraBound
-            ? translateScreenPos(this.runtime, this.cameraBound, this._scratchX, this._scratchY)[1]
-            // ? (this._scratchY * cameraState.scale) - cameraState.pos[1]
-            : this._scratchY;
+        const camera = this.runtime.pmCamera;
+        const mouseY = (target && target.pmFixed) || cameraStill(camera) ? this._scratchY :
+            screenToWorld(camera, this._scratchX, this._scratchY)[1];
         if (this.runtime.runtimeOptions.miscLimits) {
             return Math.round(mouseY);
         }

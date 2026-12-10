@@ -8,8 +8,10 @@
 // time, stopped while the project is paused, the same compiled and interpreted. What is drawn and touched shows the
 // frame; every block that reports a tile number (tile at, tile at a point, touching tile, rays, pathfinding) gives the
 // number that was placed, so a script asks about "lava" once, whatever frame it shows. Parallax: a map following the
-// camera moves by its scroll speed (100 % = with the camera, 0 % = fixed on screen); its origin in stage coordinates
+// camera moves by its scroll speed (100 % = with the camera, 0 % = fixed on screen); its origin in world coordinates
 // is then x + (1 - speed) * camera x, which drawing, touching and the point <-> cell blocks all use.
+// Section 427: one camera, the renderer's: a map that follows it is a world drawable; one that ignores it is fixed to
+// the screen (RenderWebGL.pmSetDrawableFixed), its x and y screen coordinates.
 // Section 426: maps made in Tiled (tiled.js): one tile layer and one tileset at a time replace a map's tiles, written
 // chunk by chunk (TileLayer.putGrid); a "solid" tile property in the tileset sets which tiles are solid.
 const BlockType = require('../../extension-support/block-type');
@@ -18,7 +20,6 @@ const BlockShape = require('../../extension-support/block-shape');
 const TargetType = require('../../extension-support/target-type');
 const Cast = require('../../util/cast');
 const StageLayering = require('../../engine/stage-layering');
-const {translateForCamera} = require('../../util/pos-math');
 const TileLayer = require('./tile-layer');
 const Tiled = require('./tiled');
 const {pushSide, moveByPush} = require('../../util/pm-hitbox-push');
@@ -64,9 +65,10 @@ class Tilemaps {
         runtime.on('PROJECT_LOADED', () => this._resolveAll());
         // a costume renamed, edited or deleted, a sprite renamed or deleted
         runtime.on('PROJECT_CHANGED', () => this._resolveAll());
-        runtime.on('CAMERA_CHANGED', screen => {
+        // section 427: only a map with parallax moves when the camera does
+        runtime.on('CAMERA_CHANGED', () => {
             for (const map of this.maps.values()) {
-                if (map.camera === screen) this._applyTransform(map);
+                if (map.follow && map.scroll !== 100) this._applyTransform(map);
             }
         });
         /** The animation clock in seconds: the frame loop's time, not counted while the project is paused. */
@@ -455,7 +457,7 @@ class Tilemaps {
         if (!map && make) {
             map = {
                 name: key, layer: new TileLayer(), x: -240, y: 180, size: 100, visible: true, place: 'back',
-                smooth: false, camera: 'default', scroll: 100, effects: {color: 0, brightness: 0, ghost: 0},
+                smooth: false, follow: true, scroll: 100, effects: {color: 0, brightness: 0, ghost: 0},
                 tileset: null, skinId: null, drawableID: null, tilesetSkinId: null, animations: new Map()
             };
             this.maps.set(key, map);
@@ -500,31 +502,22 @@ class Tilemaps {
     _applyTransform (map) {
         const renderer = this.runtime.renderer;
         if (!renderer || map.drawableID === null) return;
-        let position = [map.x, map.y];
-        let scale = map.size;
-        let direction = 90;
-        if (map.camera !== null) {
-            const camera = this.runtime.getCamera(map.camera);
-            const [x, y] = this._origin(map);
-            position = translateForCamera(this.runtime, map.camera, x, y);
-            scale *= camera.scale;
-            direction -= camera.dir;
-        }
-        renderer.updateDrawablePosition(map.drawableID, position);
-        renderer.updateDrawableDirectionScale(map.drawableID, direction, [scale, scale]);
+        renderer.pmSetDrawableFixed(map.drawableID, !map.follow);
+        renderer.updateDrawablePosition(map.drawableID, this._origin(map));
+        renderer.updateDrawableDirectionScale(map.drawableID, 90, [map.size, map.size]);
         this.runtime.requestRedraw();
     }
 
     /**
      * @param {object} map - a map
-     * @returns {Array<number>} where its column 0, row 0 corner is in stage coordinates (as sprites use, before the
-     *     camera): its position, moved with the camera by what its scroll speed leaves out
+     * @returns {Array<number>} where its column 0, row 0 corner is (world coordinates as sprites use; screen ones for
+     *     a map that ignores the camera): its position, moved with the camera by what its scroll speed leaves out
      */
     _origin (map) {
-        if (map.camera === null || map.scroll === 100) return [map.x, map.y];
-        const pos = this.runtime.getCamera(map.camera).pos;
+        if (!map.follow || map.scroll === 100) return [map.x, map.y];
+        const camera = this.runtime.pmCamera;
         const rest = 1 - (map.scroll / 100);
-        return [map.x + (rest * pos[0]), map.y + (rest * pos[1])];
+        return [map.x + (rest * camera.x), map.y + (rest * camera.y)];
     }
 
     /**
@@ -1018,7 +1011,7 @@ class Tilemaps {
 
     setCamera (args) {
         const map = this._map(args.MAP, true);
-        map.camera = Cast.toString(args.FOLLOW) === 'follow' ? 'default' : null;
+        map.follow = Cast.toString(args.FOLLOW) === 'follow';
         this._applyTransform(map);
     }
 
@@ -1197,7 +1190,7 @@ class Tilemaps {
                 visible: map.visible,
                 place: map.place,
                 smooth: map.smooth,
-                camera: map.camera,
+                follow: map.follow,
                 scroll: map.scroll,
                 animations: [...map.animations].map(([number, animation]) =>
                     [number, animation.frames, animation.seconds]),
@@ -1231,7 +1224,7 @@ class Tilemaps {
                 visible: saved.visible !== false,
                 place: Object.prototype.hasOwnProperty.call(PLACES, saved.place) ? saved.place : 'back',
                 smooth: saved.smooth === true,
-                camera: saved.camera === null ? null : 'default',
+                follow: saved.follow !== false,
                 scroll: number(saved.scroll, 100),
                 effects: {color: 0, brightness: 0, ghost: 0},
                 tileset: null,

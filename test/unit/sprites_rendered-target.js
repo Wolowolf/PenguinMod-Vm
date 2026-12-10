@@ -24,16 +24,10 @@ test('setxy', t => {
     a.setXY(123, 321, true);
     t.equals(a.x, 123);
     t.equals(a.y, 321);
-    renderer.getFencedPositionOfDrawable = () => [50, 50];
-    a.setXY(100, 100, true);
-    t.equals(a.x, 50);
-    t.equals(a.y, 50);
-    r.setRuntimeOptions({
-        fencing: false
-    });
-    a.setXY(100, 100, true);
-    t.equals(a.x, 100);
-    t.equals(a.y, 100);
+    // Section 427: no fencing, sprites go anywhere.
+    a.setXY(100000, -100000);
+    t.equals(a.x, 100000);
+    t.equals(a.y, -100000);
     t.end();
 });
 
@@ -84,12 +78,8 @@ test('setSize', t => {
     a.renderer = renderer;
     a.setSize(123);
     t.equals(a._getRenderedDirectionAndScale().scale[0], 123);
+    // Sizes have no limit (misc limits are always off, section 21).
     renderer.getCurrentSkinSize = () => [100, 100];
-    a.setSize(99999);
-    t.equals(a._getRenderedDirectionAndScale().scale[0], 540);
-    r.setRuntimeOptions({
-        fencing: false
-    });
     a.setSize(99999);
     t.equals(a._getRenderedDirectionAndScale().scale[0], 99999);
     t.end();
@@ -349,20 +339,6 @@ test('getLayerOrder returns result of renderer getDrawableOrder or null if rende
 
     t.equal(b.getLayerOrder(), 'stub');
 
-    t.end();
-});
-
-test('keepInFence', t => {
-    const r = new Runtime();
-    const s = new Sprite(null, r);
-    const renderer = new FakeRenderer();
-    r.attachRenderer(renderer);
-    const a = new RenderedTarget(s, r);
-    a.renderer = renderer;
-    t.equals(a.keepInFence(1000, 1000)[0], 240);
-    t.equals(a.keepInFence(-1000, 1000)[0], -240);
-    t.equals(a.keepInFence(1000, 1000)[1], 180);
-    t.equals(a.keepInFence(1000, -1000)[1], -180);
     t.end();
 });
 

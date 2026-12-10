@@ -2,7 +2,7 @@ const MathUtil = require('../util/math-util');
 const StringUtil = require('../util/string-util');
 const Cast = require('../util/cast');
 const Clone = require('../util/clone');
-const { translateForCamera } = require('../util/pos-math');
+const {cameraStill, turnOf} = require('../util/pos-math');
 
 const __xy = [0, 0];
 const Target = require('../engine/target');
@@ -202,7 +202,19 @@ class RenderedTarget extends Target {
         this.onTargetMoved = null;
         this.onTargetVisualChange = null;
 
-        this.cameraBound = 'default';
+        /**
+         * Desktop fork (section 427): fixed to the screen (an interface sprite): its x, y, size and direction are
+         * screen coordinates and the camera does not move it. The stage's own: pmBackdropFixed.
+         * @type {boolean}
+         */
+        this.pmFixed = false;
+
+        /**
+         * Desktop fork (section 427): the stage only: the backdrop stays on the screen (true, the default) or is
+         * part of the world, at its middle.
+         * @type {boolean}
+         */
+        this.pmBackdropFixed = true;
 
         /**
          * Desktop fork (section 373): the "hitbox off" block was used (see setHitboxOff).
@@ -210,14 +222,6 @@ class RenderedTarget extends Target {
          */
         this.pmHitboxOff = false;
     }
-    cameraUpdateEvent() {
-        const {direction, scale} = this._getRenderedDirectionAndScale();
-        const translatedPos = this._translatePossitionToCamera();
-        this.renderer.updateDrawablePosition(this.drawableID, translatedPos);
-        this.renderer.updateDrawableDirectionScale(this.drawableID, direction, scale, this.transform);
-        this.renderer.updateDrawableVisible(this.drawableID, this.visible);
-    }
-
     /**
      * Create a drawable with the this.renderer.
      * @param {boolean} layerGroup The layer group this drawable should be added to
@@ -319,26 +323,52 @@ class RenderedTarget extends Target {
         }
     }
 
-    bindToCamera(screen) {
-        this.cameraBound = screen;
-        this.updateAllDrawableProperties();
+    /**
+     * Desktop fork (section 427): fix this sprite to the screen, or put it back in the world (the stage: its
+     * backdrop). Its x and y stay the same numbers.
+     * @param {boolean} fixed - fixed to the screen
+     */
+    pmSetFixed (fixed) {
+        fixed = !!fixed;
+        if (this.isStage) this.pmBackdropFixed = fixed;
+        else this.pmFixed = fixed;
+        if (this.renderer) this.renderer.pmSetDrawableFixed(this.drawableID, fixed);
+        this.runtime.requestRedraw();
     }
 
-    removeCameraBinding() {
-        this.cameraBound = null;
-        this.updateAllDrawableProperties();
+    /**
+     * @returns {Array<number>} the position the renderer gets (section 345: a scaled backdrop is centred on the stage)
+     */
+    _pmRenderedPosition () {
+        const fit = this.isStage ? this._pmFit : null;
+        return fit ? [this.x + fit[2], this.y + fit[3]] : [this.x, this.y];
     }
 
-    _translatePossitionToCamera() {
-        let x = this.x;
-        let y = this.y;
-        // section 345: a scaled backdrop is centered on the stage
-        if (this.isStage && this._pmFit) {
-            x += this._pmFit[2];
-            y += this._pmFit[3];
+    /**
+     * Section 427: move a sprite back onto the screen (was keepInFence: "if on edge, bounce"). Works on the
+     * outline's box on the screen, after the camera, and turns the move back into the sprite's own coordinates.
+     */
+    pmKeepOnScreen () {
+        if (!this.renderer || this.isStage) return;
+        const bounds = this.renderer.pmScreenBounds(this.drawableID, false);
+        if (!bounds) return;
+        const halfWidth = this.runtime.stageWidth / 2;
+        const halfHeight = this.runtime.stageHeight / 2;
+        let dx = 0;
+        let dy = 0;
+        if (bounds.left < -halfWidth) dx += -halfWidth - bounds.left;
+        if (bounds.right > halfWidth) dx += halfWidth - bounds.right;
+        if (bounds.top > halfHeight) dy += halfHeight - bounds.top;
+        if (bounds.bottom < -halfHeight) dy += -halfHeight - bounds.bottom;
+        const camera = this.runtime.pmCamera;
+        if ((dx !== 0 || dy !== 0) && !this.pmFixed && !cameraStill(camera)) {
+            const [cos, sin, scale] = turnOf(camera);
+            const wx = ((dx * cos) + (dy * sin)) / scale;
+            const wy = ((dy * cos) - (dx * sin)) / scale;
+            dx = wx;
+            dy = wy;
         }
-        if (!this.cameraBound) return [x, y];
-        return translateForCamera(this.runtime, this.cameraBound, x, y);
+        this.setXY(this.x + dx, this.y + dy);
     }
 
     /**
@@ -382,24 +412,21 @@ class RenderedTarget extends Target {
      * @param {!number} x New X coordinate, in Scratch coordinates.
      * @param {!number} y New Y coordinate, in Scratch coordinates.
      * @param {?boolean} force Force setting X/Y, in case of dragging
-     * @param {?boolean} ignoreFencing ignores fencing
      */
-    setXY (x, y, force, ignoreFencing) { // used by compiler
+    setXY (x, y, force) { // used by compiler
         if (this.isStage) return;
         if (this.dragging && !force) return;
         const oldX = this.x;
         const oldY = this.y;
         if (this.renderer) {
             // Desktop fork (section 169): one array reused for every move; the renderer only reads it.
+            // Section 427: no fencing; the camera is the renderer's.
             __xy[0] = x;
             __xy[1] = y;
-            const position = this.runtime.runtimeOptions.fencing && !ignoreFencing ?
-                this.renderer.getFencedPositionOfDrawable(this.drawableID, __xy, __xy) :
-                __xy;
-            this.x = position[0];
-            this.y = position[1];
+            this.x = x;
+            this.y = y;
 
-            this.renderer.updateDrawablePosition(this.drawableID, this.cameraBound ? this._translatePossitionToCamera() : position);
+            this.renderer.updateDrawablePosition(this.drawableID, __xy);
             if (this.visible) {
                 this.emitVisualChange();
                 this.runtime.requestRedraw();
@@ -419,7 +446,6 @@ class RenderedTarget extends Target {
      * @return {object<string, number>} Direction and scale to render.
      */
     _getRenderedDirectionAndScale () {
-        const cameraState = this.runtime.getCamera(this.cameraBound);
         // Default: no changes to `this.direction` or `this.scale`.
         let finalDirection = this.direction;
         let finalScale = [this.size, this.size];
@@ -446,12 +472,6 @@ class RenderedTarget extends Target {
         if (this.isStage && this._pmFit) { // section 345
             finalScale[0] *= this._pmFit[0];
             finalScale[1] *= this._pmFit[1];
-        }
-
-        if (this.cameraBound) {
-            finalScale[0] *= cameraState.scale;
-            finalScale[1] *= cameraState.scale;
-            finalDirection -= cameraState.dir;
         }
         return {direction: finalDirection, scale: finalScale, stretch: this.stretch};
     }
@@ -614,7 +634,7 @@ class RenderedTarget extends Target {
             this.renderer.updateDrawableSkinId(this.drawableID, costume.skinId);
             if (this.isStage && this._pmUpdateStageFit()) { // section 345: the new backdrop fits differently
                 const {direction, scale} = this._getRenderedDirectionAndScale();
-                this.renderer.updateDrawablePosition(this.drawableID, this._translatePossitionToCamera());
+                this.renderer.updateDrawablePosition(this.drawableID, this._pmRenderedPosition());
                 this.renderer.updateDrawableDirectionScale(this.drawableID, direction, scale, this.transform);
             }
 
@@ -871,9 +891,10 @@ class RenderedTarget extends Target {
         if (this.renderer) {
             if (this.isStage) this._pmUpdateStageFit(); // section 345
             const {direction, scale} = this._getRenderedDirectionAndScale();
-            const translatedPos = this._translatePossitionToCamera();
-            this.renderer.updateDrawablePosition(this.drawableID, translatedPos);
+            this.renderer.updateDrawablePosition(this.drawableID, this._pmRenderedPosition());
             this.renderer.updateDrawableDirectionScale(this.drawableID, direction, scale, this.transform);
+            // section 427
+            this.renderer.pmSetDrawableFixed(this.drawableID, this.isStage ? this.pmBackdropFixed : this.pmFixed);
             this.renderer.updateDrawableVisible(this.drawableID, this.visible);
 
             const costume = this.getCostumes()[this.currentCostume];
@@ -925,11 +946,12 @@ class RenderedTarget extends Target {
     /**
      * Return the bounding box around a slice of the top 8px of the rendered target.
      * Includes top, left, bottom, right attributes in Scratch coordinates.
+     * Section 427: on the screen, after the camera (bubbles are fixed to the screen).
      * @return {?object} Tight bounding box, or null.
      */
     getBoundsForBubble () {
         if (this.renderer) {
-            return this.runtime.renderer.getBoundsForBubble(this.drawableID);
+            return this.runtime.renderer.pmScreenBoundsForBubble(this.drawableID);
         }
         return null;
     }
@@ -979,7 +1001,8 @@ class RenderedTarget extends Target {
             const stageWidth = this.runtime.stageWidth;
             const stageHeight = this.runtime.stageHeight;
             // Desktop fork (section 373): the hitbox's box; none (hitbox off) touches nothing
-            const bounds = this.renderer.pmHitboxBounds(this.drawableID);
+            // Section 427: on the screen, after the camera
+            const bounds = this.renderer.pmScreenBounds(this.drawableID, true);
             if (!bounds) return false;
             if (bounds.left < -stageWidth / 2 ||
                 bounds.right > stageWidth / 2 ||
@@ -1147,48 +1170,6 @@ class RenderedTarget extends Target {
     }
 
     /**
-     * Keep a desired position within a fence.
-     * @param {number} newX New desired X position.
-     * @param {number} newY New desired Y position.
-     * @param {object=} optFence Optional fence with left, right, top bottom.
-     * @return {Array.<number>} Fenced X and Y coordinates.
-     */
-    keepInFence (newX, newY, optFence) {
-        let fence = optFence;
-        if (!fence) {
-            fence = {
-                left: -this.runtime.stageWidth / 2,
-                right: this.runtime.stageWidth / 2,
-                top: this.runtime.stageHeight / 2,
-                bottom: -this.runtime.stageHeight / 2
-            };
-        }
-        const bounds = this.getBounds();
-        if (!bounds) return;
-        // Adjust the known bounds to the target position.
-        bounds.left += (newX - this.x);
-        bounds.right += (newX - this.x);
-        bounds.top += (newY - this.y);
-        bounds.bottom += (newY - this.y);
-        // Find how far we need to move the target position.
-        let dx = 0;
-        let dy = 0;
-        if (bounds.left < fence.left) {
-            dx += fence.left - bounds.left;
-        }
-        if (bounds.right > fence.right) {
-            dx += fence.right - bounds.right;
-        }
-        if (bounds.top > fence.top) {
-            dy += fence.top - bounds.top;
-        }
-        if (bounds.bottom < fence.bottom) {
-            dy += fence.bottom - bounds.bottom;
-        }
-        return [newX + dx, newY + dy];
-    }
-
-    /**
      * Make a clone, copying any run-time properties.
      * If we've hit the global clone limit, returns null.
      * @return {RenderedTarget} New clone.
@@ -1211,7 +1192,7 @@ class RenderedTarget extends Target {
         newClone.rotationStyle = this.rotationStyle;
         newClone.effects = Clone.flat(this.effects);
         newClone.variables = this.duplicateVariables();
-        newClone.cameraBound = this.cameraBound;
+        newClone.pmFixed = this.pmFixed; // section 427
         newClone.pmHitboxOff = this.pmHitboxOff; // section 373
         newClone._edgeActivatedHatValues = Clone.simple(this._edgeActivatedHatValues);
         newClone.initDrawable(StageLayering.SPRITE_LAYER);
@@ -1241,7 +1222,7 @@ class RenderedTarget extends Target {
             newTarget.rotationStyle = this.rotationStyle;
             newTarget.effects = JSON.parse(JSON.stringify(this.effects));
             newTarget.variables = this.duplicateVariables(newTarget.blocks);
-            newTarget.cameraBound = this.cameraBound;
+            newTarget.pmFixed = this.pmFixed; // section 427
             newTarget.updateAllDrawableProperties();
             return newTarget;
         });
@@ -1373,9 +1354,6 @@ class RenderedTarget extends Target {
      * Dispose, destroying any run-time properties.
      */
     dispose () {
-        // pm: remove this event
-        this.runtime.removeListener('CAMERA_CHANGED', this.cameraUpdateEvent);
-
         if (!this.isOriginal) {
             this.runtime.changeCloneCounter(-1);
         }

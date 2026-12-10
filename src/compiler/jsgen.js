@@ -2718,9 +2718,6 @@ class JSGenerator {
 
         // Desktop fork (section 140): Operators, Motion and Sensing Expansion commands (irgen.js
         // descendExpansionInlineStack); section 294: from the shared definitions.
-        case 'pmInline.fence':
-            this.source += shared('pmMotionExpansion_fence', {});
-            break;
         case 'pmInline.stepTowards':
             this.source += shared('pmMotionExpansion_steptowards', {STEPS: this.exactNumber(this.descendInput(node.steps)), X: this.exactNumber(this.descendInput(node.x)), Y: this.exactNumber(this.descendInput(node.y))});
             break;

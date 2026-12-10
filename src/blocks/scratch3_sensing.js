@@ -3,6 +3,7 @@ const Timer = require('../util/timer');
 const getMonitorIdForBlockWithArgs = require('../util/get-monitor-id');
 const SharedBlocks = require('./shared');
 const {pushSide, moveByPush} = require('../util/pm-hitbox-push');
+const {worldToTarget} = require('../util/pos-math');
 
 class Scratch3SensingBlocks {
     constructor (runtime) {
@@ -358,13 +359,14 @@ class Scratch3SensingBlocks {
         if (object === '_mouse_') {
             // we can just return mouse pos
             // if mouse is touching us, the mouse size is practically 1x1 anyways
-            const x = util.ioQuery('mouse', 'getScratchX');
-            const y = util.ioQuery('mouse', 'getScratchY');
+            const x = util.ioQuery('mouse', 'getScratchX', [util.target]);
+            const y = util.ioQuery('mouse', 'getScratchY', [util.target]);
             if (args.XY === 'y') return y;
             return x;
         }
-        const point = util.target.spriteTouchingPoint(object);
+        let point = util.target.spriteTouchingPoint(object);
         if (!point) return '';
+        point = worldToTarget(util.target, point[0], point[1]); // section 427: a renderer (world) point
         if (args.XY === 'y') return point[1];
         return point[0];
     }

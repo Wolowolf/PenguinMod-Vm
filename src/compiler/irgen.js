@@ -37,7 +37,7 @@ const EXPANSION_INLINE_INPUTS = new Set([
     'pmSensingExpansion_getButtonIsDown'
 ]);
 const EXPANSION_INLINE_STACKS = new Set([
-    'pmMotionExpansion_fence', 'pmMotionExpansion_steptowards', 'pmMotionExpansion_tweentowards'
+    'pmMotionExpansion_steptowards', 'pmMotionExpansion_tweentowards'
 ]);
 // Desktop fork (section 149): the list and JSON blocks of Variables & Lists (from TurboWarp's "Variable and list" and
 // List Tools; extension merges) compiled to inline code (descendDataInlineInput / Stack).
@@ -2735,8 +2735,6 @@ class ScriptTreeGenerator {
      */
     expansionInlineStackNode (block, input) {
         switch (block.opcode) {
-        case 'pmMotionExpansion_fence':
-            return {kind: 'pmInline.fence'};
         case 'pmMotionExpansion_steptowards':
             return {kind: 'pmInline.stepTowards', steps: input('STEPS'), x: input('X'), y: input('Y')};
         case 'pmMotionExpansion_tweentowards':

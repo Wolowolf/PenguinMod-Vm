@@ -431,7 +431,6 @@ module.exports = require('../../extension-support/desktop-gallery-extension')(fu
       sceneData.extra.runtimeOpts = {
         turbomode: runtime.turboMode,
         interpolate: runtime.interpolationEnabled,
-        fence: runtime.runtimeOptions.fencing,
         miscLim: runtime.runtimeOptions.miscLimits,
         highQuality: render.useHighQualityRender,
         fps: runtime.frameLoop.framerate,
@@ -579,7 +578,6 @@ module.exports = require('../../extension-support/desktop-gallery-extension')(fu
       vm.setInterpolation(runtimeOpts.interpolate);
       vm.setFramerate(runtimeOpts.fps);
       vm.setStageSize(runtimeOpts.dimensions[0], runtimeOpts.dimensions[1]);
-      vm.setRuntimeOptions({ fencing: runtimeOpts.fence });
 
       if (!isPM) {
         runtime.extensionStorage = sceneData.extra.extData;

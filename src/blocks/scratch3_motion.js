@@ -98,7 +98,7 @@ class Scratch3MotionBlocks {
         }
         const drawableID = util.target.drawableID;
         const drawable = this.runtime.renderer._allDrawables[drawableID];
-        const boundingBox = drawable._skin.getFenceBounds(drawable);
+        const boundingBox = drawable.getAABB();
         snap.forEach(side => {
             switch (side) {
             case 'top':
@@ -149,14 +149,16 @@ class Scratch3MotionBlocks {
         let targetX = 0;
         let targetY = 0;
         if (targetName === '_mouse_') {
-            targetX = util.ioQuery('mouse', 'getScratchX');
-            targetY = util.ioQuery('mouse', 'getScratchY');
+            targetX = util.ioQuery('mouse', 'getScratchX', [util.target]);
+            targetY = util.ioQuery('mouse', 'getScratchY', [util.target]);
         } else if (targetName === '_random_') {
             const stageWidth = this.runtime.stageWidth;
             const stageHeight = this.runtime.stageHeight;
             // Desktop fork (section 155): random numbers come from the runtime, here and below
-            targetX = Math.round(stageWidth * (this.runtime.pmRandom() - 0.5));
-            targetY = Math.round(stageHeight * (this.runtime.pmRandom() - 0.5));
+            // Section 427: somewhere on the screen
+            [targetX, targetY] = this.runtime.pmScreenToTarget(util.target,
+                Math.round(stageWidth * (this.runtime.pmRandom() - 0.5)),
+                Math.round(stageHeight * (this.runtime.pmRandom() - 0.5)));
         } else {
             targetName = Cast.toString(targetName);
             const goToTarget = this.runtime.getSpriteTargetByName(targetName);
@@ -234,10 +236,12 @@ class Scratch3MotionBlocks {
         if (target.renderer && this.runtime.renderer.pmIsWellInside(target.drawableID, stageWidth / 2, stageHeight / 2)) {
             return;
         }
-        const bounds = target.getBounds();
+        // Section 427: the screen's edges, through the camera: the box on the screen, the direction as it shows there
+        const bounds = target.renderer ? this.runtime.renderer.pmScreenBounds(target.drawableID, false) : null;
         if (!bounds) {
             return;
         }
+        const turn = target.pmFixed ? 0 : this.runtime.pmCamera.direction - 90;
         // Measure distance to edges.
         // Values are positive when the sprite is far away,
         // and clamped to zero when the sprite is beyond.
@@ -268,7 +272,7 @@ class Scratch3MotionBlocks {
             return; // Not touching any edge.
         }
         // Point away from the nearest edge.
-        const radians = MathUtil.degToRad(90 - target.direction);
+        const radians = MathUtil.degToRad(90 - (target.direction - turn));
         let dx = Math.cos(radians);
         let dy = -Math.sin(radians);
         if (nearestEdge === 'left') {
@@ -280,11 +284,10 @@ class Scratch3MotionBlocks {
         } else if (nearestEdge === 'bottom') {
             dy = 0 - Math.max(0.2, Math.abs(dy));
         }
-        const newDirection = MathUtil.radToDeg(Math.atan2(dy, dx)) + 90;
+        const newDirection = MathUtil.radToDeg(Math.atan2(dy, dx)) + 90 + turn;
         target.setDirection(newDirection);
         // Keep within the stage.
-        const fencedPosition = target.keepInFence(target.x, target.y);
-        target.setXY(fencedPosition[0], fencedPosition[1]);
+        target.pmKeepOnScreen();
     }
     ifOnXYBounce(args, util, _, __, ___, touchingCondition) {
         const x = Cast.toNumber(args.X);
@@ -343,20 +346,18 @@ class Scratch3MotionBlocks {
         }
         const newDirection = MathUtil.radToDeg(Math.atan2(dy, dx)) + 90;
         target.setDirection(newDirection);
-        // Keep within the stage.
-        const fencedPosition = target.keepInFence(target.x, target.y);
-        target.setXY(fencedPosition[0], fencedPosition[1]);
     }
     ifOnSpriteBounce (args, util) {
         if (args.SPRITE === '_mouse_') {
-            const x = util.ioQuery('mouse', 'getScratchX');
-            const y = util.ioQuery('mouse', 'getScratchY');
+            const x = util.ioQuery('mouse', 'getScratchX', [util.target]);
+            const y = util.ioQuery('mouse', 'getScratchY', [util.target]);
             return this.ifOnXYBounce({ X: x, Y: y }, util);
         } else if (args.SPRITE === '_random_') {
             const stageWidth = this.runtime.stageWidth;
             const stageHeight = this.runtime.stageHeight;
-            const x = Math.round(stageWidth * (this.runtime.pmRandom() - 0.5));
-            const y = Math.round(stageHeight * (this.runtime.pmRandom() - 0.5));
+            const [x, y] = this.runtime.pmScreenToTarget(util.target, // section 427: somewhere on the screen
+                Math.round(stageWidth * (this.runtime.pmRandom() - 0.5)),
+                Math.round(stageHeight * (this.runtime.pmRandom() - 0.5)));
             return this.ifOnXYBounce({ X: x, Y: y }, util);
         } 
         const spriteName = Cast.toString(args.SPRITE);

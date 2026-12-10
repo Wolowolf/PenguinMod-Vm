@@ -70,10 +70,6 @@ module.exports = {
     if (keyTimestamp === 0) return 0;
     return (runtime.pmDateNow() - keyTimestamp) / 1000;
 }`,
-        pmxFence: `(runtime, target) => {
-    const newpos = runtime.renderer.getFencedPositionOfDrawable(target.drawableID, [target.x, target.y]);
-    target.setXY(newpos[0], newpos[1]);
-}`,
         pmxStepTowards: `(target, steps, x, y) => {
     const val = steps / Math.sqrt((x - target.x) ** 2 + (y - target.y) ** 2);
     if (val >= 1) {
@@ -121,7 +117,6 @@ module.exports = {
             'costume width': 'pmxSpriteSize(runtime, target, "costume width")',
             'costume height': 'pmxSpriteSize(runtime, target, "costume height")'
         }, otherwise: 'undefined'},
-        pmMotionExpansion_fence: {stack: 'pmxFence(runtime, target);\n'},
         pmMotionExpansion_steptowards: {inputs: 'STEPS:n X:n Y:n', stack: 'pmxStepTowards(target, $STEPS, $X, $Y);\n'},
         pmMotionExpansion_tweentowards: {inputs: 'PERCENT:n X:n Y:n', stack: 'pmxTweenTowards(target, $PERCENT, $X, $Y);\n'},
 

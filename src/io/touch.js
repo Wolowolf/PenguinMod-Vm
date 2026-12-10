@@ -1,4 +1,5 @@
 const MathUtil = require('../util/math-util');
+const {cameraStill, screenToWorld} = require('../util/pos-math');
 
 const roundToThreeDecimals = number => Math.round(number * 1000) / 1000;
 
@@ -93,30 +94,47 @@ class Touch {
 
     /**
      * Get the X position of the finger in scratch coordinates.
+     * Section 427: in the world, through the camera; on the screen for a sprite fixed to the screen.
      * @param {number} finger The finger index that we are getting
+     * @param {?Target} target - the sprite asking; none: the world
      * @return {number} Clamped and integer rounded X position of the finger cursor.
      */
-    getScratchX (finger) {
+    getScratchX (finger, target) {
         const f = this.fingers[finger];
         if (!f) return 0;
+        const x = this._pmPoint(f, target)[0];
         if (this.runtime.runtimeOptions.miscLimits) {
-            return Math.round(f._scratchX);
+            return Math.round(x);
         }
-        return roundToThreeDecimals(f._scratchX);
+        return roundToThreeDecimals(x);
+    }
+
+    /**
+     * Section 427: a finger's point in the asker's coordinates.
+     * @param {object} f - the finger
+     * @param {?Target} target - the sprite asking; none: the world
+     * @returns {Array<number>} the point
+     */
+    _pmPoint (f, target) {
+        const camera = this.runtime.pmCamera;
+        if ((target && target.pmFixed) || cameraStill(camera)) return [f._scratchX, f._scratchY];
+        return screenToWorld(camera, f._scratchX, f._scratchY);
     }
 
     /**
      * Get the Y position of the finger in scratch coordinates.
      * @param {number} finger The finger index that we are getting
+     * @param {?Target} target - the sprite asking; none: the world
      * @return {number} Clamped and integer rounded Y position of the finger cursor.
      */
-    getScratchY (finger) {
+    getScratchY (finger, target) {
         const f = this.fingers[finger];
         if (!f) return 0;
+        const y = this._pmPoint(f, target)[1];
         if (this.runtime.runtimeOptions.miscLimits) {
-            return Math.round(f._scratchY);
+            return Math.round(y);
         }
-        return roundToThreeDecimals(f._scratchY);
+        return roundToThreeDecimals(y);
     }
 
     /**

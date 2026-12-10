@@ -1,4 +1,10 @@
-/* eslint-disable space-infix-ops */
+// Desktop fork (section 427): one real camera. Its x, y, zoom and direction are part of the renderer's projection
+// (RenderWebGL.pmSetCamera: one matrix, no work per sprite); the runtime keeps them (runtime.pmCamera,
+// runtime.pmSetCamera, util/pos-math.js). Sprites live in the world and go anywhere (no fencing); a sprite fixed to
+// the screen (an interface sprite) keeps screen coordinates, and so does the backdrop unless it is made part of the
+// world. The mouse, touching, "touching edge", "if on edge, bounce", say bubbles, dragging and the pen all follow
+// the camera. The camera direction works like a sprite's: 90 is upright, turning right raises it.
+// Replaces PenguinMod's camera extension (named cameras, sprites bound to one, moved one by one).
 const BlockType = require('../../extension-support/block-type');
 const ArgumentType = require('../../extension-support/argument-type');
 const Cast = require('../../util/cast');
@@ -6,36 +12,15 @@ const MathUtil = require('../../util/math-util');
 
 // eslint-disable-next-line no-undef
 const pathToMedia = 'static/blocks-media'; // ScratchBlocks.mainWorkspace.options.pathToMedia
-const stateKey = 'CAMERA_INFO';
-const defaultState = 'default';
+
+const number = defaultValue => ({type: ArgumentType.NUMBER, defaultValue});
 
 class PenguinModCamera {
-    constructor(runtime) {
+    constructor (runtime) {
         this.runtime = runtime;
+    }
 
-        runtime.setRuntimeOptions({
-            fencing: false
-        });
-        runtime.ioDevices.mouse.bindToCamera(0);
-    }
-    getCamera(target) {
-        return this.runtime.getCamera(this.getActiveCamera(target));
-    }
-    updateCamera(target, state) {
-        this.runtime.updateCamera(this.getActiveCamera(target), state);
-    }
-    getActiveCamera(target) {
-        let cameraState = target._customState[stateKey];
-        if (!cameraState) {
-            cameraState = target.cameraBound || defaultState;
-            target.setCustomState(stateKey, cameraState);
-        }
-        return cameraState;
-    }
-    setActiveCamera(target, screen) {
-        target.setCustomState(stateKey, screen);
-    }
-    getInfo() {
+    getInfo () {
         return {
             id: 'pmCamera',
             name: 'Camera',
@@ -45,26 +30,15 @@ class PenguinModCamera {
                     opcode: 'moveSteps',
                     blockType: BlockType.COMMAND,
                     text: 'move camera [STEPS] steps',
-                    arguments: {
-                        STEPS: {
-                            type: ArgumentType.NUMBER,
-                            defaultValue: '10'
-                        }
-                    }
+                    arguments: {STEPS: number('10')}
                 },
                 {
                     opcode: 'turnRight',
                     blockType: BlockType.COMMAND,
                     text: 'turn camera [DIRECTION] [DEGREES] degrees',
                     arguments: {
-                        DIRECTION: {
-                            type: ArgumentType.IMAGE,
-                            dataURI: `${pathToMedia}/rotate-right.svg`
-                        },
-                        DEGREES: {
-                            type: ArgumentType.NUMBER,
-                            defaultValue: '15'
-                        }
+                        DIRECTION: {type: ArgumentType.IMAGE, dataURI: `${pathToMedia}/rotate-right.svg`},
+                        DEGREES: number('15')
                     }
                 },
                 {
@@ -72,178 +46,64 @@ class PenguinModCamera {
                     blockType: BlockType.COMMAND,
                     text: 'turn camera [DIRECTION] [DEGREES] degrees',
                     arguments: {
-                        DIRECTION: {
-                            type: ArgumentType.IMAGE,
-                            dataURI: `${pathToMedia}/rotate-left.svg`
-                        },
-                        DEGREES: {
-                            type: ArgumentType.NUMBER,
-                            defaultValue: '15'
-                        }
+                        DIRECTION: {type: ArgumentType.IMAGE, dataURI: `${pathToMedia}/rotate-left.svg`},
+                        DEGREES: number('15')
                     }
                 },
-                {
-                    opcode: 'bindTarget',
-                    blockType: BlockType.COMMAND,
-                    text: 'bind [TARGET] to camera [SCREEN]',
-                    arguments: {
-                        TARGET: {
-                            type: ArgumentType.STRING,
-                            menu: 'BINDABLE_TARGETS'
-                        },
-                        SCREEN: {
-                            type: ArgumentType.STRING,
-                            defaultValue: defaultState
-                        }
-                    }
-                },
-                {
-                    opcode: 'unbindTarget',
-                    blockType: BlockType.COMMAND,
-                    text: 'unbind [TARGET] from the camera',
-                    arguments: {
-                        TARGET: {
-                            type: ArgumentType.STRING,
-                            menu: 'BINDABLE_TARGETS'
-                        }
-                    }
-                },
-                {
-                    opcode: 'setCurrentCamera',
-                    blockType: BlockType.COMMAND,
-                    text: 'set current camera to [SCREEN]',
-                    arguments: {
-                        SCREEN: {
-                            type: ArgumentType.STRING,
-                            defaultValue: defaultState
-                        }
-                    }
-                },
-                {
-                    opcode: 'setRenderImediat',
-                    blockType: BlockType.COMMAND,
-                    text: 'set render mode to [RENDER_MODE]',
-                    arguments: {
-                        RENDER_MODE: {
-                            type: ArgumentType.STRING,
-                            menu: 'RENDER_MODES'
-                        }
-                    }
-                },
-                {
-                    opcode: 'manualRender',
-                    blockType: BlockType.COMMAND,
-                    text: 'render camera'
-                },
-                '---',
                 {
                     opcode: 'gotoXY',
                     blockType: BlockType.COMMAND,
                     text: 'set camera x: [X] y: [Y]',
-                    arguments: {
-                        X: {
-                            type: ArgumentType.NUMBER,
-                            defaultValue: '0'
-                        },
-                        Y: {
-                            type: ArgumentType.NUMBER,
-                            defaultValue: '0'
-                        }
-                    }
+                    arguments: {X: number('0'), Y: number('0')}
                 },
-                {
-                    opcode: 'setSize',
-                    blockType: BlockType.COMMAND,
-                    text: 'set camera zoom to [ZOOM]%',
-                    arguments: {
-                        ZOOM: {
-                            type: ArgumentType.NUMBER,
-                            defaultValue: '100'
-                        }
-                    }
-                },
-                {
-                    opcode: 'changeSize',
-                    blockType: BlockType.COMMAND,
-                    text: 'change camera zoom by [ZOOM]%',
-                    arguments: {
-                        ZOOM: {
-                            type: ArgumentType.NUMBER,
-                            defaultValue: '10'
-                        }
-                    }
-                },
-                '---',
-                {
-                    opcode: 'pointTowards',
-                    blockType: BlockType.COMMAND,
-                    text: 'point camera in direction [DIRECTION]',
-                    arguments: {
-                        DIRECTION: {
-                            type: ArgumentType.ANGLE,
-                            defaultValue: '90'
-                        }
-                    }
-                },
-                {
-                    opcode: 'pointTowardsPoint',
-                    blockType: BlockType.COMMAND,
-                    text: 'point camera towards x: [X] y: [Y]',
-                    arguments: {
-                        X: {
-                            type: ArgumentType.NUMBER,
-                            defaultValue: '0'
-                        },
-                        Y: {
-                            type: ArgumentType.NUMBER,
-                            defaultValue: '0'
-                        }
-                    }
-                },
-                '---',
                 {
                     opcode: 'changeXpos',
                     blockType: BlockType.COMMAND,
                     text: 'change camera x by [X]',
-                    arguments: {
-                        X: {
-                            type: ArgumentType.NUMBER,
-                            defaultValue: '10'
-                        }
-                    }
+                    arguments: {X: number('10')}
                 },
                 {
                     opcode: 'setXpos',
                     blockType: BlockType.COMMAND,
                     text: 'set camera x to [X]',
-                    arguments: {
-                        X: {
-                            type: ArgumentType.NUMBER,
-                            defaultValue: '0'
-                        }
-                    }
+                    arguments: {X: number('0')}
                 },
                 {
                     opcode: 'changeYpos',
                     blockType: BlockType.COMMAND,
                     text: 'change camera y by [Y]',
-                    arguments: {
-                        Y: {
-                            type: ArgumentType.NUMBER,
-                            defaultValue: '10'
-                        }
-                    }
+                    arguments: {Y: number('10')}
                 },
                 {
                     opcode: 'setYpos',
                     blockType: BlockType.COMMAND,
                     text: 'set camera y to [Y]',
-                    arguments: {
-                        Y: {
-                            type: ArgumentType.NUMBER,
-                            defaultValue: '0'
-                        }
-                    }
+                    arguments: {Y: number('0')}
+                },
+                '---',
+                {
+                    opcode: 'setSize',
+                    blockType: BlockType.COMMAND,
+                    text: 'set camera zoom to [ZOOM] %',
+                    arguments: {ZOOM: number('100')}
+                },
+                {
+                    opcode: 'changeSize',
+                    blockType: BlockType.COMMAND,
+                    text: 'change camera zoom by [ZOOM] %',
+                    arguments: {ZOOM: number('10')}
+                },
+                {
+                    opcode: 'pointTowards',
+                    blockType: BlockType.COMMAND,
+                    text: 'point camera in direction [DIRECTION]',
+                    arguments: {DIRECTION: {type: ArgumentType.ANGLE, defaultValue: '90'}}
+                },
+                {
+                    opcode: 'pointTowardsPoint',
+                    blockType: BlockType.COMMAND,
+                    text: 'point camera towards x: [X] y: [Y]',
+                    arguments: {X: number('0'), Y: number('0')}
                 },
                 '---',
                 {
@@ -257,208 +117,135 @@ class PenguinModCamera {
                     text: 'camera y'
                 },
                 {
-                    opcode: 'direction',
-                    blockType: BlockType.REPORTER,
-                    text: 'camera direction'
-                },
-                {
-                    // theres also a property named "size" so this one is special
                     opcode: 'getSize',
                     blockType: BlockType.REPORTER,
                     text: 'camera zoom'
                 },
                 {
-                    opcode: 'getCurrentCamera',
+                    opcode: 'direction',
                     blockType: BlockType.REPORTER,
-                    text: 'current camera'
+                    text: 'camera direction'
+                },
+                '---',
+                {
+                    opcode: 'setFixed',
+                    blockType: BlockType.COMMAND,
+                    text: 'make [TARGET] [MODE]',
+                    arguments: {
+                        TARGET: {type: ArgumentType.STRING, menu: 'targets'},
+                        MODE: {type: ArgumentType.STRING, menu: 'modes'}
+                    }
+                },
+                {
+                    opcode: 'isFixed',
+                    blockType: BlockType.BOOLEAN,
+                    text: '[TARGET] fixed to the screen?',
+                    arguments: {TARGET: {type: ArgumentType.STRING, menu: 'targets'}}
                 }
             ],
             menus: {
-                BINDABLE_TARGETS: {
-                    items: 'getBindableTargets',
-                    acceptReports: true
+                targets: {
+                    acceptReporters: false,
+                    items: [{text: 'this sprite', value: 'myself'}, {text: 'backdrop', value: 'backdrop'}]
                 },
-                RENDER_MODES: {
+                modes: {
+                    acceptReporters: false,
                     items: [
-                        'immediate',
-                        'manual'
+                        {text: 'fixed to the screen', value: 'screen'},
+                        {text: 'part of the world', value: 'world'}
                     ]
                 }
             }
         };
     }
-    getBindableTargets() {
-        const targets = this.runtime.getSpriteNames();
-        return [].concat([
-            { text: 'this sprite', value: '__MYSELF__' },
-            { text: 'mouse-pointer', value: '__MOUSEPOINTER__' },
-            { text: 'backdrop', value: '__STAGE__' },
-            { text: 'all sprites', value: '__ALL__' }
-        ], targets);
-    }
-    // Desktop fork: the number inputs are cast to numbers (typed text was stored, and "change x by"
-    // joined text instead of adding)
-    moveSteps({ STEPS }, util) {
-        STEPS = Cast.toNumber(STEPS);
-        const { pos: [x, y], dir } = this.getCamera(util.target);
-        const radians = MathUtil.degToRad(dir);
-        const dx = STEPS * Math.cos(radians);
-        const dy = STEPS * Math.sin(radians);
-        this.updateCamera(util.target, { pos: [x + dx, y + dy] });
-    }
-    turnRight({ DEGREES }, util) {
-        DEGREES = Cast.toNumber(DEGREES);
-        const { dir } = this.getCamera(util.target);
-        this.updateCamera(util.target, { dir: dir - DEGREES });
-    }
-    turnLeft({ DEGREES }, util) {
-        DEGREES = Cast.toNumber(DEGREES);
-        const { dir } = this.getCamera(util.target);
-        this.updateCamera(util.target, { dir: dir + DEGREES });
-    }
-    bindTarget({ TARGET, SCREEN }, util) {
-        if (!SCREEN) throw new Error('target screen MUST not be blank');
-        switch (TARGET) {
-        case '__MYSELF__':
-            const myself = util.target;
-            myself.bindToCamera(SCREEN);
-            this.setActiveCamera(myself, SCREEN);
-            break;
-        case '__MOUSEPOINTER__':
-            util.ioQuery('mouse', 'bindToCamera', [SCREEN]);
-            break;
-        /*
-        case '__PEN__':
-            const pen = this.runtime.ext_pen;
-            if (!pen) break;
-            pen.bindToCamera(SCREEN);
-            break;
-            */
-        case '__STAGE__':
-            const stage = this.runtime.getTargetForStage();
-            stage.bindToCamera(SCREEN);
-            break;
-        case '__ALL__':
-            for (const target of this.runtime.targets) {
-                target.bindToCamera(SCREEN);
-            }
-            break;
-        default:
-            const sprite = this.runtime.getSpriteTargetByName(TARGET);
-            if (!sprite) throw `unkown target ${TARGET}`;
-            sprite.bindToCamera(SCREEN);
-            break;
-        }
-    }
-    unbindTarget({ TARGET }, util) {
-        switch (TARGET) {
-        case '__MYSELF__': {
-            const myself = util.target;
-            myself.removeCameraBinding();
-            break;
-        }
-        case '__MOUSEPOINTER__':
-            util.ioQuery('mouse', 'removeCameraBinding');
-            break;
-        /*
-        case '__PEN__': {
-            const pen = this.runtime.ext_pen;
-            if (!pen) break;
-            pen.removeCameraBinding();
-            break;
-        }
-        */
-        case '__STAGE__': {
-            const stage = this.runtime.getTargetForStage();
-            stage.removeCameraBinding();
-            break;
-        }
-        case '__ALL__':
-            for (const target of this.runtime.targets) {
-                target.removeCameraBinding();
-            }
-            break;
-        default: {
-            const sprite = this.runtime.getSpriteTargetByName(TARGET);
-            if (!sprite) throw `unkown target ${TARGET}`;
-            sprite.removeCameraBinding();
-            break;
-        }
-        }
-    }
-    setCurrentCamera({ SCREEN }, util) {
-        if (!SCREEN) throw new Error('target screen MUST not be blank');
-        this.setActiveCamera(util.target, SCREEN);
-    }
-    setRenderImediat({ RENDER_MODE }, util) {
-        // possibly add more render modes?
-        switch (RENDER_MODE) {
-        case 'immediate':
-            this.updateCamera(util.target, { silent: false });
-            break;
-        case 'manual':
-            this.updateCamera(util.target, { silent: true });
-            break;
-        }
-    }
-    manualRender(_, util) {
-        this.runtime.emitCameraChanged(this.getActiveCamera(util.target));
+
+    _set (change) {
+        this.runtime.pmSetCamera(change);
     }
 
-    gotoXY({ X, Y }, util) {
-        this.updateCamera(util.target, { pos: [Cast.toNumber(X), Cast.toNumber(Y)] });
-    }
-    setSize({ ZOOM }, util) {
-        this.updateCamera(util.target, { scale: Cast.toNumber(ZOOM) / 100 });
-    }
-    changeSize({ ZOOM }, util) {
-        const { scale } = this.getCamera(util.target);
-        this.updateCamera(util.target, { scale: (Cast.toNumber(ZOOM) / 100) + scale });
+    moveSteps (args) {
+        const steps = Cast.toNumber(args.STEPS);
+        const camera = this.runtime.pmCamera;
+        const radians = MathUtil.degToRad(90 - camera.direction);
+        this._set({x: camera.x + (steps * Math.cos(radians)), y: camera.y + (steps * Math.sin(radians))});
     }
 
-    pointTowards({ DIRECTION }, util) {
-        this.updateCamera(util.target, { dir: Cast.toNumber(DIRECTION) -90 });
-    }
-    pointTowardsPoint({ X, Y }, util) {
-        const { pos: [x, y] } = this.getCamera(util.target);
-        this.updateCamera(util.target, { dir: MathUtil.radToDeg(Math.atan2(Cast.toNumber(X)-x, Cast.toNumber(Y)-y)) });
+    turnRight (args) {
+        this._set({direction: this.runtime.pmCamera.direction + Cast.toNumber(args.DEGREES)});
     }
 
-    changeXpos({ X }, util) {
-        const { pos: [x, y] } = this.getCamera(util.target);
-        this.updateCamera(util.target, { pos: [Cast.toNumber(X)+x, y] });
-    }
-    setXpos({ X }, util) {
-        const { pos: [_, y] } = this.getCamera(util.target);
-        this.updateCamera(util.target, { pos: [Cast.toNumber(X), y] });
-    }
-    changeYpos({ Y }, util) {
-        const { pos: [x, y] } = this.getCamera(util.target);
-        this.updateCamera(util.target, { pos: [x, Cast.toNumber(Y)+y] });
-    }
-    setYpos({ Y }, util) {
-        const { pos: [x, _] } = this.getCamera(util.target);
-        this.updateCamera(util.target, { pos: [x, Cast.toNumber(Y)] });
+    turnLeft (args) {
+        this._set({direction: this.runtime.pmCamera.direction - Cast.toNumber(args.DEGREES)});
     }
 
-    xPosition(_, util) {
-        const state = this.getCamera(util.target);
-        return state.pos[0];
+    gotoXY (args) {
+        this._set({x: Cast.toNumber(args.X), y: Cast.toNumber(args.Y)});
     }
-    yPosition(_, util) {
-        const state = this.getCamera(util.target);
-        return state.pos[1];
+
+    changeXpos (args) {
+        this._set({x: this.runtime.pmCamera.x + Cast.toNumber(args.X)});
     }
-    direction(_, util) {
-        const state = this.getCamera(util.target);
-        return state.dir +90;
+
+    setXpos (args) {
+        this._set({x: Cast.toNumber(args.X)});
     }
-    getSize(_, util) {
-        const state = this.getCamera(util.target);
-        return state.scale * 100;
+
+    changeYpos (args) {
+        this._set({y: this.runtime.pmCamera.y + Cast.toNumber(args.Y)});
     }
-    getCurrentCamera(_, util) {
-        return this.getActiveCamera(util.target);
+
+    setYpos (args) {
+        this._set({y: Cast.toNumber(args.Y)});
+    }
+
+    setSize (args) {
+        this._set({zoom: Cast.toNumber(args.ZOOM)});
+    }
+
+    changeSize (args) {
+        this._set({zoom: this.runtime.pmCamera.zoom + Cast.toNumber(args.ZOOM)});
+    }
+
+    pointTowards (args) {
+        this._set({direction: Cast.toNumber(args.DIRECTION)});
+    }
+
+    pointTowardsPoint (args) {
+        const camera = this.runtime.pmCamera;
+        const dx = Cast.toNumber(args.X) - camera.x;
+        const dy = Cast.toNumber(args.Y) - camera.y;
+        this._set({direction: 90 - MathUtil.radToDeg(Math.atan2(dy, dx))});
+    }
+
+    xPosition () {
+        return this.runtime.pmCamera.x;
+    }
+
+    yPosition () {
+        return this.runtime.pmCamera.y;
+    }
+
+    getSize () {
+        return this.runtime.pmCamera.zoom;
+    }
+
+    direction () {
+        return this.runtime.pmCamera.direction;
+    }
+
+    _target (menu, util) {
+        return Cast.toString(menu) === 'backdrop' ? this.runtime.getTargetForStage() : util.target;
+    }
+
+    setFixed (args, util) {
+        const target = this._target(args.TARGET, util);
+        if (target) target.pmSetFixed(Cast.toString(args.MODE) !== 'world');
+    }
+
+    isFixed (args, util) {
+        const target = this._target(args.TARGET, util);
+        if (!target) return false;
+        return target.isStage ? target.pmBackdropFixed : target.pmFixed;
     }
 }
 

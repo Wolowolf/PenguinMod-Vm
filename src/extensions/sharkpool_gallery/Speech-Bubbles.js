@@ -52,7 +52,9 @@ module.exports = require('../../extension-support/desktop-gallery-extension')(fu
           const y = obj.offset[1] + (parseFloat(computed.height) / 2);
           let curTransform = element.parentNode.style.transform || "";
           curTransform = curTransform.replace(/translate\([^)]*\)/g, "");
-          element.parentNode.style.transform = `${curTransform} translate(${target.x + x}px, ${(target.y + y) * -1}px)`;
+          // Desktop fork (section 427): where the sprite shows, through the camera
+          const [sx, sy] = runtime.pmTargetToScreen(target, target.x, target.y);
+          element.parentNode.style.transform = `${curTransform} translate(${sx + x}px, ${(sy + y) * -1}px)`;
         }
       });
     }

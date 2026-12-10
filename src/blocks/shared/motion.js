@@ -27,11 +27,14 @@ const helpers = {
     let x;
     let y;
     if (to === '_mouse_') {
-        x = runtime.ioDevices.mouse.getScratchX();
-        y = runtime.ioDevices.mouse.getScratchY();
+        x = runtime.ioDevices.mouse.getScratchX(target);
+        y = runtime.ioDevices.mouse.getScratchY(target);
     } else if (to === '_random_') {
-        x = Math.round(runtime.stageWidth * (runtime.pmRandom() - 0.5));
-        y = Math.round(runtime.stageHeight * (runtime.pmRandom() - 0.5));
+        // section 427: somewhere on the screen
+        const point = runtime.pmScreenToTarget(target, Math.round(runtime.stageWidth * (runtime.pmRandom() - 0.5)),
+            Math.round(runtime.stageHeight * (runtime.pmRandom() - 0.5)));
+        x = point[0];
+        y = point[1];
     } else {
         const other = runtime.getSpriteTargetByName(String(to));
         if (!other) return;
@@ -44,8 +47,8 @@ const helpers = {
     let x;
     let y;
     if (towards === '_mouse_') {
-        x = runtime.ioDevices.mouse.getScratchX();
-        y = runtime.ioDevices.mouse.getScratchY();
+        x = runtime.ioDevices.mouse.getScratchX(target);
+        y = runtime.ioDevices.mouse.getScratchY(target);
     } else if (towards === '_random_') {
         target.setDirection(Math.round(runtime.pmRandom() * 360) - 180);
         return;

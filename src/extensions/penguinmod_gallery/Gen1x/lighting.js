@@ -1498,15 +1498,13 @@ self.onmessage = ({ data: msg }) => {
             return this._getCameraStateByName(this.cameraFollowName || 'default');
         }
 
-        _getCameraStateByName(name) {
+        // Desktop fork (section 427): one camera (runtime.pmCamera); every name means it. Given in the form the
+        // light maths use: pos, scale (zoom / 100) and dir (the turn from upright, degrees).
+        _getCameraStateByName() {
             if (!isPenguinMod) return null;
-            const runtime = Scratch.vm.runtime;
-            if (typeof runtime.getCamera !== 'function') return null;
-            try {
-                return runtime.getCamera(name);
-            } catch (e) {
-                return null;
-            }
+            const camera = Scratch.vm.runtime.pmCamera;
+            if (!camera) return null;
+            return {pos: [camera.x, camera.y], scale: camera.zoom / 100, dir: camera.direction - 90};
         }
 
         setCameraFollow(args) {

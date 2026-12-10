@@ -27,8 +27,7 @@ FakeRenderer.prototype.createDrawable = function () {
     return true;
 };
 
-FakeRenderer.prototype.getFencedPositionOfDrawable = function (d, p) { // eslint-disable-line no-unused-vars
-    return [p[0], p[1]];
+FakeRenderer.prototype.pmSetDrawableFixed = function (d, fixed) { // eslint-disable-line no-unused-vars
 };
 
 FakeRenderer.prototype.updateDrawableSkinId = function (d, skinId) { // eslint-disable-line no-unused-vars
@@ -62,6 +61,10 @@ FakeRenderer.prototype.drawableTouching = function (d, x, y, w, h) { // eslint-d
 
 FakeRenderer.prototype.getBounds = function (d) { // eslint-disable-line no-unused-vars
     return {left: this.x, right: this.x, top: this.y, bottom: this.y};
+};
+
+FakeRenderer.prototype.pmScreenBounds = function (d) {
+    return this.getBounds(d);
 };
 
 FakeRenderer.prototype.setDrawableOrder = function (d, a, optG, optA, optB) { // eslint-disable-line no-unused-vars

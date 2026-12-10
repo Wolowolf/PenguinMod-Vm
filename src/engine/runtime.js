@@ -29,6 +29,7 @@ const Color = require('../util/color');
 const TabManager = require('../extension-support/pm-tab-manager');
 const ModalManager = require('../extension-support/pm-modal-manager');
 const MathUtil = require('../util/math-util');
+const {screenToTarget, targetToScreen} = require('../util/pos-math');
 const Cast = require('../util/cast');
 const ExtensionStorage = require('../util/deprecated-extension-storage.js');
 
@@ -62,7 +63,7 @@ const defaultBlockPackages = {
 };
 
 // PMDESKTOP_STAGE_PATCH: options that are always on (section 21)
-const PM_ALWAYS_ON = {maxClones: Infinity, miscLimits: false, fencing: false, dangerousOptimizations: true};
+const PM_ALWAYS_ON = {maxClones: Infinity, miscLimits: false, dangerousOptimizations: true};
 const FrameLoop = require('./tw-frame-loop');
 // PMDESKTOP_EDGEHATS (section 63)
 const edgeHats = require('./edge-hats');
@@ -638,7 +639,6 @@ class Runtime extends EventEmitter {
         this.runtimeOptions = {
             maxClones: Runtime.MAX_CLONES,
             miscLimits: true,
-            fencing: true,
             dangerousOptimizations: false,
             disableOffscreenRendering: false,
             disableDirectionClamping: false
@@ -737,13 +737,12 @@ class Runtime extends EventEmitter {
          */
         this.fontManager = new FontManager(this);
 
-        this.cameraStates = {
-            default: {
-                pos: [0, 0],
-                dir: 0,
-                scale: 1
-            }
-        };
+        /**
+         * Desktop fork (section 427): the one camera: the world point at the middle of the stage, the zoom in % and
+         * a direction like a sprite's. Change it only through pmSetCamera. util/pos-math.js has its maths.
+         * @type {{x: number, y: number, zoom: number, direction: number}}
+         */
+        this.pmCamera = {x: 0, y: 0, zoom: 100, direction: 90};
 
         // list of variable types declared by extensions
         this._extensionVariables = {};
@@ -2536,7 +2535,7 @@ class Runtime extends EventEmitter {
     attachRenderer (renderer) {
         this.renderer = renderer;
         this.renderer.setLayerGroupOrdering(StageLayering.LAYER_GROUPS);
-        this.renderer.offscreenTouching = !this.runtimeOptions.fencing;
+        this._pmSendCamera(); // section 427
         this.renderer.renderOffscreen = this.runtimeOptions.disableOffscreenRendering;
         this.updatePrivacy();
     }
@@ -3135,6 +3134,7 @@ class Runtime extends EventEmitter {
             this.emit(Runtime.MONITORS_UPDATE, this._monitorState);
         }
         this.emit(Runtime.RUNTIME_DISPOSED);
+        this.pmSetCamera({x: 0, y: 0, zoom: 100, direction: 90}); // section 427: a new project starts unmoved
         this.pmCostumes.destroySkins(disposedSprites);
         this.ioDevices.clock.resetProjectTimer();
         this.fontManager.clear();
@@ -3644,7 +3644,6 @@ class Runtime extends EventEmitter {
         this.runtimeOptions = Object.assign({}, this.runtimeOptions, runtimeOptions, PM_ALWAYS_ON);
         this.emit(Runtime.RUNTIME_OPTIONS_CHANGED, this.runtimeOptions);
         if (this.renderer) {
-            this.renderer.offscreenTouching = !this.runtimeOptions.fencing;
             // if these miss match then update (do full rerender as the state drastically changes output)
             if (this.runtimeOptions.disableOffscreenRendering === this.renderer.renderOffscreen) {
                 this.renderer.setRenderOffscreen(!this.runtimeOptions.disableOffscreenRendering);
@@ -4429,46 +4428,58 @@ class Runtime extends EventEmitter {
     }
 
     /**
-     * gets a screen, if no screen can be found it will create one
-     * @param {string} screen the screen to get
-     * @returns {object} the screen state object
+     * Desktop fork (section 427): move the camera. Numbers that are not finite are left as they were; the zoom is
+     * kept between 1 and 10000 %, the direction between -179 and 180 like a sprite's. Moves no sprite: the renderer
+     * puts the camera in front of the stage's projection; sprites fixed to the screen follow there.
+     * @param {object} change - any of x, y, zoom, direction
      */
-    getCamera(screen) {
-        if (typeof this.cameraStates[screen] !== 'object') {
-            this.cameraStates[screen] = {
-                pos: [0, 0],
-                dir: 0,
-                scale: 1
-            };
-        }
-        return this.cameraStates[screen];
+    pmSetCamera (change) {
+        const camera = this.pmCamera;
+        const finite = value => typeof value === 'number' && Number.isFinite(value);
+        const x = finite(change.x) ? change.x : camera.x;
+        const y = finite(change.y) ? change.y : camera.y;
+        const zoom = finite(change.zoom) ? Math.min(10000, Math.max(1, change.zoom)) : camera.zoom;
+        const direction = finite(change.direction) ? MathUtil.wrapClamp(change.direction, -179, 180) : camera.direction;
+        if (x === camera.x && y === camera.y && zoom === camera.zoom && direction === camera.direction) return;
+        camera.x = x;
+        camera.y = y;
+        camera.zoom = zoom;
+        camera.direction = direction;
+        this._pmSendCamera();
+        this.emit(Runtime.CAMERA_CHANGED, camera);
+        this.requestRedraw();
     }
 
     /**
-     * assign new camera state options
-     * @param {string} screen the screen
-     * @param {object} state the state to apply to the screen
-     * @param {boolean} silent if we should emit an event because of this change
+     * Section 427: a point on the screen (stage coordinates as seen) in a target's coordinates: the world, or the
+     * screen for a sprite fixed to it. For dragging (editor, packaged games) and "random position".
+     * @param {?Target} target - the target; none: the world
+     * @param {number} x - screen x
+     * @param {number} y - screen y
+     * @returns {Array<number>} the point
      */
-    updateCamera(screen, state, silent) {
-        if (state.dir) state.dir = MathUtil.wrapClamp(state.dir, -179, 180);
-        if (typeof this.cameraStates[screen] !== 'object') {
-            this.cameraStates[screen] = {
-                pos: [0, 0],
-                dir: 0,
-                scale: 1
-            };
-        }
-        this.cameraStates[screen] = state =
-            Object.assign(this.cameraStates[screen], state);
-        if (!(silent ?? state.silent)) this.emitCameraChanged(screen);
+    pmScreenToTarget (target, x, y) {
+        return screenToTarget(this, target, x, y);
     }
-    emitCameraChanged(screen) {
-        for (let i = 0; i < this.targets.length; i++)
-            if (this.targets[i].cameraBound === screen)
-                this.targets[i].cameraUpdateEvent();
-        this.emit(Runtime.CAMERA_CHANGED, screen);
-        this.requestRedraw();
+
+    /**
+     * Section 427: the other way round, for things drawn on the screen next to a sprite (bubbles, overlays).
+     * @param {?Target} target - the target; none: the world
+     * @param {number} x - its x
+     * @param {number} y - its y
+     * @returns {Array<number>} the screen point
+     */
+    pmTargetToScreen (target, x, y) {
+        return targetToScreen(this, target, x, y);
+    }
+
+    /**
+     * Section 427: give the renderer the camera.
+     */
+    _pmSendCamera () {
+        if (!this.renderer || !this.renderer.pmSetCamera) return;
+        const {x, y, zoom, direction} = this.pmCamera;
+        this.renderer.pmSetCamera(x, y, zoom, direction);
     }
 
     /**

@@ -151,6 +151,8 @@ class Video {
         if (this._skinId === -1 && this._drawable === -1) {
             this._skinId = renderer.createBitmapSkin(new ImageData(...Video.DIMENSIONS), 1);
             this._drawable = renderer.createDrawable(StageLayering.VIDEO_LAYER);
+            // section 427: on the screen
+            if (renderer.pmSetDrawableFixed) renderer.pmSetDrawableFixed(this._drawable, true);
             renderer.updateDrawableSkinId(this._drawable, this._skinId);
             // TW: Video probably contains the user's face. This is private information.
             // This API won't exist if we're using a vanilla scratch-render

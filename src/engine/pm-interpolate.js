@@ -16,7 +16,7 @@ const setupInitialState = runtime => {
             continue;
         }
         const rendered = target._getRenderedDirectionAndScale();
-        const position = target._translatePossitionToCamera();
+        const position = target._pmRenderedPosition();
         let data = target.pmInterpolation;
         if (data && data.moved && renderer) {
             renderer.updateDrawablePosition(target.drawableID, position);
@@ -48,7 +48,7 @@ const interpolate = (runtime, time) => {
         if (!data || !target.visible) continue;
         if (target.effects.ghost === 100 && data.ghost === 100) continue;
         const id = target.drawableID;
-        const position = target._translatePossitionToCamera();
+        const position = target._pmRenderedPosition();
         const dx = position[0] - data.x;
         const dy = position[1] - data.y;
         if (Math.abs(dx) > 0.1 || Math.abs(dy) > 0.1) {

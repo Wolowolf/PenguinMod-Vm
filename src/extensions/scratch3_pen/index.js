@@ -6,7 +6,7 @@ const TargetType = require('../../extension-support/target-type');
 const Cast = require('../../util/cast');
 const Clone = require('../../util/clone');
 const Color = require('../../util/color');
-const { translateForCamera } = require('../../util/pos-math');
+const {targetToWorld} = require('../../util/pos-math');
 const formatMessage = require('format-message');
 const MathUtil = require('../../util/math-util');
 const log = require('../../util/log');
@@ -124,15 +124,12 @@ class Scratch3PenBlocks {
 
         this._onTargetCreated = this._onTargetCreated.bind(this);
         this._onTargetMoved = this._onTargetMoved.bind(this);
-        this._onCameraMoved = this._onCameraMoved.bind(this);
 
         runtime.on('targetWasCreated', this._onTargetCreated);
         runtime.on('RUNTIME_DISPOSED', this.clear.bind(this));
-        // runtime.on('CAMERA_CHANGED', this._onCameraMoved);
 
         this.preloadedImages = {};
 
-        this.cameraBound = -1;
     }
 
     /**
@@ -268,38 +265,17 @@ class Scratch3PenBlocks {
             const penSkinId = this._getPenLayerID();
             if (penSkinId >= 0) {
                 const penState = this._getPenState(target);
-                // find the rendered possition of the sprite rather then the true possition of the sprite
-                const [newX, newY] = target._translatePossitionToCamera();
-                if (target.cameraBound >= 0) {
-                    [oldX, oldY] = translateForCamera(this.runtime, target.cameraBound, oldX, oldY);
+                // section 427: the pen layer is part of the world; a sprite fixed to the screen draws where it shows
+                let newX = target.x;
+                let newY = target.y;
+                if (target.pmFixed) {
+                    [oldX, oldY] = targetToWorld(target, oldX, oldY);
+                    [newX, newY] = targetToWorld(target, newX, newY);
                 }
                 this._penDrawModes(penSkinId, target);
                 this.runtime.renderer.penLine(penSkinId, penState.penAttributes, oldX, oldY, newX, newY);
                 this.runtime.requestRedraw();
             }
-        }
-    }
-
-    _onCameraMoved(screen) {
-        if (screen !== this.cameraBound) return;
-        const cameraState = this.runtime.cameraStates[screen];
-        const penSkinId = this._getPenLayerID();
-        if (penSkinId >= 0) {
-            this.runtime.renderer.penTranslate(penSkinId, ...cameraState.pos, cameraState.scale, cameraState.dir);
-        }
-        this.runtime.requestRedraw();
-    }
-
-    bindToCamera(screen) {
-        this.cameraBound = screen;
-        this._onCameraMoved();
-    }
-
-    removeCameraBinding() {
-        this.cameraBound = -1;
-        const penSkinId = this._getPenLayerID();
-        if (penSkinId >= 0) {
-            this.runtime.renderer.penTranslate(penSkinId, 0, 0, 1, 0);
         }
     }
 
@@ -1146,7 +1122,8 @@ class Scratch3PenBlocks {
         const penSkinId = this._getPenLayerID();
         if (penSkinId >= 0) {
             this._penDrawModes(penSkinId, target);
-            this.runtime.renderer.penPoint(penSkinId, penState.penAttributes, target.x, target.y);
+            const [x, y] = targetToWorld(target, target.x, target.y); // section 427
+            this.runtime.renderer.penPoint(penSkinId, penState.penAttributes, x, y);
             this.runtime.requestRedraw();
         }
     }

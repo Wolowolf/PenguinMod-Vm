@@ -35,8 +35,8 @@ const helpers = {
     let targetX = 0;
     let targetY = 0;
     if (menu === '_mouse_') {
-        targetX = target.runtime.ioDevices.mouse.getScratchX();
-        targetY = target.runtime.ioDevices.mouse.getScratchY();
+        targetX = target.runtime.ioDevices.mouse.getScratchX(target);
+        targetY = target.runtime.ioDevices.mouse.getScratchY(target);
     } else {
         const distTarget = target.runtime.getSpriteTargetByName(menu);
         if (!distTarget) return 10000;
@@ -58,8 +58,9 @@ const blocks = {
     sensing_deltatime: {js: 'runtime.pmDeltaTime'},
     sensing_fps: {js: 'runtime.pmFps'},
     sensing_resettimer: {stack: 'runtime.ioDevices.clock.resetProjectTimer();\n'},
-    sensing_mousex: {js: 'runtime.ioDevices.mouse.getScratchX()'},
-    sensing_mousey: {js: 'runtime.ioDevices.mouse.getScratchY()'},
+    // section 427: in the asker's coordinates (world, or screen for a sprite fixed to it)
+    sensing_mousex: {js: 'runtime.ioDevices.mouse.getScratchX(target)'},
+    sensing_mousey: {js: 'runtime.ioDevices.mouse.getScratchY(target)'},
     sensing_mousedown: {js: 'runtime.ioDevices.mouse.getIsDown()'},
     sensing_mouseclicked: {js: 'runtime.ioDevices.mouse.getIsClicked()'},
     sensing_keypressed: {inputs: 'KEY_OPTION:r', js: 'runtime.ioDevices.keyboard.getKeyIsDown($KEY_OPTION)'},
@@ -68,8 +69,8 @@ const blocks = {
     // (the touch device counts fingers from 0)
     sensing_fingerdown: {inputs: 'FINGER_OPTION:n', js: 'runtime.ioDevices.touch.getIsDown($FINGER_OPTION - 1)'},
     sensing_fingertapped: {inputs: 'FINGER_OPTION:n', js: 'runtime.ioDevices.touch.getIsTapped($FINGER_OPTION - 1)'},
-    sensing_fingerx: {inputs: 'FINGER_OPTION:n', js: 'runtime.ioDevices.touch.getScratchX($FINGER_OPTION - 1)'},
-    sensing_fingery: {inputs: 'FINGER_OPTION:n', js: 'runtime.ioDevices.touch.getScratchY($FINGER_OPTION - 1)'},
+    sensing_fingerx: {inputs: 'FINGER_OPTION:n', js: 'runtime.ioDevices.touch.getScratchX($FINGER_OPTION - 1, target)'},
+    sensing_fingery: {inputs: 'FINGER_OPTION:n', js: 'runtime.ioDevices.touch.getScratchY($FINGER_OPTION - 1, target)'},
     // (section 155: the runtime's clock)
     sensing_current: {menu: 'CURRENTMENU', lowerCase: true, options: {
         year: '(new Date(runtime.pmDateNow()).getFullYear())',

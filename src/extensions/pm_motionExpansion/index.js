@@ -169,11 +169,6 @@ class pmMotionExpansion {
                     disableMonitor: true,
                 },
                 {
-                    opcode: "fence",
-                    blockType: BlockType.COMMAND,
-                    text: "manually fence",
-                },
-                {
                     opcode: "steptowards",
                     blockType: BlockType.COMMAND,
                     text: "move [STEPS] steps towards x: [X] y: [Y]",
@@ -298,10 +293,6 @@ class pmMotionExpansion {
 
     rotationStyle (args, util) {
         return this.shared.pmMotionExpansion_rotationStyle(args, util);
-    }
-
-    fence (args, util) {
-        return this.shared.pmMotionExpansion_fence(args, util);
     }
 
     directionto (args, util) {

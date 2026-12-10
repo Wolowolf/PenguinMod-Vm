@@ -2,12 +2,13 @@
 // sprite's hitbox (exact against its boxes, circles, pills and polygons, sections 373-388) or a solid tile (section
 // 425) of a tile map (section 419), so raycaster and shooter games need no loop stepping a point forward. Same rules as
 // touching: hidden sprites, sprites with their hitbox off and the sprite casting it are never hit.
-// Section 424: the ray is given in stage coordinates (as sprites use) and cast where things are drawn, through the
-// camera of the target casting it, so it meets sprites and tile maps (parallax included) where they show.
+// Section 424: the ray is given in the caster's coordinates and cast where things are drawn (section 427: in the
+// world; from a sprite fixed to the screen through the camera), so it meets sprites and tile maps (parallax
+// included) where they show.
 const BlockType = require('../../extension-support/block-type');
 const ArgumentType = require('../../extension-support/argument-type');
 const Cast = require('../../util/cast');
-const {translateForCamera} = require('../../util/pos-math');
+const {cameraStill, screenToWorld, turnOf} = require('../../util/pos-math');
 
 const ANY = '_any_';
 const SPRITES = '_sprites_';
@@ -168,26 +169,25 @@ class Rays {
                 if (sprite) candidates = sprite.sprite.getTouchingCandidates(false);
             }
         }
-        // through the camera: start, direction and length where things are drawn (scale 0 or less: none)
-        const camera = target.cameraBound ? this.runtime.getCamera(target.cameraBound) : null;
-        const moved = camera !== null && camera.scale > 0 &&
-            (camera.pos[0] !== 0 || camera.pos[1] !== 0 || camera.dir !== 0 || camera.scale !== 1);
+        // Section 427: the renderer works in the world; a caster fixed to the screen has screen coordinates, so its
+        // start, direction and length go through the camera into the world, and the answers come back
+        const camera = this.runtime.pmCamera;
+        const moved = target.pmFixed && !cameraStill(camera);
         let rx = x;
         let ry = y;
         let rdx = dx;
         let rdy = dy;
         let sin = 0;
         let cos = 1;
+        let scale = 1;
         if (moved) {
-            [rx, ry] = translateForCamera(this.runtime, target.cameraBound, x, y);
-            const radians = camera.dir * Math.PI / 180;
-            sin = Math.sin(radians);
-            cos = Math.cos(radians);
-            rdx = (dx * cos) - (dy * sin);
-            rdy = (dx * sin) + (dy * cos);
+            [rx, ry] = screenToWorld(camera, x, y);
+            [cos, sin, scale] = turnOf(camera);
+            rdx = (dx * cos) + (dy * sin);
+            rdy = (dy * cos) - (dx * sin);
         }
         const found = renderer ? renderer.pmRaycast(
-            rx, ry, rdx, rdy, moved ? length * camera.scale : length, candidates,
+            rx, ry, rdx, rdy, moved ? length / scale : length, candidates,
             target.isStage ? -1 : target.drawableID, maps
         ) : null;
         if (found) {
@@ -196,12 +196,12 @@ class Rays {
             result.x = found.x;
             result.y = found.y;
             if (moved) {
-                // back to stage coordinates
-                result.distance = found.distance / camera.scale;
+                // back to the screen
+                result.distance = found.distance * scale;
                 result.x = x + (dx * result.distance);
                 result.y = y + (dy * result.distance);
-                const nx = (found.nx * cos) + (found.ny * sin);
-                found.ny = (found.ny * cos) - (found.nx * sin);
+                const nx = (found.nx * cos) - (found.ny * sin);
+                found.ny = (found.nx * sin) + (found.ny * cos);
                 found.nx = nx;
             }
             const degrees = Math.atan2(found.nx, found.ny) * 180 / Math.PI;
