@@ -1830,6 +1830,17 @@
       "deleteAll": {"type":"command","pure":false,"reads":[],"writes":["renderer"],"time":false,"random":false,"waits":false,"hiddenState":true,"stateReads":[],"stateWrites":["shared"],"page":false,"answer":null,"compiled":false,"direct":true}
     }
   },
+  "pmRays": {
+    "note": "Desktop fork (section 420): the last ray each sprite cast is kept per sprite (this.results, a WeakMap)",
+    "replaces": [],
+    "state": {"this.results":"sprite"},
+    "blocks": {
+      "castRay": {"type":"command","pure":false,"reads":["sprites","renderer"],"writes":[],"time":false,"random":false,"waits":false,"hiddenState":true,"stateReads":[],"stateWrites":["sprite"],"page":false,"answer":null,"compiled":false,"note":"sprites = the hit sprite name and the tile maps of pmTilemap","direct":true},
+      "rayDistance": {"type":"reporter","pure":false,"reads":["sprites","renderer"],"writes":[],"time":false,"random":false,"waits":false,"hiddenState":true,"stateReads":[],"stateWrites":["sprite"],"page":false,"answer":"number","compiled":false,"direct":true},
+      "rayHit": {"type":"Boolean","pure":false,"reads":[],"writes":[],"time":false,"random":false,"waits":false,"hiddenState":true,"stateReads":["sprite"],"stateWrites":[],"page":false,"answer":"boolean","compiled":false,"direct":true},
+      "rayResult": {"type":"reporter","pure":false,"reads":[],"writes":[],"time":false,"random":false,"waits":false,"hiddenState":true,"stateReads":["sprite"],"stateWrites":[],"page":false,"answer":"any","compiled":false,"direct":true}
+    }
+  },
   "pmControlsExpansion": {
     "replaces": [],
     "blocks": {

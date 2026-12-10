@@ -76,7 +76,6 @@
     "SPASfontManager": {},
     "SPadvControl": {
         "internals": {
-            "._blocks": 1,
             "._hats": 5,
             "._pmThreadMapChanged": 1,
             "._pushThread": 3,
@@ -134,7 +133,7 @@
             "document.querySelectorAll": 1
         },
         "internals": {
-            "._blocks": 10,
+            "._blocks": 9,
             "._cache": 1,
             "write runtime.SPmbpCSTOldStorage": 3,
             "write runtime.extensionStorage": 1,
@@ -542,6 +541,8 @@
             "._customState": 1
         }
     },
+    "pmTilemap": {},
+    "pmRays": {},
     "pmControlsExpansion": {
         "internals": {
             "._pushThread": 2,
@@ -689,7 +690,6 @@
         },
         "internals": {
             "._allDrawables": 3,
-            "._blocks": 1,
             "._drawable": 2,
             "._skinId": 2
         }

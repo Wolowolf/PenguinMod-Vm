@@ -90,6 +90,8 @@ const defaultBuiltinExtensions = {
     pmCamera: () => require('../extensions/pm_camera'),
     // Desktop fork (section 419): Tilemaps, drawn by the renderer in chunks
     pmTilemap: () => require('../extensions/pm_tilemap'),
+    // Desktop fork (section 420): Rays, cast by the renderer against hitboxes and tile maps
+    pmRays: () => require('../extensions/pm_rays'),
 
     // sharkpool: insert sharkpools epic introduction here
     // sharkpoolPrinting: ...
