@@ -2,9 +2,12 @@
 // sprite's hitbox (exact against its boxes, circles, pills and polygons, sections 373-388) or a tile of a tile map
 // (section 419), so raycaster and shooter games need no loop stepping a point forward. Same rules as touching:
 // hidden sprites, sprites with their hitbox off and the sprite casting it are never hit.
+// Section 424: the ray is given in stage coordinates (as sprites use) and cast where things are drawn, through the
+// camera of the target casting it, so it meets sprites and tile maps (parallax included) where they show.
 const BlockType = require('../../extension-support/block-type');
 const ArgumentType = require('../../extension-support/argument-type');
 const Cast = require('../../util/cast');
+const {translateForCamera} = require('../../util/pos-math');
 
 const ANY = '_any_';
 const SPRITES = '_sprites_';
@@ -165,14 +168,42 @@ class Rays {
                 if (sprite) candidates = sprite.sprite.getTouchingCandidates(false);
             }
         }
+        // through the camera: start, direction and length where things are drawn (scale 0 or less: none)
+        const camera = target.cameraBound ? this.runtime.getCamera(target.cameraBound) : null;
+        const moved = camera !== null && camera.scale > 0 &&
+            (camera.pos[0] !== 0 || camera.pos[1] !== 0 || camera.dir !== 0 || camera.scale !== 1);
+        let rx = x;
+        let ry = y;
+        let rdx = dx;
+        let rdy = dy;
+        let sin = 0;
+        let cos = 1;
+        if (moved) {
+            [rx, ry] = translateForCamera(this.runtime, target.cameraBound, x, y);
+            const radians = camera.dir * Math.PI / 180;
+            sin = Math.sin(radians);
+            cos = Math.cos(radians);
+            rdx = (dx * cos) - (dy * sin);
+            rdy = (dx * sin) + (dy * cos);
+        }
         const found = renderer ? renderer.pmRaycast(
-            x, y, dx, dy, length, candidates, target.isStage ? -1 : target.drawableID, maps
+            rx, ry, rdx, rdy, moved ? length * camera.scale : length, candidates,
+            target.isStage ? -1 : target.drawableID, maps
         ) : null;
         if (found) {
             result.hit = true;
             result.distance = found.distance;
             result.x = found.x;
             result.y = found.y;
+            if (moved) {
+                // back to stage coordinates
+                result.distance = found.distance / camera.scale;
+                result.x = x + (dx * result.distance);
+                result.y = y + (dy * result.distance);
+                const nx = (found.nx * cos) + (found.ny * sin);
+                found.ny = (found.ny * cos) - (found.nx * sin);
+                found.nx = nx;
+            }
             const degrees = Math.atan2(found.nx, found.ny) * 180 / Math.PI;
             result.direction = tidy(degrees <= -180 ? degrees + 360 : degrees);
             if (found.mapID === -1) {

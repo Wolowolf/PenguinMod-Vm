@@ -2,6 +2,14 @@
 // (scratch-render pm-tilemap.js): one draw per chunk of 32 x 32 tiles on screen, each tile looked up on the graphics
 // card. Maps have no size (columns and rows may be negative), follow the camera, touch sprites by their pixels and are
 // saved with the project.
+// Section 424: animated tiles and parallax. An animated tile number shows the next tile numbers in turn: the renderer
+// adds the current frame to it through a small table on the graphics card (one entry per tile number, written only
+// when a frame changes), so no chunk is uploaded again. Frames follow the extension's own clock: the frame loop's
+// time, stopped while the project is paused, the same compiled and interpreted. What is drawn and touched shows the
+// frame; every block that reports a tile number (tile at, tile at a point, touching tile, rays, pathfinding) gives the
+// number that was placed, so a script asks about "lava" once, whatever frame it shows. Parallax: a map following the
+// camera moves by its scroll speed (100 % = with the camera, 0 % = fixed on screen); its origin in stage coordinates
+// is then x + (1 - speed) * camera x, which drawing, touching and the point <-> cell blocks all use.
 const BlockType = require('../../extension-support/block-type');
 const ArgumentType = require('../../extension-support/argument-type');
 const TargetType = require('../../extension-support/target-type');
@@ -13,6 +21,8 @@ const TileLayer = require('./tile-layer');
 /** Most tiles one block changes or reads at once (fill, put, as text). */
 const MAX_TILES = 1 << 22;
 const DEFAULT_TILE = 16;
+/** Most frames an animated tile shows. */
+const MAX_FRAMES = 0xffff;
 const PLACES = {
     back: StageLayering.TILEMAP_BACK_LAYER,
     front: StageLayering.TILEMAP_FRONT_LAYER,
@@ -54,6 +64,12 @@ class Tilemaps {
                 if (map.camera === screen) this._applyTransform(map);
             }
         });
+        /** The animation clock in seconds: the frame loop's time, not counted while the project is paused. */
+        this.clock = 0;
+        this._lastMSecs = null;
+        /** Maps with animated tiles. */
+        this._animated = new Set();
+        runtime.on('RUNTIME_STEP_START', () => this._tick());
     }
 
     getInfo () {
@@ -163,6 +179,19 @@ class Tilemaps {
                 },
                 '---',
                 {
+                    opcode: 'animateTile',
+                    blockType: BlockType.COMMAND,
+                    text: 'animate tile [TILE] of [MAP] through [FRAMES] frames every [SECONDS] seconds',
+                    arguments: {TILE: tile, MAP: map, FRAMES: number('4'), SECONDS: number('0.2')}
+                },
+                {
+                    opcode: 'stopAnimation',
+                    blockType: BlockType.COMMAND,
+                    text: 'stop animating tile [TILE] of [MAP]',
+                    arguments: {TILE: tile, MAP: map}
+                },
+                '---',
+                {
                     opcode: 'setPosition',
                     blockType: BlockType.COMMAND,
                     text: 'set position of [MAP] to x [X] y [Y]',
@@ -259,6 +288,12 @@ class Tilemaps {
                     text: 'make [MAP] [FOLLOW] the camera',
                     arguments: {MAP: map, FOLLOW: menu('follow', 'ignore')}
                 },
+                {
+                    opcode: 'setScrollSpeed',
+                    blockType: BlockType.COMMAND,
+                    text: 'set camera scroll speed of [MAP] to [SPEED] %',
+                    arguments: {MAP: map, SPEED: number('50')}
+                },
                 '---',
                 {
                     opcode: 'touchingMap',
@@ -306,7 +341,7 @@ class Tilemaps {
                     {text: 'width', value: 'width'},
                     {text: 'height', value: 'height'}
                 ]},
-                properties: {acceptReporters: false, items: ['x', 'y', 'size']},
+                properties: {acceptReporters: false, items: ['x', 'y', 'size', 'scroll speed']},
                 cells: {acceptReporters: false, items: ['column', 'row']},
                 axes: {acceptReporters: false, items: ['x', 'y']},
                 places: {acceptReporters: false, items: [
@@ -358,8 +393,8 @@ class Tilemaps {
         if (!map && make) {
             map = {
                 name: key, layer: new TileLayer(), x: -240, y: 180, size: 100, visible: true, place: 'back',
-                smooth: false, camera: 'default', effects: {color: 0, brightness: 0, ghost: 0}, tileset: null,
-                skinId: null, drawableID: null, tilesetSkinId: null
+                smooth: false, camera: 'default', scroll: 100, effects: {color: 0, brightness: 0, ghost: 0},
+                tileset: null, skinId: null, drawableID: null, tilesetSkinId: null, animations: new Map()
             };
             this.maps.set(key, map);
             this._makeDrawable(map);
@@ -380,6 +415,8 @@ class Tilemaps {
         map.tilesetSkinId = null;
         this._resolveTileset(map, true);
         this._applyTransform(map);
+        // the next step gives the renderer every animated tile's frame
+        for (const animation of map.animations.values()) animation.frame = -1;
     }
 
     _deleteMap (map) {
@@ -391,6 +428,7 @@ class Tilemaps {
         }
         map.drawableID = map.skinId = null;
         this.maps.delete(map.name);
+        this._animated.delete(map);
     }
 
     _deleteAll () {
@@ -405,13 +443,26 @@ class Tilemaps {
         let direction = 90;
         if (map.camera !== null) {
             const camera = this.runtime.getCamera(map.camera);
-            position = translateForCamera(this.runtime, map.camera, map.x, map.y);
+            const [x, y] = this._origin(map);
+            position = translateForCamera(this.runtime, map.camera, x, y);
             scale *= camera.scale;
             direction -= camera.dir;
         }
         renderer.updateDrawablePosition(map.drawableID, position);
         renderer.updateDrawableDirectionScale(map.drawableID, direction, [scale, scale]);
         this.runtime.requestRedraw();
+    }
+
+    /**
+     * @param {object} map - a map
+     * @returns {Array<number>} where its column 0, row 0 corner is in stage coordinates (as sprites use, before the
+     *     camera): its position, moved with the camera by what its scroll speed leaves out
+     */
+    _origin (map) {
+        if (map.camera === null || map.scroll === 100) return [map.x, map.y];
+        const pos = this.runtime.getCamera(map.camera).pos;
+        const rest = 1 - (map.scroll / 100);
+        return [map.x + (rest * pos[0]), map.y + (rest * pos[1])];
     }
 
     /**
@@ -545,8 +596,11 @@ class Tilemaps {
         const map = this._map(args.MAP, false);
         if (!map || !map.tileset || !map.tileset.costume) return 0;
         const tileset = map.tileset;
-        const size = tileset.costume.size;
-        if (!size) return 0;
+        // section 424: the size it is drawn at (a bitmap's costume.size counts its pixels: twice that at resolution 2)
+        const costumeSize = tileset.costume.size;
+        if (!costumeSize) return 0;
+        const resolution = tileset.costume.bitmapResolution || 1;
+        const size = [costumeSize[0] / resolution, costumeSize[1] / resolution];
         const columns = Math.floor((size[0] - (2 * tileset.margin) + tileset.spacing) / (tileset.width + tileset.spacing));
         const rows = Math.floor((size[1] - (2 * tileset.margin) + tileset.spacing) / (tileset.height + tileset.spacing));
         return Math.min(0xffff, Math.max(0, columns) * Math.max(0, rows));
@@ -697,6 +751,7 @@ class Tilemaps {
         case 'x': return map.x;
         case 'y': return map.y;
         case 'size': return map.size;
+        case 'scroll speed': return map.scroll;
         }
         return '';
     }
@@ -711,8 +766,9 @@ class Tilemaps {
         const [width, height] = this._tileSize(map);
         const scale = map.size / 100;
         if (scale === 0) return null;
-        const column = Math.floor((Cast.toNumber(x) - map.x) / (width * scale));
-        const row = Math.floor((map.y - Cast.toNumber(y)) / (height * scale));
+        const [left, top] = this._origin(map);
+        const column = Math.floor((Cast.toNumber(x) - left) / (width * scale));
+        const row = Math.floor((top - Cast.toNumber(y)) / (height * scale));
         return TileLayer.inRange(column, row) ? [column, row] : null;
     }
 
@@ -734,8 +790,9 @@ class Tilemaps {
         if (!map) return '';
         const [width, height] = this._tileSize(map);
         const scale = map.size / 100;
-        if (Cast.toString(args.AXIS) === 'y') return map.y - ((this._cell(args.ROW) + 0.5) * height * scale);
-        return map.x + ((this._cell(args.COLUMN) + 0.5) * width * scale);
+        const [left, top] = this._origin(map);
+        if (Cast.toString(args.AXIS) === 'y') return top - ((this._cell(args.ROW) + 0.5) * height * scale);
+        return left + ((this._cell(args.COLUMN) + 0.5) * width * scale);
     }
 
     // ---- looks
@@ -832,6 +889,82 @@ class Tilemaps {
         this._applyTransform(map);
     }
 
+    setScrollSpeed (args) {
+        const speed = finite(args.SPEED);
+        if (speed === null) return;
+        const map = this._map(args.MAP, true);
+        map.scroll = speed;
+        this._applyTransform(map);
+    }
+
+    // ---- animated tiles
+
+    animateTile (args) {
+        const number = this._tileNumber(args.TILE);
+        const frames = Math.round(Cast.toNumber(args.FRAMES));
+        const seconds = Cast.toNumber(args.SECONDS);
+        if (!number || !(seconds > 0) || !Number.isFinite(seconds) || !(frames >= 1)) return;
+        const map = this._map(args.MAP, true);
+        if (frames === 1) {
+            this._stopAnimation(map, number);
+            return;
+        }
+        const count = Math.min(frames, MAX_FRAMES);
+        const old = map.animations.get(number);
+        // asked again (a loop, say): it carries on instead of starting over
+        if (old && old.frames === count && old.seconds === seconds) return;
+        map.animations.set(number, {frames: count, seconds, start: this.clock, frame: old ? old.frame : 0});
+        this._animated.add(map);
+        this._updateFrames(map);
+    }
+
+    stopAnimation (args) {
+        const number = this._tileNumber(args.TILE);
+        const map = this._map(args.MAP, false);
+        if (map && number) this._stopAnimation(map, number);
+    }
+
+    _stopAnimation (map, number) {
+        const animation = map.animations.get(number);
+        if (!animation) return;
+        map.animations.delete(number);
+        if (map.animations.size === 0) this._animated.delete(map);
+        const renderer = this.runtime.renderer;
+        if (renderer && map.drawableID !== null && animation.frame !== 0) {
+            renderer.pmSetTileFrames(map.drawableID, [number, 0]);
+            this.runtime.requestRedraw();
+        }
+    }
+
+    /** Each frame: move the clock on and show the frames that changed. */
+    _tick () {
+        const now = this.runtime.currentMSecs;
+        const last = this._lastMSecs;
+        this._lastMSecs = now;
+        if (this._animated.size === 0) return;
+        if (last !== null && !this.runtime.paused && now > last) this.clock += (now - last) / 1000;
+        for (const map of this._animated) this._updateFrames(map);
+    }
+
+    /**
+     * Give the renderer the frames of a map's animated tiles that changed.
+     * @param {object} map - a map with animated tiles
+     */
+    _updateFrames (map) {
+        let changes = null;
+        for (const [number, animation] of map.animations) {
+            const frame = Math.floor((this.clock - animation.start) / animation.seconds) % animation.frames;
+            if (frame === animation.frame) continue;
+            animation.frame = frame;
+            if (changes === null) changes = [];
+            changes.push(number, frame);
+        }
+        const renderer = this.runtime.renderer;
+        if (changes === null || !renderer || map.drawableID === null) return;
+        renderer.pmSetTileFrames(map.drawableID, changes);
+        this.runtime.requestRedraw();
+    }
+
     // ---- touching
 
     touchingMap (args, util) {
@@ -878,6 +1011,9 @@ class Tilemaps {
                 place: map.place,
                 smooth: map.smooth,
                 camera: map.camera,
+                scroll: map.scroll,
+                animations: [...map.animations].map(([number, animation]) =>
+                    [number, animation.frames, animation.seconds]),
                 effects: map.effects,
                 tileset: map.tileset ? {
                     stage: map.tileset.stage,
@@ -908,9 +1044,20 @@ class Tilemaps {
                 place: Object.prototype.hasOwnProperty.call(PLACES, saved.place) ? saved.place : 'back',
                 smooth: saved.smooth === true,
                 camera: saved.camera === null ? null : 'default',
+                scroll: number(saved.scroll, 100),
                 effects: {color: 0, brightness: 0, ghost: 0},
-                tileset: null
+                tileset: null,
+                animations: new Map()
             };
+            for (const item of Array.isArray(saved.animations) ? saved.animations : []) {
+                if (!Array.isArray(item)) continue;
+                const [tile, frames, seconds] = item.map(value => number(value, 0));
+                if (Number.isInteger(tile) && tile >= 1 && tile <= 0xffff && Number.isInteger(frames) &&
+                    frames >= 2 && frames <= MAX_FRAMES && seconds > 0) {
+                    map.animations.set(tile, {frames, seconds, start: this.clock, frame: -1});
+                }
+            }
+            if (map.animations.size) this._animated.add(map);
             for (const name of Object.keys(EFFECTS)) {
                 map.effects[name] = EFFECTS[name](number(saved.effects && saved.effects[name], 0));
             }
