@@ -15,13 +15,24 @@ class StageLayering {
         return 'sprite';
     }
 
+    // Desktop fork (section 419): tilemaps behind all sprites and in front of all of them
+    static get TILEMAP_BACK_LAYER () {
+        return 'tilemapBack';
+    }
+
+    static get TILEMAP_FRONT_LAYER () {
+        return 'tilemapFront';
+    }
+
     // Order of layer groups relative to each other,
     static get LAYER_GROUPS () {
         return [
             StageLayering.BACKGROUND_LAYER,
             StageLayering.VIDEO_LAYER,
             StageLayering.PEN_LAYER,
-            StageLayering.SPRITE_LAYER
+            StageLayering.TILEMAP_BACK_LAYER,
+            StageLayering.SPRITE_LAYER,
+            StageLayering.TILEMAP_FRONT_LAYER
         ];
     }
 
@@ -30,7 +41,9 @@ class StageLayering {
         return [
             StageLayering.BACKGROUND_LAYER,
             StageLayering.VIDEO_LAYER,
+            StageLayering.TILEMAP_BACK_LAYER,
             StageLayering.SPRITE_LAYER,
+            StageLayering.TILEMAP_FRONT_LAYER,
             StageLayering.PEN_LAYER
         ];
     }

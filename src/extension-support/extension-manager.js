@@ -88,6 +88,8 @@ const defaultBuiltinExtensions = {
     // the replacment for the above extension
     // Camera: camera
     pmCamera: () => require('../extensions/pm_camera'),
+    // Desktop fork (section 419): Tilemaps, drawn by the renderer in chunks
+    pmTilemap: () => require('../extensions/pm_tilemap'),
 
     // sharkpool: insert sharkpools epic introduction here
     // sharkpoolPrinting: ...
