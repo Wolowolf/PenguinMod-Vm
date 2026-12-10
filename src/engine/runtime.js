@@ -656,6 +656,8 @@ class Runtime extends EventEmitter {
         this._defaultStoredSettings.runtimeOptions = Object.assign({}, this._defaultStoredSettings.runtimeOptions, {disableOffscreenRendering: true});
         this.runtimeOptions = Object.assign({}, this.runtimeOptions, {disableOffscreenRendering: true}, PM_ALWAYS_ON);
         this.compilerOptions = Object.assign({}, this.compilerOptions, {warpTimer: true});
+        // Desktop fork (section 418): the warp timer is saved with the project; on is the default (not saved).
+        this._defaultStoredSettings.compilerOptions = {warpTimer: true};
 
         /**
          * TW: We support a "packaged runtime" mode. This can be used when:
@@ -3792,6 +3794,9 @@ class Runtime extends EventEmitter {
 
     parseProjectOptions (optComment) {
         const comment = optComment ?? this.findProjectOptionsComment();
+        // Desktop fork (section 418): a project without a stored warp timer gets the default (on); a packaged game
+        // keeps its packager setting.
+        this._pmSetStoredWarpTimer(true);
         if (!comment) return;
         const lineWithMagic = comment.text.split('\n').find(i => i.endsWith(COMMENT_CONFIG_MAGIC));
         if (!lineWithMagic) {
@@ -3822,6 +3827,9 @@ class Runtime extends EventEmitter {
         if (parsed.runtimeOptions) {
             this.setRuntimeOptions(parsed.runtimeOptions);
         }
+        if (parsed.compilerOptions && typeof parsed.compilerOptions.warpTimer === 'boolean') {
+            this._pmSetStoredWarpTimer(parsed.compilerOptions.warpTimer);
+        }
         if (typeof parsed.hq === 'boolean' && this.renderer) {
             this.renderer.setUseHighQualityRender(parsed.hq);
         }
@@ -3832,11 +3840,22 @@ class Runtime extends EventEmitter {
         }
     }
 
+    /**
+     * Desktop fork (section 418): applies a project's warp timer setting, except in a packaged game, and only when
+     * it changes (changing it clears every compiled script).
+     * @param {boolean} warpTimer The setting.
+     */
+    _pmSetStoredWarpTimer (warpTimer) {
+        if (this.isPackagedProject || this.compilerOptions.warpTimer === warpTimer) return;
+        this.setCompilerOptions({warpTimer});
+    }
+
     _generateAllProjectOptions () {
         return {
             framerate: this.frameLoop.framerate,
             interpolation: !!this.interpolationEnabled,
             runtimeOptions: this.runtimeOptions,
+            compilerOptions: {warpTimer: !!this.compilerOptions.warpTimer},
             turbo: this.turboMode,
             hq: this.renderer ? this.renderer.useHighQualityRender : true,
             width: this.stageWidth,
