@@ -310,7 +310,7 @@ module.exports = require('../../extension-support/desktop-gallery-extension')(fu
                     {
                         opcode: "eventKeysPressed",
                         blockType: Scratch.BlockType.HAT,
-                        text: "[trigger] ［[keys]］ keys is pressed [ordered]",
+                        text: "[trigger] [keys] keys is pressed [ordered]",
                         isEdgeActivated: false,
                         pmEdgeHat: { signals: ["enderKeysPlusV2"] }, // Desktop fork (section 128)
                         arguments: {
@@ -323,7 +323,7 @@ module.exports = require('../../extension-support/desktop-gallery-extension')(fu
                     {
                         opcode: "isKeysPressed",
                         blockType: Scratch.BlockType.BOOLEAN,
-                        text: "are ［[keys]］ keys pressed [ordered]?",
+                        text: "are [keys] keys pressed [ordered]?",
                         arguments: {
                             ordered: { type: Scratch.ArgumentType.STRING, menu: "orderMode" },
                             keys: { type: Scratch.ArgumentType.STRING, defaultValue: '"a", "b", "c"' }
@@ -333,7 +333,7 @@ module.exports = require('../../extension-support/desktop-gallery-extension')(fu
                     {
                         opcode: "isKeysHit",
                         blockType: Scratch.BlockType.BOOLEAN,
-                        text: "are ［[keys]］ keys hit [ordered]?",
+                        text: "are [keys] keys hit [ordered]?",
                         arguments: {
                             ordered: { type: Scratch.ArgumentType.STRING, menu: "orderMode" },
                             keys: { type: Scratch.ArgumentType.STRING, defaultValue: '"a", "b", "c"' }
@@ -359,7 +359,7 @@ module.exports = require('../../extension-support/desktop-gallery-extension')(fu
                     {
                         opcode: "timeKeysPressed",
                         blockType: Scratch.BlockType.REPORTER,
-                        text: "time ［[keys]］ keys pressed [mode]",
+                        text: "time [keys] keys pressed [mode]",
                         disableMonitor: true,
                         arguments: {
                             mode: { type: Scratch.ArgumentType.STRING, menu: "returnMode" },
@@ -430,7 +430,7 @@ module.exports = require('../../extension-support/desktop-gallery-extension')(fu
                     {
                         opcode: "keybindBindMultiple",
                         blockType: Scratch.BlockType.COMMAND,
-                        text: "bind ［[keys]］ keys [mode] as [trigger] to [event]",
+                        text: "bind [keys] keys [mode] as [trigger] to [event]",
                         arguments: {
                             keys: { type: Scratch.ArgumentType.STRING, defaultValue: '"a", "b", "c"' },
                             mode: { type: Scratch.ArgumentType.STRING, menu: "orderMode" },
@@ -510,7 +510,7 @@ module.exports = require('../../extension-support/desktop-gallery-extension')(fu
                     {
                         opcode: "createTag",
                         blockType: Scratch.BlockType.COMMAND,
-                        text: "set value of tag: #[tag] to ［[keys]］",
+                        text: "set value of tag: [tag] to [keys]",
                         arguments: {
                             tag: { type: Scratch.ArgumentType.STRING, defaultValue: "abc" },
                             keys: { type: Scratch.ArgumentType.STRING, defaultValue: '"a", "b", "c"' }
@@ -520,7 +520,7 @@ module.exports = require('../../extension-support/desktop-gallery-extension')(fu
                     {
                         opcode: "deleteTag",
                         blockType: Scratch.BlockType.COMMAND,
-                        text: "delete tag: #[tag]",
+                        text: "delete tag: [tag]",
                         arguments: {
                             tag: { type: Scratch.ArgumentType.STRING, defaultValue: "abc" }
                         }
@@ -535,7 +535,7 @@ module.exports = require('../../extension-support/desktop-gallery-extension')(fu
                         opcode: "valueOfTag",
                         blockShape: Scratch.BlockShape.SQUARE, // Desktop fork (section 321): type shapes, always JSON
                         blockType: Scratch.BlockType.REPORTER,
-                        text: "value of tag: #[tag]",
+                        text: "value of tag: [tag]",
                         arguments: {
                             tag: { type: Scratch.ArgumentType.STRING, defaultValue: "abc" }
                         }

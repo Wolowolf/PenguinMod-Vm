@@ -23,7 +23,6 @@ class jwEncrypt {
             autoLoad: true,
             id: 'jwEncrypt',
             name: 'Encrypt',
-            // blockIconURI: blockIconURI,
             color1: '#ffdc7a',
             color2: '#ffd45e',
             blocks: [

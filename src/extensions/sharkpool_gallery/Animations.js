@@ -35,13 +35,7 @@ module.exports = require('../../extension-support/desktop-gallery-extension')(fu
 
   const menuIconURI =
 "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIxMjcuNTEiIGhlaWdodD0iMTI3LjUxIiB2aWV3Qm94PSIwIDAgMTI3LjUxIDEyNy41MSI+PHBhdGggZD0iTTAgNjMuNzU1QzAgMjguNTQ1IDI4LjU0NCAwIDYzLjc1NSAwczYzLjc1NSAyOC41NDQgNjMuNzU1IDYzLjc1NS0yOC41NDQgNjMuNzU1LTYzLjc1NSA2My43NTVTMCA5OC45NjYgMCA2My43NTUiIGZpbGw9IiM0NDQiLz48cGF0aCBkPSJNNS44NzUgNjMuNzU1YzAtMzEuOTY3IDI1LjkxMy01Ny44OCA1Ny44OC01Ny44OHM1Ny44OCAyNS45MTMgNTcuODggNTcuODgtMjUuOTEzIDU3Ljg4LTU3Ljg4IDU3Ljg4LTU3Ljg4LTI1LjkxMy01Ny44OC01Ny44OCIgZmlsbD0iIzdhN2E3YSIvPjxwYXRoIGQ9Ik0yMy42OTUgOTAuNTNjLTUuNjEzLTguMTI1LTMuNTc2LTE5LjI2MiA0LjU0OC0yNC44NzVzMTkuMjYyLTMuNTc2IDI0Ljg3NSA0LjU0OSAzLjU3NiAxOS4yNjEtNC41NDkgMjQuODc0LTE5LjI2MSAzLjU3Ni0yNC44NzQtNC41NDh6IiBmaWxsPSIjODk4OTg5IiBzdHJva2U9IiM3YTdhN2EiIHN0cm9rZS13aWR0aD0iMi41Ii8+PHBhdGggZD0iTTI4LjExIDgwLjM0NGMtNi4zMy05LjE2NC00LjAzNC0yMS43MjUgNS4xMy0yOC4wNTZzMjEuNzI1LTQuMDMzIDI4LjA1NiA1LjEzIDQuMDMzIDIxLjcyNS01LjEzIDI4LjA1Ni0yMS43MjUgNC4wMzQtMjguMDU2LTUuMTN6IiBmaWxsPSIjOWQ5ZDlkIiBzdHJva2U9IiM3YTdhN2EiIHN0cm9rZS13aWR0aD0iMi41Ii8+PHBhdGggZD0iTTM2LjE0NSA3My4zMjhjLTcuNDE2LTEwLjczNi00LjcyNS0yNS40NSA2LjAxLTMyLjg2NnMyNS40NS00LjcyNiAzMi44NjYgNi4wMWM3LjQxNiAxMC43MzUgNC43MjUgMjUuNDUtNi4wMSAzMi44NjVzLTI1LjQ1IDQuNzI2LTMyLjg2Ni02LjAxeiIgZmlsbD0iI2FlYWVhZSIgc3Ryb2tlPSIjN2E3YTdhIiBzdHJva2Utd2lkdGg9IjIuNSIvPjxwYXRoIGQ9Ik00Ny4zMTEgNjkuNTMxYy04LjAzNC0xMS42My01LjEyLTI3LjU3IDYuNTEtMzUuNjA1czI3LjU3LTUuMTE5IDM1LjYwNSA2LjUxYzguMDM0IDExLjYzIDUuMTIgMjcuNTcxLTYuNTEgMzUuNjA1LTExLjYzIDguMDM1LTI3LjU3MSA1LjEyLTM1LjYwNS02LjUxeiIgZmlsbD0iI2JhYmFiYSIgc3Ryb2tlPSIjN2E3YTdhIiBzdHJva2Utd2lkdGg9IjIuNSIvPjxwYXRoIGQ9Ik01NS43MTggNzMuMzc1Yy04LjgyOS0xMi43OC01LjYyNi0zMC4yOTggNy4xNTQtMzkuMTI2IDEyLjc4LTguODI5IDMwLjI5OC01LjYyNiAzOS4xMjYgNy4xNTQgOC44MjkgMTIuNzggNS42MjYgMzAuMjk3LTcuMTU0IDM5LjEyNnMtMzAuMjk3IDUuNjI2LTM5LjEyNi03LjE1NCIgZmlsbD0iI2ZmZiIvPjwvc3ZnPg==";
-  const blockIconURI =
-"data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSI4NS4zMzIiIGhlaWdodD0iODUuMzMyIiB2aWV3Qm94PSIwIDAgODUuMzMyIDg1LjMzMiI+PHBhdGggZD0iTTU0Ljk3IDI1LjM2MmE1IDUgMCAwIDEgNSA1djQwLjQ2YTUgNSAwIDAgMS01IDVIMTQuNTFhNSA1IDAgMCAxLTUtNXYtNDAuNDZhNSA1IDAgMCAxIDUtNXoiIGZpbGw9IiM5MjkyOTIiLz48cGF0aCBkPSJNNjIuODk2IDE3LjQzNmE1IDUgMCAwIDEgNSA1djQwLjQ2YTUgNSAwIDAgMS01IDVoLTQwLjQ2YTUgNSAwIDAgMS01LTV2LTQwLjQ2YTUgNSAwIDAgMSA1LTV6IiBmaWxsPSJzaWx2ZXIiLz48cGF0aCBkPSJNNzAuODIxIDkuNTExYTUgNSAwIDAgMSA1IDV2NDAuNDZhNSA1IDAgMCAxLTUgNWgtNDAuNDZhNSA1IDAgMCAxLTUtNXYtNDAuNDZhNSA1IDAgMCAxIDUtNXoiIGZpbGw9IiNmZmYiLz48L3N2Zz4=";
 
-  const playIconURI =
-"data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSI4NS4zMzIiIGhlaWdodD0iODUuMzMyIiB2aWV3Qm94PSIwIDAgODUuMzMyIDg1LjMzMiI+PHBhdGggZD0ibTI3LjQzMSAxNi4yMjcgMzguMzA4IDIyLjExOGM0LjUyMiAyLjYxIDQuNTgyIDYuMDczLjE0MyA4LjYzNmwtMzcuNzc1IDIxLjgxYy0yLjc2NCAxLjU5Ni01LjYwNi43My01LjYwNi0zLjE5N1YyMC40MTljMC0zLjQyNyAyLjQ1NS01LjYyIDQuOTMtNC4xOTIiIGZpbGw9IiNmZmYiLz48L3N2Zz4=";
-  const keyIconURI =
-"data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSI4NS4zMzIiIGhlaWdodD0iODUuMzMyIiB2aWV3Qm94PSIwIDAgODUuMzMyIDg1LjMzMiI+PHBhdGggZD0iTTguNzE4IDI1LjIzYzAtNi45MyA1LjYxOS0xMi41NDkgMTIuNTUtMTIuNTQ5IDYuOTMgMCAxMi41NDggNS42MTggMTIuNTQ4IDEyLjU0OXMtNS42MTggMTIuNTQ5LTEyLjU0OSAxMi41NDlTOC43MTggMzIuMTYgOC43MTggMjUuMjI5bTMyLjIzMSAyOS41ODljMC05Ljg0OCA3Ljk4NC0xNy44MzIgMTcuODMyLTE3LjgzMnMxNy44MzMgNy45ODQgMTcuODMzIDE3LjgzMmMwIDkuODUtNy45ODQgMTcuODMzLTE3LjgzMyAxNy44MzNzLTE3LjgzMi03Ljk4NC0xNy44MzItMTcuODMzIiBmaWxsPSIjZmZmIi8+PHBhdGggZD0ibTIzLjgwNyAyNi45ODUgMzAuMzgxIDI1LjYyNiIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjZmZmIiBzdHJva2Utd2lkdGg9IjUiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIvPjwvc3ZnPg==";
 
   function doForEachAnimation(func) {
     const targets = Object.values(allAnimations);
@@ -158,7 +152,6 @@ module.exports = require('../../extension-support/desktop-gallery-extension')(fu
         color2: "#444444",
         color3: "#232323",
         menuIconURI,
-        blockIconURI,
         blocks: [
           {
             opcode: "createAnimation",
@@ -289,7 +282,6 @@ module.exports = require('../../extension-support/desktop-gallery-extension')(fu
             opcode: "setFPS",
             blockType: Scratch.BlockType.COMMAND,
             text: "set FPS of [NAME] to [FPS]",
-            blockIconURI: playIconURI,
             arguments: {
               NAME: { type: Scratch.ArgumentType.STRING, defaultValue: "animation-1" },
               FPS: { type: Scratch.ArgumentType.NUMBER, defaultValue: 30 }
@@ -299,7 +291,6 @@ module.exports = require('../../extension-support/desktop-gallery-extension')(fu
             opcode: "playBack",
             blockType: Scratch.BlockType.COMMAND,
             text: "play animation [NAME] [TYPE]",
-            blockIconURI: playIconURI,
             arguments: {
               NAME: { type: Scratch.ArgumentType.STRING, defaultValue: "animation-1" },
               TYPE: { type: Scratch.ArgumentType.STRING, menu: "playBack" }
@@ -309,7 +300,6 @@ module.exports = require('../../extension-support/desktop-gallery-extension')(fu
             opcode: "playBackWait",
             blockType: Scratch.BlockType.COMMAND,
             text: "play animation [NAME] [TYPE] until done",
-            blockIconURI: playIconURI,
             arguments: {
               NAME: { type: Scratch.ArgumentType.STRING, defaultValue: "animation-1" },
               TYPE: { type: Scratch.ArgumentType.STRING, menu: "playBack" }
@@ -319,7 +309,6 @@ module.exports = require('../../extension-support/desktop-gallery-extension')(fu
             opcode: "stopAnimation",
             blockType: Scratch.BlockType.COMMAND,
             text: "stop animation [NAME]",
-            blockIconURI: playIconURI,
             arguments: {
               NAME: { type: Scratch.ArgumentType.STRING, defaultValue: "animation-1" }
             },
@@ -329,7 +318,6 @@ module.exports = require('../../extension-support/desktop-gallery-extension')(fu
             opcode: "currentFPS",
             blockType: Scratch.BlockType.REPORTER,
             text: "FPS of [NAME]",
-            blockIconURI: playIconURI,
             arguments: {
               NAME: { type: Scratch.ArgumentType.STRING, defaultValue: "animation-1" }
             },
@@ -338,7 +326,6 @@ module.exports = require('../../extension-support/desktop-gallery-extension')(fu
             opcode: "isPlaying",
             blockType: Scratch.BlockType.BOOLEAN,
             text: "is [NAME] playing?",
-            blockIconURI: playIconURI,
             arguments: {
               NAME: { type: Scratch.ArgumentType.STRING, defaultValue: "animation-1" }
             },
@@ -347,7 +334,6 @@ module.exports = require('../../extension-support/desktop-gallery-extension')(fu
             opcode: "currentFrame",
             blockType: Scratch.BlockType.REPORTER,
             text: "current frame of [NAME]",
-            blockIconURI: playIconURI,
             arguments: {
               NAME: { type: Scratch.ArgumentType.STRING, defaultValue: "animation-1" }
             },
@@ -357,7 +343,6 @@ module.exports = require('../../extension-support/desktop-gallery-extension')(fu
             opcode: "addPosition",
             blockType: Scratch.BlockType.COMMAND,
             text: "add keyframe position to [NAME] with ID [ID] start x [x] y [y] end x [x2] y [y2]",
-            blockIconURI: keyIconURI,
             arguments: {
               NAME: { type: Scratch.ArgumentType.STRING, defaultValue: "animation-1" },
               ID: { type: Scratch.ArgumentType.STRING, defaultValue: "key1" },
@@ -371,7 +356,6 @@ module.exports = require('../../extension-support/desktop-gallery-extension')(fu
             opcode: "addDirection",
             blockType: Scratch.BlockType.COMMAND,
             text: "add keyframe direction to [NAME] with ID [ID] start [DIR1] end [DIR2]",
-            blockIconURI: keyIconURI,
             arguments: {
               NAME: { type: Scratch.ArgumentType.STRING, defaultValue: "animation-1" },
               ID: { type: Scratch.ArgumentType.STRING, defaultValue: "key1" },
@@ -383,7 +367,6 @@ module.exports = require('../../extension-support/desktop-gallery-extension')(fu
             opcode: "addScale",
             blockType: Scratch.BlockType.COMMAND,
             text: "add keyframe scale to [NAME] with ID [ID] start [scale]% end [scale2]%",
-            blockIconURI: keyIconURI,
             arguments: {
               NAME: { type: Scratch.ArgumentType.STRING, defaultValue: "animation-1" },
               ID: { type: Scratch.ArgumentType.STRING, defaultValue: "key1" },
@@ -395,7 +378,6 @@ module.exports = require('../../extension-support/desktop-gallery-extension')(fu
             opcode: "addStretch",
             blockType: Scratch.BlockType.COMMAND,
             text: "add keyframe stretch to [NAME] with ID [ID] start width [x] height [y] end width [x2] height [y2]",
-            blockIconURI: keyIconURI,
             arguments: {
               NAME: { type: Scratch.ArgumentType.STRING, defaultValue: "animation-1" },
               ID: { type: Scratch.ArgumentType.STRING, defaultValue: "key1" },
@@ -410,7 +392,6 @@ module.exports = require('../../extension-support/desktop-gallery-extension')(fu
             opcode: "deleteKeyframe",
             blockType: Scratch.BlockType.COMMAND,
             text: "remove keyframe with ID [ID] from [NAME]",
-            blockIconURI: keyIconURI,
             arguments: {
               NAME: { type: Scratch.ArgumentType.STRING, defaultValue: "animation-1" },
               ID: { type: Scratch.ArgumentType.STRING, defaultValue: "key1" }

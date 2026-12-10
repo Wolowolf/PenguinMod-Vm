@@ -17,7 +17,6 @@ const baseExtensionInfo = {
             blockType: `block type <>&"'`,
             opcode: `opcode <>&"'`,
             text: `<>&"' [string argument <>&"'] [inputMenu <"'&>] [fieldMenu <"'&>] [image <"'&>]`,
-            blockIconURI: `'data:<>&"' block icon`,
             arguments: {
                 [`string argument <>&"'`]: {
                     type: ArgumentType.STRING,

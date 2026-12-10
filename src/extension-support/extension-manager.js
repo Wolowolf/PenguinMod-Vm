@@ -209,7 +209,6 @@ const coreExtensionList = Object.getOwnPropertyNames(defaultBuiltinExtensions);
  * @typedef {object} CategoryInfo - Information about a block category
  * @property {string} id - the unique ID of this category
  * @property {string} name - the human-readable name of this category
- * @property {string|undefined} blockIconURI - optional URI for the block icon image
  * @property {string} color1 - the primary color for this category, in '#rrggbb' format
  * @property {string} color2 - the secondary color for this category, in '#rrggbb' format
  * @property {string} color3 - the tertiary color for this category, in '#rrggbb' format

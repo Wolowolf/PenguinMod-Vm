@@ -91,7 +91,7 @@ module.exports = require('../../../extension-support/desktop-gallery-extension')
         name: Scratch.translate("Zip"),
         docsURI: "https://extensions.turbowarp.org/CST1229/zip",
 
-        blockIconURI: extIcon,
+        menuIconURI: extIcon,
 
         color1: "#a49a3a",
         color2: "#7d7d23",

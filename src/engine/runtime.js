@@ -1507,7 +1507,6 @@ class Runtime extends EventEmitter {
             id: extensionInfo.id,
             name: maybeFormatMessage(extensionInfo.name),
             showStatusButton: extensionInfo.showStatusButton,
-            blockIconURI: extensionInfo.blockIconURI,
             menuIconURI: extensionInfo.menuIconURI
         };
 
@@ -1892,30 +1891,8 @@ class Runtime extends EventEmitter {
             inputList: []
         };
 
-        // If an icon for the extension exists, prepend it to each block, with a vertical separator.
-        // We can overspecify an icon for each block, but if no icon exists on a block, fall back to
-        // the category block icon.
-        const iconURI = blockInfo.blockIconURI || categoryInfo.blockIconURI;
-
-        if (iconURI) {
-            if (!blockJSON.extensions.includes('scratch_extension')) {
-                blockJSON.extensions.push('scratch_extension');
-            }
-            blockJSON.message0 = '%1 %2';
-            const iconJSON = {
-                type: 'field_image',
-                src: iconURI,
-                width: 40,
-                height: 40
-            };
-            const separatorJSON = {
-                type: 'field_vertical_separator'
-            };
-            blockJSON.args0 = [
-                iconJSON,
-                separatorJSON
-            ];
-        }
+        // Desktop fork (section 417): extension blocks carry no icon (blockIconURI removed); the category
+        // button keeps its menuIconURI.
 
         // Desktop fork: every extension stack block uses the plain notch (custom notches removed, section 314)
         const notchAccepts = 'normal';
@@ -2043,7 +2020,7 @@ class Runtime extends EventEmitter {
         // Desktop fork (section 278): modular blocks and their single blocks are made by scratch-blocks' shared maker
         // (Blockly.scratchBlocksUtils.modularBlock, section 277) instead of from message0 / args0: `modular` holds
         // its settings; the GUI (containers/blocks.jsx) calls it. The base JSON is this block's JSON without its
-        // texts and inputs (the maker adds those), with the extension's icon if it has one.
+        // texts and inputs (the maker adds those).
         let modularMutation = '';
         if (modular) {
             const base = {};
@@ -2051,10 +2028,6 @@ class Runtime extends EventEmitter {
                 if (!/^(type|mutations|checkboxInFlyout|(message|args|lastDummyAlign)\d+)$/.test(key)) {
                     base[key] = blockJSON[key];
                 }
-            }
-            if (iconURI) {
-                base.message0 = '%1 %2';
-                base.args0 = blockJSON.args0.slice(0, 2);
             }
             const symbols = Array.isArray(modular.symbols) && modular.symbols.length > 0 ? modular.symbols : null;
             const plain = modular.shadow === 'math_number' || modular.shadow === 'text' ||
@@ -2411,14 +2384,9 @@ class Runtime extends EventEmitter {
 
             const colorXML = `colour="${xmlEscape(color1)}" secondaryColour="${xmlEscape(color2)}"`;
 
-            // Use a menu icon if there is one. Otherwise, use the block icon. If there's no icon,
-            // the category menu will show its default colored circle.
-            let menuIconURI = '';
-            if (categoryInfo.menuIconURI) {
-                menuIconURI = categoryInfo.menuIconURI;
-            } else if (categoryInfo.blockIconURI) {
-                menuIconURI = categoryInfo.blockIconURI;
-            }
+            // Use a menu icon if there is one. If there's no icon, the category menu will show its default
+            // colored circle.
+            const menuIconURI = categoryInfo.menuIconURI || '';
             const menuIconXML = menuIconURI ?
                 `iconURI="${xmlEscape(menuIconURI)}"` : '';
 

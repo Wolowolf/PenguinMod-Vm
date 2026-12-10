@@ -23,8 +23,7 @@ const testExtensionInfo = {
         {
             opcode: 'reporter',
             blockType: BlockType.REPORTER,
-            text: 'simple text',
-            blockIconURI: 'invalid icon URI' // trigger the 'scratch_extension' path
+            text: 'simple text'
         },
         {
             opcode: 'inlineImage',
@@ -144,23 +143,10 @@ const testReporter = function (t, reporter) {
     t.equal(reporter.json.output, 'String');
     t.notOk(reporter.json.hasOwnProperty('previousStatement'));
     t.notOk(reporter.json.hasOwnProperty('nextStatement'));
-    t.same(reporter.json.extensions, ['scratch_extension']);
-    t.equal(reporter.json.message0, '%1 %2simple text'); // "%1 %2" from the block icon
+    t.notOk(reporter.json.extensions && reporter.json.extensions.length); // OK if it's absent or empty
+    t.equal(reporter.json.message0, 'simple text');
     t.notOk(reporter.json.hasOwnProperty('message1'));
-    t.same(reporter.json.args0, [
-        // %1 in message0: the block icon
-        {
-            type: 'field_image',
-            src: 'invalid icon URI',
-            width: 40,
-            height: 40
-        },
-        // %2 in message0: separator between icon and text (only added when there's also an icon)
-        {
-            type: 'field_vertical_separator'
-        }
-    ]);
-    t.notOk(reporter.json.hasOwnProperty('args1'));
+    t.notOk(reporter.json.hasOwnProperty('args0'));
     t.equal(reporter.xml, '<block type="test_reporter"></block>');
 };
 
@@ -176,7 +162,7 @@ const testInlineImage = function (t, inlineImage) {
     t.equal(inlineImage.json.message0, 'text and %1'); // block text followed by inline image
     t.notOk(inlineImage.json.hasOwnProperty('message1'));
     t.same(inlineImage.json.args0, [
-        // %1 in message0: the block icon
+        // %1 in message0: the inline image
         {
             type: 'field_image',
             src: 'invalid image URI',

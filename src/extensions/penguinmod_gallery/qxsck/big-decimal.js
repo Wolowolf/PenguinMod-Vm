@@ -21,10 +21,10 @@ module.exports = require('../../../extension-support/desktop-gallery-extension')
     zh: {
       "Big Decimal": "高精度运算",
 
-      '🗂️Settings': '🗂️设置',
-      "📏Arithmetic": "📏运算",
-      "🔎Logic": "🔎逻辑",
-      "🧪Math": "🧪数学",
+      'Settings': '设置',
+      "Arithmetic": "运算",
+      "Logic": "逻辑",
+      "Math": "数学",
 
       "set max precision to [NUM]": '设置最大精度为 [NUM]',
 
@@ -327,7 +327,7 @@ module.exports = require('../../../extension-support/desktop-gallery-extension')
         blocks: [
           {
             blockType: "label",
-            text: this.formatMessage("🗂️Settings"),
+            text: this.formatMessage("Settings"),
           },
           {
             opcode: "setPrecision",
@@ -343,7 +343,7 @@ module.exports = require('../../../extension-support/desktop-gallery-extension')
           },
           {
             blockType: "label",
-            text: this.formatMessage("📏Arithmetic"),
+            text: this.formatMessage("Arithmetic"),
           },
           {
             opcode: "add",
@@ -448,7 +448,7 @@ module.exports = require('../../../extension-support/desktop-gallery-extension')
           },
           {
             blockType: "label",
-            text: this.formatMessage("🔎Logic"),
+            text: this.formatMessage("Logic"),
           },
           {
             opcode: "lt",
@@ -553,7 +553,7 @@ module.exports = require('../../../extension-support/desktop-gallery-extension')
           },
           {
             blockType: "label",
-            text: this.formatMessage("🧪Math"),
+            text: this.formatMessage("Math"),
           },
           {
             opcode: "unaryOper",

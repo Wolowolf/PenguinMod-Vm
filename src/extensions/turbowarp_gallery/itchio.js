@@ -80,7 +80,6 @@ module.exports = require('../../extension-support/desktop-gallery-extension')(fu
         // eslint-disable-next-line extension/should-translate
         name: "itch.io",
         menuIconURI: icon,
-        blockIconURI: icon,
         color1: "#858585",
         color2: "#222222",
         color3: "#FA5C5C",

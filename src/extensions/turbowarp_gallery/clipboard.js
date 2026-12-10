@@ -57,7 +57,7 @@ module.exports = require('../../extension-support/desktop-gallery-extension')(fu
       return {
         id: "clipboard",
         name: Scratch.translate("Clipboard"),
-        blockIconURI: extensionicon,
+        menuIconURI: extensionicon,
         color1: "#008080",
         color2: "#006666",
         blocks: [

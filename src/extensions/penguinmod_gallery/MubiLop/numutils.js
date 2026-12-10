@@ -160,7 +160,6 @@ module.exports = require('../../../extension-support/desktop-gallery-extension')
         id: 'numberUtilities',
         name: 'Number Utilities',
         menuIconURI: ico,
-        blockIconURI: ico,
         color1: '#59c059',
         color2: '#46a346',
         color3: '#389438',

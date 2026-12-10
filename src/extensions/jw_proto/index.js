@@ -27,7 +27,6 @@ class jwProto {
             // ok at this point, just make a new extension if you add more stuff
             // its been so long that it just wouldnt make sense for this to have other stuff
             name: 'Labels',
-            // blockIconURI: blockIconURI,
             color1: '#969696',
             color2: '#6e6e6e',
             blocks: [

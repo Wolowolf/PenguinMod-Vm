@@ -132,7 +132,6 @@ class RandomUtils {
       id: 'randomutils',
       name: 'Random Utilities',
       menuIconURI: icon,
-      blockIconURI: icon,
       color1: '#ad3931',
       color2: '#943129',
       color3: '#782722',
