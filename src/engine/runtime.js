@@ -491,6 +491,15 @@ class Runtime extends EventEmitter {
         this._prevMonitorState = OrderedMap({});
 
         /**
+         * Desktop fork (section 423): monitor ID -> function the monitor's display registered; pmReportMonitor calls
+         * it with each changed value (the editor's monitors and a packaged game's monitors set their text directly).
+         * @type {Map<string, function(*)>}
+         */
+        this.pmMonitorValueListeners = new Map();
+        /** Desktop fork (section 423): true = monitor values go through MONITORS_UPDATE as before (tests only). */
+        this.pmNoMonitorDirect = false;
+
+        /**
          * Whether the project is in "turbo mode."
          * @type {Boolean}
          */
@@ -4145,7 +4154,24 @@ class Runtime extends EventEmitter {
             if (!target) return;
             spriteName = target.getName();
         }
-        this.requestUpdateMonitor(ImmutableMap({id: blockId, spriteName, value}));
+        // Desktop fork (section 423): a value that changed goes straight to the monitor's own update function
+        // (pmMonitorValueListeners) instead of a whole MONITORS_UPDATE: the state keeps the value (saving, extensions,
+        // later full updates), and the last emitted state takes it too while nothing else changed, so _step does not
+        // emit for it. A changed sprite name or a null value take the general path, as before (and every value
+        // with runtime.pmNoMonitorDirect = true, the earlier path, for tests).
+        const record = this._monitorState.get(blockId);
+        if (record === undefined || value === null || this.pmNoMonitorDirect ||
+            (spriteName !== null && record.get('spriteName') !== spriteName)) {
+            this.requestUpdateMonitor(ImmutableMap({id: blockId, spriteName, value}));
+            return;
+        }
+        const old = record.get('value');
+        if (old === value || (old !== old && value !== value)) return; // eslint-disable-line no-self-compare
+        const emitted = this._prevMonitorState === this._monitorState;
+        this._monitorState = this._monitorState.set(blockId, record.set('value', value));
+        if (emitted) this._prevMonitorState = this._monitorState;
+        const listener = this.pmMonitorValueListeners.get(blockId);
+        if (listener !== undefined) listener(value);
     }
 
     /**
