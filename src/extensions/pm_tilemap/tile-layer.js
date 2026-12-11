@@ -24,6 +24,18 @@ class TileLayer {
         this._chunksChanged = false;
         /** Section 425: which tile numbers are solid, 1 each (index = tile number); null while all are. */
         this.solid = null;
+        /** Section 433: changes whenever which tile numbers are solid changes (the renderer's joined tile shapes). */
+        this.solidVersion = 0;
+    }
+
+    /**
+     * Section 433: the chunk at chunk coordinates, for the renderer (read only).
+     * @param {int} cx - chunk column
+     * @param {int} cy - chunk row
+     * @returns {?object} the chunk, undefined when it has no tiles
+     */
+    chunkAt (cx, cy) {
+        return this.chunks.get(chunkKey(cx, cy));
     }
 
     /**
@@ -43,6 +55,7 @@ class TileLayer {
         if (this.isSolid(number) === solid) return;
         if (this.solid === null) this.solid = new Uint8Array(0x10000).fill(1);
         this.solid[number] = solid ? 1 : 0;
+        this.solidVersion++;
     }
 
     /**
@@ -50,6 +63,7 @@ class TileLayer {
      */
     setAllSolid (solid) {
         this.solid = solid ? null : new Uint8Array(0x10000);
+        this.solidVersion++;
     }
 
     /**
@@ -71,6 +85,7 @@ class TileLayer {
      * @param {?Array<Array<int>>} runs - as solidRuns gives them
      */
     loadSolidRuns (runs) {
+        this.solidVersion++;
         if (!Array.isArray(runs)) {
             this.solid = null;
             return;
