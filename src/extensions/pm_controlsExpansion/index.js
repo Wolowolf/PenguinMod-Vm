@@ -2,10 +2,10 @@ const BlockType = require('../../extension-support/block-type');
 const ArgumentType = require('../../extension-support/argument-type');
 const ArgumentAlignment = require('../../extension-support/argument-alignment');
 const Cast = require('../../util/cast');
-const AsyncIcon = require('./async.svg');
 
 const blockSeparator = '<sep gap="36"/>'; // At default scale, about 28px
 const pathToMedia = 'static/blocks-media'; // ScratchBlocks.mainWorkspace.options.pathToMedia
+// section 443: the async arrow is the block library's own picture (blocks-media/async.svg), not a copy
 
 const blocks = `
 <block type="control_repeatForSeconds">
@@ -122,7 +122,7 @@ class pmControlsExpansion {
                     arguments: {
                         ICON: {
                             type: ArgumentType.IMAGE,
-                            dataURI: AsyncIcon
+                            dataURI: `${pathToMedia}/async.svg`
                         }
                     }
                 },
@@ -159,7 +159,7 @@ class pmControlsExpansion {
                         },
                         ICON: {
                             type: ArgumentType.IMAGE,
-                            dataURI: AsyncIcon
+                            dataURI: `${pathToMedia}/async.svg`
                         }
                     }
                 },
