@@ -792,7 +792,7 @@ class Blocks {
      */
     changeBlock (args) {
         // Validate
-        if (['field', 'mutation', 'checkbox', 'collapsed'].indexOf(args.element) === -1) return;
+        if (['field', 'mutation', 'checkbox', 'collapsed', 'pmfold'].indexOf(args.element) === -1) return;
         let block = this._blocks[args.id];
         if (typeof block === 'undefined') return;
         switch (args.element) {
@@ -839,6 +839,11 @@ class Blocks {
             // Editor-only: shown as one row in the code area; never read by the runtime
             if (args.value) block.collapsed = true;
             else delete block.collapsed;
+            break;
+        case 'pmfold':
+            // Editor-only: how a collapsed block is shown (whole script, width, label); never read by the runtime
+            if (args.value) block.pmFold = JSON.parse(args.value);
+            else delete block.pmFold;
             break;
         case 'checkbox': {
             // A checkbox usually has a one to one correspondence with the monitor
@@ -1371,6 +1376,7 @@ class Blocks {
                 type="${xmlEscape(block.opcode)}"
                 ${block.topLevel ? `x="${block.x}" y="${block.y}"` : ''}
                 ${block.collapsed ? 'collapsed="true"' : ''}
+                ${block.pmFold ? `pmfold="${xmlEscape(JSON.stringify(block.pmFold))}"` : ''}
             >`;
         const commentId = block.comment;
         if (commentId) {

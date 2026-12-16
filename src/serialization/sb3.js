@@ -311,6 +311,9 @@ const serializeBlock = function (block) {
     if (block.collapsed) {
         obj.collapsed = true;
     }
+    if (block.pmFold) {
+        obj.pmFold = block.pmFold;
+    }
     return obj;
 };
 
