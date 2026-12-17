@@ -591,13 +591,11 @@
   "SharkPoolSharktilities": {
     "source": "src/extensions/sharkpool_gallery/Sharktilities.js",
     "replaces": [],
-    "hooks": ["ScratchBlocks canDragDuplicate block option (editor)"],
-    "state": {"lastValues":"shared"},
+    "hooks": [],
+    "state": {},
     "blocks": {
       "penLayer": {"type":"reporter","pure":false,"reads":["renderer"],"writes":[],"time":false,"random":false,"waits":false,"hiddenState":false,"page":true,"answer":"string","compiled":false,"direct":true},
       "setTargetCostume": {"type":"command","pure":false,"reads":["sprites"],"writes":["sprite","sprites"],"time":false,"random":false,"waits":false,"hiddenState":false,"page":false,"answer":null,"compiled":false},
-      "whenChanged": {"type":"hat","pure":false,"reads":["script"],"writes":["script"],"time":false,"random":false,"waits":false,"hiddenState":true,"stateReads":[],"stateWrites":["shared"],"page":false,"answer":null,"compiled":false,"note":"remembers values per sprite and block (module list)"},
-      "changeV": {"type":"reporter","pure":false,"reads":["script"],"writes":[],"time":false,"random":false,"waits":false,"hiddenState":false,"page":false,"answer":"any","compiled":false,"direct":true},
       "broadcastRun": {"type":"loop","pure":false,"reads":["threads","variables"],"writes":["script","threads"],"time":false,"random":false,"waits":true,"hiddenState":false,"page":false,"answer":null,"compiled":false},
       "setSpriteEffect": {"type":"command","pure":false,"reads":["sprites"],"writes":["sprite","sprites"],"time":false,"random":false,"waits":false,"hiddenState":false,"page":false,"answer":null,"compiled":false,"direct":true},
       "genShape": {"type":"reporter","pure":false,"reads":[],"writes":[],"time":false,"random":false,"waits":true,"hiddenState":false,"page":true,"answer":"any","compiled":false,"note":"the png option draws on a page canvas and waits"},
@@ -605,8 +603,6 @@
       "randomSingleInteger": {"type":"reporter","pure":false,"reads":[],"writes":[],"time":false,"random":true,"waits":false,"hiddenState":false,"page":false,"answer":"number","compiled":false,"direct":true},
       "smoothing": {"type":"reporter","pure":false,"reads":[],"writes":[],"time":true,"random":false,"waits":false,"hiddenState":false,"page":false,"answer":"number","compiled":false,"note":"from the project timer","direct":true},
       "smoothing2": {"type":"reporter","pure":true,"reads":[],"writes":[],"time":false,"random":false,"waits":false,"hiddenState":false,"page":false,"answer":"number","compiled":false},
-      "typeString": {"type":"reporter","pure":true,"reads":[],"writes":[],"time":false,"random":false,"waits":false,"hiddenState":false,"page":false,"answer":"any","compiled":false},
-      "typeStringModular": {"type":"reporter","pure":true,"reads":[],"writes":[],"time":false,"random":false,"waits":false,"hiddenState":false,"page":false,"answer":"any","compiled":false,"note":"modular block (section 281): a chain of the single block's function"},
       "shuffleArray": {"type":"reporter","pure":false,"reads":[],"writes":[],"time":false,"random":true,"waits":false,"hiddenState":false,"page":false,"answer":"string","compiled":false,"note":"random only for \"shuffle\"","direct":true}
     }
   },

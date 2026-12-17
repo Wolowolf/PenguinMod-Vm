@@ -277,7 +277,6 @@
   "SPturboSkins_setRotation",
   "SPturboSkins_setHitbox",
   "SharkPoolSharktilities_penLayer",
-  "SharkPoolSharktilities_changeV",
   "SharkPoolSharktilities_setSpriteEffect",
   "SharkPoolSharktilities_randomSingleInteger",
   "SharkPoolSharktilities_smoothing",

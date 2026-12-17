@@ -8,6 +8,7 @@
 module.exports = {
     helpers: {
         pmxIsInteger: 'num => Math.trunc(num) === num',
+        pmxIfEmpty: '(value, other) => (value === null || value === undefined || value === "null" || value === "undefined" ? other : value)',
         pmxIsPrime: `number => {
     number = Math.trunc(number);
     if (number <= 1 || !Number.isFinite(number)) return false;
@@ -87,7 +88,11 @@ module.exports = {
         pmOperatorsExpansion_textBefore: {inputs: 'TEXT:s BASE:s', js: 'pmxTextBefore($TEXT, $BASE)'},
         pmOperatorsExpansion_exactlyEqual: {inputs: 'ONE:s TWO:s', js: '($ONE === $TWO)'},
         // (the extension's getCompileInfo: compiled, the second input is worked out only when it is needed)
-        pmOperatorsExpansion_orIfFalsey: {inputs: 'ONE:r TWO:r', js: '($ONE || $TWO)'},
+        // (TYPE: "||" the first is empty, "??" it is null, undefined or the text "null" / "undefined", section 470)
+        pmOperatorsExpansion_orIfFalsey: {inputs: 'ONE:r TWO:r', menu: 'TYPE', options: {
+            '||': '($ONE || $TWO)',
+            '??': 'pmxIfEmpty($ONE, $TWO)'
+        }, otherwise: '($ONE || $TWO)'},
         pmOperatorsExpansion_ifIsTruthy: {inputs: 'ONE:b TWO:r', js: '($ONE && $TWO)'},
         pmOperatorsExpansion_speedToPitch: {inputs: 'SPEED:n', js: '((1200 * Math.log2($SPEED)) / 10)'},
         pmOperatorsExpansion_pitchToSpeed: {inputs: 'PITCH:n', js: '(Math.pow(2, ($PITCH * 10) / 1200))'},

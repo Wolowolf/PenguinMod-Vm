@@ -8,7 +8,9 @@ const ExpandableBlocks = require("../../util/expandable-blocks");
 const SharedBlocks = require("../../blocks/shared");
 
 // Desktop fork (section 281): "or else" as a single block and as a modular chain "A or else B or else C…"
-const OR_ELSE = { prefix: "VALUE", shadow: "text", sep: "or else", exemptFromNormalization: true };
+// Desktop fork (section 470): Sharktilities' "||" / "??" merged in: the menu picks "||" (the first is empty: 0, "", false,
+// null) or "??" (the first is null, undefined or the text "null" / "undefined"); chain symbols "|" and "?"
+const OR_ELSE = { prefix: "VALUE", shadow: "text", symbols: [["||", "|"], ["??", "?"]], exemptFromNormalization: true };
 
 // Desktop fork (section 371): moved in from True Fantom Math (section 282): "≈" and "≉" are single blocks of the
 // shared modular maker (`modular` with `locked`), and "almost_equal_modular" is their own modular comparison block
@@ -84,8 +86,8 @@ class pmOperatorsExpansion {
       blocks: [
         {
           opcode: "orIfFalsey",
-          modular: { ...OR_ELSE, locked: "" },
-          text: "[ONE] or else [TWO]",
+          modular: { ...OR_ELSE, locked: true },
+          text: "[ONE] [TYPE] [TWO]",
           blockType: BlockType.REPORTER,
           extensions: ["colours_operators"],
           allowDropAnywhere: true,
@@ -102,7 +104,8 @@ class pmOperatorsExpansion {
               type: ArgumentType.STRING,
               exemptFromNormalization: true,
               defaultValue: "b"
-            }
+            },
+            TYPE: { type: ArgumentType.STRING, menu: "orElse" }
           }
         },
         {
@@ -815,6 +818,10 @@ class pmOperatorsExpansion {
         },
       ],
       menus: {
+        orElse: {
+          acceptReporters: false /* Desktop fork (section 265): only its own items work */,
+          items: ["||", "??"]
+        },
         part: {
           acceptReporters: false /* Desktop fork (section 265): only its own items work */,
           items: [
@@ -859,14 +866,15 @@ class pmOperatorsExpansion {
         orIfFalsey: (generator, block) => ({
           kind: "input",
           one: generator.descendInputOfBlock(block, "ONE"),
-          two: generator.descendInputOfBlock(block, "TWO")
+          two: generator.descendInputOfBlock(block, "TWO"),
+          type: block.fields && block.fields.TYPE ? block.fields.TYPE.value : "||"
         }),
         // Desktop fork (section 281)
         orIfFalseyModular: (generator, block) => {
           const values = [];
           const count = ExpandableBlocks.readCount(block.mutation);
           for (let i = 1; i <= count; i++) values.push(generator.descendInputOfBlock(block, "VALUE" + i));
-          return { kind: "input", values };
+          return { kind: "input", values, operators: ExpandableBlocks.readOperators(block.mutation, count, "|") };
         },
         ifIsTruthy: (generator, block) => ({
           kind: "input",
@@ -895,7 +903,8 @@ class pmOperatorsExpansion {
           const num1 = asGiven(compiler.descendInput(node.one));
           const num2 = asGiven(compiler.descendInput(node.two));
           // Desktop fork (section 294): the shared definition
-          return new TypedInput(SharedBlocks.inline("pmOperatorsExpansion_orIfFalsey", { ONE: num1, TWO: num2 }), TYPE_UNKNOWN);
+          const option = SharedBlocks.option("pmOperatorsExpansion_orIfFalsey", node.type);
+          return new TypedInput(SharedBlocks.inline("pmOperatorsExpansion_orIfFalsey", { ONE: num1, TWO: num2 }, option), TYPE_UNKNOWN);
         },
         // Desktop fork (section 281): nested single "or else" blocks, left to right
         orIfFalseyModular: (node, compiler, {
@@ -905,7 +914,8 @@ class pmOperatorsExpansion {
           if (node.values.length === 0) return new TypedInput('""', TYPE_UNKNOWN);
           const source = node.values
             .map(value => asGiven(compiler.descendInput(value)))
-            .reduce((left, right) => `(${left} || ${right})`);
+            .reduce((left, right, i) => SharedBlocks.inline("pmOperatorsExpansion_orIfFalsey", { ONE: left, TWO: right },
+              SharedBlocks.option("pmOperatorsExpansion_orIfFalsey", node.operators[i - 1] === "?" ? "??" : "||")));
           return new TypedInput(source, TYPE_UNKNOWN);
         },
         ifIsTruthy: (node, compiler, {
@@ -1012,8 +1022,8 @@ class pmOperatorsExpansion {
   orIfFalsey(args, util) { return this.shared.pmOperatorsExpansion_orIfFalsey(args, util); }
   // Desktop fork (section 281): a chain of the single block's function, left to right
   orIfFalseyModular(args) {
-    return ExpandableBlocks.runChain(args, { prefix: OR_ELSE.prefix, levels: { o: 1 }, empty: "" },
-      (symbol, ONE, TWO) => this.orIfFalsey({ ONE, TWO }));
+    return ExpandableBlocks.runChain(args, { prefix: OR_ELSE.prefix, levels: { "|": 1, "?": 1 }, empty: "" },
+      (symbol, ONE, TWO) => this.orIfFalsey({ ONE, TWO, TYPE: symbol === "?" ? "??" : "||" }));
   }
   ifIsTruthy(args, util) { return this.shared.pmOperatorsExpansion_ifIsTruthy(args, util); }
   speedToPitch(args, util) { return this.shared.pmOperatorsExpansion_speedToPitch(args, util); }

@@ -1,16 +1,12 @@
 /* eslint-disable */
 // Desktop fork (docs/EXTENSION-ROADMAP.md step 3): the SharkPool gallery's Sharktilities.js, moved into
-// the VM as a built-in extension. The code is the gallery file, changed only where marked "Desktop fork (section 123)"
-// (docs/EXTENSION-ROADMAP.md step 5d): "old value" is dragged as a copy through the block's canDragDuplicate
-// instead of replacing ScratchBlocks.scratchBlocksUtils.isShadowArgumentReporter. "when [] is changed" is checked only
-// when what its input reads changed (`pmEdgeHat`; section 128, roadmap step 6b; marked "Desktop fork (section 128)").
+// the VM as a built-in extension. The code is the gallery file, changed only where marked "Desktop fork (section N)".
 // It runs inside a function that gives it the gallery's Scratch object (extension-support/desktop-gallery-extension.js)
 // and hides the names a bundler would act on (require, module, exports, define, global, process, Buffer, setImmediate, __dirname, __filename): they are undefined, as in the gallery's <script>.
 // Desktop fork (section 154): random numbers and the clock come from the runtime: Math.random, Date.now,
 // performance.now and new Date() are Scratch.vm.runtime.pmRandom / pmDateNow / pmPerfNow (new Date(pmDateNow())).
 // Desktop fork (section 159): its dialogs, localStorage and window / document event listeners go through
 // Scratch.vm.runtime.pmPage, the runtime's door to the page (marked by the name).
-const ExpandableBlocks = require('../../util/expandable-blocks');
 module.exports = require('../../extension-support/desktop-gallery-extension')(function (Scratch, require, module, exports, define, global, process, Buffer, setImmediate, __dirname, __filename) {
 // Name: Sharktilities
 // ID: SharkPoolSharktilities
@@ -29,14 +25,7 @@ module.exports = require('../../extension-support/desktop-gallery-extension')(fu
 
   const vm = Scratch.vm;
   const runtime = vm.runtime;
-  const regenReporters = ["SharkPoolSharktilities_changeV"];
-  var lastValues = {};
 
-  runtime.on("BEFORE_EXECUTE", () => runtime.startHats("SharkPoolSharktilities_whenChanged"));
-  // Desktop fork (section 123): the block's canDragDuplicate makes the block library treat it like an argument reporter
-
-  // Desktop fork (section 281): "[A] [||/??] [B]" as a single block (its menu kept) and as a modular chain
-  const TYPE_MODULAR = { prefix: "STRING", symbols: [["||", "|"], ["??", "?"]], shadow: "text" };
 
   class Sharktilities {
     getInfo() {
@@ -64,18 +53,6 @@ module.exports = require('../../extension-support/desktop-gallery-extension')(fu
             }
           },
           "---",
-          { blockType: Scratch.BlockType.XML, xml: `<block type="SharkPoolSharktilities_whenChanged"><value name="CHANGE"><shadow type="SharkPoolSharktilities_changeV"></shadow></value></block>` },
-          {
-            opcode: "whenChanged", blockType: Scratch.BlockType.HAT,
-            text: "when [INPUT] is changed [CHANGE]",
-            isEdgeActivated: false, hideFromPalette: true,
-            pmEdgeHat: { ignore: ["CHANGE"] }, // Desktop fork (section 128): "old value" does not change the answer
-            arguments: { INPUT: { type: null }, CHANGE: {} }
-          },
-          {
-            opcode: "changeV", blockType: Scratch.BlockType.REPORTER,
-            hideFromPalette: true, text: "old value", canDragDuplicate: true // Desktop fork (section 123)
-          },
           {
             opcode: "broadcastRun",
             blockType: Scratch.BlockType.LOOP,
@@ -153,18 +130,6 @@ module.exports = require('../../extension-support/desktop-gallery-extension')(fu
           },
           { blockType: Scratch.BlockType.LABEL, text: "Strings" },
           {
-            opcode: "typeString",
-            modular: { ...TYPE_MODULAR, locked: true },
-            blockType: Scratch.BlockType.REPORTER,
-            text: "[STRING1] [TYPE] [STRING2]",
-            arguments: {
-              STRING1: { type: Scratch.ArgumentType.STRING, defaultValue: "" },
-              STRING2: { type: Scratch.ArgumentType.STRING, defaultValue: "value" },
-              TYPE: { type: Scratch.ArgumentType.STRING, menu: "STRING" }
-            }
-          },
-          { opcode: "typeStringModular", blockType: Scratch.BlockType.REPORTER, modular: TYPE_MODULAR },
-          {
             opcode: "shuffleArray",
             blockShape: Scratch.BlockShape.SQUARE, // Desktop fork (section 321): type shapes, a JSON list or error text
             blockType: Scratch.BlockType.REPORTER,
@@ -182,7 +147,6 @@ module.exports = require('../../extension-support/desktop-gallery-extension')(fu
             items: ["color", "fisheye", "whirl", "pixelate", "mosaic", "brightness", "ghost", /* Desktop fork (section 265) */ "saturation", "red", "green", "blue", "opaque", { text: "horizontal shear", value: "horizontal_shear" }, { text: "vertical shear", value: "vertical_shear" }, { text: "repeat X", value: "repeat_x" }, { text: "repeat Y", value: "repeat_y" }]
           },
           mathMenu: { acceptReporters: false /* Desktop fork (section 265): only its own items work */, items: ["sin", "cos"] },
-          STRING: ["||", "??"],
           SOUND: ["volume", "pitch", "pan"],
           RETURN: ["svg", "encoded svg", "png"],
           shuffleOption: {
@@ -202,25 +166,6 @@ module.exports = require('../../extension-support/desktop-gallery-extension')(fu
       return runtime.getSpriteMenu(spriteNames);
     }
 
-    whenChanged(args, util) {
-      if (typeof util.thread.sharktilsPars === "undefined") util.thread.sharktilsPars = {}; // Desktop fork: on the thread, not on a recycled stack frame
-      const blockId = `${util.target.id}${util.thread.peekStack()}`;
-      const input = args.INPUT;
-      // Desktop fork (section 262): "nothing stored yet" is checked by key, so an old value of 0, "" or false is
-      // kept and its change is seen (a falsy stored value was overwritten with the new one before the comparison)
-      if (!Object.prototype.hasOwnProperty.call(lastValues, blockId)) lastValues[blockId] = input;
-      if (lastValues[blockId] !== input) {
-        util.thread.sharktilsPars.diff = lastValues[blockId];
-        lastValues[blockId] = input;
-        return true;
-      }
-      return false;
-    }
-    changeV(args, util) {
-      const params = util.thread.sharktilsPars;
-      if (typeof params === "undefined") return "";
-      return params.diff ?? ""; // Desktop fork (section 262): an old value of 0 or false is answered, not ""
-    }
 
     randomSingleInteger() { return Scratch.vm.runtime.pmRandom() < 0.5 ? -1 : 1 }
 
@@ -355,17 +300,6 @@ module.exports = require('../../extension-support/desktop-gallery-extension')(fu
       runtime.ext_scratch3_sound._syncEffectsForTarget(target);
       if (runtime.runtimeOptions.miscLimits) return Promise.resolve();
       runtime.requestRedraw();
-    }
-
-
-    typeString(r){return"||"===r.TYPE?r.STRING1||r.STRING2:"undefined"===r.STRING1||"null"===r.STRING1?r.STRING2:r.STRING1}
-    // Desktop fork (section 281): a chain of the single block's function, left to right
-    typeStringModular(args) {
-      return ExpandableBlocks.runChain(
-        args,
-        { prefix: TYPE_MODULAR.prefix, levels: { "|": 1, "?": 1 }, convert: Scratch.Cast.toString, empty: "" },
-        (symbol, STRING1, STRING2) => this.typeString({ STRING1, STRING2, TYPE: symbol === "?" ? "??" : "||" })
-      );
     }
   }
 
