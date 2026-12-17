@@ -106,7 +106,14 @@ class Sprite {
      * @return {?object} The deleted costume
      */
     deleteCostumeAt (index) {
-        return this.costumes.splice(index, 1)[0];
+        const costume = this.costumes.splice(index, 1)[0];
+        // Desktop fork (section 463): a deleted costume leaves the Animation extension's animations
+        if (this.pmAnimations && costume) {
+            for (const anim of this.pmAnimations.values()) {
+                anim.frames = anim.frames.filter(item => item.costume !== costume);
+            }
+        }
+        return costume;
     }
 
     /**
@@ -199,6 +206,19 @@ class Sprite {
             assetPromises.push(loadCostumeFromAsset(newCostume, this.runtime));
             return newCostume;
         });
+        // Desktop fork (section 463): the Animation extension's animations, their frames moved to the copied costumes
+        if (this.pmAnimations) {
+            newSprite.pmAnimations = new Map();
+            for (const [name, anim] of this.pmAnimations) {
+                const frames = anim.frames
+                    .filter(item => this.costumes_.includes(item.costume))
+                    .map(item => ({
+                        costume: newSprite.costumes[this.costumes_.indexOf(item.costume)],
+                        length: item.length
+                    }));
+                newSprite.pmAnimations.set(name, Object.assign({}, anim, {frames}));
+            }
+        }
 
         newSprite.sounds = this.sounds.map(sound => {
             const newSound = Object.assign({}, sound);

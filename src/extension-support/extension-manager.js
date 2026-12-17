@@ -93,6 +93,8 @@ const defaultBuiltinExtensions = {
     pmRays: () => require('../extensions/pm_rays'),
     // Desktop fork (section 462): actions bound to keys, mouse, gamepads and fingers
     pmInputMap: () => require('../extensions/pm_inputMap'),
+    // Desktop fork (section 463): named animations of costume frames, played like in game engines
+    pmAnimation: () => require('../extensions/pm_animation'),
     // Desktop fork (section 421): Pathfinding, A* over a grid kept in typed arrays
     pmPathfinding: () => require('../extensions/pm_pathfinding'),
 
@@ -130,7 +132,6 @@ const defaultBuiltinExtensions = {
     pooiod7Dictation: () => import(/* webpackChunkName: "ext-pooiod7Dictation" */ '../extensions/penguinmod_gallery/pooiod/Dictation'),
     qxsckbignumber: () => import(/* webpackChunkName: "ext-qxsckbignumber" */ '../extensions/penguinmod_gallery/qxsck/big-decimal'),
     randomutils: () => import(/* webpackChunkName: "ext-randomutils" */ '../extensions/penguinmod_gallery/Gen1x/random_utils'),
-    spritesheeter: () => import(/* webpackChunkName: "ext-spritesheeter" */ '../extensions/penguinmod_gallery/MubiLop/spritesheeter'),
     steve0greatnesstimers: () => import(/* webpackChunkName: "ext-steve0greatnesstimers" */ '../extensions/penguinmod_gallery/steve0greatness/timers'),
     toastnotifs: () => import(/* webpackChunkName: "ext-toastnotifs" */ '../extensions/penguinmod_gallery/MubiLop/toastnotifs'),
     webrtc: () => import(/* webpackChunkName: "ext-webrtc" */ '../extensions/penguinmod_gallery/MikeDev101/webrtc'),
@@ -170,7 +171,6 @@ const defaultBuiltinExtensions = {
     HyperSense2SP: () => import(/* webpackChunkName: "ext-HyperSense2SP" */ '../extensions/sharkpool_gallery/Hyper-Sense-V2'),
     ObscurasMIDITools: () => import(/* webpackChunkName: "ext-ObscurasMIDITools" */ '../extensions/sharkpool_gallery/MIDI-Tools'),
     SPadvControl: () => import(/* webpackChunkName: "ext-SPadvControl" */ '../extensions/sharkpool_gallery/Extra-Controls'),
-    SPanimations: () => import(/* webpackChunkName: "ext-SPanimations" */ '../extensions/sharkpool_gallery/Animations'),
     SPcolorMaster: () => import(/* webpackChunkName: "ext-SPcolorMaster" */ '../extensions/sharkpool_gallery/Color-Master'),
     SPgeolocation: () => import(/* webpackChunkName: "ext-SPgeolocation" */ '../extensions/sharkpool_gallery/Geolocation'),
     SPgifManager: () => import(/* webpackChunkName: "ext-SPgifManager" */ '../extensions/sharkpool_gallery/GIF-Manager'),

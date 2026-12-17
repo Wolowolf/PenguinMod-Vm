@@ -19,7 +19,12 @@ const AsyncLimiter = require('../util/async-limiter');
 // Looks Plus, Video Sprites) read them at once or copy them: reading a put-off field makes the skin (Skin._pmDefer).
 const EAGER_EXTENSIONS = new Set(['penP']);
 // blocks that can reach any of the target's costumes (or the stage's backdrops), not only those they name
-const ANY_COSTUME = {looks_switchcostumeto: 'COSTUME', looks_nextcostume: ''};
+// (section 463: the Animation extension's blocks that show frames, which are the sprite's costumes)
+const ANY_COSTUME = {looks_switchcostumeto: 'COSTUME',
+    looks_nextcostume: '',
+    pmAnimation_play: '',
+    pmAnimation_playAndWait: '',
+    pmAnimation_setFrame: ''};
 const ANY_BACKDROP = {looks_switchbackdropto: 'BACKDROP', looks_switchbackdroptoandwait: 'BACKDROP', looks_nextbackdrop: ''};
 const COSTUME_WORDS = ['next costume', 'previous costume', 'random costume'];
 const BACKDROP_WORDS = ['next backdrop', 'previous backdrop', 'random backdrop'];
@@ -42,8 +47,13 @@ const readPng = data => {
     const view = new DataView(data.buffer, data.byteOffset, data.byteLength);
     if (chunkName(data, 8) !== 'IHDR') return null;
     const info = {
-        width: view.getUint32(16), height: view.getUint32(20), colorType: data[25], interlaced: data[28] === 1,
-        palette: null, alpha: null, idat: []
+        width: view.getUint32(16),
+        height: view.getUint32(20),
+        colorType: data[25],
+        interlaced: data[28] === 1,
+        palette: null,
+        alpha: null,
+        idat: []
     };
     if (!info.width || !info.height || data[24] !== 8 || data[28] > 1 || !CHANNELS[info.colorType]) return null;
     for (let at = 8; at + 12 <= data.length;) {
@@ -175,7 +185,7 @@ const scanBlocks = target => {
     for (const id in blocks) {
         const {opcode, fields, inputs} = blocks[id];
         for (const name in fields) names.add(String(fields[name].value));
-        const reaches = (table) => {
+        const reaches = table => {
             if (!(opcode in table)) return false;
             const input = inputs[table[opcode]];
             return !table[opcode] || (input && input.block !== input.shadow);

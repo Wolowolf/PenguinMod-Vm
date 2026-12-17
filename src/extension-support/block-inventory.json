@@ -286,40 +286,6 @@
       "resetHats": {"type":"command","pure":false,"reads":[],"writes":["events"],"time":false,"random":false,"waits":false,"hiddenState":true,"stateReads":[],"stateWrites":["shared"],"page":false,"answer":null,"compiled":false,"note":"changes runtime._hats restartExistingThreads","direct":true}
     }
   },
-  "SPanimations": {
-    "source": "src/extensions/sharkpool_gallery/Animations.js",
-    "replaces": [],
-    "note": "plays animations on its own frame listener (changes costume, position, direction, size, stretch)",
-    "state": {"allAnimations":"sprite"},
-    "blocks": {
-      "createAnimation": {"type":"command","pure":false,"reads":["sprite"],"writes":[],"time":false,"random":false,"waits":false,"hiddenState":true,"stateReads":[],"stateWrites":["sprite"],"page":false,"answer":null,"compiled":false,"direct":true},
-      "removeAnimation": {"type":"command","pure":false,"reads":["sprite"],"writes":[],"time":false,"random":false,"waits":false,"hiddenState":true,"stateReads":[],"stateWrites":["sprite"],"page":false,"answer":null,"compiled":false,"direct":true},
-      "removeAll": {"type":"command","pure":false,"reads":[],"writes":[],"time":false,"random":false,"waits":false,"hiddenState":true,"stateReads":[],"stateWrites":["sprite"],"page":false,"answer":null,"compiled":false,"direct":true},
-      "isExists": {"type":"Boolean","pure":false,"reads":["sprite"],"writes":[],"time":false,"random":false,"waits":false,"hiddenState":true,"stateReads":[],"stateWrites":["sprite"],"page":false,"answer":"boolean","compiled":false,"direct":true},
-      "allAnimationsX": {"type":"reporter","pure":false,"reads":[],"writes":[],"time":false,"random":false,"waits":false,"hiddenState":true,"stateReads":["sprite"],"stateWrites":[],"page":false,"answer":"string","compiled":false,"direct":true},
-      "addFrame": {"type":"command","pure":false,"reads":["sprite"],"writes":[],"time":false,"random":false,"waits":false,"hiddenState":true,"stateReads":[],"stateWrites":["sprite"],"page":false,"answer":null,"compiled":false,"direct":true},
-      "removeFrame": {"type":"command","pure":false,"reads":["sprite"],"writes":[],"time":false,"random":false,"waits":false,"hiddenState":true,"stateReads":[],"stateWrites":["sprite"],"page":false,"answer":null,"compiled":false,"direct":true},
-      "addAllFrames": {"type":"command","pure":false,"reads":["sprite"],"writes":[],"time":false,"random":false,"waits":false,"hiddenState":true,"stateReads":[],"stateWrites":["sprite"],"page":false,"answer":null,"compiled":false,"direct":true},
-      "removeAllFrames": {"type":"command","pure":false,"reads":["sprite"],"writes":[],"time":false,"random":false,"waits":false,"hiddenState":true,"stateReads":[],"stateWrites":["sprite"],"page":false,"answer":null,"compiled":false,"direct":true},
-      "addPause": {"type":"command","pure":false,"reads":["sprite"],"writes":[],"time":false,"random":false,"waits":false,"hiddenState":true,"stateReads":[],"stateWrites":["sprite"],"page":false,"answer":null,"compiled":false,"direct":true},
-      "removePause": {"type":"command","pure":false,"reads":["sprite"],"writes":[],"time":false,"random":false,"waits":false,"hiddenState":true,"stateReads":[],"stateWrites":["sprite"],"page":false,"answer":null,"compiled":false,"direct":true},
-      "numFrames": {"type":"reporter","pure":false,"reads":["sprite"],"writes":[],"time":false,"random":false,"waits":false,"hiddenState":true,"stateReads":[],"stateWrites":["sprite"],"page":false,"answer":"number","compiled":false,"direct":true},
-      "frameNames": {"type":"reporter","pure":false,"reads":["sprite"],"writes":[],"time":false,"random":false,"waits":false,"hiddenState":true,"stateReads":[],"stateWrites":["sprite"],"page":false,"answer":"string","compiled":false,"direct":true},
-      "frameName": {"type":"reporter","pure":false,"reads":["sprite"],"writes":[],"time":false,"random":false,"waits":false,"hiddenState":true,"stateReads":[],"stateWrites":["sprite"],"page":false,"answer":"any","compiled":false,"direct":true},
-      "setFPS": {"type":"command","pure":false,"reads":["sprite"],"writes":[],"time":false,"random":false,"waits":false,"hiddenState":true,"stateReads":[],"stateWrites":["sprite"],"page":false,"answer":null,"compiled":false,"direct":true},
-      "playBack": {"type":"command","pure":false,"reads":["sprite"],"writes":["sprite"],"time":false,"random":false,"waits":false,"hiddenState":true,"stateReads":[],"stateWrites":["sprite"],"page":false,"answer":null,"compiled":false,"note":"the animation then changes the sprite every frame","direct":true},
-      "playBackWait": {"type":"command","pure":false,"reads":["sprite"],"writes":["sprite"],"time":false,"random":false,"waits":true,"hiddenState":true,"stateReads":[],"stateWrites":["sprite"],"page":false,"answer":null,"compiled":false},
-      "stopAnimation": {"type":"command","pure":false,"reads":["sprite"],"writes":[],"time":false,"random":false,"waits":false,"hiddenState":true,"stateReads":[],"stateWrites":["sprite"],"page":false,"answer":null,"compiled":false,"direct":true},
-      "currentFPS": {"type":"reporter","pure":false,"reads":["sprite"],"writes":[],"time":false,"random":false,"waits":false,"hiddenState":true,"stateReads":[],"stateWrites":["sprite"],"page":false,"answer":"any","compiled":false,"direct":true},
-      "isPlaying": {"type":"Boolean","pure":false,"reads":["sprite"],"writes":[],"time":false,"random":false,"waits":false,"hiddenState":true,"stateReads":[],"stateWrites":["sprite"],"page":false,"answer":"boolean","compiled":false,"direct":true},
-      "currentFrame": {"type":"reporter","pure":false,"reads":["sprite"],"writes":[],"time":false,"random":false,"waits":false,"hiddenState":true,"stateReads":[],"stateWrites":["sprite"],"page":false,"answer":"number","compiled":false,"direct":true},
-      "addPosition": {"type":"command","pure":false,"reads":["sprite"],"writes":[],"time":false,"random":false,"waits":false,"hiddenState":true,"stateReads":[],"stateWrites":["sprite"],"page":false,"answer":null,"compiled":false,"direct":true},
-      "addDirection": {"type":"command","pure":false,"reads":["sprite"],"writes":[],"time":false,"random":false,"waits":false,"hiddenState":true,"stateReads":[],"stateWrites":["sprite"],"page":false,"answer":null,"compiled":false,"direct":true},
-      "addScale": {"type":"command","pure":false,"reads":["sprite"],"writes":[],"time":false,"random":false,"waits":false,"hiddenState":true,"stateReads":[],"stateWrites":["sprite"],"page":false,"answer":null,"compiled":false,"direct":true},
-      "addStretch": {"type":"command","pure":false,"reads":["sprite"],"writes":[],"time":false,"random":false,"waits":false,"hiddenState":true,"stateReads":[],"stateWrites":["sprite"],"page":false,"answer":null,"compiled":false,"direct":true},
-      "deleteKeyframe": {"type":"command","pure":false,"reads":["sprite"],"writes":[],"time":false,"random":false,"waits":false,"hiddenState":true,"stateReads":[],"stateWrites":["sprite"],"page":false,"answer":null,"compiled":false,"direct":true}
-    }
-  },
   "SPcolorMaster": {
     "source": "src/extensions/sharkpool_gallery/Color-Master.js",
     "replaces": [],
@@ -374,10 +340,7 @@
       "addFrame": {"type":"command","pure":false,"reads":[],"writes":[],"time":false,"random":false,"waits":true,"hiddenState":true,"stateReads":[],"stateWrites":["shared"],"page":true,"answer":null,"compiled":false,"note":"loads the image (online only if the address is)"},
       "deleteFrame": {"type":"command","pure":false,"reads":[],"writes":[],"time":false,"random":false,"waits":false,"hiddenState":true,"stateReads":["shared"],"stateWrites":[],"page":false,"answer":null,"compiled":false,"direct":true},
       "frameCnt": {"type":"reporter","pure":false,"reads":[],"writes":[],"time":false,"random":false,"waits":false,"hiddenState":true,"stateReads":["shared"],"stateWrites":[],"page":false,"answer":"number","compiled":false,"direct":true},
-      "exportGif": {"type":"reporter","pure":false,"reads":[],"writes":[],"time":false,"random":false,"waits":true,"hiddenState":true,"stateReads":["shared"],"stateWrites":[],"page":true,"answer":"string","compiled":false},
-      "numFrames": {"type":"reporter","pure":false,"reads":[],"writes":[],"time":false,"random":false,"waits":true,"hiddenState":false,"page":true,"answer":"any","compiled":false,"note":"reads the GIF from the address"},
-      "getAllFrames": {"type":"reporter","pure":false,"reads":[],"writes":[],"time":false,"random":false,"waits":true,"hiddenState":false,"page":true,"answer":"string","compiled":false,"note":"reads the GIF from the address"},
-      "getFrame": {"type":"reporter","pure":false,"reads":[],"writes":[],"time":false,"random":false,"waits":true,"hiddenState":false,"page":true,"answer":"any","compiled":false,"note":"reads the GIF from the address"}
+      "exportGif": {"type":"reporter","pure":false,"reads":[],"writes":[],"time":false,"random":false,"waits":true,"hiddenState":true,"stateReads":["shared"],"stateWrites":[],"page":true,"answer":"string","compiled":false}
     }
   },
   "SPlayering": {
@@ -1723,6 +1686,34 @@
       "moveMouse": {"type":"command","pure":false,"random":false,"compiled":false,"reads":["stage size"],"writes":["input"],"time":false,"waits":false,"hiddenState":true,"stateReads":[],"stateWrites":["shared"],"page":false,"answer":null,"direct":true}
     }
   },
+  "pmAnimation": {
+    "note": "Desktop fork (section 463): plays each sprite's and clone's animation once per frame before the scripts (BEFORE_EXECUTE, by runtime.pmDeltaTime, still while the project timer is paused) and sets its costume; animations are saved with the sprite",
+    "replaces": [],
+    "state": {"target.sprite.pmAnimations":"sprite","this._players":"sprite","this._playing":"sprite","this._finished":"sprite"},
+    "blocks": {
+      "play": {"type":"command","pure":false,"random":false,"compiled":false,"reads":["sprite"],"writes":["sprite"],"time":false,"waits":false,"hiddenState":true,"stateReads":[],"stateWrites":["sprite"],"page":false,"answer":null,"direct":true,"note":"shows the first frame (a costume) at once"},
+      "playAndWait": {"type":"command","pure":false,"random":false,"compiled":false,"reads":["sprite"],"writes":["sprite","script"],"time":false,"waits":true,"hiddenState":true,"stateReads":[],"stateWrites":["sprite"],"page":false,"answer":null,"note":"yields every frame until the player stops or plays something else"},
+      "stop": {"type":"command","pure":false,"random":false,"compiled":false,"reads":[],"writes":[],"time":false,"waits":false,"hiddenState":true,"stateReads":[],"stateWrites":["sprite"],"page":false,"answer":null,"direct":true},
+      "whenFinished": {"type":"hat","pure":false,"random":false,"compiled":false,"reads":[],"writes":[],"time":false,"waits":false,"hiddenState":true,"stateReads":["sprite"],"stateWrites":[],"page":false,"answer":null,"note":"started by the extension (BEFORE_EXECUTE) for the sprite or clone whose animation played once ended"},
+      "setFrame": {"type":"command","pure":false,"random":false,"compiled":false,"reads":["sprite"],"writes":["sprite"],"time":false,"waits":false,"hiddenState":true,"stateReads":[],"stateWrites":["sprite"],"page":false,"answer":null,"direct":true},
+      "setSpeed": {"type":"command","pure":false,"random":false,"compiled":false,"reads":[],"writes":[],"time":false,"waits":false,"hiddenState":true,"stateReads":[],"stateWrites":["sprite"],"page":false,"answer":null,"direct":true},
+      "currentAnimation": {"type":"reporter","pure":false,"random":false,"compiled":false,"reads":[],"writes":[],"time":false,"waits":false,"hiddenState":true,"stateReads":[],"stateWrites":["sprite"],"page":false,"answer":"string","direct":true},
+      "currentFrame": {"type":"reporter","pure":false,"random":false,"compiled":false,"reads":[],"writes":[],"time":false,"waits":false,"hiddenState":true,"stateReads":[],"stateWrites":["sprite"],"page":false,"answer":"number","direct":true},
+      "currentSpeed": {"type":"reporter","pure":false,"random":false,"compiled":false,"reads":[],"writes":[],"time":false,"waits":false,"hiddenState":true,"stateReads":["sprite"],"stateWrites":[],"page":false,"answer":"number","direct":true},
+      "isPlaying": {"type":"Boolean","pure":false,"random":false,"compiled":false,"reads":[],"writes":[],"time":false,"waits":false,"hiddenState":true,"stateReads":[],"stateWrites":["sprite"],"page":false,"answer":"boolean","direct":true},
+      "create": {"type":"command","pure":false,"random":false,"compiled":false,"reads":["sprite"],"writes":[],"time":false,"waits":false,"hiddenState":true,"stateReads":[],"stateWrites":["sprite"],"page":false,"answer":null,"direct":true},
+      "addCostume": {"type":"command","pure":false,"random":false,"compiled":false,"reads":["sprite"],"writes":[],"time":false,"waits":false,"hiddenState":true,"stateReads":[],"stateWrites":["sprite"],"page":false,"answer":null,"direct":true},
+      "removeFrame": {"type":"command","pure":false,"random":false,"compiled":false,"reads":[],"writes":[],"time":false,"waits":false,"hiddenState":true,"stateReads":[],"stateWrites":["sprite"],"page":false,"answer":null,"direct":true},
+      "setFps": {"type":"command","pure":false,"random":false,"compiled":false,"reads":[],"writes":[],"time":false,"waits":false,"hiddenState":true,"stateReads":[],"stateWrites":["sprite"],"page":false,"answer":null,"direct":true},
+      "setMode": {"type":"command","pure":false,"random":false,"compiled":false,"reads":[],"writes":[],"time":false,"waits":false,"hiddenState":true,"stateReads":[],"stateWrites":["sprite"],"page":false,"answer":null,"direct":true},
+      "setFrameLength": {"type":"command","pure":false,"random":false,"compiled":false,"reads":[],"writes":[],"time":false,"waits":false,"hiddenState":true,"stateReads":[],"stateWrites":["sprite"],"page":false,"answer":null,"direct":true},
+      "deleteAnimation": {"type":"command","pure":false,"random":false,"compiled":false,"reads":[],"writes":[],"time":false,"waits":false,"hiddenState":true,"stateReads":[],"stateWrites":["sprite"],"page":false,"answer":null,"direct":true},
+      "property": {"type":"reporter","pure":false,"random":false,"compiled":false,"reads":[],"writes":[],"time":false,"waits":false,"hiddenState":true,"stateReads":["sprite"],"stateWrites":[],"page":false,"answer":"any","direct":true},
+      "frameCostume": {"type":"reporter","pure":false,"random":false,"compiled":false,"reads":["sprite"],"writes":[],"time":false,"waits":false,"hiddenState":true,"stateReads":["sprite"],"stateWrites":[],"page":false,"answer":"string","direct":true},
+      "allAnimations": {"type":"reporter","pure":false,"random":false,"compiled":false,"reads":[],"writes":[],"time":false,"waits":false,"hiddenState":true,"stateReads":["sprite"],"stateWrites":[],"page":false,"answer":"string","direct":true},
+      "exists": {"type":"Boolean","pure":false,"random":false,"compiled":false,"reads":[],"writes":[],"time":false,"waits":false,"hiddenState":true,"stateReads":["sprite"],"stateWrites":[],"page":false,"answer":"boolean","direct":true}
+    }
+  },
   "pmPathfinding": {
     "note": "Desktop fork (section 421): one grid for all sprites (this.width, height, left, top, blocked, costs; search buffers), the last path each sprite found kept per sprite (this.results, a WeakMap)",
     "replaces": [],
@@ -1972,37 +1963,6 @@
       "getColor": {"type":"reporter","pure":false,"reads":["input"],"writes":[],"time":false,"random":false,"waits":false,"hiddenState":false,"page":true,"answer":"any","compiled":false,"direct":true},
       "getPos": {"type":"reporter","pure":false,"reads":[],"writes":[],"time":false,"random":false,"waits":false,"hiddenState":true,"stateReads":["setting"],"stateWrites":[],"page":false,"answer":"any","compiled":false,"direct":true},
       "whenChanged": {"type":"event","pure":false,"reads":[],"writes":[],"time":false,"random":false,"waits":false,"hiddenState":false,"page":false,"answer":null,"compiled":false,"note":"event: started by the extension itself"}
-    }
-  },
-  "spritesheeter": {
-    "source": "src/extensions/penguinmod_gallery/MubiLop/spritesheeter.js",
-    "replaces": [],
-    "state": {"spritesheetsMap":"shared"},
-    "blocks": {
-      "getSpritesheetNames": {"type":"reporter","pure":false,"reads":[],"writes":[],"time":false,"random":false,"waits":false,"hiddenState":true,"stateReads":["shared"],"stateWrites":[],"page":false,"answer":"string","compiled":false,"direct":true},
-      "doesSpritesheetExist": {"type":"Boolean","pure":false,"reads":[],"writes":[],"time":false,"random":false,"waits":false,"hiddenState":true,"stateReads":["shared"],"stateWrites":[],"page":false,"answer":"boolean","compiled":false,"direct":true},
-      "getSpritesheetDimensions": {"type":"reporter","pure":false,"reads":[],"writes":[],"time":false,"random":false,"waits":false,"hiddenState":true,"stateReads":["shared"],"stateWrites":[],"page":false,"answer":"string","compiled":false,"direct":true},
-      "deleteSheet": {"type":"command","pure":false,"reads":[],"writes":[],"time":false,"random":false,"waits":false,"hiddenState":true,"stateReads":[],"stateWrites":["shared"],"page":false,"answer":null,"compiled":false,"direct":true},
-      "createUniformSpritesheet": {"type":"command","pure":false,"reads":[],"writes":[],"time":false,"random":false,"waits":false,"hiddenState":true,"stateReads":[],"stateWrites":["shared"],"page":true,"answer":null,"compiled":false,"note":"loads the image address in the page; does not wait","direct":true},
-      "createXMLSpritesheet": {"type":"command","pure":false,"reads":[],"writes":[],"time":false,"random":false,"waits":false,"hiddenState":true,"stateReads":[],"stateWrites":["shared"],"page":true,"answer":null,"compiled":false,"note":"loads the image address in the page; does not wait","direct":true},
-      "getTotalFrames": {"type":"reporter","pure":false,"reads":[],"writes":[],"time":false,"random":false,"waits":false,"hiddenState":true,"stateReads":["shared"],"stateWrites":[],"page":false,"answer":"number","compiled":false,"direct":true},
-      "setCurrentFrame": {"type":"command","pure":false,"reads":[],"writes":[],"time":false,"random":false,"waits":false,"hiddenState":true,"stateReads":["shared"],"stateWrites":[],"page":false,"answer":null,"compiled":false,"direct":true},
-      "getCurrentFrame": {"type":"reporter","pure":false,"reads":[],"writes":[],"time":false,"random":false,"waits":false,"hiddenState":true,"stateReads":["shared"],"stateWrites":[],"page":false,"answer":"number","compiled":false,"direct":true},
-      "advanceFrame": {"type":"command","pure":false,"reads":[],"writes":[],"time":false,"random":false,"waits":false,"hiddenState":true,"stateReads":["shared"],"stateWrites":[],"page":false,"answer":null,"compiled":false,"direct":true},
-      "getSpriteWidth": {"type":"reporter","pure":false,"reads":[],"writes":[],"time":false,"random":false,"waits":false,"hiddenState":true,"stateReads":["shared"],"stateWrites":[],"page":false,"answer":"number","compiled":false,"direct":true},
-      "getSpriteHeight": {"type":"reporter","pure":false,"reads":[],"writes":[],"time":false,"random":false,"waits":false,"hiddenState":true,"stateReads":["shared"],"stateWrites":[],"page":false,"answer":"number","compiled":false,"direct":true},
-      "getFrameJSON": {"type":"reporter","pure":false,"reads":[],"writes":[],"time":false,"random":false,"waits":false,"hiddenState":true,"stateReads":["shared"],"stateWrites":[],"page":false,"answer":"any","compiled":false,"direct":true},
-      "getFrameBase64": {"type":"reporter","pure":false,"reads":[],"writes":[],"time":false,"random":false,"waits":false,"hiddenState":true,"stateReads":["shared"],"stateWrites":[],"page":true,"answer":"string","compiled":false,"direct":true},
-      "getCurrentFrameBase64": {"type":"reporter","pure":false,"reads":[],"writes":[],"time":false,"random":false,"waits":false,"hiddenState":true,"stateReads":["shared"],"stateWrites":[],"page":true,"answer":"string","compiled":false,"direct":true},
-      "getFrameAsSprite": {"type":"command","pure":false,"reads":["sprites"],"writes":["sprites"],"time":false,"random":false,"waits":false,"hiddenState":true,"stateReads":["shared"],"stateWrites":[],"page":true,"answer":null,"compiled":false,"note":"adds a costume to the named sprite","direct":true},
-      "getFrameByName": {"type":"reporter","pure":false,"reads":[],"writes":[],"time":false,"random":false,"waits":false,"hiddenState":true,"stateReads":["shared"],"stateWrites":[],"page":false,"answer":"number","compiled":false,"direct":true},
-      "getAllFrameNames": {"type":"reporter","pure":false,"reads":[],"writes":[],"time":false,"random":false,"waits":false,"hiddenState":true,"stateReads":["shared"],"stateWrites":[],"page":false,"answer":"any","compiled":false,"direct":true},
-      "getFrameNameAt": {"type":"reporter","pure":false,"reads":[],"writes":[],"time":false,"random":false,"waits":false,"hiddenState":true,"stateReads":["shared"],"stateWrites":[],"page":false,"answer":"string","compiled":false,"direct":true},
-      "getCurrentFrameName": {"type":"reporter","pure":false,"reads":[],"writes":[],"time":false,"random":false,"waits":false,"hiddenState":true,"stateReads":["shared"],"stateWrites":[],"page":false,"answer":"string","compiled":false,"direct":true},
-      "getFramesWithPrefix": {"type":"reporter","pure":false,"reads":[],"writes":[],"time":false,"random":false,"waits":false,"hiddenState":true,"stateReads":["shared"],"stateWrites":[],"page":false,"answer":"string","compiled":false,"direct":true},
-      "getGridDimensions": {"type":"reporter","pure":false,"reads":[],"writes":[],"time":false,"random":false,"waits":false,"hiddenState":true,"stateReads":["shared"],"stateWrites":[],"page":false,"answer":"string","compiled":false,"direct":true},
-      "getFrameGroups": {"type":"reporter","pure":false,"reads":[],"writes":[],"time":false,"random":false,"waits":false,"hiddenState":true,"stateReads":["shared"],"stateWrites":[],"page":false,"answer":"string","compiled":false,"direct":true},
-      "getFramesInRange": {"type":"reporter","pure":false,"reads":[],"writes":[],"time":false,"random":false,"waits":false,"hiddenState":true,"stateReads":["shared"],"stateWrites":[],"page":false,"answer":"string","compiled":false,"direct":true}
     }
   },
   "steamworks": {

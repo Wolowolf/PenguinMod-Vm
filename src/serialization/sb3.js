@@ -721,8 +721,11 @@ const serialize = function (runtime, targetId, {allowOptimization = true} = {}) 
         target.extensions = extensions;
 
         // add extension datas
-        target.extensionData = {};
+        // Desktop fork (section 463): keeping what serializeForTarget gave for this sprite (was emptied, so a sprite
+        // file lost its per-sprite extension data)
+        target.extensionData = target.extensionData || {};
         for (const extension of extensions) {
+            if (extension in target.extensionData) continue;
             if (`ext_${extension}` in runtime && typeof runtime[`ext_${extension}`].serialize === 'function') {
                 target.extensionData[extension] = runtime[`ext_${extension}`].serialize();
                 continue;

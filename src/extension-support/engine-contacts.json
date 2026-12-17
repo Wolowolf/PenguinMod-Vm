@@ -82,12 +82,6 @@
             "write runtime._pmThreadMapChanged": 1
         }
     },
-    "SPanimations": {
-        "internals": {
-            "._allDrawables": 1,
-            "._paused": 1
-        }
-    },
     "SPcolorMaster": {
         "page": {
             "document.body": 1,
@@ -109,7 +103,7 @@
         },
         "page": {
             "Image": 1,
-            "document.createElement": 2,
+            "document.createElement": 1,
             "window": 2,
             "window.URL": 1
         }
@@ -521,6 +515,11 @@
             "navigator.getGamepads": 2
         }
     },
+    "pmAnimation": {
+        "internals": {
+            "._paused": 1
+        }
+    },
     "pmPathfinding": {},
     "pmControlsExpansion": {
         "internals": {
@@ -613,13 +612,6 @@
     "shovelColorPicker": {
         "page": {
             "document.createElement": 1
-        }
-    },
-    "spritesheeter": {
-        "page": {
-            "DOMParser": 1,
-            "Image": 1,
-            "document.createElement": 2
         }
     },
     "steamworks": {},
