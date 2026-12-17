@@ -158,7 +158,7 @@
             "document.createElement": 1
         },
         "internals": {
-            "._allDrawables": 5,
+            "._allDrawables": 4,
             "._allSkins": 2,
             "._nativeSize": 1,
             "._penSkinId": 2,
@@ -242,7 +242,6 @@
             "document.createElement": 2
         },
         "internals": {
-            "._customState": 2,
             "._getSoundState": 1,
             "._setBackdrop": 1,
             "._setCostume": 1,
@@ -262,7 +261,6 @@
     },
     "clipboard": {
         "page": {
-            "navigator.clipboard": 1,
             "window.clipboardData": 1
         }
     },
@@ -485,8 +483,7 @@
         "page": {
             "document.createElement": 2,
             "location.hostname": 1,
-            "navigator.maxTouchPoints": 1,
-            "renderer.canvas": 1
+            "navigator.maxTouchPoints": 1
         }
     },
     "pen": {
@@ -659,8 +656,10 @@
             "window.faceDetection": 1
         },
         "internals": {
-            "._allDrawables": 3,
+            "._allDrawables": 2,
             "._drawable": 2,
+            "._id": 1,
+            "._renderer": 1,
             "._skinId": 2
         }
     },

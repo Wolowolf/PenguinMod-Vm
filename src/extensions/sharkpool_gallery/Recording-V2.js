@@ -6,6 +6,8 @@
 // Desktop fork (section 156): its timers and animation frames that change what blocks do go through
 // Scratch.vm.runtime.pmSetTimeout / pmClearTimeout / pmSetInterval / pmClearInterval / pmRequestAnimationFrame /
 // pmCancelAnimationFrame (marked by the name).
+// Desktop fork (section 459): "average volume heard" is removed with the analyser and sound-engine link only it used
+// (the built-in "loudness" measures the microphone).
 const pmImage = require('../../util/image-util'); // Desktop fork (section 298): the shared picture helpers
 module.exports = require('../../extension-support/desktop-gallery-extension')(function (Scratch, require, module, exports, define, global, process, Buffer, setImmediate, __dirname, __filename) {
 // Name: Recording V2
@@ -34,14 +36,7 @@ module.exports = require('../../extension-support/desktop-gallery-extension')(fu
       this.recordCache_ = null;
       this.mediaStream = null;
       this.audioRecorder = null;
-      this.analyzerNode = null;
       this.audioChunks = [];
-    }
-
-    // Desktop fork (section 308): the editor's sound engine's AudioContext instead of one of its own
-    // (it only feeds the microphone into the loudness analyser, which is not connected to the speakers)
-    get audioContext() {
-      return runtime.audioEngine.audioContext;
     }
 
     getInfo() {
@@ -73,11 +68,6 @@ module.exports = require('../../extension-support/desktop-gallery-extension')(fu
             opcode: "clearRecording2",
             blockType: Scratch.BlockType.COMMAND,
             text: Scratch.translate("clear recording"),
-          },
-          {
-            opcode: "averageLoudness",
-            blockType: Scratch.BlockType.REPORTER,
-            text: Scratch.translate("average volume heard"),
           },
           "---",
           {
@@ -151,33 +141,26 @@ module.exports = require('../../extension-support/desktop-gallery-extension')(fu
     startRecording() {
       if (!this.isRecording) {
         runtime.startHats("SPrecording2_whenMic", { ON_OFF: "on" });
-        this.audioContext.resume().then(() => {
-          navigator.mediaDevices
-            .getUserMedia({ audio: true })
-            .then((stream) => {
-              this.mediaStream = stream;
-              this.audioRecorder = new MediaRecorder(stream);
-              this.audioRecorder.ondataavailable = (e) => {
-                if (e.data.size > 0) this.audioChunks.push(e.data);
-              };
-              this.audioRecorder.onstop = () => {
-                this.recordCache_ = null;
-                this.recording = new Blob(this.audioChunks, {
-                  type: "audio/wav",
-                });
-              };
-              this.analyzerNode = this.audioContext.createAnalyser();
-              this.analyzerNode.fftSize = 256;
-              const audioSource =
-                this.audioContext.createMediaStreamSource(stream);
-              audioSource.connect(this.analyzerNode);
-              this.audioRecorder.start();
-              this.isRecording = true;
-            })
-            .catch((e) => {
-              console.warn("Error accessing microphone:", e);
-            });
-        });
+        navigator.mediaDevices
+          .getUserMedia({ audio: true })
+          .then((stream) => {
+            this.mediaStream = stream;
+            this.audioRecorder = new MediaRecorder(stream);
+            this.audioRecorder.ondataavailable = (e) => {
+              if (e.data.size > 0) this.audioChunks.push(e.data);
+            };
+            this.audioRecorder.onstop = () => {
+              this.recordCache_ = null;
+              this.recording = new Blob(this.audioChunks, {
+                type: "audio/wav",
+              });
+            };
+            this.audioRecorder.start();
+            this.isRecording = true;
+          })
+          .catch((e) => {
+            console.warn("Error accessing microphone:", e);
+          });
       }
     }
 
@@ -243,18 +226,6 @@ module.exports = require('../../extension-support/desktop-gallery-extension')(fu
       } else {
         return "";
       }
-    }
-
-    averageLoudness() {
-      if (!this.isRecording) return 0;
-      if (this.analyzerNode) {
-        const dataArray = new Uint8Array(this.analyzerNode.frequencyBinCount);
-        this.analyzerNode.getByteFrequencyData(dataArray);
-        const Items = dataArray.slice(0, 20);
-        const sum = Items.reduce((acc, val) => acc + val, 0);
-        return Math.round(sum / Items.length / 7) + 1;
-      }
-      return 0;
     }
 
     async saveRecording(args) {

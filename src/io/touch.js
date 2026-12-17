@@ -5,10 +5,16 @@ const roundToThreeDecimals = number => Math.round(number * 1000) / 1000;
 
 class Touch {
     constructor (runtime) {
-        this.fingers = Array.from(Array(5).keys()).map(() => {
+        // Desktop fork (section 459): 10 fingers (Sensing+'s finger menu offers 10), each touch in the lowest free slot
+        // (_nativeToSlot), so finger 1 is always the first finger down: browsers number touches their own way (Safari's
+        // and Chrome on Windows' numbers only ever go up). _lastClientX / _lastClientY: where the finger was before its
+        // last move, for Sensing+'s "finger speed".
+        this.fingers = Array.from(Array(10).keys()).map(() => {
             return {
                 _clientX: 0,
                 _clientY: 0,
+                _lastClientX: 0,
+                _lastClientY: 0,
                 _scratchX: 0,
                 _scratchY: 0,
                 _isDown: false,
@@ -25,6 +31,12 @@ class Touch {
          * @type{!Runtime}
          */
         this.runtime = runtime;
+
+        /**
+         * Desktop fork (section 459): the browser's number of each touch that is down → its finger slot.
+         * @type {Map<number, number>}
+         */
+        this._nativeToSlot = new Map();
         
         // after processing all blocks, we can check if this step is after the one we tapped on
         this.runtime.on("RUNTIME_STEP_END", () => {
@@ -42,8 +54,23 @@ class Touch {
      */
     postData (data) {
         data.changedTouches.forEach(touch => {
-            const finger = this.fingers[touch.identifier];
-            if (!finger) return;
+            // Desktop fork (section 459): a new touch takes the lowest free slot (none left: ignored); a lifted one frees it
+            let slot = this._nativeToSlot.get(touch.identifier);
+            if (data.isDown === true && typeof slot === 'undefined') {
+                slot = this.fingers.findIndex(f => !f._isDown);
+                if (slot === -1) return;
+                this._nativeToSlot.set(touch.identifier, slot);
+            }
+            if (typeof slot === 'undefined') return;
+            if (data.isDown === false) this._nativeToSlot.delete(touch.identifier);
+            const finger = this.fingers[slot];
+            if (data.isDown === true) {
+                finger._lastClientX = touch.x;
+                finger._lastClientY = touch.y;
+            } else {
+                finger._lastClientX = finger._clientX;
+                finger._lastClientY = finger._clientY;
+            }
             if (typeof touch.x === 'number') {
                 finger._clientX = touch.x;
                 finger._scratchX = MathUtil.clamp(
@@ -146,6 +173,31 @@ class Touch {
         const f = this.fingers[finger];
         if (!f) return false;
         return f._isDown;
+    }
+
+    /**
+     * Desktop fork (section 459): how many fingers are down (Sensing+'s "# of fingers down").
+     * @return {number} the count
+     */
+    getDownCount () {
+        let count = 0;
+        for (const f of this.fingers) if (f._isDown) count++;
+        return count;
+    }
+
+    /**
+     * Desktop fork (section 459): how far the finger moved, in stage pixels on the screen, between its last two
+     * positions; it then counts as still until it moves again (Sensing+'s "finger speed").
+     * @param {number} finger The finger index that we are getting
+     * @return {number} the distance; 0 for a finger that is not down
+     */
+    getSpeed (finger) {
+        const f = this.fingers[finger];
+        if (!f || !f._isDown) return 0;
+        const speed = Math.sqrt(Math.pow(f._clientX - f._lastClientX, 2) + Math.pow(f._clientY - f._lastClientY, 2));
+        f._lastClientX = f._clientX;
+        f._lastClientY = f._clientY;
+        return speed;
     }
 
     /**

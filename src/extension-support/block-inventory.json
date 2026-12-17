@@ -523,12 +523,11 @@
     "source": "src/extensions/sharkpool_gallery/Recording-V2.js",
     "replaces": [],
     "note": "MediaRecorder on the microphone; asks Scratch.canRecordAudio",
-    "state": {"this.audioContext":"outside","this.mediaStream":"outside","this.audioRecorder":"outside","this.audioChunks":"outside","this.recordCache_":"outside","this.recording":"outside","this.analyzerNode":"outside","this.isRecording":"outside"},
+    "state": {"this.mediaStream":"outside","this.audioRecorder":"outside","this.audioChunks":"outside","this.recordCache_":"outside","this.recording":"outside","this.isRecording":"outside"},
     "blocks": {
       "recordingSet": {"type":"command","pure":false,"reads":[],"writes":["threads"],"time":false,"random":false,"waits":true,"hiddenState":true,"stateReads":[],"stateWrites":["outside"],"page":true,"answer":null,"compiled":false,"note":"starts its mic hat"},
       "recordForX": {"type":"command","pure":false,"reads":[],"writes":["renderer","threads"],"time":true,"random":false,"waits":true,"hiddenState":true,"stateReads":[],"stateWrites":["outside"],"page":true,"answer":null,"compiled":false},
       "clearRecording2": {"type":"command","pure":false,"reads":[],"writes":[],"time":false,"random":false,"waits":false,"hiddenState":true,"stateReads":[],"stateWrites":["outside"],"page":false,"answer":null,"compiled":false,"direct":true},
-      "averageLoudness": {"type":"reporter","pure":false,"reads":["input"],"writes":[],"time":false,"random":false,"waits":false,"hiddenState":true,"stateReads":[],"stateWrites":["outside"],"page":true,"answer":"number","compiled":false,"direct":true},
       "whenMic": {"type":"event","pure":false,"reads":[],"writes":[],"time":false,"random":false,"waits":false,"hiddenState":false,"page":false,"answer":null,"compiled":false,"note":"event: started by the extension itself"},
       "isRecordingMic": {"type":"Boolean","pure":false,"reads":[],"writes":[],"time":false,"random":false,"waits":false,"hiddenState":true,"stateReads":["outside"],"stateWrites":[],"page":false,"answer":"boolean","compiled":false,"direct":true},
       "recordedAudio": {"type":"reporter","pure":false,"reads":[],"writes":[],"time":false,"random":false,"waits":true,"hiddenState":true,"stateReads":[],"stateWrites":["outside"],"page":true,"answer":"any","compiled":false,"note":"waits the first time, then answers the cached data URL"},
@@ -722,7 +721,6 @@
     "blocks": {
       "whenCopied": {"type":"event","pure":false,"reads":[],"writes":[],"time":false,"random":false,"waits":false,"hiddenState":false,"page":false,"answer":null,"compiled":false,"note":"event: started by the extension itself"},
       "whenPasted": {"type":"event","pure":false,"reads":[],"writes":[],"time":false,"random":false,"waits":false,"hiddenState":false,"page":false,"answer":null,"compiled":false,"note":"event: started by the extension itself"},
-      "resetClipboard": {"type":"command","pure":false,"reads":[],"writes":[],"time":false,"random":false,"waits":false,"hiddenState":false,"page":true,"answer":null,"compiled":false,"direct":true},
       "getLastPastedText": {"type":"reporter","pure":false,"reads":[],"writes":[],"time":false,"random":false,"waits":false,"hiddenState":true,"stateReads":["outside"],"stateWrites":[],"page":true,"answer":"any","compiled":false,"direct":true}
     }
   },
@@ -1569,17 +1567,15 @@
   "obviousalexsensing": {
     "source": "src/extensions/turbowarp_gallery/obviousAlexC/SensingPlus.js",
     "replaces": [],
-    "note": "own touch listeners on the stage; speech blocks use webkitSpeechRecognition (online in Chrome, missing in Electron)",
-    "state": {"sensorStatus":"outside","initializingSensorsPromise":"outside","askedForSensorPermission":"outside","physicalDeviceState":"outside","nativeTouchIdToScratchId":"outside","scratchFingers":"outside","fingersMenu":"cache"},
+    "note": "finger blocks read the engine's touch device; speech blocks use webkitSpeechRecognition (online in Chrome, missing in Electron)",
+    "state": {"sensorStatus":"outside","initializingSensorsPromise":"outside","askedForSensorPermission":"outside","physicalDeviceState":"outside","fingersMenu":"cache"},
     "blocks": {
       "supportsTouches": {"type":"Boolean","pure":false,"reads":[],"writes":[],"time":false,"random":false,"waits":false,"hiddenState":false,"page":true,"answer":"boolean","compiled":false,"direct":true},
       "getMaxTouches": {"type":"reporter","pure":false,"reads":[],"writes":[],"time":false,"random":false,"waits":false,"hiddenState":false,"page":true,"answer":"number","compiled":false,"direct":true},
-      "getFingersTouching": {"type":"reporter","pure":false,"reads":["input"],"writes":[],"time":false,"random":false,"waits":false,"hiddenState":true,"stateReads":["outside"],"stateWrites":[],"page":true,"answer":"number","compiled":false,"note":"from its own touch listeners","direct":true},
-      "isFingerDown": {"type":"Boolean","pure":false,"reads":["input"],"writes":[],"time":false,"random":false,"waits":false,"hiddenState":true,"stateReads":["outside"],"stateWrites":[],"page":true,"answer":"boolean","compiled":false,"note":"from its own touch listeners","direct":true},
+      "getFingersTouching": {"type":"reporter","pure":false,"reads":["input"],"writes":[],"time":false,"random":false,"waits":false,"hiddenState":true,"stateReads":["outside"],"stateWrites":[],"page":true,"answer":"number","compiled":false,"note":"from the engine's touch device","direct":true},
       "touchingFinger": {"type":"Boolean","pure":false,"reads":["input","renderer","sprite"],"writes":[],"time":false,"random":false,"waits":false,"hiddenState":true,"stateReads":["outside"],"stateWrites":[],"page":true,"answer":"boolean","compiled":false,"direct":true},
       "touchingSpecificFinger": {"type":"Boolean","pure":false,"reads":["input","renderer","sprite"],"writes":[],"time":false,"random":false,"waits":false,"hiddenState":true,"stateReads":["outside"],"stateWrites":[],"page":true,"answer":"boolean","compiled":false,"direct":true},
       "getTouchingFingerID": {"type":"reporter","pure":false,"reads":["input","renderer","sprite"],"writes":[],"time":false,"random":false,"waits":false,"hiddenState":true,"stateReads":["outside"],"stateWrites":[],"page":true,"answer":"number","compiled":false,"direct":true},
-      "fingerPosition": {"type":"reporter","pure":false,"reads":["input","stage size"],"writes":[],"time":false,"random":false,"waits":false,"hiddenState":true,"stateReads":["outside"],"stateWrites":[],"page":true,"answer":"number","compiled":false,"direct":true},
       "getFingerSpeed": {"type":"reporter","pure":false,"reads":["input"],"writes":[],"time":false,"random":false,"waits":false,"hiddenState":true,"stateReads":["outside"],"stateWrites":[],"page":true,"answer":"number","compiled":false,"note":"remembers the last position each time it is asked","direct":true},
       "hasDevice": {"type":"Boolean","pure":false,"reads":[],"writes":[],"time":false,"random":false,"waits":true,"hiddenState":true,"stateReads":[],"stateWrites":["outside"],"page":true,"answer":"boolean","compiled":false,"note":"may ask for sensor permission in a stage overlay"},
       "getDeviceSpeed": {"type":"reporter","pure":false,"reads":["input"],"writes":[],"time":false,"random":false,"waits":true,"hiddenState":true,"stateReads":[],"stateWrites":["outside"],"page":true,"answer":"any","compiled":false}

@@ -13,12 +13,6 @@ class MouseWheel {
         });
     }
 
-    _addToScrollingDistanceBlock (amount) {
-        if ('ext_pmSensingExpansion' in this.runtime) {
-            this.runtime.ext_pmSensingExpansion.scrollDistance += amount;
-        }
-    }
-
     /**
      * Mouse wheel DOM event handler.
      * @param  {object} data Data from DOM event.
@@ -26,8 +20,6 @@ class MouseWheel {
     postData (data) {
         // pm: store scroll delta
         this.scrollDelta = data.deltaY;
-        // add to scrolling distance
-        this._addToScrollingDistanceBlock(0 - data.deltaY);
 
         const matchFields = {};
         const scrollFields = {};

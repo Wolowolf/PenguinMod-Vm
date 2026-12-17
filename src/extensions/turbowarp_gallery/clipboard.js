@@ -5,6 +5,7 @@
 // and hides the names a bundler would act on (require, module, exports, define, global, process, Buffer, setImmediate, __dirname, __filename): they are undefined, as in the gallery's <script>.
 // Desktop fork (section 159): its dialogs, localStorage and window / document event listeners go through
 // Scratch.vm.runtime.pmPage, the runtime's door to the page (marked by the name).
+// Desktop fork (section 459): "reset clipboard" is removed (the built-in "set clipboard to []" does it).
 module.exports = require('../../extension-support/desktop-gallery-extension')(function (Scratch, require, module, exports, define, global, process, Buffer, setImmediate, __dirname, __filename) {
 // Name: Clipboard
 // ID: clipboard
@@ -75,12 +76,6 @@ module.exports = require('../../extension-support/desktop-gallery-extension')(fu
           },
           "---",
           {
-            opcode: "resetClipboard",
-            blockType: Scratch.BlockType.COMMAND,
-            text: Scratch.translate("reset clipboard"),
-          },
-          "---",
-          {
             opcode: "getLastPastedText",
             blockType: Scratch.BlockType.REPORTER,
             text: Scratch.translate("last pasted text"),
@@ -88,10 +83,6 @@ module.exports = require('../../extension-support/desktop-gallery-extension')(fu
           },
         ],
       };
-    }
-
-    resetClipboard() {
-      navigator.clipboard.writeText("");
     }
 
     getLastPastedText() {
