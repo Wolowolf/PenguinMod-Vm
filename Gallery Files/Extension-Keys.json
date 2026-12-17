@@ -40,14 +40,6 @@
       "tags": ["Utility", "Sound", "Hardware"],
       "date": "Last Updated: 03/02/2026"
     },
-    "Sprite-Parenting": {
-      "desc": "Link Sprites together and make them follow their parent's movement",
-      "creator": "SharkPool",
-      "url": "Sprite-Parenting.js",
-      "banner": "Sprite-Parenting.svg",
-      "tags": ["Utility"],
-      "date": "Last Updated: 05/19/2025"
-    },
     "Files-Expanded": {
       "desc": "Expansion of GarboMuffin's File Extension",
       "creator": "SharkPool, Drago Cuven, 0znzw",
