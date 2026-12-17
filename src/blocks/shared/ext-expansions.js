@@ -49,8 +49,6 @@ module.exports = {
     if (idx < 0) return "";
     return base.substring(0, idx);
 }`,
-        pmxDirectionTo: '(target, x, y) => (180 / Math.PI) * Math.atan2(x - target.x, y - target.y)',
-        pmxDistanceTo: '(target, x, y) => Math.sqrt((x - target.x) ** 2 + (y - target.y) ** 2)',
         pmxSpriteSize: `(runtime, target, what) => {
     if (what === "width" || what === "height") {
         const bounds = runtime.renderer.getBounds(target.drawableID);
@@ -108,8 +106,6 @@ module.exports = {
 
         // Motion Expansion
         pmMotionExpansion_rotationStyle: {js: '(target.rotationStyle)'},
-        pmMotionExpansion_directionto: {inputs: 'X:n Y:n', js: 'pmxDirectionTo(target, $X, $Y)'},
-        pmMotionExpansion_distanceto: {inputs: 'X:n Y:n', js: 'pmxDistanceTo(target, $X, $Y)'},
         // (WHAT is a fixed menu, a field; any other value answers undefined)
         pmMotionExpansion_spritewh: {menu: 'WHAT', options: {
             'width': 'pmxSpriteSize(runtime, target, "width")',

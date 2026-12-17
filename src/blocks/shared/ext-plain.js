@@ -17,11 +17,6 @@ module.exports = {
     if (target.getName() === nameString) return target;
     return runtime.getSpriteTargetByName(nameString);
 }`,
-        pmpLayerOf: `(pmpLooksTarget, runtime, target, name) => {
-    const found = pmpLooksTarget(runtime, target, name);
-    if (!found) return 0;
-    return found.getLayerOrder();
-}`,
         pmpEffectOf: `(pmpLooksTarget, runtime, target, effect, name) => {
     const found = pmpLooksTarget(runtime, target, name);
     if (!found) return 0;
@@ -65,7 +60,6 @@ module.exports = {
     },
     blocks: {
         SPASfontManager_fontAdded: {inputs: 'NAME:s', js: 'runtime.fontManager.hasFont($NAME)', plain: 'unknown'},
-        lmsLooksPlus_spriteLayerNumber: {inputs: 'TARGET:r', js: 'pmpLayerOf(pmpLooksTarget, runtime, target, $TARGET)', plain: 'unknown'},
         lmsLooksPlus_effectValue: {inputs: 'EFFECT:r TARGET:r', js: 'pmpEffectOf(pmpLooksTarget, runtime, target, $EFFECT, $TARGET)', plain: 'unknown'},
         lmsLooksPlus_targetCostumeNumber: {inputs: 'TARGET:r', js: 'pmpCostumeCountOf(pmpLooksTarget, runtime, target, $TARGET)', plain: 'unknown'},
         lmsSoundExpanded_getSoundEffect: {inputs: 'EFFECT:r TARGET:r', js: 'pmpSoundEffectOf(runtime, target, $EFFECT, $TARGET)', plain: 'unknown'},

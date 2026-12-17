@@ -386,14 +386,14 @@
   "SPlayering": {
     "source": "src/extensions/sharkpool_gallery/Layer-Control.js",
     "replaces": [],
-    "note": "reorders renderer._drawList directly (incl. pen, video and custom layers)",
+    "note": "reorders renderer._drawList directly (incl. pen, video and custom layers), then the execution order (section 460)",
     "blocks": {
       "getAllID": {"type":"reporter","pure":false,"reads":["renderer"],"writes":[],"time":false,"random":false,"waits":false,"hiddenState":false,"page":false,"answer":"string","compiled":false,"direct":true},
       "getID": {"type":"reporter","pure":false,"reads":["renderer","sprite","sprites"],"writes":[],"time":false,"random":false,"waits":false,"hiddenState":false,"page":false,"answer":"any","compiled":false,"direct":true},
       "getOwner": {"type":"reporter","pure":false,"reads":["renderer","sprites"],"writes":[],"time":false,"random":false,"waits":false,"hiddenState":false,"page":false,"answer":"string","compiled":false,"direct":true},
-      "moveID": {"type":"command","pure":false,"reads":["renderer"],"writes":["renderer"],"time":false,"random":false,"waits":false,"hiddenState":false,"page":false,"answer":null,"compiled":false,"direct":true},
-      "swapID": {"type":"command","pure":false,"reads":["renderer"],"writes":["renderer"],"time":false,"random":false,"waits":false,"hiddenState":false,"page":false,"answer":null,"compiled":false,"direct":true},
-      "reset": {"type":"command","pure":false,"reads":["renderer"],"writes":["renderer"],"time":false,"random":false,"waits":false,"hiddenState":false,"page":false,"answer":null,"compiled":false,"direct":true}
+      "moveID": {"type":"command","pure":false,"reads":["renderer"],"writes":["renderer","sprites"],"time":false,"random":false,"waits":false,"hiddenState":false,"page":false,"answer":null,"compiled":false,"direct":true},
+      "swapID": {"type":"command","pure":false,"reads":["renderer"],"writes":["renderer","sprites"],"time":false,"random":false,"waits":false,"hiddenState":false,"page":false,"answer":null,"compiled":false,"direct":true},
+      "reset": {"type":"command","pure":false,"reads":["renderer"],"writes":["renderer","sprites"],"time":false,"random":false,"waits":false,"hiddenState":false,"page":false,"answer":null,"compiled":false,"direct":true}
     }
   },
   "SPmbpCST": {
@@ -1255,11 +1255,8 @@
     "source": "src/extensions/turbowarp_gallery/Lily/LooksPlus.js",
     "replaces": [],
     "blocks": {
-      "setLayerTo": {"type":"command","pure":false,"reads":["sprite","sprites"],"writes":["renderer"],"time":false,"random":false,"waits":false,"hiddenState":false,"page":false,"answer":null,"compiled":false,"direct":true},
-      "spriteLayerNumber": {"type":"reporter","pure":false,"reads":["sprite","sprites"],"writes":[],"time":false,"random":false,"waits":false,"hiddenState":false,"page":false,"answer":"number","compiled":false,"direct":true},
       "effectValue": {"type":"reporter","pure":false,"reads":["sprite","sprites"],"writes":[],"time":false,"random":false,"waits":false,"hiddenState":false,"page":false,"answer":"number","compiled":false,"direct":true},
-      "targetCostumeNumber": {"type":"reporter","pure":false,"reads":["sprite","sprites"],"writes":[],"time":false,"random":false,"waits":false,"hiddenState":false,"page":false,"answer":"number","compiled":false,"direct":true},
-      "costumeAttribute": {"type":"reporter","pure":false,"reads":["sprite"],"writes":[],"time":false,"random":false,"waits":false,"hiddenState":false,"page":false,"answer":"any","compiled":false,"direct":true}
+      "targetCostumeNumber": {"type":"reporter","pure":false,"reads":["sprite","sprites"],"writes":[],"time":false,"random":false,"waits":false,"hiddenState":false,"page":false,"answer":"number","compiled":false,"direct":true}
     }
   },
   "lmsSoundExpanded": {
@@ -1867,8 +1864,6 @@
       "tweentowards": {"type":"command","pure":false,"reads":["sprite"],"writes":["sprite"],"time":false,"random":false,"waits":false,"hiddenState":false,"page":false,"answer":null,"compiled":false,"direct":true},
       "setHome": {"type":"command","pure":false,"reads":["sprite","sprites"],"writes":[],"time":false,"random":false,"waits":false,"hiddenState":true,"stateReads":[],"stateWrites":["sprite"],"page":false,"answer":null,"compiled":false,"direct":true},
       "gotoHome": {"type":"command","pure":false,"reads":["sprite"],"writes":["renderer","sprite"],"time":false,"random":false,"waits":false,"hiddenState":true,"stateReads":["sprite"],"stateWrites":[],"page":false,"answer":null,"compiled":false},
-      "directionto": {"type":"reporter","pure":false,"reads":["sprite"],"writes":[],"time":false,"random":false,"waits":false,"hiddenState":false,"page":false,"answer":"number","compiled":false,"direct":true},
-      "distanceto": {"type":"reporter","pure":false,"reads":["sprite"],"writes":[],"time":false,"random":false,"waits":false,"hiddenState":false,"page":false,"answer":"number","compiled":false,"direct":true},
       "spritewh": {"type":"reporter","pure":false,"reads":["renderer","sprite"],"writes":[],"time":false,"random":false,"waits":false,"hiddenState":false,"page":false,"answer":"number","compiled":false,"direct":true}
     }
   },

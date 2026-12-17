@@ -1549,10 +1549,6 @@ class JSGenerator {
             return new TypedInput(shared('pmOperatorsExpansion_exactlyEqual', {ONE: this.exactString(this.descendInput(node.one)), TWO: this.exactString(this.descendInput(node.two))}), TYPE_BOOLEAN);
         case 'pmInline.rotationStyle':
             return new TypedInput(shared('pmMotionExpansion_rotationStyle', {}), TYPE_UNKNOWN);
-        case 'pmInline.directionTo':
-            return new TypedInput(shared('pmMotionExpansion_directionto', {X: this.exactNumber(this.descendInput(node.x)), Y: this.exactNumber(this.descendInput(node.y))}), TYPE_NUMBER_NAN);
-        case 'pmInline.distanceTo':
-            return new TypedInput(shared('pmMotionExpansion_distanceto', {X: this.exactNumber(this.descendInput(node.x)), Y: this.exactNumber(this.descendInput(node.y))}), TYPE_NUMBER_NAN);
         case 'pmInline.spriteSize':
             return new TypedInput(shared('pmMotionExpansion_spritewh', {}, SharedBlocks.option('pmMotionExpansion_spritewh', node.what)), TYPE_NUMBER_NAN);
         case 'pmInline.packaged':
@@ -3023,6 +3019,10 @@ class JSGenerator {
                 break;
             case 'size':
                 this.source += `${objectReference}.setSize(${value.asNumber()});\n`;
+                break;
+            // Desktop fork (section 460): the same layer number as "set layer to", for another sprite
+            case 'layer':
+                this.source += `if (!${objectReference}.isStage) ${objectReference}.goForwardLayers(${value.asNumber()} - ${objectReference}.getLayerOrder());\n`;
                 break;
             default:
                 const variableReference = this.localVariables.next();

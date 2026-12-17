@@ -30,7 +30,7 @@ const EXPANSION_INLINE_INPUTS = new Set([
     'pmOperatorsExpansion_simplifyRatio', 'pmOperatorsExpansion_pi', 'pmOperatorsExpansion_euler',
     'pmOperatorsExpansion_infinity', 'pmOperatorsExpansion_truncateNumber',
     'pmOperatorsExpansion_textAfter', 'pmOperatorsExpansion_textBefore', 'pmOperatorsExpansion_exactlyEqual',
-    'pmMotionExpansion_rotationStyle', 'pmMotionExpansion_directionto', 'pmMotionExpansion_distanceto',
+    'pmMotionExpansion_rotationStyle',
     'pmMotionExpansion_spritewh', 'pmSensingExpansion_packaged', 'pmSensingExpansion_spriteName',
     'pmSensingExpansion_currentMillisecond', 'pmSensingExpansion_maxSpriteLayers', 'pmSensingExpansion_currentKeyPressed',
     'pmSensingExpansion_getLastKeyPressed', 'pmSensingExpansion_amountOfTimeKeyHasBeenHeld',
@@ -2652,10 +2652,6 @@ class ScriptTreeGenerator {
             return {kind: 'pmInline.exactlyEqual', one: input('ONE'), two: input('TWO')};
         case 'pmMotionExpansion_rotationStyle':
             return {kind: 'pmInline.rotationStyle'};
-        case 'pmMotionExpansion_directionto':
-            return {kind: 'pmInline.directionTo', x: input('X'), y: input('Y')};
-        case 'pmMotionExpansion_distanceto':
-            return {kind: 'pmInline.distanceTo', x: input('X'), y: input('Y')};
         case 'pmMotionExpansion_spritewh': {
             // (only a fixed menu value it knows; anything else answers undefined, left to the direct call)
             // Desktop fork (section 265): WHAT is a fixed menu (a field), not an input

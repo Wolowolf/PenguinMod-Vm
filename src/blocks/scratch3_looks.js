@@ -217,6 +217,9 @@ class Scratch3LooksBlocks {
                 return costume.rotationCenterY;
             case 'drawing mode':
                 return ((costume.dataFormat === "svg") ? "Vector" : "Bitmap");
+            // Desktop fork (section 460): svg, png or jpg (from the removed Looks+ costume attribute block)
+            case 'file format':
+                return costume.dataFormat;
             default:
                 return '';
         }

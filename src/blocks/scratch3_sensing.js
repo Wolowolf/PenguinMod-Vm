@@ -495,6 +495,10 @@ class Scratch3SensingBlocks {
         case 'size':
             target.setSize(Cast.toNumber(value));
             break;
+        // Desktop fork (section 460): the same layer number as "set layer to", for another sprite
+        case 'layer':
+            if (!target.isStage) target.goForwardLayers(Cast.toNumber(value) - target.getLayerOrder());
+            break;
         default: {
             const variable = target.lookupVariableByNameAndType(args.PROPERTY, '', true);
             if (variable) variable.value = value;

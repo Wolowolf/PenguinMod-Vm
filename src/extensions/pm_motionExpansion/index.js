@@ -13,8 +13,7 @@ const SharedBlocks = require('../../blocks/shared');
 const blockSeparator = '<sep gap="36"/>'; // At default scale, about 28px
 
 const blocks = `
-%block6>
-%block7>
+%block5>
 %block2>
 %block3>
 ${blockSeparator}
@@ -67,11 +66,7 @@ ${blockSeparator}
 %block1>
 ${blockSeparator}
 %block0>
-%block8>
-%block9>
-%block10>
 %block4>
-%block5>
 `
 
 /**
@@ -235,36 +230,6 @@ class pmMotionExpansion {
                     ]
                 },
                 {
-                    opcode: "directionto",
-                    blockType: BlockType.REPORTER,
-                    text: "direction to x: [X] y: [Y]",
-                    arguments: {
-                        X: {
-                            type: ArgumentType.NUMBER,
-                            defaultValue: "0",
-                        },
-                        Y: {
-                            type: ArgumentType.NUMBER,
-                            defaultValue: "0",
-                        },
-                    },
-                },
-                {
-                    opcode: "distanceto",
-                    blockType: BlockType.REPORTER,
-                    text: "distance from x: [X] y: [Y]",
-                    arguments: {
-                        X: {
-                            type: ArgumentType.NUMBER,
-                            defaultValue: "0",
-                        },
-                        Y: {
-                            type: ArgumentType.NUMBER,
-                            defaultValue: "0",
-                        },
-                    },
-                },
-                {
                     opcode: "spritewh",
                     blockType: BlockType.REPORTER,
                     text: "sprite [WHAT]",
@@ -293,14 +258,6 @@ class pmMotionExpansion {
 
     rotationStyle (args, util) {
         return this.shared.pmMotionExpansion_rotationStyle(args, util);
-    }
-
-    directionto (args, util) {
-        return this.shared.pmMotionExpansion_directionto(args, util);
-    }
-
-    distanceto (args, util) {
-        return this.shared.pmMotionExpansion_distanceto(args, util);
     }
 
     spritewh (args, util) {
