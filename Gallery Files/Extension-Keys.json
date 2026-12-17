@@ -16,14 +16,6 @@
       "tags": ["Utility", "Data Management", "Category Expansion"],
       "date": "Last Updated: 08/08/2025"
     },
-    "Keys-Plus-V2": {
-      "desc": "Powerful and flexible Key detection Blocks with some additional features, and simulated key presses and mouse clicks (No longer maintained)",
-      "creator": "StackOverflow, CubesterYT",
-      "url": "KeysPlusV2.js",
-      "banner": "Keys-Plus-V2.svg",
-      "tags": ["Utility", "Data Management", "Hardware"],
-      "date": "Released: 02/05/2025"
-    },
     "Popup-Phoenix": {
       "desc": "Create and design custom Popups! A remaster of 'Better Input'",
       "creator": "SharkPool",
