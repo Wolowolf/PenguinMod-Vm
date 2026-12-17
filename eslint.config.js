@@ -180,45 +180,45 @@ export default [
             {
               selector:
                 "AssignmentExpression[left.object.name=location][left.property.name=href]",
-              message: "Use Scratch.redirect() instead of location.href = ...",
+              message: "Extensions may not change the page address ()",
             },
             {
               selector:
                 "AssignmentExpression[left.object.object.name=window][left.object.property.name=location][left.property.name=href]",
               message:
-                "Use Scratch.redirect() instead of window.location.href = ...",
+                "Extensions may not change the page address ()",
             },
             {
               selector: "AssignmentExpression[left.name=location]",
-              message: "Use Scratch.redirect() instead of location = ...",
+              message: "Extensions may not change the page address ()",
             },
             {
               selector:
                 "AssignmentExpression[left.object.name=window][left.property.name=location]",
               message:
-                "Use Scratch.redirect() instead of window.location = ...",
+                "Extensions may not change the page address ()",
             },
             {
               selector:
                 "CallExpression[callee.object.name=location][callee.property.name=assign]",
-              message: "Use Scratch.redirect() instead of location.assign()",
+              message: "Extensions may not change the page address ()",
             },
             {
               selector:
                 "CallExpression[callee.object.object.name=window][callee.object.property.name=location][callee.property.name=assign]",
               message:
-                "Use Scratch.redirect() instead of window.location.assign()",
+                "Extensions may not change the page address ()",
             },
             {
               selector:
                 "CallExpression[callee.object.name=location][callee.property.name=replace]",
-              message: "Use Scratch.redirect() instead of location.replace()",
+              message: "Extensions may not change the page address ()",
             },
             {
               selector:
                 "CallExpression[callee.object.object.name=window][callee.object.property.name=location][callee.property.name=replace]",
               message:
-                "Use Scratch.redirect() instead of window.location.replace()",
+                "Extensions may not change the page address ()",
             },
           ]),
           "check-can-fetch": createQueryRule([

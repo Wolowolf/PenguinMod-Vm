@@ -424,17 +424,6 @@
               },
             },
           },
-          {
-            opcode: "redirect_link_block",
-            blockType: Scratch.BlockType.COMMAND,
-            text: Scratch.translate("redirect this tab to [USER_URL]"),
-            arguments: {
-              USER_URL: {
-                type: Scratch.ArgumentType.STRING,
-                defaultValue: "https://extensions.turbowarp.org",
-              },
-            },
-          },
         ],
 
         menus: {
@@ -758,9 +747,6 @@
                 : Cast.toNumber(TOP)
           }`;
       Scratch.openWindow(Cast.toString(USER_URL), params);
-    }
-    redirect_link_block({ USER_URL }) {
-      Scratch.redirect(USER_URL);
     }
   }
 
