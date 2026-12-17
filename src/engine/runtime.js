@@ -2536,7 +2536,8 @@ class Runtime extends EventEmitter {
         this.renderer = renderer;
         this.renderer.setLayerGroupOrdering(StageLayering.LAYER_GROUPS);
         this._pmSendCamera(); // section 427
-        this.renderer.renderOffscreen = this.runtimeOptions.disableOffscreenRendering;
+        // Desktop fork (section 457): the renderer draws off-screen drawables unless the option turns that off
+        this.renderer.renderOffscreen = !this.runtimeOptions.disableOffscreenRendering;
         this.updatePrivacy();
     }
 
