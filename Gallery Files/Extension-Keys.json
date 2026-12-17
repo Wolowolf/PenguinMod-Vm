@@ -80,14 +80,6 @@
       "tags": ["Hardware", "Dangerous"],
       "date": "Released: 10/03/2023"
     },
-    "Animations": {
-      "desc": "Create Animations and Keyframes in your Project",
-      "creator": "SharkPool",
-      "url": "Animations.js",
-      "banner": "Animations.svg",
-      "tags": ["Utility", "Graphics", "Math"],
-      "date": "Last Updated: 11/08/2025"
-    },
     "Geolocation": {
       "desc": "Get users' Location and calculate Real-World Distances",
       "creator": "SharkPool",
@@ -137,7 +129,7 @@
       "date": "Last Updated: 05/04/2025"
     },
     "GIF-Manager": {
-      "desc": "Create and Split GIF Frames",
+      "desc": "Create GIF Files",
       "creator": "SharkPool",
       "url": "GIF-Manager.js",
       "banner": "GIF-Manager.svg",
