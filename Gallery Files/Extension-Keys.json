@@ -120,14 +120,6 @@
       "tags": ["Utility", "Graphics", "Data Management", "Hardware"],
       "date": "Last Updated: 02/14/2026"
     },
-    "Speech-Bubbles": {
-      "desc": "Customizable Speech Bubbles",
-      "creator": "SharkPool",
-      "url": "Speech-Bubbles.js",
-      "banner": "Speech-Bubbles.svg",
-      "tags": ["Graphics", "Category Expansion"],
-      "date": "Last Updated: 09/14/2024"
-    },
     "Layer-Control": {
       "desc": "Relayer Pen, Video Camera, Backdrops, Sprites and more",
       "creator": "SharkPool",

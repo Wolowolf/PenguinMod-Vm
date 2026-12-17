@@ -53,13 +53,6 @@
             disableMonitor: true
           },
           {
-            opcode: "getText", blockType: Scratch.BlockType.REPORTER,
-            text: "what is [SPRITE] saying",
-            arguments: {
-              SPRITE: { type: Scratch.ArgumentType.STRING, menu: "TARGETS2" }
-            }
-          },
-          {
             opcode: "costumeInfo",
             blockType: Scratch.BlockType.REPORTER,
             text: "[INFO] of costume #[NUM] in [SPRITE]",
@@ -242,8 +235,7 @@
           /* Marker End */
         ],
         menus: {
-          TARGETS: { acceptReporters: true, items: this._getTargets(true) },
-          TARGETS2: { acceptReporters: true, items: this._getTargets(false) },
+          TARGETS: { acceptReporters: true, items: this._getTargets() },
           ROUND_MENU: { acceptReporters: true, items: ["whole number", "tenths", "hundredths", "thousandths"] },
           LETTER_TYPE_MENU: { acceptReporters: true, items: ["lowercase", "uppercase"] },
           reqMenu: {
@@ -280,9 +272,8 @@
       };
     }
 
-    _getTargets(ind) {
-      const spriteNames = [{ text: "myself", value: "_myself_" }];
-      if (ind) spriteNames.push({ text: "Stage", value: "_stage_" });
+    _getTargets() {
+      const spriteNames = [{ text: "myself", value: "_myself_" }, { text: "Stage", value: "_stage_" }];
       const targets = runtime.targets;
       for (let index = 1; index < targets.length; index++) {
         const target = targets[index];
@@ -414,12 +405,6 @@
         case "data.uri": return packageTest("costume content") ? "" : costume.asset.encodeDataURI();
         default: return "";
       }
-    }
-
-    getText(args, util) {
-      const target = args.SPRITE === "_myself_" ? util.target : runtime.getSpriteTargetByName(args.SPRITE);
-      if (!target || !target._customState["Scratch.looks"]) return "";
-      return target._customState["Scratch.looks"].text;
     }
 
     cloudCode(args) {
