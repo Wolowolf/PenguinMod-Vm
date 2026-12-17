@@ -15,19 +15,6 @@
 
   const vm = Scratch.vm;
   const runtime = vm.runtime;
-  const regenReporters = ["SharkPoolSharktilities_changeV"];
-  var lastValues = {};
-
-  runtime.on("BEFORE_EXECUTE", () => runtime.startHats("SharkPoolSharktilities_whenChanged"));
-  if (Scratch.gui) Scratch.gui.getBlockly().then(SB => {
-    const ogCheck = SB.scratchBlocksUtils.isShadowArgumentReporter;
-    SB.scratchBlocksUtils.isShadowArgumentReporter = function (block) {
-      const result = ogCheck(block);
-      if (result) return true;
-      return block.isShadow() && regenReporters.includes(block.type);
-    };
-  });
-
   // This function was taken from Looks+ by LilyMakesThings
   const packageTest = (blockName) => {
     if (runtime.isPackaged) {
@@ -80,17 +67,6 @@
               CODE: { type: Scratch.ArgumentType.STRING, menu: "encoder" },
               TEXT: { type: Scratch.ArgumentType.STRING, defaultValue: "SharkPool" }
             }
-          },
-          { blockType: Scratch.BlockType.XML, xml: `<block type="SharkPoolSharktilities_whenChanged"><value name="CHANGE"><shadow type="SharkPoolSharktilities_changeV"></shadow></value></block>` },
-          {
-            opcode: "whenChanged", blockType: Scratch.BlockType.HAT,
-            text: "when [INPUT] is changed [CHANGE]",
-            isEdgeActivated: false, hideFromPalette: true,
-            arguments: { INPUT: { type: null }, CHANGE: {} }
-          },
-          {
-            opcode: "changeV", blockType: Scratch.BlockType.REPORTER,
-            hideFromPalette: true, text: "old value"
           },
           {
             opcode: "isChanged",
@@ -193,16 +169,6 @@
           },
           { blockType: Scratch.BlockType.LABEL, text: "Strings" },
           {
-            opcode: "typeString",
-            blockType: Scratch.BlockType.REPORTER,
-            text: "[STRING1] [TYPE] [STRING2]",
-            arguments: {
-              STRING1: { type: Scratch.ArgumentType.STRING, defaultValue: "" },
-              STRING2: { type: Scratch.ArgumentType.STRING, defaultValue: "value" },
-              TYPE: { type: Scratch.ArgumentType.STRING, menu: "STRING" }
-            }
-          },
-          {
             opcode: "shuffleArray",
             blockType: Scratch.BlockType.REPORTER,
             text: "organize array [WORDS] by [SHUFFLE_OPTION]",
@@ -249,7 +215,6 @@
           mathMenu: { acceptReporters: true, items: ["sin", "cos"] },
           OPERATOR_MENU: ["+", "-", "*", "/"],
           OPERATORS: [">", "<", "="],
-          STRING: ["||", "??"],
           SOUND: ["volume", "pitch", "pan"],
           RETURN: ["svg", "encoded svg", "png"],
           encoder: ["encode", "decode"],
@@ -280,24 +245,6 @@
         if (target.isOriginal) spriteNames.push({ text: target.getName(), value: target.getName() });
       }
       return spriteNames.length > 0 ? spriteNames : [""];
-    }
-
-    whenChanged(args, util) {
-      if (typeof util.thread.sharktilsPars === "undefined") util.thread.sharktilsPars = {}; // Desktop fork: on the thread, not on a recycled stack frame
-      const blockId = `${util.target.id}${util.thread.peekStack()}`;
-      const input = args.INPUT;
-      if (!lastValues[blockId]) lastValues[blockId] = input;
-      if (lastValues[blockId] !== input) {
-        util.thread.sharktilsPars.diff = lastValues[blockId];
-        lastValues[blockId] = input;
-        return true;
-      }
-      return false;
-    }
-    changeV(args, util) {
-      const params = util.thread.sharktilsPars;
-      if (typeof params === "undefined") return "";
-      return params.diff || "";
     }
 
     isChanged(args, util) {
@@ -510,7 +457,6 @@
 
     /* Deprecation Marker */
     // Found in More Operators
-    typeString(r){return"||"===r.TYPE?r.STRING1||r.STRING2:"undefined"===r.STRING1||"null"===r.STRING1?r.STRING2:r.STRING1}
     // Found in Extra Control
     /* Marker End */
   }
