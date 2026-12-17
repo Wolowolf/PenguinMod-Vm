@@ -314,6 +314,9 @@ const serializeBlock = function (block) {
     if (block.pmFold) {
         obj.pmFold = block.pmFold;
     }
+    if (block.priority && block.topLevel) {
+        obj.priority = block.priority;
+    }
     return obj;
 };
 

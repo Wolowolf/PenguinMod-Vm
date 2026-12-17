@@ -249,7 +249,29 @@ class Blocks {
      * @return {Array.<string>} List of block IDs.
      */
     getScripts () {
-        return this._scripts;
+        // Desktop fork (section 468): the run order of the scripts, not their creation order. It is sorted once
+        // after any change (resetCache clears it) and never while a project runs.
+        return this._cache.sortedScripts || (this._cache.sortedScripts = this._pmSortScripts());
+    }
+
+    /**
+     * Desktop fork (section 468): the top blocks sorted by (1) priority of the hat (lower first, default 0),
+     * (2) y (top first), (3) x (left first), (4) block id. A new array: _scripts keeps its own order.
+     * @return {Array.<string>} List of block IDs.
+     */
+    _pmSortScripts () {
+        const blocks = this._blocks;
+        const list = this._scripts.map(id => {
+            const block = blocks[id];
+            return {
+                id,
+                p: (block && Number(block.priority)) || 0,
+                y: (block && parseFloat(block.y)) || 0,
+                x: (block && parseFloat(block.x)) || 0
+            };
+        });
+        list.sort((a, b) => (a.p - b.p) || (a.y - b.y) || (a.x - b.x) || (a.id < b.id ? -1 : a.id > b.id ? 1 : 0));
+        return list.map(item => item.id);
     }
 
     /**
@@ -745,6 +767,7 @@ class Blocks {
         this._cache.procedureDefinitions = {};
         this._cache._monitored = null;
         this._cache.scripts = {};
+        this._cache.sortedScripts = null;
         this._cache.compiledScripts = {};
         this._cache.compiledProcedures = {};
         this._cache.proceduresPopulated = false;
@@ -792,7 +815,7 @@ class Blocks {
      */
     changeBlock (args) {
         // Validate
-        if (['field', 'mutation', 'checkbox', 'collapsed', 'pmfold'].indexOf(args.element) === -1) return;
+        if (['field', 'mutation', 'checkbox', 'collapsed', 'pmfold', 'pmpriority'].indexOf(args.element) === -1) return;
         let block = this._blocks[args.id];
         if (typeof block === 'undefined') return;
         switch (args.element) {
@@ -839,6 +862,11 @@ class Blocks {
             // Editor-only: shown as one row in the code area; never read by the runtime
             if (args.value) block.collapsed = true;
             else delete block.collapsed;
+            break;
+        case 'pmpriority':
+            // Desktop fork (section 468): the hat's priority in the run order (lower first, default 0)
+            if (Number(args.value)) block.priority = Number(args.value);
+            else delete block.priority;
             break;
         case 'pmfold':
             // Editor-only: how a collapsed block is shown (whole script, width, label); never read by the runtime
@@ -1377,6 +1405,7 @@ class Blocks {
                 ${block.topLevel ? `x="${block.x}" y="${block.y}"` : ''}
                 ${block.collapsed ? 'collapsed="true"' : ''}
                 ${block.pmFold ? `pmfold="${xmlEscape(JSON.stringify(block.pmFold))}"` : ''}
+                ${block.priority ? `pmpriority="${xmlEscape(String(block.priority))}"` : ''}
             >`;
         const commentId = block.comment;
         if (commentId) {
@@ -1552,7 +1581,7 @@ BlocksRuntimeCache.getScripts = function (blocks, opcode) {
             return scripts;
         }
 
-        const allScripts = blocks._scripts;
+        const allScripts = blocks.getScripts();
         for (let i = 0; i < allScripts.length; i++) {
             const topBlockId = allScripts[i];
             const block = blocks.getBlock(topBlockId);

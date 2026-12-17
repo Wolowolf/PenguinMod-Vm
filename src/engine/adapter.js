@@ -35,6 +35,7 @@ const domToBlock = function (blockDOM, blocks, isTopBlock, parent) {
     };
 
     if (blockDOM.attributes.collapsed && blockDOM.attributes.collapsed.value === 'true') block.collapsed = true;
+    if (blockDOM.attributes.pmpriority && Number(blockDOM.attributes.pmpriority.value)) block.priority = Number(blockDOM.attributes.pmpriority.value);
     if (blockDOM.attributes.pmfold) block.pmFold = JSON.parse(blockDOM.attributes.pmfold.value);
 
     // Add the block to the representation tree.
