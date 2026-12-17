@@ -5,7 +5,7 @@
  */
 
 /**
- * The key names its key blocks choose ("when key pressed", "key pressed?" with its own menu), for the gamepad's
+ * The key names its key blocks choose ("key pressed?" with its own menu), for the gamepad's
  * default keys (web-shared/gamepad-controls.js).
  * @param {Blocks} blocks The block container.
  * @returns {Array<string>} The keys as the blocks name them ("space", "a", ...).
@@ -15,8 +15,7 @@ const usedKeys = blocks => {
     const keys = [];
     for (const id in blocks._blocks) {
         const block = blocks._blocks[id];
-        if (block.opcode !== 'event_whenkeypressed' && block.opcode !== 'event_whenkeyhit' &&
-            block.opcode !== 'sensing_keyoptions') continue;
+        if (block.opcode !== 'sensing_keyoptions') continue;
         // For blocks like "key (my variable) pressed?", the sensing_keyoptions still exists but has a null parent.
         if (block.opcode === 'sensing_keyoptions' && !block.parent) continue;
         keys.push(block.fields.KEY_OPTION.value);

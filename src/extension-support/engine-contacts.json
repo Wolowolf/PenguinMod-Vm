@@ -310,13 +310,6 @@
             "navigator.userLanguage": 2
         }
     },
-    "enderKeysPlusV2": {
-        "page": {
-            "ResizeObserver": 1,
-            "renderer.canvas": 2,
-            "window.ResizeObserver": 1
-        }
-    },
     "filesExpanded": {
         "clock": {
             "requestIdleCallback": 1,
@@ -520,6 +513,14 @@
     "pmCamera": {},
     "pmTilemap": {},
     "pmRays": {},
+    "pmInputMap": {
+        "page": {
+            "document": 1,
+            "document.body": 1,
+            "navigator": 1,
+            "navigator.getGamepads": 2
+        }
+    },
     "pmPathfinding": {},
     "pmControlsExpansion": {
         "internals": {

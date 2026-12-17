@@ -57,17 +57,6 @@ module.exports = {
     const costume = target.sprite.costumes[target.currentCostume];
     return Math.ceil(what === "costume width" ? costume.size[0] : costume.size[1]);
 }`,
-        pmxCurrentKey: `runtime => {
-    const keys = runtime.ioDevices.keyboard.getAllKeysPressed();
-    const key = keys[keys.length - 1];
-    if (!key) return "";
-    return String(key).toLowerCase();
-}`,
-        pmxKeyHeld: `(runtime, key) => {
-    const keyTimestamp = runtime.ioDevices.keyboard.getKeyTimestamp(key);
-    if (keyTimestamp === 0) return 0;
-    return (runtime.pmDateNow() - keyTimestamp) / 1000;
-}`,
         pmxStepTowards: `(target, steps, x, y) => {
     const val = steps / Math.sqrt((x - target.x) ** 2 + (y - target.y) ** 2);
     if (val >= 1) {
@@ -121,9 +110,6 @@ module.exports = {
         pmSensingExpansion_spriteName: {js: '(target.getName())'},
         pmSensingExpansion_currentMillisecond: {js: '(runtime.pmDateNow() % 1000)'},
         pmSensingExpansion_maxSpriteLayers: {js: '(runtime.renderer._drawList.length - 1)'},
-        pmSensingExpansion_currentKeyPressed: {js: 'pmxCurrentKey(runtime)'},
-        pmSensingExpansion_getLastKeyPressed: {js: '(runtime.ioDevices.keyboard.getLastKeyPressed())'},
-        pmSensingExpansion_amountOfTimeKeyHasBeenHeld: {inputs: 'KEY:s', js: 'pmxKeyHeld(runtime, $KEY)'},
         pmSensingExpansion_getButtonIsDown: {inputs: 'MOUSE_BUTTON:n', js: '(runtime.ioDevices.mouse.getButtonIsDown($MOUSE_BUTTON))'}
     }
 };

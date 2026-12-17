@@ -351,7 +351,6 @@ module.exports = require('../../extension-support/desktop-gallery-extension')(fu
       const vanillaHats = [
         {text: "when I start as clone", value: "control_start_as_clone"},
         {text: "when green flag clicked", value: "event_whenflagclicked"},
-        {text: "when key pressed", value: "event_whenkeypressed"},
         {text: "when sprite clicked", value: "event_whenthisspriteclicked"},
         {text: "when stage clicked", value: "event_whenstageclicked"},
         {text: "when backdrop switches", value: "event_whenbackdropswitchesto"},

@@ -7,18 +7,13 @@ const {hatMessage} = require('../../engine/block-scan');
 // Desktop fork (section 304): "is broadcast received" is defined once for the interpreter and the compiler
 // (src/blocks/shared/ext-lookups.js)
 const SharedBlocks = require('../../blocks/shared');
+const placeBlocks = require('../../extension-support/palette-template');
 
 // Blocks that come from the former "More Events" (LilyMakesThings) and "Events+" (SharkPool) extensions,
 // merged into this one. Hats that have to be asked again every frame (they are not edge activated; since section
-// 128 the engine skips "while", "when changed" and "while key" while their answer was false and nothing they
+// 128 the engine skips "while" and "when changed" while their answer was false and nothing they
 // read changed: pmEdgeHat; "every n frames" answers differently every frame):
-const EVERY_FRAME_HATS = ['whileTrueFalse', 'whenValueChanged', 'everyDuration', 'whileKeyPressed'];
-
-const KEYBOARD_KEYS = ['space', 'up arrow', 'down arrow', 'right arrow', 'left arrow', 'enter',
-    'backspace', 'delete', 'shift', 'caps lock', 'scroll lock', 'control', 'escape', 'insert', 'home', 'end',
-    'page up', 'page down']
-    .concat('abcdefghijklmnopqrstuvwxyz0123456789'.split(''))
-    .map(key => ({text: key, value: key}));
+const EVERY_FRAME_HATS = ['whileTrueFalse', 'whenValueChanged', 'everyDuration'];
 
 // Names of the events "force run" can start. Extension events are added when the menu is opened.
 const CORE_EVENTS = {
@@ -26,9 +21,7 @@ const CORE_EVENTS = {
     event_whenstopclicked: 'when stop clicked',
     event_always: 'always',
     event_whenanything: 'when <BOOLEAN>',
-    event_whenkeyhit: 'when [KEY] key hit',
     event_whenmousescrolled: 'when mouse is scrolled [DIRECTION]',
-    event_whenkeypressed: 'when [KEY] key pressed',
     event_whenthisspriteclicked: 'when this sprite clicked',
     event_whenstageclicked: 'when stage clicked',
     event_whenbackdropswitchesto: 'when backdrop switches to [BACKDROP]',
@@ -57,8 +50,8 @@ const evaluateBlock = (runtime, blockId, target) => new Promise(resolve => {
 const blockSeparator = '<sep gap="36"/>'; // At default scale, about 28px
 
 const blocks = `
-<!-- %b4 > nah -->
 <block type="event_whenbroadcastreceived"></block>
+%receivedData>
 <block type="pmEventsExpansion_sendWithData">
     <value name="BROADCAST">
         <shadow type="event_broadcast_menu"></shadow>
@@ -74,9 +67,8 @@ const blocks = `
         <shadow type="event_broadcast_menu"></shadow>
     </value>
 </block>
-%b5>
+%recievedDataReporter>
 ${blockSeparator}
-<!-- %b6 > -->
 <block type="pmEventsExpansion_broadcastToSprite">
     <value name="BROADCAST">
         <shadow type="event_broadcast_menu"></shadow>
@@ -122,41 +114,31 @@ ${blockSeparator}
         </shadow>
     </value>
 </block>
+%returnFromBroadcastFunc>
 <block type="pmEventsExpansion_broadcastThreadCount">
     <value name="BROADCAST">
         <shadow type="event_broadcast_menu"></shadow>
     </value>
 </block>
-%b8>
 ${blockSeparator}
-%b28>
-%b29>
-%b30>
+%whenAnyMsgReceived>
+%messageName>
+%whenMsgReceived>
+%forceRunEvent>
 ${blockSeparator}
-%b2>
-%clicked>
-%b24>
-%b0>
-%b1>
+%whenSpriteClicked>
+%spriteClicked>
+%whenSpriteDragDrop>
+%whenCostumeChanged>
+%whenSpriteListChange>
+%whenScreenChanges>
+%focusedTarget>
 ${blockSeparator}
-%b15>
-%b11>
-%b12>
-%b13>
-%b14>
-${blockSeparator}
-%b16>
-%b17>
-${blockSeparator}
-%b25>
-%b26>
-%b27>
-%b23>
-${blockSeparator}
-%b21>
-%b22>
-${blockSeparator}
-%b31>
+%whenTrueFalse>
+%whileTrueFalse>
+%whenValueChanged>
+%oldValue>
+%everyDuration>
 `
 
 /**
@@ -324,18 +306,9 @@ class pmEventsExpansion {
 
     // order
     orderCategoryBlocks(extensionBlocks) {
-        // Desktop fork (extension merges): "sprite clicked?" goes right after the clicked hat, by its opcode: it is for
-        // sprites only, so the stage's palette leaves it out, and the numbered places count only the others
-        const clicked = extensionBlocks.find(xml => xml.includes('"pmEventsExpansion_spriteClicked"'));
-        let categoryBlocks = blocks.replace('%clicked>', () => clicked || '');
-
-        let idx = 0;
-        for (const block of extensionBlocks.filter(xml => xml !== clicked)) {
-            categoryBlocks = categoryBlocks.replace('%b' + idx + '>', block);
-            idx++;
-        }
-
-        return [categoryBlocks];
+        // Desktop fork (section 462): each block at the place named by its opcode ("sprite clicked?" is for sprites
+        // only, so the stage's palette leaves it out)
+        return [placeBlocks(blocks, 'pmEventsExpansion', extensionBlocks)];
     }
 
     /**
@@ -552,29 +525,6 @@ class pmEventsExpansion {
                     }
                 },
                 {
-                    opcode: 'whenKeyAction',
-                    text: 'when [KEY_OPTION] key [ACTION]',
-                    blockType: BlockType.HAT,
-                    isEdgeActivated: true,
-                    // Desktop fork (section 127): checked only after a key changed (or its key input did)
-                    pmEdgeHat: {signals: ['keyboard']},
-                    arguments: {
-                        KEY_OPTION: {type: ArgumentType.STRING, menu: 'keyboardButtons', defaultValue: 'space'},
-                        ACTION: {type: ArgumentType.STRING, menu: 'keyAction', defaultValue: 'hit'}
-                    }
-                },
-                {
-                    opcode: 'whileKeyPressed',
-                    text: 'while [KEY_OPTION] key pressed',
-                    blockType: BlockType.HAT,
-                    isEdgeActivated: false,
-                    // Desktop fork (section 128): while not pressed, checked only after a key changed
-                    pmEdgeHat: {signals: ['keyboard']},
-                    arguments: {
-                        KEY_OPTION: {type: ArgumentType.STRING, menu: 'keyboardButtons', defaultValue: 'space'}
-                    }
-                },
-                {
                     opcode: 'broadcastToTargetAndWait',
                     text: 'broadcast [BROADCAST] to [SPRITE] and wait',
                     blockType: BlockType.COMMAND,
@@ -686,7 +636,7 @@ class pmEventsExpansion {
                     }
                 },
                 // Desktop fork (extension merges): from the removed Utilities (before that Lily's Toolbox); placed after the
-                // clicked hat by orderCategoryBlocks (%clicked in the palette template above)
+                // clicked hat by orderCategoryBlocks (%spriteClicked in the palette template above)
                 {
                     opcode: 'spriteClicked',
                     text: 'sprite clicked?',
@@ -698,9 +648,7 @@ class pmEventsExpansion {
             menus: {
                 spriteName: "_spriteName",
                 broadcastMenu: "_broadcastMenu",
-                keyboardButtons: {acceptReporters: true, items: KEYBOARD_KEYS},
                 boolean: {acceptReporters: false, items: [{text: 'true', value: 'true'}, {text: 'false', value: 'false'}]},
-                keyAction: {acceptReporters: false, items: [{text: 'hit', value: 'hit'}, {text: 'released', value: 'released'}]},
                 frameType: {acceptReporters: false, items: [{text: 'project', value: 'project'}, {text: 'animation', value: 'animation'}]},
                 screenTypes: {acceptReporters: false, items: [
                     {text: 'fullscreen', value: 'full'},
@@ -898,14 +846,6 @@ class pmEventsExpansion {
         if (type !== this._tickType) return false;
         const duration = Math.max(1, Math.round(Cast.toNumber(args.DURATION)));
         return (type === "animation" ? this._animationFrame : this._frame) % duration === 0;
-    }
-    whenKeyAction(args, util) {
-        const key = Cast.toString(args.KEY_OPTION).toLowerCase();
-        const pressed = util.ioQuery("keyboard", "getKeyIsDown", [key]);
-        return args.ACTION === "released" ? !pressed : pressed;
-    }
-    whileKeyPressed(args, util) {
-        return util.ioQuery("keyboard", "getKeyIsDown", [Cast.toString(args.KEY_OPTION).toLowerCase()]);
     }
     broadcastToTargetAndWait(args, util) {
         this._broadcastToClones(args, util, false, true);

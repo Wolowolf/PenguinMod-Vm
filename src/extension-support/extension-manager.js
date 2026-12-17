@@ -91,6 +91,8 @@ const defaultBuiltinExtensions = {
     pmTilemap: () => require('../extensions/pm_tilemap'),
     // Desktop fork (section 420): Rays, cast by the renderer against hitboxes and tile maps
     pmRays: () => require('../extensions/pm_rays'),
+    // Desktop fork (section 462): actions bound to keys, mouse, gamepads and fingers
+    pmInputMap: () => require('../extensions/pm_inputMap'),
     // Desktop fork (section 421): Pathfinding, A* over a grid kept in typed arrays
     pmPathfinding: () => require('../extensions/pm_pathfinding'),
 
@@ -185,7 +187,6 @@ const defaultBuiltinExtensions = {
     SPtimeCalc: () => import(/* webpackChunkName: "ext-SPtimeCalc" */ '../extensions/sharkpool_gallery/Time-Calculation'),
     SPturboSkins: () => import(/* webpackChunkName: "ext-SPturboSkins" */ '../extensions/sharkpool_gallery/Turbo-Skins'),
     SharkPoolSharktilities: () => import(/* webpackChunkName: "ext-SharkPoolSharktilities" */ '../extensions/sharkpool_gallery/Sharktilities'),
-    enderKeysPlusV2: () => import(/* webpackChunkName: "ext-enderKeysPlusV2" */ '../extensions/sharkpool_gallery/KeysPlusV2'),
     filesExpanded: () => import(/* webpackChunkName: "ext-filesExpanded" */ '../extensions/sharkpool_gallery/Files-Expanded'),
 };
 const coreExtensionList = Object.getOwnPropertyNames(defaultBuiltinExtensions);

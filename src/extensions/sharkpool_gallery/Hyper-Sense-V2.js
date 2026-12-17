@@ -4,6 +4,8 @@
 // Desktop fork (section 259): the blocks that duplicate built-in or More Sensing blocks are removed (scroll hat and
 // check, mouse button, key blocks, sprite touching sprite, drag mode, fullscreen check, loudness, layers, colour at
 // x y; stage width and height in "stage [ ]"), with the key timers and hats only they used (section 128's key hat).
+// Desktop fork (section 462): "block default behaviour of key", "reset blocked key behaviours" and "blocked keys" are
+// removed (the Input Map extension keeps keys bound to an action from doing their page default).
 // It runs inside a function that gives it the gallery's Scratch object (extension-support/desktop-gallery-extension.js)
 // and hides the names a bundler would act on (require, module, exports, define, global, process, Buffer, setImmediate, __dirname, __filename): they are undefined, as in the gallery's <script>.
 // Desktop fork (section 159): its dialogs, localStorage and window / document event listeners go through
@@ -32,26 +34,6 @@ module.exports = require('../../extension-support/desktop-gallery-extension')(fu
   const render = vm.renderer;
   const sensingCore = runtime.ext_scratch3_sensing;
   const isPackaged = typeof scaffolding !== "undefined";
-
-  const translatedKeys = [
-    "any", "a", "b", "c", "d", "e", "f", "g", "h", "i", "j",
-    "k", "l", "m", "n", "o", "p", "q", "r", "s", "t", "u",
-    "v", "w", "x", "y", "z",
-    "0", "1", "2", "3", "4", "5", "6", "7", "8", "9",
-    "up arrow", "down arrow", "left arrow", "right arrow",
-    "space", "enter", "shift", "control", "alt", "meta", "escape",
-    "backspace", "tab", "caps lock", "insert", "delete", "page up", "page down",
-    "`", "~", "!", "?", "@", "#", "$", "%", "^", "&", "*", "-", "_", "+", "=",
-    "(", ")", "[", "]", "{", "}", "\\", "|", "/", "<", ">", ",", ".",
-    "f1", "f2", "f3", "f4", "f5", "f6", "f7", "f8", "f9", "f10", "f11", "f12" 
-  ].map((key) => {
-    if (/^[a-z0-9 ]+$/i.test(key)) return { text: Scratch.translate(key), value: key };
-    else return { text: key, value: key };
-  });
-
-  const keyData = {
-    keyBlockers: new Set()
-  };
 
   const mouseData = {
     client: [0, 0],
@@ -91,13 +73,6 @@ module.exports = require('../../extension-support/desktop-gallery-extension')(fu
         mouseData.scrollVelocity[1] += (0 - scrollVelocity[1]) / 4;
       });
 
-      Scratch.vm.runtime.pmPage.addEventListener("window", "keydown", (e) => {
-        const key = this.toProperKey(e, false);
-        // if this is a blocked key, prevent default
-        if (keyData.keyBlockers.has("any") || keyData.keyBlockers.has(key)) {
-          e.preventDefault();
-        }
-      });
       Scratch.vm.runtime.pmPage.addEventListener("document", "wheel", (e) => {
         const oldScroll = mouseData.scroll;
         mouseData.scroll = [oldScroll[0] + e.deltaX, oldScroll[1] + e.deltaY];
@@ -163,26 +138,6 @@ module.exports = require('../../extension-support/desktop-gallery-extension')(fu
             arguments: {
               POS: { type: Scratch.ArgumentType.STRING, menu: "POSITION" }
             }
-          },
-          { blockType: Scratch.BlockType.LABEL, text: Scratch.translate("Key Detection") },
-          {
-            opcode: "setKeyBlock",
-            blockType: Scratch.BlockType.COMMAND,
-            text: Scratch.translate("block default behaviour of key [KEY]"),
-            arguments: {
-              KEY: { type: Scratch.ArgumentType.STRING, menu: "KEYS" }
-            }
-          },
-          {
-            opcode: "resetKeyBlocks",
-            blockType: Scratch.BlockType.COMMAND,
-            text: Scratch.translate("reset blocked key behaviours")
-          },
-          {
-            opcode: "getKeyBlockers",
-            blockShape: Scratch.BlockShape.SQUARE, // Desktop fork (section 321): type shapes, always a JSON list
-            blockType: Scratch.BlockType.REPORTER,
-            text: Scratch.translate("blocked keys")
           },
           { blockType: Scratch.BlockType.LABEL, text: Scratch.translate("Touching Expanded") },
           {
@@ -312,10 +267,6 @@ module.exports = require('../../extension-support/desktop-gallery-extension')(fu
             { text: Scratch.translate("velocity x"), value: "velocityX" },
             { text: Scratch.translate("velocity y"), value: "velocityY" }
           ],
-          KEYS: {
-            acceptReporters: true,
-            items: translatedKeys
-          },
           ASK_TYPE: [
             { text: Scratch.translate("stage"), value: "stage" },
             { text: Scratch.translate("sprite"), value: "sprite" }
@@ -350,18 +301,6 @@ module.exports = require('../../extension-support/desktop-gallery-extension')(fu
       if (mouse) { spriteNames.push({ text: Scratch.translate("mouse-pointer"), value: "_mouse_" }) }
       if (myself) { spriteNames.push({ text: Scratch.translate("myself"), value: "_myself_" }) }
       return runtime.getSpriteMenu(spriteNames);
-    }
-
-    toProperKey(event, reverse) {
-      let key = event.key;
-      if (key === " ") return "space";
-      else if (key.length > 1) key = key.toLowerCase();
-
-      if (key.startsWith("arrow")) key = key.replace("arrow", "") + " arrow";
-      else if (key.startsWith("page")) key = key.replace("page", "page ");
-      else if (key === "capslock") key = "caps lock";
-      else if (key === "contextmenu") key = "context menu";
-      return key;
     }
 
     getTarget(name, util, checkMouse, checkMyself) {
@@ -451,19 +390,6 @@ module.exports = require('../../extension-support/desktop-gallery-extension')(fu
 
     mouseVelocity(args) {
       return mouseData.velocity[args.POS === "x" ? 0 : 1];
-    }
-
-    setKeyBlock(args) {
-      const key = Cast.toString(args.KEY);
-      keyData.keyBlockers.add(key);
-    }
-
-    resetKeyBlocks() {
-      keyData.keyBlockers.clear();
-    }
-
-    getKeyBlockers() {
-      return JSON.stringify(keyData.keyBlockers.values().toArray());
     }
 
     spritePointing(args, util) {

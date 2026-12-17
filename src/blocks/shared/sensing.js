@@ -64,7 +64,6 @@ const blocks = {
     sensing_mousedown: {js: 'runtime.ioDevices.mouse.getIsDown()'},
     sensing_mouseclicked: {js: 'runtime.ioDevices.mouse.getIsClicked()'},
     sensing_keypressed: {inputs: 'KEY_OPTION:r', js: 'runtime.ioDevices.keyboard.getKeyIsDown($KEY_OPTION)'},
-    sensing_keyhit: {inputs: 'KEY_OPTION:r', js: 'runtime.ioDevices.keyboard.getKeyIsHit($KEY_OPTION)'},
     sensing_mousescrolling: {inputs: 'SCROLL_OPTION:r', js: 'coreScrolling(runtime, $SCROLL_OPTION)'},
     // (the touch device counts fingers from 0)
     sensing_fingerdown: {inputs: 'FINGER_OPTION:n', js: 'runtime.ioDevices.touch.getIsDown($FINGER_OPTION - 1)'},

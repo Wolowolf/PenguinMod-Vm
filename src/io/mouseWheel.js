@@ -21,19 +21,15 @@ class MouseWheel {
         // pm: store scroll delta
         this.scrollDelta = data.deltaY;
 
-        const matchFields = {};
         const scrollFields = {};
         if (data.deltaY < 0) {
-            matchFields.KEY_OPTION = 'up arrow';
             scrollFields.KEY_OPTION = 'up';
         } else if (data.deltaY > 0) {
-            matchFields.KEY_OPTION = 'down arrow';
             scrollFields.KEY_OPTION = 'down';
         } else {
             return;
         }
 
-        this.runtime.startHats('event_whenkeypressed', matchFields);
         this.runtime.startHats('event_whenmousescrolled', scrollFields);
     }
 

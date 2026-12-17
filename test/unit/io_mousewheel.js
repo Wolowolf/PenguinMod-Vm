@@ -14,6 +14,7 @@ test('spec', t => {
 test('blocks activated by scrolling', t => {
     let _startHatsArgs;
     const rt = {
+        on: () => {},
         startHats: (...args) => {
             _startHatsArgs = args;
         }
@@ -24,15 +25,15 @@ test('blocks activated by scrolling', t => {
     mw.postData({
         deltaY: -1
     });
-    t.strictEquals(_startHatsArgs[0], 'event_whenkeypressed');
-    t.strictEquals(_startHatsArgs[1].KEY_OPTION, 'up arrow');
+    t.strictEquals(_startHatsArgs[0], 'event_whenmousescrolled');
+    t.strictEquals(_startHatsArgs[1].KEY_OPTION, 'up');
 
     _startHatsArgs = null;
     mw.postData({
         deltaY: +1
     });
-    t.strictEquals(_startHatsArgs[0], 'event_whenkeypressed');
-    t.strictEquals(_startHatsArgs[1].KEY_OPTION, 'down arrow');
+    t.strictEquals(_startHatsArgs[0], 'event_whenmousescrolled');
+    t.strictEquals(_startHatsArgs[1].KEY_OPTION, 'down');
 
     _startHatsArgs = null;
     mw.postData({

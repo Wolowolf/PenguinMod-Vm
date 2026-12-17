@@ -169,18 +169,14 @@ module.exports = require('../../../extension-support/desktop-gallery-extension')
   const maxTouchPoints = navigator.maxTouchPoints;
   const supportsTouches = maxTouchPoints > 0;
 
-  // Desktop fork (section 459): the sprite touches a finger that is down (fingers counted from 1)
-  const isTouchingSpecificFinger = (target, scratchId) => {
-    const index = scratchId - 1;
-    return touch.getIsDown(index) && target.isTouchingPoint(touch.getClientX(index), touch.getClientY(index));
-  };
+  // Desktop fork (section 459): the sprite touches a finger that is down (fingers counted from 1); section 462: the
+  // touch device's check, shared with the Input Map extension
+  const isTouchingSpecificFinger = (target, scratchId) => touch.getIsOn(scratchId - 1, target);
 
   // Desktop fork (section 459): the first finger touching the sprite (counted from 1), -1 for none
   const findAnyTouchingFinger = (target) => {
-    for (let id = 1; id <= touch.fingers.length; id++) {
-      if (isTouchingSpecificFinger(target, id)) return id;
-    }
-    return -1;
+    const index = touch.getFingerOn(target);
+    return index === -1 ? -1 : index + 1;
   };
 
   const fingersMenu = [];

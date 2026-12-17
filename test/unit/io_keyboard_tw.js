@@ -6,7 +6,8 @@ test('extended spec', t => {
     const rt = new Runtime();
     const k = new Keyboard(rt);
 
-    t.type(k.getLastKeyPressed, 'function');
+    t.type(k.scratchKeyOf, 'function');
+    t.ok(Keyboard.KEY_NAMES.includes('page down'));
     t.end();
 });
 
@@ -23,21 +24,13 @@ test('extended key support', t => {
     t.end();
 });
 
-test('last key pressed', t => {
-    const rt = new Runtime();
-    const k = new Keyboard(rt);
-
-    t.strictEqual(k.getLastKeyPressed(), '');
-    k.postData({
-        key: 'a',
-        isDown: true
-    });
-    t.strictEqual(k.getLastKeyPressed(), 'a');
-    k.postData({
-        key: 'b',
-        isDown: true
-    });
-    t.strictEqual(k.getLastKeyPressed(), 'b');
+// Desktop fork (section 462): the key names the pressed keys keep, shared with the Input Map extension
+test('scratch key of an event key', t => {
+    const k = new Keyboard(new Runtime());
+    t.strictEqual(k.scratchKeyOf('a'), 'A');
+    t.strictEqual(k.scratchKeyOf(' '), 'space');
+    t.strictEqual(k.scratchKeyOf('ArrowUp'), 'up arrow');
+    t.strictEqual(k.scratchKeyOf('Alt'), '');
     t.end();
 });
 

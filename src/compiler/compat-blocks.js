@@ -93,7 +93,6 @@ const outputBlocks = [
     "operator_tabCharacter",
     "operator_character_to_code",
     "operator_code_to_character",
-    "sensing_keyhit",
     "sensing_mousescrolling",
     "sensing_mouseclicked",
     "sensing_thing_has_number",

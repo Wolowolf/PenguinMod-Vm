@@ -5,6 +5,7 @@ const formatMessage = require('format-message');
 const Cast = require('../../util/cast');
 // Desktop fork (section 294): blocks defined once for the interpreter and the compiler
 const SharedBlocks = require('../../blocks/shared');
+const placeBlocks = require('../../extension-support/palette-template');
 
 const blockSeparator = '<sep gap="36"/>'; // At default scale, about 28px
 
@@ -24,18 +25,7 @@ const blocks = `
     </value>
 </block>
 ${blockSeparator}
-%b11>
-%b12>
-%b14>
-<block type="pmSensingExpansion_amountOfTimeKeyHasBeenHeld">
-    <value name="KEY">
-        <shadow type="sensing_keyoptions" />
-    </value>
-</block>
-%b15>
-%b16>
-${blockSeparator}
-%b9>
+%getButtonIsDown>
 <block type="sensing_getspritewithattrib">
     <value name="var">
         <shadow type="text">
@@ -48,21 +38,18 @@ ${blockSeparator}
         </shadow>
     </value>
 </block>
-%b6>
 ${blockSeparator}
-%b5>
-%b7>
-%b10>
-%b8>
+%averageLoudness>
+%changed>
 ${blockSeparator}
 <block type="sensing_getoperatingsystem"/>
 ${blockSeparator}
-%b3>
-%b2>
-%b4>
-%b1>
+%currentMillisecond>
+%spriteName>
+%maxSpriteLayers>
+%packaged>
 ${blockSeparator}
-%b0>
+%vibrateDevice>
 `
 
 /**
@@ -88,15 +75,8 @@ class pmSensingExpansion {
     }
 
     orderCategoryBlocks(extensionBlocks) {
-        let categoryBlocks = blocks;
-
-        let idx = 0;
-        for (const block of extensionBlocks) {
-            categoryBlocks = categoryBlocks.replace('%b' + idx + ">", block);
-            idx++;
-        }
-
-        return [categoryBlocks];
+        // Desktop fork (section 462): each block at the place named by its opcode
+        return [placeBlocks(blocks, 'pmSensingExpansion', extensionBlocks)];
     }
 
     /**
@@ -143,32 +123,6 @@ class pmSensingExpansion {
                 {
                     opcode: 'averageLoudness',
                     text: 'average volume heard',
-                    blockType: BlockType.REPORTER
-                },
-                {
-                    opcode: 'currentKeyPressed',
-                    text: 'current key pressed',
-                    blockType: BlockType.REPORTER
-                },
-                {
-                    opcode: 'amountOfTimeKeyHasBeenHeld',
-                    text: 'seconds since holding [KEY]',
-                    blockType: BlockType.REPORTER,
-                    arguments: {
-                        KEY: {
-                            // this is replaced later
-                            type: ArgumentType.STRING,
-                            defaultValue: 'a'
-                        }
-                    }
-                },
-                {
-                    opcode: 'getLastKeyPressed',
-                    text: formatMessage({
-                        id: 'tw.blocks.lastKeyPressed',
-                        default: 'last key pressed',
-                        description: 'Block that returns the last key that was pressed'
-                    }),
                     blockType: BlockType.REPORTER
                 },
                 {
@@ -233,10 +187,6 @@ class pmSensingExpansion {
         };
     }
 
-    getLastKeyPressed (args, util) {
-        return this.shared.pmSensingExpansion_getLastKeyPressed(args, util);
-    }
-
     getButtonIsDown (args, util) {
         return this.shared.pmSensingExpansion_getButtonIsDown(args, util);
     }
@@ -287,12 +237,6 @@ class pmSensingExpansion {
         return addedTogether / max;
     }
 
-    currentKeyPressed (args, util) {
-        return this.shared.pmSensingExpansion_currentKeyPressed(args, util);
-    }
-    amountOfTimeKeyHasBeenHeld (args, util) {
-        return this.shared.pmSensingExpansion_amountOfTimeKeyHasBeenHeld(args, util);
-    }
 
     vibrateDevice() {
         // avoid vibration spam

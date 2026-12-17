@@ -8,24 +8,6 @@ class Scratch3EventBlocks {
          */
         this.runtime = runtime;
 
-        this.runtime.on('KEY_PRESSED', key => {
-            this.runtime.startHats('event_whenkeypressed', {
-                KEY_OPTION: key
-            });
-            this.runtime.startHats('event_whenkeypressed', {
-                KEY_OPTION: 'any'
-            });
-        });
-
-        this.runtime.on('KEY_HIT', key => {
-            this.runtime.startHats('event_whenkeyhit', {
-                KEY_OPTION: key
-            });
-            this.runtime.startHats('event_whenkeyhit', {
-                KEY_OPTION: 'any'
-            });
-        });
-
         this.isStarting = false;
         this.stopEventNeedsInit = true;
         this.runtime.on('PROJECT_START_BEFORE_RESET', () => {
@@ -98,12 +80,6 @@ class Scratch3EventBlocks {
                 restartExistingThreads: true
             },
             event_always: {
-                restartExistingThreads: false
-            },
-            event_whenkeypressed: {
-                restartExistingThreads: false
-            },
-            event_whenkeyhit: {
                 restartExistingThreads: false
             },
             event_whenmousescrolled: {

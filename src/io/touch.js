@@ -201,6 +201,30 @@ class Touch {
     }
 
     /**
+     * Desktop fork (section 462): whether the finger is down on the sprite (its drawn shape, at the finger's place on
+     * the screen). Sensing+ and the Input Map extension use it.
+     * @param {number} finger The finger index that we are getting
+     * @param {!RenderedTarget} target The sprite or clone.
+     * @return {boolean} Is the finger down on it?
+     */
+    getIsOn (finger, target) {
+        const f = this.fingers[finger];
+        return !!f && f._isDown && target.isTouchingPoint(f._clientX, f._clientY);
+    }
+
+    /**
+     * Desktop fork (section 462): the first finger that is down on the sprite.
+     * @param {!RenderedTarget} target The sprite or clone.
+     * @return {number} Its index, -1 for none.
+     */
+    getFingerOn (target) {
+        for (let i = 0; i < this.fingers.length; i++) {
+            if (this.getIsOn(i, target)) return i;
+        }
+        return -1;
+    }
+
+    /**
      * pm: Get if the finger was pressed down on this tick.
      * @param {number} finger The finger index that we are getting
      * @return {boolean} Is the finger tapping?

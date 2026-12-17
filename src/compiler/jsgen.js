@@ -1494,8 +1494,6 @@ class JSGenerator {
             return new TypedInput(shared('looks_getOtherSpriteVisible', {VISIBLE_OPTION: this.rawValue(this.descendInput(node.option))}), TYPE_UNKNOWN);
         case 'sensing.mouseClicked':
             return new TypedInput(shared('sensing_mouseclicked', {}), TYPE_BOOLEAN);
-        case 'sensing.keyHit':
-            return new TypedInput(shared('sensing_keyhit', {KEY_OPTION: this.rawValue(this.descendInput(node.key))}), TYPE_BOOLEAN);
         case 'sensing.scrolling':
             return new TypedInput(shared('sensing_mousescrolling', {SCROLL_OPTION: this.rawValue(this.descendInput(node.option))}), TYPE_BOOLEAN);
         case 'sensing.finger':
@@ -1559,12 +1557,6 @@ class JSGenerator {
             return new TypedInput(shared('pmSensingExpansion_currentMillisecond', {}), TYPE_NUMBER);
         case 'pmInline.maxSpriteLayers':
             return new TypedInput(shared('pmSensingExpansion_maxSpriteLayers', {}), TYPE_NUMBER);
-        case 'pmInline.currentKey':
-            return new TypedInput(shared('pmSensingExpansion_currentKeyPressed', {}), TYPE_UNKNOWN);
-        case 'pmInline.lastKey':
-            return new TypedInput(shared('pmSensingExpansion_getLastKeyPressed', {}), TYPE_UNKNOWN);
-        case 'pmInline.keyHeld':
-            return new TypedInput(shared('pmSensingExpansion_amountOfTimeKeyHasBeenHeld', {KEY: this.exactString(this.descendInput(node.key))}), TYPE_NUMBER_NAN);
         case 'pmInline.buttonDown':
             return new TypedInput(shared('pmSensingExpansion_getButtonIsDown', {MOUSE_BUTTON: this.exactNumber(this.descendInput(node.button))}), TYPE_BOOLEAN);
 
@@ -1574,7 +1566,7 @@ class JSGenerator {
         // Desktop fork (section 196)
         case 'search.fixedJson':
             // (TYPE_STRING: passed to the block as it is, not converted to text)
-            return new TypedInput(this.evaluateOnce(node.bare ? `JSON.parse("${sanitize(node.json)}")` : `({pmFixedJson: JSON.parse("${sanitize(node.json)}")})`), TYPE_STRING);
+            return new TypedInput(this.evaluateOnce(`({pmFixedJson: JSON.parse("${sanitize(node.json)}")})`), TYPE_STRING);
         case 'search.varShowing':
             return new TypedInput(shared(node.opcode, {SITE: this.sharedSite(node, 'SITE', {name: node.name})}), TYPE_BOOLEAN);
         case 'search.varSlider':

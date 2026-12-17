@@ -32,8 +32,7 @@ const EXPANSION_INLINE_INPUTS = new Set([
     'pmOperatorsExpansion_textAfter', 'pmOperatorsExpansion_textBefore', 'pmOperatorsExpansion_exactlyEqual',
     'pmMotionExpansion_rotationStyle',
     'pmMotionExpansion_spritewh', 'pmSensingExpansion_packaged', 'pmSensingExpansion_spriteName',
-    'pmSensingExpansion_currentMillisecond', 'pmSensingExpansion_maxSpriteLayers', 'pmSensingExpansion_currentKeyPressed',
-    'pmSensingExpansion_getLastKeyPressed', 'pmSensingExpansion_amountOfTimeKeyHasBeenHeld',
+    'pmSensingExpansion_currentMillisecond', 'pmSensingExpansion_maxSpriteLayers',
     'pmSensingExpansion_getButtonIsDown'
 ]);
 const EXPANSION_INLINE_STACKS = new Set([
@@ -74,11 +73,8 @@ const CLONES_VAR_INLINE_STACKS = new Set([
     'lmsclonesplus_setVariableOfMainSprite', 'lmsclonesplus_setVariableOfClone'
 ]);
 // Desktop fork (section 196): inputs a block parses as JSON on every call; fixed text is parsed once (fixedJsonInputs).
-// 'keys': Keys+ takes the array itself. 'flat': only an array without arrays or objects in it.
+// 'flat': only an array without arrays or objects in it.
 const FIXED_JSON_INPUTS = {
-    enderKeysPlusV2_isKeysPressed: {inputs: ['keys'], form: 'keys'},
-    enderKeysPlusV2_timeKeysPressed: {inputs: ['keys'], form: 'keys'},
-    enderKeysPlusV2_isKeysHit: {inputs: ['keys'], form: 'keys'},
     embintranslation_get_translation_with_data: {inputs: ['data'], form: 'flat'},
     SharkPoolSharktilities_shuffleArray: {inputs: ['WORDS'], form: 'flat'}
 };
@@ -2426,8 +2422,6 @@ class ScriptTreeGenerator {
             return {kind: 'looks.otherVisible', option: input('VISIBLE_OPTION')};
         case 'sensing_mouseclicked':
             return {kind: 'sensing.mouseClicked'};
-        case 'sensing_keyhit':
-            return {kind: 'sensing.keyHit', key: input('KEY_OPTION')};
         case 'sensing_mousescrolling':
             // Desktop fork (section 265): SCROLL_OPTION is a fixed menu (a field)
             return {kind: 'sensing.scrolling', option: {kind: 'constant', value: field('SCROLL_OPTION')}};
@@ -2665,12 +2659,6 @@ class ScriptTreeGenerator {
             return {kind: 'pmInline.currentMillisecond'};
         case 'pmSensingExpansion_maxSpriteLayers':
             return {kind: 'pmInline.maxSpriteLayers'};
-        case 'pmSensingExpansion_currentKeyPressed':
-            return {kind: 'pmInline.currentKey'};
-        case 'pmSensingExpansion_getLastKeyPressed':
-            return {kind: 'pmInline.lastKey'};
-        case 'pmSensingExpansion_amountOfTimeKeyHasBeenHeld':
-            return {kind: 'pmInline.keyHeld', key: input('KEY')};
         case 'pmSensingExpansion_getButtonIsDown':
             return {kind: 'pmInline.buttonDown', button: input('MOUSE_BUTTON')};
         }
@@ -2935,14 +2923,14 @@ class ScriptTreeGenerator {
             const text = String(node.value);
             let parsed;
             try {
-                parsed = JSON.parse(info.form === 'keys' && !/^\[.*\]$/.test(text) ? `[${text}]` : text);
+                parsed = JSON.parse(text);
             } catch (e) {
                 continue;
             }
             if (!parsed || typeof parsed !== 'object') continue;
             if (!Array.isArray(parsed)) continue;
             if (info.form === 'flat' && parsed.some(item => item && typeof item === 'object')) continue;
-            inputs[name] = {kind: 'search.fixedJson', json: JSON.stringify(parsed), bare: info.form === 'keys'};
+            inputs[name] = {kind: 'search.fixedJson', json: JSON.stringify(parsed)};
         }
     }
 

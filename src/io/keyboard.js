@@ -44,34 +44,13 @@ class Keyboard {
          * @type{Array.<string>}
          */
         this._keysPressed = [];
-        // pm: keep track of hit keys
-        this._keysHit = [];
-        this._keysHitOnStep = {}; // key: the key pressed, value: the step they were pressed on
-        // pm: keep track of how long keys have been pressed for
-        this._keyTimestamps = {};
         /**
          * Reference to the owning Runtime.
          * Can be used, for example, to activate hats.
          * @type{!Runtime}
          */
         this.runtime = runtime;
-        // tw: track last pressed key
-        this.lastKeyPressed = '';
         this._numeralKeyCodesToStringKey = new Map();
-        
-        // after processing all blocks, we can check if this step is after any keys we pressed
-        this.runtime.on("RUNTIME_STEP_END", () => {
-            const newHitKeys = [];
-            for (const key of this._keysHit) {
-                const stepKeyPressedOn = this._keysHitOnStep[key] || -1;
-                if (this.runtime.frameLoop._stepCounter <= stepKeyPressedOn) {
-                    newHitKeys.push(key);
-                }
-            }
-
-            // replace with the keys that are now pressed
-            this._keysHit = newHitKeys;
-        });
     }
 
     /**
@@ -169,36 +148,38 @@ class Keyboard {
     }
 
     /**
+     * The Scratch key a keyboard event's key name stands for, as the pressed keys keep it.
+     * Desktop fork (section 462): its own function, shared with the Input Map extension.
+     * @param  {string} keyString the event's key name.
+     * @return {string} the key (a single letter upper case), or an empty string for keys Scratch ignores.
+     */
+    scratchKeyOf (keyString) {
+        // tw: convert single letter keys to uppercase because of changes in _keyStringToScratchKey
+        const scratchKeyCased = this._keyStringToScratchKey(keyString);
+        return scratchKeyCased.length === 1 ? scratchKeyCased.toUpperCase() : scratchKeyCased;
+    }
+
+    /**
      * Keyboard DOM event handler.
      * @param  {object} data Data from DOM event.
      */
     postData (data) {
         if (!data.key) return;
-        // tw: convert single letter keys to uppercase because of changes in _keyStringToScratchKey
-        const scratchKeyCased = this._keyStringToScratchKey(data.key);
-        const scratchKey = scratchKeyCased.length === 1 ? scratchKeyCased.toUpperCase() : scratchKeyCased;
+        const scratchKey = this.scratchKeyOf(data.key);
         if (scratchKey === '') return;
         const index = this._keysPressed.indexOf(scratchKey);
         if (data.isDown) {
-            // tw: track last pressed key
-            this.lastKeyPressed = scratchKeyCased;
             this.runtime.emit('KEY_PRESSED', scratchKey);
             // If not already present, add to the list.
             if (index < 0) {
-                // pm: key isnt present? we hit it for the first time
+                // pm: key isnt present? we hit it for the first time (Desktop fork (section 462): the Input Map
+                // extension counts it as down for the next frame even if it is let go before)
                 this.runtime.emit('KEY_HIT', scratchKey);
                 this._keysPressed.push(scratchKey);
-                this._keyTimestamps[scratchKey] = this.runtime.pmDateNow(); // Desktop fork (section 155)
-                // pm: keep track of hit keys
-                this._keysHit.push(scratchKey);
-                this._keysHitOnStep[scratchKey] = this.runtime.frameLoop._stepCounter;
             }
         } else if (index > -1) {
             // If already present, remove from the list.
             this._keysPressed.splice(index, 1);
-            if (scratchKey in this._keyTimestamps) {
-                delete this._keyTimestamps[scratchKey];
-            }
         }
         // Fix for https://github.com/LLK/scratch-vm/issues/2271
         if (data.hasOwnProperty('keyCode')) {
@@ -209,16 +190,11 @@ class Keyboard {
                     const indexToUnpress = this._keysPressed.indexOf(lastKeyOfSameCode);
                     if (indexToUnpress !== -1) {
                         this._keysPressed.splice(indexToUnpress, 1);
-                        if (scratchKey in this._keyTimestamps) {
-                            delete this._keyTimestamps[lastKeyOfSameCode];
-                        }
                     }
                 }
             }
             this._numeralKeyCodesToStringKey.set(keyCode, scratchKey);
         }
-        // PMDESKTOP_EDGEHATS (section 127): extension key hats are checked again
-        this.runtime.pmEdgeHatsChanged('keyboard');
     }
 
     /**
@@ -233,53 +209,17 @@ class Keyboard {
         const scratchKey = this._keyArgToScratchKey(keyArg);
         return this._keysPressed.indexOf(scratchKey) > -1;
     }
-    
-    /**
-     * pm: Get if key was hit this tick for a specified key.
-     * @param  {Any} keyArg key argument.
-     * @return {boolean} Is the specified key hit?
-     */
-    getKeyIsHit (keyArg) {
-        if (keyArg === 'any') {
-            return this._keysHit.length > 0;
-        }
-        const scratchKey = this._keyArgToScratchKey(keyArg);
-        return this._keysHit.indexOf(scratchKey) > -1;
-    }
-
-    // tw: expose last pressed key
-    getLastKeyPressed () {
-        return this.lastKeyPressed;
-    }
     // pm: why dont we expose all keys?
     getAllKeysPressed () {
         return this._keysPressed;
     }
-    getKeyTimestamp (keyArg) {
-        if (keyArg === 'any') {
-            // loop through all keys and see which one we have held the longest
-            let oldestTimestamp = Infinity;
-            let found = false;
-            for (const keyName in this._keyTimestamps) {
-                const timestamp = this._keyTimestamps[keyName];
-                if (timestamp < oldestTimestamp) {
-                    oldestTimestamp = timestamp;
-                    found = true;
-                }
-            }
-            if (!found) return 0;
-            return oldestTimestamp;
-        }
-        // everything else
-        const scratchKey = this._keyArgToScratchKey(keyArg);
-        if (!(scratchKey in this._keyTimestamps)) {
-            return 0;
-        }
-        return this._keyTimestamps[scratchKey];
-    }
-    getKeyTimestamps () {
-        return this._keyTimestamps;
-    }
 }
+
+/**
+ * Desktop fork (section 462): the names of the keys that are not one character ("space", "up arrow", ...), for
+ * the Input Map extension's key menu and its check of key names.
+ * @type {Array<string>}
+ */
+Keyboard.KEY_NAMES = Object.values(KEY_NAME);
 
 module.exports = Keyboard;
