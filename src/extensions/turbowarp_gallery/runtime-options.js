@@ -1,6 +1,8 @@
 /* eslint-disable */
 // Desktop fork (docs/EXTENSION-ROADMAP.md step 3): the TurboWarp gallery's runtime-options.js as its build makes it, moved into
 // the VM as a built-in extension. The code is the gallery file, except (section 270): only Turbo mode can be switched (interpolation, fencing, misc limits and high quality pen are fixed in this app), no clone limit or username blocks (marked "Desktop fork").
+// Desktop fork (section 461): the removed Resolution extension's window blocks moved here: "window size" in "when [ ] changed",
+// "suggested stage [width/height]" and "device pixel ratio" (marked "Desktop fork (section 461)").
 // It runs inside a function that gives it the gallery's Scratch object (extension-support/desktop-gallery-extension.js)
 // and hides the names a bundler would act on (require, module, exports, define, global, process, Buffer, setImmediate, __dirname, __filename): they are undefined, as in the gallery's <script>.
 // Desktop fork (section 351): defined once for the interpreter and the compiler (src/blocks/shared/ext-plain.js)
@@ -22,6 +24,7 @@ module.exports = require('../../extension-support/desktop-gallery-extension')(fu
   const TURBO_MODE = "turbo mode";
   const FRAMERATE = "framerate";
   const STAGE_SIZE = "stage size";
+  const WINDOW_SIZE = "window size"; // Desktop fork (section 461)
 
   /** @param {string} what */
   const emitChanged = (what) =>
@@ -33,6 +36,7 @@ module.exports = require('../../extension-support/desktop-gallery-extension')(fu
   Scratch.vm.on("TURBO_MODE_ON", () => emitChanged(TURBO_MODE));
   Scratch.vm.on("FRAMERATE_CHANGED", () => emitChanged(FRAMERATE));
   Scratch.vm.on("STAGE_SIZE_CHANGED", () => emitChanged(STAGE_SIZE));
+  Scratch.vm.runtime.pmPage.addEventListener("window", "resize", () => emitChanged(WINDOW_SIZE)); // Desktop fork (section 461)
 
   // Desktop fork (section 351): the shared definitions' functions, made once
   const pmSharedBlocks = SharedBlocks.interpreterBlocks(Scratch.vm.runtime);
@@ -117,6 +121,24 @@ module.exports = require('../../extension-support/desktop-gallery-extension')(fu
               },
             },
           },
+          // Desktop fork (section 461): from the removed Resolution extension
+          {
+            opcode: "getSuggestedDimension",
+            text: "suggested stage [dimension]",
+            blockType: Scratch.BlockType.REPORTER,
+            arguments: {
+              dimension: {
+                type: Scratch.ArgumentType.STRING,
+                defaultValue: "width",
+                menu: "dimension",
+              },
+            },
+          },
+          {
+            opcode: "getPixelRatio",
+            text: "device pixel ratio",
+            blockType: Scratch.BlockType.REPORTER,
+          },
 
           "---",
 
@@ -145,6 +167,10 @@ module.exports = require('../../extension-support/desktop-gallery-extension')(fu
               {
                 text: Scratch.translate("stage size"),
                 value: STAGE_SIZE,
+              },
+              {
+                text: "window size", // Desktop fork (section 461)
+                value: WINDOW_SIZE,
               },
             ],
           },
@@ -206,6 +232,22 @@ module.exports = require('../../extension-support/desktop-gallery-extension')(fu
       width = Scratch.Cast.toNumber(width);
       height = Scratch.Cast.toNumber(height);
       Scratch.vm.setStageSize(width, height);
+    }
+
+    // Desktop fork (section 461): from the removed Resolution extension. A stage 360 high (wider in landscape,
+    // taller in portrait) with the window's shape: the stage keeps 360 units on its short side.
+    getSuggestedDimension({ dimension }) {
+      const width = window.innerWidth;
+      const height = window.innerHeight;
+      if (!(width > 0 && height > 0)) return 360; // a window with no size (minimised): a square stage, not Infinity
+      if (dimension === "height") {
+        return height > width ? Math.round((height / width) * 360) : 360;
+      }
+      return Math.max(360, Math.round((width / height) * 360));
+    }
+
+    getPixelRatio() {
+      return window.devicePixelRatio;
     }
 
 

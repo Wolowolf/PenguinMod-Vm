@@ -847,21 +847,6 @@
       "closeWindow": {"type":"command","pure":false,"reads":[],"writes":[],"time":false,"random":false,"waits":false,"hiddenState":false,"page":true,"answer":null,"compiled":false,"direct":true}
     }
   },
-  "dogeiscutResolution": {
-    "source": "src/extensions/penguinmod_gallery/DogeisCut/Resolution.js",
-    "replaces": [],
-    "note": "own window resize listener",
-    "blocks": {
-      "whenWindowResized": {"type":"event","pure":false,"reads":[],"writes":[],"time":false,"random":false,"waits":false,"hiddenState":false,"page":false,"answer":null,"compiled":false,"note":"event: started by the extension itself"},
-      "suggestedStageWidth": {"type":"reporter","pure":false,"reads":[],"writes":[],"time":false,"random":false,"waits":false,"hiddenState":false,"page":true,"answer":"number","compiled":false,"direct":true},
-      "suggestedStageHeight": {"type":"reporter","pure":false,"reads":[],"writes":[],"time":false,"random":false,"waits":false,"hiddenState":false,"page":true,"answer":"number","compiled":false,"direct":true},
-      "devicePixelRatio": {"type":"reporter","pure":false,"reads":[],"writes":[],"time":false,"random":false,"waits":false,"hiddenState":false,"page":true,"answer":"number","compiled":false,"direct":true},
-      "stageEdgePositionX": {"type":"reporter","pure":true,"reads":[],"writes":[],"time":false,"random":false,"waits":false,"hiddenState":false,"page":false,"answer":"number","compiled":false},
-      "stageEdgePositionY": {"type":"reporter","pure":true,"reads":[],"writes":[],"time":false,"random":false,"waits":false,"hiddenState":false,"page":false,"answer":"number","compiled":false},
-      "stageAnchorX": {"type":"reporter","pure":true,"reads":[],"writes":[],"time":false,"random":false,"waits":false,"hiddenState":false,"page":false,"answer":"number","compiled":false},
-      "stageAnchorY": {"type":"reporter","pure":true,"reads":[],"writes":[],"time":false,"random":false,"waits":false,"hiddenState":false,"page":false,"answer":"number","compiled":false}
-    }
-  },
   "embintranslation": {
     "source": "src/extensions/penguinmod_gallery/Embin/embintranslation.js",
     "replaces": [],
@@ -1480,8 +1465,8 @@
     "source": "src/extensions/penguinmod_gallery/ObviousAlexC/3DMath.js",
     "replaces": [],
     "hooks": ["runtime.pmVisualReportHooks (objects and arrays shown as JSON)"],
-    "note": "wraps runtime.visualReport to show array answers; draws through Pen Plus V7's module when it is loaded; camera, fov and 3D sprite positions are module state",
-    "state": {"penPLoaded":"cache","penPModule":"cache","wasObject":"cache","camera":"shared","fov":"shared","spriteData":"sprite","optimized":"setting"},
+    "note": "wraps runtime.visualReport to show array answers",
+    "state": {"wasObject":"cache","optimized":"setting"},
     "blocks": {
       "newV3": {"type":"reporter","pure":false,"reads":[],"writes":[],"time":false,"random":false,"waits":false,"hiddenState":true,"stateReads":["setting"],"stateWrites":["cache"],"page":false,"answer":"any","compiled":false,"note":"answer format depends on module-wide flags set by earlier blocks (object inputs, set mode)","direct":true},
       "newV3fromValue": {"type":"reporter","pure":false,"reads":[],"writes":[],"time":false,"random":false,"waits":false,"hiddenState":true,"stateReads":["setting"],"stateWrites":["cache"],"page":false,"answer":"any","compiled":false,"note":"answer format depends on module-wide flags set by earlier blocks (object inputs, set mode)","direct":true},
@@ -1516,8 +1501,6 @@
       "newV2": {"type":"reporter","pure":false,"reads":[],"writes":[],"time":false,"random":false,"waits":false,"hiddenState":true,"stateReads":["setting","cache"],"stateWrites":[],"page":false,"answer":"any","compiled":false,"note":"answer format depends on module-wide flags set by earlier blocks (object inputs, set mode)","direct":true},
       "newV2fromValue": {"type":"reporter","pure":false,"reads":[],"writes":[],"time":false,"random":false,"waits":false,"hiddenState":true,"stateReads":["setting","cache"],"stateWrites":[],"page":false,"answer":"any","compiled":false,"note":"answer format depends on module-wide flags set by earlier blocks (object inputs, set mode)","direct":true},
       "getAxisOfV2": {"type":"reporter","pure":false,"reads":[],"writes":[],"time":false,"random":false,"waits":false,"hiddenState":true,"stateReads":["setting"],"stateWrites":["cache"],"page":false,"answer":"any","compiled":false,"note":"answer format depends on module-wide flags set by earlier blocks (object inputs, set mode)","direct":true},
-      "project2DFromCam": {"type":"reporter","pure":false,"reads":[],"writes":[],"time":false,"random":false,"waits":false,"hiddenState":true,"stateReads":["shared","setting"],"stateWrites":["cache"],"page":false,"answer":"any","compiled":false,"note":"uses the module camera and fov","direct":true},
-      "project2DBehindCam": {"type":"Boolean","pure":false,"reads":[],"writes":[],"time":false,"random":false,"waits":false,"hiddenState":true,"stateReads":["shared","setting"],"stateWrites":["cache"],"page":false,"answer":"boolean","compiled":false,"note":"uses the module camera","direct":true},
       "project2DFromPos": {"type":"reporter","pure":false,"reads":[],"writes":[],"time":false,"random":false,"waits":false,"hiddenState":true,"stateReads":["shared","setting"],"stateWrites":["cache"],"page":false,"answer":"any","compiled":false,"note":"answer format depends on module-wide flags set by earlier blocks (object inputs, set mode)","direct":true},
       "addV2": {"type":"reporter","pure":false,"reads":[],"writes":[],"time":false,"random":false,"waits":false,"hiddenState":true,"stateReads":["setting"],"stateWrites":["cache"],"page":false,"answer":"any","compiled":false,"note":"answer format depends on module-wide flags set by earlier blocks (object inputs, set mode)","direct":true},
       "subV2": {"type":"reporter","pure":false,"reads":[],"writes":[],"time":false,"random":false,"waits":false,"hiddenState":true,"stateReads":["setting"],"stateWrites":["cache"],"page":false,"answer":"any","compiled":false,"note":"answer format depends on module-wide flags set by earlier blocks (object inputs, set mode)","direct":true},
@@ -1535,29 +1518,6 @@
       "reflectionV2": {"type":"reporter","pure":false,"reads":[],"writes":[],"time":false,"random":false,"waits":false,"hiddenState":true,"stateReads":["setting"],"stateWrites":["cache"],"page":false,"answer":"any","compiled":false,"note":"answer format depends on module-wide flags set by earlier blocks (object inputs, set mode)","direct":true},
       "rotateAroundPointV2": {"type":"reporter","pure":false,"reads":[],"writes":[],"time":false,"random":false,"waits":false,"hiddenState":true,"stateReads":["setting"],"stateWrites":["cache"],"page":false,"answer":"any","compiled":false,"note":"answer format depends on module-wide flags set by earlier blocks (object inputs, set mode)","direct":true},
       "rotateAroundCenterV2": {"type":"reporter","pure":false,"reads":[],"writes":[],"time":false,"random":false,"waits":false,"hiddenState":true,"stateReads":["setting"],"stateWrites":["cache"],"page":false,"answer":"any","compiled":false,"note":"answer format depends on module-wide flags set by earlier blocks (object inputs, set mode)","direct":true},
-      "cam3DsetPosition": {"type":"command","pure":false,"reads":[],"writes":[],"time":false,"random":false,"waits":false,"hiddenState":true,"stateReads":["setting"],"stateWrites":["shared","cache"],"page":false,"answer":null,"compiled":false,"direct":true},
-      "cam3DchangePosition": {"type":"command","pure":false,"reads":[],"writes":[],"time":false,"random":false,"waits":false,"hiddenState":true,"stateReads":["setting"],"stateWrites":["shared","cache"],"page":false,"answer":null,"compiled":false,"direct":true},
-      "cam3DchangePositionOnAxis": {"type":"command","pure":false,"reads":[],"writes":[],"time":false,"random":false,"waits":false,"hiddenState":true,"stateReads":[],"stateWrites":["shared"],"page":false,"answer":null,"compiled":false,"direct":true},
-      "cam3DgetPosition": {"type":"reporter","pure":false,"reads":[],"writes":[],"time":false,"random":false,"waits":false,"hiddenState":true,"stateReads":["shared","setting","cache"],"stateWrites":[],"page":false,"answer":"any","compiled":false,"direct":true},
-      "cam3DsetRotation": {"type":"command","pure":false,"reads":[],"writes":[],"time":false,"random":false,"waits":false,"hiddenState":true,"stateReads":["setting"],"stateWrites":["shared","cache"],"page":false,"answer":null,"compiled":false,"direct":true},
-      "cam3DchangeRotation": {"type":"command","pure":false,"reads":[],"writes":[],"time":false,"random":false,"waits":false,"hiddenState":true,"stateReads":["setting"],"stateWrites":["shared","cache"],"page":false,"answer":null,"compiled":false,"direct":true},
-      "cam3DchangeRotationOnAxis": {"type":"command","pure":false,"reads":[],"writes":[],"time":false,"random":false,"waits":false,"hiddenState":true,"stateReads":[],"stateWrites":["shared"],"page":false,"answer":null,"compiled":false,"direct":true},
-      "cam3DgetRotation": {"type":"reporter","pure":false,"reads":[],"writes":[],"time":false,"random":false,"waits":false,"hiddenState":true,"stateReads":["shared","setting","cache"],"stateWrites":[],"page":false,"answer":"any","compiled":false,"direct":true},
-      "setFov": {"type":"command","pure":false,"reads":[],"writes":[],"time":false,"random":false,"waits":false,"hiddenState":true,"stateReads":[],"stateWrites":["shared"],"page":false,"answer":null,"compiled":false,"direct":true},
-      "changeFov": {"type":"command","pure":false,"reads":[],"writes":[],"time":false,"random":false,"waits":false,"hiddenState":true,"stateReads":[],"stateWrites":["shared"],"page":false,"answer":null,"compiled":false,"direct":true},
-      "getFov": {"type":"reporter","pure":false,"reads":[],"writes":[],"time":false,"random":false,"waits":false,"hiddenState":true,"stateReads":["shared"],"stateWrites":[],"page":false,"answer":"any","compiled":false,"direct":true},
-      "spr3DsetPosition": {"type":"command","pure":false,"reads":["sprite"],"writes":[],"time":false,"random":false,"waits":false,"hiddenState":true,"stateReads":["shared","setting"],"stateWrites":["sprite","cache"],"page":false,"answer":null,"compiled":false,"note":"3D position kept per sprite ID in the module","direct":true},
-      "spr3DsetPositionComponent": {"type":"command","pure":false,"reads":["sprite"],"writes":[],"time":false,"random":false,"waits":false,"hiddenState":true,"stateReads":["shared","setting"],"stateWrites":["sprite","cache"],"page":false,"answer":null,"compiled":false,"note":"3D position kept per sprite ID in the module","direct":true},
-      "spr3DchangePosition": {"type":"command","pure":false,"reads":["sprite"],"writes":[],"time":false,"random":false,"waits":false,"hiddenState":true,"stateReads":["shared","setting"],"stateWrites":["sprite","cache"],"page":false,"answer":null,"compiled":false,"note":"3D position kept per sprite ID in the module","direct":true},
-      "spr3DchangePositionComponent": {"type":"command","pure":false,"reads":["sprite"],"writes":[],"time":false,"random":false,"waits":false,"hiddenState":true,"stateReads":["shared"],"stateWrites":["sprite"],"page":false,"answer":null,"compiled":false,"note":"3D position kept per sprite ID in the module","direct":true},
-      "spr3DgetPosition": {"type":"reporter","pure":false,"reads":["sprite"],"writes":[],"time":false,"random":false,"waits":false,"hiddenState":true,"stateReads":["shared","setting","cache"],"stateWrites":["sprite"],"page":false,"answer":"any","compiled":false,"direct":true},
-      "spr3DgetPositionComponent": {"type":"reporter","pure":false,"reads":["sprite"],"writes":[],"time":false,"random":false,"waits":false,"hiddenState":true,"stateReads":["shared"],"stateWrites":["sprite"],"page":false,"answer":"any","compiled":false,"direct":true},
-      "spr3DsetSize": {"type":"command","pure":false,"reads":["sprite"],"writes":[],"time":false,"random":false,"waits":false,"hiddenState":true,"stateReads":["shared"],"stateWrites":["sprite"],"page":false,"answer":null,"compiled":false,"note":"3D position kept per sprite ID in the module","direct":true},
-      "spr3DchangeSize": {"type":"command","pure":false,"reads":["sprite"],"writes":[],"time":false,"random":false,"waits":false,"hiddenState":true,"stateReads":["shared"],"stateWrites":["sprite"],"page":false,"answer":null,"compiled":false,"note":"3D position kept per sprite ID in the module","direct":true},
-      "spr3DgetSize": {"type":"reporter","pure":false,"reads":["sprite"],"writes":[],"time":false,"random":false,"waits":false,"hiddenState":true,"stateReads":["shared"],"stateWrites":["sprite"],"page":false,"answer":"any","compiled":false,"direct":true},
-      "spr3D": {"type":"command","pure":false,"reads":["sprite"],"writes":["sprite"],"time":false,"random":false,"waits":false,"hiddenState":true,"stateReads":["shared"],"stateWrites":["sprite"],"page":false,"answer":null,"compiled":false,"direct":true},
-      "draw3dTri": {"type":"command","pure":false,"reads":["sprite"],"writes":["renderer"],"time":false,"random":false,"waits":false,"hiddenState":true,"stateReads":["shared","setting"],"stateWrites":["sprite","cache"],"page":false,"answer":null,"compiled":false,"note":"draws with Pen Plus V7 (throws without it)","direct":true},
-      "draw3dTexTri": {"type":"command","pure":false,"reads":["sprite"],"writes":["renderer"],"time":false,"random":false,"waits":false,"hiddenState":true,"stateReads":["shared","setting"],"stateWrites":["sprite","cache"],"page":false,"answer":null,"compiled":false,"note":"draws with Pen Plus V7 (throws without it)"},
       "setOpMode": {"type":"command","pure":false,"reads":[],"writes":[],"time":false,"random":false,"waits":false,"hiddenState":true,"stateReads":[],"stateWrites":["setting"],"page":false,"answer":null,"compiled":false,"direct":true}
     }
   },
@@ -2018,13 +1978,15 @@
   "runtimeoptions": {
     "source": "src/extensions/turbowarp_gallery/runtime-options.js",
     "replaces": [],
-    "note": "listens to runtime option, framerate, stage size, turbo and interpolation events for its \"when changed\" hat",
+    "note": "listens to runtime option, framerate, stage size, turbo and interpolation events and its own window resize listener for its \"when changed\" hat",
     "blocks": {
       "getEnabled": {"type":"Boolean","pure":false,"reads":["settings"],"writes":[],"time":false,"random":false,"waits":false,"hiddenState":false,"page":false,"answer":"boolean","compiled":false,"direct":true},
       "setEnabled": {"type":"command","pure":false,"reads":[],"writes":["settings"],"time":false,"random":false,"waits":false,"hiddenState":false,"page":false,"answer":null,"compiled":false},
       "getFramerate": {"type":"reporter","pure":false,"reads":["settings"],"writes":[],"time":false,"random":false,"waits":false,"hiddenState":false,"page":false,"answer":"number","compiled":false,"direct":true},
       "setFramerate": {"type":"command","pure":false,"reads":[],"writes":["settings"],"time":false,"random":false,"waits":false,"hiddenState":false,"page":false,"answer":null,"compiled":false},
       "getDimension": {"type":"reporter","pure":false,"reads":["stage size"],"writes":[],"time":false,"random":false,"waits":false,"hiddenState":false,"page":false,"answer":"number","compiled":false,"direct":true},
+      "getSuggestedDimension": {"type":"reporter","pure":false,"reads":[],"writes":[],"time":false,"random":false,"waits":false,"hiddenState":false,"page":true,"answer":"number","compiled":false,"direct":true},
+      "getPixelRatio": {"type":"reporter","pure":false,"reads":[],"writes":[],"time":false,"random":false,"waits":false,"hiddenState":false,"page":true,"answer":"number","compiled":false,"direct":true},
       "setDimensions": {"type":"command","pure":false,"reads":[],"writes":["stage size"],"time":false,"random":false,"waits":false,"hiddenState":false,"page":false,"answer":null,"compiled":false},
       "whenChange": {"type":"event","pure":false,"reads":[],"writes":[],"time":false,"random":false,"waits":false,"hiddenState":false,"page":false,"answer":null,"compiled":false,"note":"event: started by the extension itself"}
     }

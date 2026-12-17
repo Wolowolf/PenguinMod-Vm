@@ -51,7 +51,6 @@ module.exports = {
 }`,
         pmiDistanceOfPoint: '(a1, a2, b1, b2) => ((a1 && a2 && b1 && b2) ? Math.sqrt(Math.pow(a1 - b1, 2) + Math.pow(a2 - b2, 2)) : 0)',
         // Resolution's stage anchors
-        pmiStageAnchor: '(percent, size) => (-size / 2) + (size * (percent / 100))',
         // Operators Expansion "repeat" (from Text; a negative or endless count gives "")
         pmiRepeatText: `(string, count) => {
     const repeat = Math.floor(count);
@@ -169,8 +168,6 @@ module.exports = {
         ObscurasMIDITools_noteFrequency: {inputs: 'NOTE:n', js: '(440 * Math.pow(2, ($NOTE - 69) / 12))', pure: 'number'},
         P7BoxPhys_rotationFromPoint: {inputs: 'x1:r y1:r x2:r y2:r', js: 'pmiRotationFromPoint($x1, $y1, $x2, $y2)', pure: 'number'},
         P7BoxPhys_distanceOfPoint: {inputs: 'a1:r a2:r b1:r b2:r', js: 'pmiDistanceOfPoint($a1, $a2, $b1, $b2)', pure: 'number'},
-        dogeiscutResolution_stageAnchorX: {inputs: 'PERCENT:n WIDTH:n', js: 'pmiStageAnchor($PERCENT, $WIDTH)', pure: 'number'},
-        dogeiscutResolution_stageAnchorY: {inputs: 'PERCENT:n HEIGHT:n', js: 'pmiStageAnchor($PERCENT, $HEIGHT)', pure: 'number'},
         midi_noteNumberToName: {inputs: 'NOTE:r', js: 'pmiNoteNumberToName(pmiNoteNames, $NOTE)', pure: 'unknown'},
         pmOperatorsExpansion_repeat: {inputs: 'STRING:s REPEAT:n', js: 'pmiRepeatText($STRING, $REPEAT)', pure: 'unknown'},
         pmOperatorsExpansion_trim: {inputs: 'STRING:s', order: 'STRING METHOD', menu: 'METHOD', options: {

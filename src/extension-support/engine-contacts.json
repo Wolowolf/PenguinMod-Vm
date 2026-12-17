@@ -305,13 +305,6 @@
             "window.screenY": 1
         }
     },
-    "dogeiscutResolution": {
-        "page": {
-            "window.devicePixelRatio": 1,
-            "window.innerHeight": 3,
-            "window.innerWidth": 3
-        }
-    },
     "embintranslation": {
         "page": {
             "navigator.userLanguage": 2
@@ -609,7 +602,13 @@
     },
     "qxsckbignumber": {},
     "randomutils": {},
-    "runtimeoptions": {},
+    "runtimeoptions": {
+        "page": {
+            "window.devicePixelRatio": 1,
+            "window.innerHeight": 1,
+            "window.innerWidth": 1
+        }
+    },
     "shovelColorPicker": {
         "page": {
             "document.createElement": 1

@@ -85,9 +85,7 @@ const FIXED_JSON_INPUTS = {
 for (const [inputs, names] of [
     [['a', 'b'], ['addV3', 'subV3', 'mulV3', 'divV3', 'dotProductOfV3', 'crossProductOfV3', 'distanceV3', 'angleV3', 'rotateAroundPointV3',
         'addV2', 'subV2', 'mulV2', 'divV2', 'dotProductOfV2', 'crossProductOfV2', 'distanceV2', 'angleV2', 'rotateAroundPointV2', 'project2DFromPos']],
-    [['a'], ['magnitudeV3', 'magnitudeSqV3', 'normalizeV3', 'rotateAroundCenterV3', 'magnitudeV2', 'magnitudeSqV2', 'normalizeV2', 'rotateAroundCenterV2',
-        'project2DFromCam', 'project2DBehindCam', 'cam3DsetPosition', 'cam3DchangePosition', 'cam3DsetRotation', 'cam3DchangeRotation',
-        'spr3DsetPosition', 'spr3DsetPositionComponent', 'spr3DchangePosition']],
+    [['a'], ['magnitudeV3', 'magnitudeSqV3', 'normalizeV3', 'rotateAroundCenterV3', 'magnitudeV2', 'magnitudeSqV2', 'normalizeV2', 'rotateAroundCenterV2']],
     [['vector'], ['getAxisOfV3', 'getAxisOfV2']],
     [['len', 'dir'], ['projectV3', 'projectV2']],
     [['source', 'normal'], ['reflectionV3', 'reflectionV2']]

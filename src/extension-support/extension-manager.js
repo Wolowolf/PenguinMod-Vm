@@ -115,7 +115,6 @@ const defaultBuiltinExtensions = {
     P7BoxPhys: () => import(/* webpackChunkName: "ext-P7BoxPhys" */ '../extensions/penguinmod_gallery/pooiod/Box2D'),
     SPsoundWaves: () => import(/* webpackChunkName: "ext-SPsoundWaves" */ '../extensions/penguinmod_gallery/SharkPool/Sound-Waves'),
     beatSync: () => import(/* webpackChunkName: "ext-beatSync" */ '../extensions/penguinmod_gallery/Gen1x/beat_sync'),
-    dogeiscutResolution: () => import(/* webpackChunkName: "ext-dogeiscutResolution" */ '../extensions/penguinmod_gallery/DogeisCut/Resolution'),
     embintranslation: () => import(/* webpackChunkName: "ext-embintranslation" */ '../extensions/penguinmod_gallery/Embin/embintranslation'),
     g1nxIrisText: () => import(/* webpackChunkName: "ext-g1nxIrisText" */ '../extensions/penguinmod_gallery/Gen1x/iris-text'),
     g1nxLighting: () => import(/* webpackChunkName: "ext-g1nxLighting" */ '../extensions/penguinmod_gallery/Gen1x/lighting'),
