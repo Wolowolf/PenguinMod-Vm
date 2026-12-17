@@ -947,19 +947,6 @@ class RenderedTarget extends Target {
     }
 
     /**
-     * Return the bounding box around a slice of the top 8px of the rendered target.
-     * Includes top, left, bottom, right attributes in Scratch coordinates.
-     * Section 427: on the screen, after the camera (bubbles are fixed to the screen).
-     * @return {?object} Tight bounding box, or null.
-     */
-    getBoundsForBubble () {
-        if (this.renderer) {
-            return this.runtime.renderer.pmScreenBoundsForBubble(this.drawableID);
-        }
-        return null;
-    }
-
-    /**
      * Return whether this target is touching the mouse, an edge, or a sprite.
      * @param {string} requestedObject an id for mouse or edge, or a sprite name.
      * @param {boolean?} unoriginalOnly if true, will use isTouchingSpriteUnoriginals when checking sprites.

@@ -15,7 +15,7 @@ class Clone {
 
     /**
      * Desktop fork (section 254): the same result as `simple`, without JSON, for a plain object
-     * whose values are all primitives (graphic effects, the speech-bubble state): numbers that are
+     * whose values are all primitives (graphic effects): numbers that are
      * not finite become null, -0 becomes 0, undefined/functions/symbols are left out. Anything else
      * (nested objects, arrays, other prototypes, a "__proto__" key) goes through `simple`.
      * @param {object} original - the object to be cloned.

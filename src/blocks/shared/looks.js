@@ -2,8 +2,8 @@
  * Desktop fork (section 292): what the Looks blocks do, written once for the interpreter and the compiler
  * (src/blocks/shared/index.js explains the format). Moved here from scratch3_looks.js (the interpreter's functions)
  * and jsgen.js / jsexecute.js (the compiler's code and helpers). Not here: blocks whose compiled code already calls
- * the interpreter's own function (say, think, stop talking, bubble font / colour / shape, tint colour, bubble size,
- * costume value), blocks that wait (say / think for secs, switch backdrop and wait: interpreted only).
+ * the interpreter's own function (tint colour, costume value), blocks that wait (switch backdrop and wait: interpreted
+ * only).
  */
 
 // The sprite a "[sprite] visible" / "show / hide [sprite]" menu names: myself, the stage or a sprite by name
@@ -19,7 +19,6 @@ const helpers = {
     const other = ${OTHER};
     if (!other) return;
     other.setVisible(show);
-    runtime.ext_scratch3_looks._renderBubble(other);
 }`
 };
 
@@ -49,8 +48,8 @@ const blocks = {
     looks_layersGetLayer: {js: '(target.getLayerOrder())'},
     looks_stretchGetX: {js: '(target._getRenderedDirectionAndScale().stretch[0])'},
     looks_stretchGetY: {js: '(target._getRenderedDirectionAndScale().stretch[1])'},
-    looks_show: {stack: 'target.setVisible(true);\nruntime.ext_scratch3_looks._renderBubble(target);\n'},
-    looks_hide: {stack: 'target.setVisible(false);\nruntime.ext_scratch3_looks._renderBubble(target);\n'},
+    looks_show: {stack: 'target.setVisible(true);\n'},
+    looks_hide: {stack: 'target.setVisible(false);\n'},
     looks_changeVisibilityOfSpriteShow: {inputs: 'VISIBLE_OPTION:r', stack: 'coreShowOrHide(runtime, target, $VISIBLE_OPTION, true);\n'},
     looks_changeVisibilityOfSpriteHide: {inputs: 'VISIBLE_OPTION:r', stack: 'coreShowOrHide(runtime, target, $VISIBLE_OPTION, false);\n'},
     looks_switchcostumeto: {inputs: 'COSTUME:r', stack: 'runtime.ext_scratch3_looks._setCostume(target, $COSTUME);\n'},
@@ -61,7 +60,7 @@ const blocks = {
         stack: 'target.setEffect($EFFECT, runtime.ext_scratch3_looks.clampEffect($EFFECT, $VALUE));\n'},
     looks_changeeffectby: {inputs: 'CHANGE:n', fields: 'EFFECT:lower', skip: '!target.effects.hasOwnProperty($EFFECT)',
         stack: 'target.setEffect($EFFECT, runtime.ext_scratch3_looks.clampEffect($EFFECT, $CHANGE + target.effects[$EFFECT]));\n'},
-    looks_cleargraphiceffects: {stack: 'target.clearEffects();\nruntime.ext_scratch3_looks._resetBubbles(target);\n'},
+    looks_cleargraphiceffects: {stack: 'target.clearEffects();\n'},
     looks_changesizeby: {inputs: 'CHANGE:n', stack: 'target.setSize(target.size + $CHANGE);\n'},
     looks_setsizeto: {inputs: 'SIZE:n', stack: 'target.setSize($SIZE);\n'},
     looks_setStretch: {inputs: 'X:n Y:n', stack: 'target.setStretch($X, $Y);\n'},

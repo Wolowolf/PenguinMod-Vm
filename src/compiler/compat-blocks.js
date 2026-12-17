@@ -8,13 +8,7 @@
 // haha cry about it - jerem
 
 const statementBlocks = [
-    'looks_say',
-    'looks_sayforsecs',
     'looks_switchbackdroptoandwait',
-    'looks_think',
-    'looks_thinkforsecs',
-    'motion_glidesecstoxy',
-    'motion_glideto',
     'motion_goto',
     'motion_pointtowards',
     'sensing_askandwait',
@@ -46,7 +40,6 @@ const statementBlocks = [
     'control_stop_sprite',
     'motion_move_sprite_to_scene_side',
     'sound_playallsounds',
-    'looks_stoptalking',
     'sensing_setclipboard',
     'motion_turnrightaroundxy',
     'motion_turnleftaroundxy',
@@ -86,8 +79,6 @@ const outputBlocks = [
     "data_itemexistslist",
     "data_listisempty",
     "data_listarray",
-    "looks_sayHeight",
-    "looks_sayWidth",
     "sensing_isUpperCase",
     "operator_toUpperLowerCase",
     "looks_getSpriteVisible",

@@ -55,13 +55,6 @@ module.exports = require('../../extension-support/desktop-gallery-extension')(fu
             disableMonitor: true
           },
           {
-            opcode: "getText", blockType: Scratch.BlockType.REPORTER,
-            text: "what is [SPRITE] saying",
-            arguments: {
-              SPRITE: { type: Scratch.ArgumentType.STRING, menu: "TARGETS2" }
-            }
-          },
-          {
             opcode: "setTargetCostume",
             blockType: Scratch.BlockType.COMMAND,
             text: "set costume of [SPRITE] to [NUM]",
@@ -183,8 +176,7 @@ module.exports = require('../../extension-support/desktop-gallery-extension')(fu
           },
         ],
         menus: {
-          TARGETS: { acceptReporters: true, items: this._getTargets(true) },
-          TARGETS2: { acceptReporters: true, items: this._getTargets(false) },
+          TARGETS: { acceptReporters: true, items: this._getTargets() },
           EFFECT_MENU: {
             acceptReporters: false /* Desktop fork (section 265): only its own items work */,
             items: ["color", "fisheye", "whirl", "pixelate", "mosaic", "brightness", "ghost", /* Desktop fork (section 265) */ "saturation", "red", "green", "blue", "opaque", { text: "horizontal shear", value: "horizontal_shear" }, { text: "vertical shear", value: "vertical_shear" }, { text: "repeat X", value: "repeat_x" }, { text: "repeat Y", value: "repeat_y" }]
@@ -205,9 +197,8 @@ module.exports = require('../../extension-support/desktop-gallery-extension')(fu
       };
     }
 
-    _getTargets(ind) {
-      const spriteNames = [{ text: "myself", value: "_myself_" }];
-      if (ind) spriteNames.push({ text: "Stage", value: "_stage_" });
+    _getTargets() {
+      const spriteNames = [{ text: "myself", value: "_myself_" }, { text: "Stage", value: "_stage_" }];
       return runtime.getSpriteMenu(spriteNames);
     }
 
@@ -279,12 +270,6 @@ module.exports = require('../../extension-support/desktop-gallery-extension')(fu
     }
     smoothing(args, util) { return this.smooth(args.SPEED, args.LIMIT, args.MATH, util.ioQuery("clock", "projectTimer")) }
     smoothing2(args) { return this.smooth(args.SPEED, args.LIMIT, args.MATH, Scratch.Cast.toNumber(args.NUM)) }
-
-    getText(args, util) {
-      const target = runtime.getTargetFromMenu(args.SPRITE, util.target);
-      if (!target || !target._customState["Scratch.looks"]) return "";
-      return target._customState["Scratch.looks"].text;
-    }
 
     setTargetCostume(args, util) {
       if (args.SPRITE === "_stage_") runtime.ext_scratch3_looks._setBackdrop(runtime.getTargetForStage(), args.NUM);

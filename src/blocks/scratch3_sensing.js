@@ -252,12 +252,7 @@ class Scratch3SensingBlocks {
         this._answer = answer;
         const questionObj = this._questionList.shift();
         if (questionObj) {
-            const [_question, resolve, target, wasVisible, wasStage] = questionObj;
-            // If the target was visible when asked, hide the say bubble unless the target was the stage.
-            if (wasVisible && !wasStage) {
-                this.runtime.emit('SAY', target, 'say', '');
-            }
-            resolve();
+            questionObj[1](); // resolve
             this._askNextQuestion();
         }
     }
@@ -266,21 +261,14 @@ class Scratch3SensingBlocks {
         this._answer = '';
     }
 
-    _enqueueAsk (question, resolve, target, wasVisible, wasStage) {
-        this._questionList.push([question, resolve, target, wasVisible, wasStage]);
+    _enqueueAsk (question, resolve, target) {
+        this._questionList.push([question, resolve, target]);
     }
 
     _askNextQuestion () {
         if (this._questionList.length > 0) {
-            const [question, _resolve, target, wasVisible, wasStage] = this._questionList[0];
-            // If the target is visible, emit a blank question and use the
-            // say event to trigger a bubble unless the target was the stage.
-            if (wasVisible && !wasStage) {
-                this.runtime.emit('SAY', target, 'say', question);
-                this.runtime.emit('QUESTION', '');
-            } else {
-                this.runtime.emit('QUESTION', question);
-            }
+            // Desktop fork (section 456): there are no speech bubbles, so the question is always shown in the answer box
+            this.runtime.emit('QUESTION', this._questionList[0][0]);
         }
     }
 
@@ -296,7 +284,6 @@ class Scratch3SensingBlocks {
         ));
 
         if (currentlyAsking) {
-            this.runtime.emit('SAY', stopTarget, 'say', '');
             if (this._questionList.length > 0) {
                 this._askNextQuestion();
             } else {
@@ -309,7 +296,7 @@ class Scratch3SensingBlocks {
         const _target = util.target;
         return new Promise(resolve => {
             const isQuestionAsked = this._questionList.length > 0;
-            this._enqueueAsk(String(args.QUESTION), resolve, _target, _target.visible, _target.isStage);
+            this._enqueueAsk(String(args.QUESTION), resolve, _target);
             if (!isQuestionAsked) {
                 this._askNextQuestion();
             }

@@ -29,7 +29,7 @@ const Color = require('../util/color');
 const TabManager = require('../extension-support/pm-tab-manager');
 const ModalManager = require('../extension-support/pm-modal-manager');
 const MathUtil = require('../util/math-util');
-const {screenToTarget, targetToScreen} = require('../util/pos-math');
+const {screenToTarget} = require('../util/pos-math');
 const Cast = require('../util/cast');
 const ExtensionStorage = require('../util/deprecated-extension-storage.js');
 
@@ -4463,17 +4463,6 @@ class Runtime extends EventEmitter {
     }
 
     /**
-     * Section 427: the other way round, for things drawn on the screen next to a sprite (bubbles, overlays).
-     * @param {?Target} target - the target; none: the world
-     * @param {number} x - its x
-     * @param {number} y - its y
-     * @returns {Array<number>} the screen point
-     */
-    pmTargetToScreen (target, x, y) {
-        return targetToScreen(this, target, x, y);
-    }
-
-    /**
      * Section 427: give the renderer the camera.
      */
     _pmSendCamera () {
@@ -4646,7 +4635,7 @@ class Runtime extends EventEmitter {
      */
     updateCurrentMSecs () {
         // Desktop fork (section 155): the shared clock; the project timer and the waits of
-        // "wait", "glide", "say for" and so on read currentMSecs
+        // "wait" and so on read currentMSecs
         this.currentMSecs = this.pmDateNow();
     }
 

@@ -3,8 +3,7 @@
  * (src/blocks/shared/index.js explains the format). Moved here from scratch3_motion.js (the interpreter's functions)
  * and jsgen.js / jsexecute.js (the compiler's code and helpers). Not here: blocks whose compiled code already calls
  * the interpreter's own function (move steps, if on edge bounce, if touching x y bounce, sprite bounce, move to stage
- * side), turn right / left (irgen.js builds them from "point in direction" and the shared "+" / "-"), glides
- * (interpreted only: they wait).
+ * side), turn right / left (irgen.js builds them from "point in direction" and the shared "+" / "-").
  */
 
 const helpers = {

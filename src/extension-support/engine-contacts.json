@@ -636,14 +636,6 @@
             "document.createElement": 1
         }
     },
-    "speechSP": {
-        "page": {
-            "document.createElement": 4,
-            "document.querySelector": 2,
-            "document.querySelectorAll": 3,
-            "window.getComputedStyle": 1
-        }
-    },
     "spritesheeter": {
         "page": {
             "DOMParser": 1,

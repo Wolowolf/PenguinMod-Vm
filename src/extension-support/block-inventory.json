@@ -672,7 +672,6 @@
     "state": {"lastValues":"shared"},
     "blocks": {
       "penLayer": {"type":"reporter","pure":false,"reads":["renderer"],"writes":[],"time":false,"random":false,"waits":false,"hiddenState":false,"page":true,"answer":"string","compiled":false,"direct":true},
-      "getText": {"type":"reporter","pure":false,"reads":["sprite","sprites"],"writes":[],"time":false,"random":false,"waits":false,"hiddenState":false,"page":false,"answer":"any","compiled":false,"direct":true},
       "setTargetCostume": {"type":"command","pure":false,"reads":["sprites"],"writes":["sprite","sprites"],"time":false,"random":false,"waits":false,"hiddenState":false,"page":false,"answer":null,"compiled":false},
       "whenChanged": {"type":"hat","pure":false,"reads":["script"],"writes":["script"],"time":false,"random":false,"waits":false,"hiddenState":true,"stateReads":[],"stateWrites":["shared"],"page":false,"answer":null,"compiled":false,"note":"remembers values per sprite and block (module list)"},
       "changeV": {"type":"reporter","pure":false,"reads":["script"],"writes":[],"time":false,"random":false,"waits":false,"hiddenState":false,"page":false,"answer":"any","compiled":false,"direct":true},
@@ -2124,33 +2123,6 @@
       "getColor": {"type":"reporter","pure":false,"reads":["input"],"writes":[],"time":false,"random":false,"waits":false,"hiddenState":false,"page":true,"answer":"any","compiled":false,"direct":true},
       "getPos": {"type":"reporter","pure":false,"reads":[],"writes":[],"time":false,"random":false,"waits":false,"hiddenState":true,"stateReads":["setting"],"stateWrites":[],"page":false,"answer":"any","compiled":false,"direct":true},
       "whenChanged": {"type":"event","pure":false,"reads":[],"writes":[],"time":false,"random":false,"waits":false,"hiddenState":false,"page":false,"answer":null,"compiled":false,"note":"event: started by the extension itself"}
-    }
-  },
-  "speechSP": {
-    "source": "src/extensions/sharkpool_gallery/Speech-Bubbles.js",
-    "replaces": [],
-    "note": "bubbles are page elements in renderer overlays; styles are kept in the extension (allBubbles)",
-    "state": {"allBubbles":"sprite"},
-    "blocks": {
-      "sayThis": {"type":"command","pure":false,"reads":["sprite","sprites"],"writes":[],"time":false,"random":false,"waits":false,"hiddenState":true,"stateReads":[],"stateWrites":["sprite"],"page":true,"answer":null,"compiled":false,"direct":true},
-      "shutUp": {"type":"command","pure":false,"reads":["sprite","sprites"],"writes":[],"time":false,"random":false,"waits":false,"hiddenState":true,"stateReads":["sprite"],"stateWrites":[],"page":true,"answer":null,"compiled":false,"direct":true},
-      "isYapping": {"type":"Boolean","pure":false,"reads":["sprite","sprites"],"writes":[],"time":false,"random":false,"waits":false,"hiddenState":false,"page":true,"answer":"boolean","compiled":false,"direct":true},
-      "bubbleFont": {"type":"command","pure":false,"reads":["sprite","sprites"],"writes":[],"time":false,"random":false,"waits":false,"hiddenState":true,"stateReads":[],"stateWrites":["sprite"],"page":true,"answer":null,"compiled":false,"note":"changes the bubble element in the page","direct":true},
-      "bubbleFontSize": {"type":"command","pure":false,"reads":["sprite","sprites"],"writes":[],"time":false,"random":false,"waits":false,"hiddenState":true,"stateReads":[],"stateWrites":["sprite"],"page":true,"answer":null,"compiled":false,"note":"changes the bubble element in the page","direct":true},
-      "bubbleBold": {"type":"command","pure":false,"reads":["sprite","sprites"],"writes":[],"time":false,"random":false,"waits":false,"hiddenState":true,"stateReads":[],"stateWrites":["sprite"],"page":true,"answer":null,"compiled":false,"note":"changes the bubble element in the page","direct":true},
-      "bubbleAlign": {"type":"command","pure":false,"reads":["sprite","sprites"],"writes":[],"time":false,"random":false,"waits":false,"hiddenState":true,"stateReads":[],"stateWrites":["sprite"],"page":true,"answer":null,"compiled":false,"note":"changes the bubble element in the page","direct":true},
-      "bubbleWidth": {"type":"command","pure":false,"reads":["sprite","sprites"],"writes":[],"time":false,"random":false,"waits":false,"hiddenState":true,"stateReads":[],"stateWrites":["sprite"],"page":true,"answer":null,"compiled":false,"note":"changes the bubble element in the page","direct":true},
-      "bubblePads": {"type":"command","pure":false,"reads":["sprite","sprites"],"writes":[],"time":false,"random":false,"waits":false,"hiddenState":true,"stateReads":[],"stateWrites":["sprite"],"page":true,"answer":null,"compiled":false,"note":"changes the bubble element in the page","direct":true},
-      "bubbleColor": {"type":"command","pure":false,"reads":["sprite","sprites"],"writes":[],"time":false,"random":false,"waits":false,"hiddenState":true,"stateReads":[],"stateWrites":["sprite"],"page":true,"answer":null,"compiled":false,"note":"changes the bubble element in the page","direct":true},
-      "bubbleImg": {"type":"command","pure":false,"reads":["sprite","sprites"],"writes":[],"time":false,"random":false,"waits":false,"hiddenState":true,"stateReads":[],"stateWrites":["sprite"],"page":true,"answer":null,"compiled":false,"note":"image address may be online","direct":true},
-      "arrowPos": {"type":"command","pure":false,"reads":["sprite","sprites"],"writes":[],"time":false,"random":false,"waits":false,"hiddenState":true,"stateReads":[],"stateWrites":["sprite"],"page":true,"answer":null,"compiled":false,"note":"changes the bubble element in the page","direct":true},
-      "bubbleOffset": {"type":"command","pure":false,"reads":["sprite","sprites"],"writes":[],"time":false,"random":false,"waits":false,"hiddenState":true,"stateReads":[],"stateWrites":["sprite"],"page":false,"answer":null,"compiled":false,"direct":true},
-      "getOffset": {"type":"reporter","pure":false,"reads":["sprite","sprites"],"writes":[],"time":false,"random":false,"waits":false,"hiddenState":true,"stateReads":["sprite"],"stateWrites":[],"page":false,"answer":"number","compiled":false,"direct":true},
-      "setStretch": {"type":"command","pure":false,"reads":["sprite","sprites"],"writes":[],"time":false,"random":false,"waits":false,"hiddenState":true,"stateReads":[],"stateWrites":["sprite"],"page":true,"answer":null,"compiled":false,"note":"changes the bubble element in the page","direct":true},
-      "setGlow": {"type":"command","pure":false,"reads":["sprite","sprites"],"writes":[],"time":false,"random":false,"waits":false,"hiddenState":true,"stateReads":[],"stateWrites":["sprite"],"page":true,"answer":null,"compiled":false,"note":"changes the bubble element in the page","direct":true},
-      "setEffect": {"type":"command","pure":false,"reads":["sprite","sprites"],"writes":[],"time":false,"random":false,"waits":false,"hiddenState":true,"stateReads":[],"stateWrites":["sprite"],"page":true,"answer":null,"compiled":false,"note":"changes the bubble element in the page","direct":true},
-      "getEffect": {"type":"reporter","pure":false,"reads":["sprite","sprites"],"writes":[],"time":false,"random":false,"waits":false,"hiddenState":true,"stateReads":[],"stateWrites":["sprite"],"page":false,"answer":"any","compiled":false,"direct":true},
-      "resetEffect": {"type":"command","pure":false,"reads":["sprite","sprites"],"writes":[],"time":false,"random":false,"waits":false,"hiddenState":true,"stateReads":[],"stateWrites":["sprite"],"page":true,"answer":null,"compiled":false,"note":"changes the bubble element in the page","direct":true}
     }
   },
   "spritesheeter": {

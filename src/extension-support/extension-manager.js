@@ -194,7 +194,6 @@ const defaultBuiltinExtensions = {
     SharkPoolSharktilities: () => import(/* webpackChunkName: "ext-SharkPoolSharktilities" */ '../extensions/sharkpool_gallery/Sharktilities'),
     enderKeysPlusV2: () => import(/* webpackChunkName: "ext-enderKeysPlusV2" */ '../extensions/sharkpool_gallery/KeysPlusV2'),
     filesExpanded: () => import(/* webpackChunkName: "ext-filesExpanded" */ '../extensions/sharkpool_gallery/Files-Expanded'),
-    speechSP: () => import(/* webpackChunkName: "ext-speechSP" */ '../extensions/sharkpool_gallery/Speech-Bubbles'),
 };
 const coreExtensionList = Object.getOwnPropertyNames(defaultBuiltinExtensions);
 

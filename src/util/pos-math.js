@@ -64,19 +64,6 @@ const screenToTarget = (runtime, target, x, y) => {
 };
 
 /**
- * The other way round: a target's own point on the screen (bubbles, overlays).
- * @param {Runtime} runtime - the runtime
- * @param {?RenderedTarget} target - the target, or null for the world
- * @param {number} x - its x
- * @param {number} y - its y
- * @returns {Array<number>} the screen point
- */
-const targetToScreen = (runtime, target, x, y) => {
-    if (target && target.pmFixed) return [x, y];
-    return worldToScreen(runtime.pmCamera, x, y);
-};
-
-/**
  * A target's own point in the world (where the renderer works): only a sprite fixed to the screen differs.
  * @param {RenderedTarget} target - the target
  * @param {number} x - its x
@@ -106,7 +93,6 @@ module.exports = {
     worldToScreen,
     screenToWorld,
     screenToTarget,
-    targetToScreen,
     targetToWorld,
     worldToTarget
 };

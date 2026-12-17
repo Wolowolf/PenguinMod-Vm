@@ -2637,17 +2637,8 @@ class JSGenerator {
         case 'looks.setSize':
             this.source += shared('looks_setsizeto', {SIZE: this.descendInput(node.size).asNumber()});
             break;
-        case 'looks.setFont':
-            this.source += `runtime.ext_scratch3_looks.setFont({ font: ${this.descendInput(node.font).asString()}, size: ${this.descendInput(node.size).asNumber()} }, { target: target });\n`;
-            break;
-        case 'looks.setColor':
-            this.source += `runtime.ext_scratch3_looks.setColor({ prop: "${sanitize(node.prop)}", color: ${this.descendInput(node.color).asColor()} }, { target: target });\n`;
-            break;
         case 'looks.setTintColor':
             this.source += `runtime.ext_scratch3_looks.setTintColor({ color: ${this.descendInput(node.color).asColor()} }, { target: target });\n`;
-            break;
-        case 'looks.setShape':
-            this.source += `runtime.ext_scratch3_looks.setShape({ prop: "${sanitize(node.prop)}", color: ${this.descendInput(node.value).asColor()} }, { target: target });\n`;
             break;
         case 'looks.show':
             this.source += shared('looks_show', {});

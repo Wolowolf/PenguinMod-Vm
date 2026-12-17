@@ -1510,28 +1510,10 @@ class ScriptTreeGenerator {
                 kind: 'looks.setSize',
                 size: this.descendInputOfBlock(block, 'SIZE')
             };
-        case "looks_setFont": 
-            return {
-                kind: 'looks.setFont',
-                font: this.descendInputOfBlock(block, 'font'),
-                size: this.descendInputOfBlock(block, 'size')
-            };
-        case "looks_setColor": 
-            return {
-                kind: 'looks.setColor',
-                prop: block.fields.prop.value,
-                color: this.descendInputOfBlock(block, 'color')
-            };
         case "looks_setTintColor":
             return {
                 kind: 'looks.setTintColor',
                 color: this.descendInputOfBlock(block, 'color')
-            };
-        case "looks_setShape": 
-            return {
-                kind: 'looks.setShape',
-                prop: block.fields.prop.value,
-                value: this.descendInputOfBlock(block, 'color')
             };
         case 'looks_show':
             return {
@@ -2476,10 +2458,6 @@ class ScriptTreeGenerator {
             return {kind: 'list.asArray', list};
         }
         // Desktop fork (section 185): the rest that qualify, their own function called directly
-        case 'looks_sayWidth':
-            return this.coreDirectCall('scratch3_looks', 'getBubbleWidth', input, []);
-        case 'looks_sayHeight':
-            return this.coreDirectCall('scratch3_looks', 'getBubbleHeight', input, []);
         case 'looks_getinputofcostume':
             // Desktop fork (section 265): INPUT is a fixed menu (a field)
             return this.coreDirectCall('scratch3_looks', 'getCostumeValue', input, ['COSTUME'], {INPUT: field('INPUT')});
@@ -2557,12 +2535,6 @@ class ScriptTreeGenerator {
         case 'looks_changeVisibilityOfSpriteHide':
             return {kind: 'looks.showOrHide', show: block.opcode === 'looks_changeVisibilityOfSpriteShow', option: input('VISIBLE_OPTION')};
         // Desktop fork (section 185): the rest that qualify, their own function called directly
-        case 'looks_say':
-            return this.coreDirectCall('scratch3_looks', 'say', input, ['MESSAGE']);
-        case 'looks_think':
-            return this.coreDirectCall('scratch3_looks', 'think', input, ['MESSAGE']);
-        case 'looks_stoptalking':
-            return this.coreDirectCall('scratch3_looks', 'stopTalking', input, []);
         case 'sensing_setdragmode':
             if (!block.fields.DRAG_MODE) return null;
             return {kind: 'sensing.setDragMode', draggable: block.fields.DRAG_MODE.value === 'draggable'};

@@ -1,6 +1,5 @@
 const Cast = require('../util/cast');
 const MathUtil = require('../util/math-util');
-const Timer = require('../util/timer');
 // Desktop fork (section 292): what most Motion blocks do is in shared/motion.js, used by the compiler too
 const SharedBlocks = require('./shared');
 
@@ -36,8 +35,6 @@ class Scratch3MotionBlocks {
             motion_movesteps: this.moveSteps,
             motion_turnright: this.turnRight,
             motion_turnleft: this.turnLeft,
-            motion_glidesecstoxy: this.glide,
-            motion_glideto: this.glideTo,
             motion_ifonedgebounce: this.ifOnEdgeBounce,
             motion_ifonxybounce: this.ifOnXYBounce,
             motion_ifonspritebounce: this.ifOnSpriteBounce,
@@ -145,30 +142,6 @@ class Scratch3MotionBlocks {
         target.setXY(target.x + dx, target.y + dy);
     }
 
-    getTargetXY (targetName, util) {
-        let targetX = 0;
-        let targetY = 0;
-        if (targetName === '_mouse_') {
-            targetX = util.ioQuery('mouse', 'getScratchX', [util.target]);
-            targetY = util.ioQuery('mouse', 'getScratchY', [util.target]);
-        } else if (targetName === '_random_') {
-            const stageWidth = this.runtime.stageWidth;
-            const stageHeight = this.runtime.stageHeight;
-            // Desktop fork (section 155): random numbers come from the runtime, here and below
-            // Section 427: somewhere on the screen
-            [targetX, targetY] = this.runtime.pmScreenToTarget(util.target,
-                Math.round(stageWidth * (this.runtime.pmRandom() - 0.5)),
-                Math.round(stageHeight * (this.runtime.pmRandom() - 0.5)));
-        } else {
-            targetName = Cast.toString(targetName);
-            const goToTarget = this.runtime.getSpriteTargetByName(targetName);
-            if (!goToTarget) return;
-            targetX = goToTarget.x;
-            targetY = goToTarget.y;
-        }
-        return [targetX, targetY];
-    }
-
     turnRight (args, util) {
         const degrees = Cast.toNumber(args.DEGREES);
         util.target.setDirection(util.target.direction + degrees);
@@ -181,49 +154,6 @@ class Scratch3MotionBlocks {
 
     pointTowards (args, util) { // called by Hyper Sense V2
         this._shared.motion_pointtowards(args, util);
-    }
-
-    glide (args, util) {
-        if (util.stackFrame.timer) {
-            const timeElapsed = util.stackFrame.timer.timeElapsed();
-            if (timeElapsed < util.stackFrame.duration * 1000) {
-                // In progress: move to intermediate position.
-                const frac = timeElapsed / (util.stackFrame.duration * 1000);
-                const dx = frac * (util.stackFrame.endX - util.stackFrame.startX);
-                const dy = frac * (util.stackFrame.endY - util.stackFrame.startY);
-                util.target.setXY(
-                    util.stackFrame.startX + dx,
-                    util.stackFrame.startY + dy
-                );
-                util.yield();
-            } else {
-                // Finished: move to final position.
-                util.target.setXY(util.stackFrame.endX, util.stackFrame.endY);
-            }
-        } else {
-            // First time: save data for future use.
-            // Desktop fork (section 155): the runtime's clock (a plain Timer reads Date.now)
-            util.stackFrame.timer = new Timer({now: () => this.runtime.pmDateNow()});
-            util.stackFrame.timer.start();
-            util.stackFrame.duration = Cast.toNumber(args.SECS);
-            util.stackFrame.startX = util.target.x;
-            util.stackFrame.startY = util.target.y;
-            util.stackFrame.endX = Cast.toNumber(args.X);
-            util.stackFrame.endY = Cast.toNumber(args.Y);
-            if (util.stackFrame.duration <= 0) {
-                // Duration too short to glide.
-                util.target.setXY(util.stackFrame.endX, util.stackFrame.endY);
-                return;
-            }
-            util.yield();
-        }
-    }
-
-    glideTo (args, util) {
-        const targetXY = this.getTargetXY(args.TO, util);
-        if (targetXY) {
-            this.glide({SECS: args.SECS, X: targetXY[0], Y: targetXY[1]}, util);
-        }
     }
 
     ifOnEdgeBounce (args, util) {
