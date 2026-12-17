@@ -33,13 +33,9 @@ const STICKS = {
 };
 /** How far a stick or an analog button must go to count as pressed. */
 const PRESSED = 0.5;
-/** What the page calls a key of the simulated presses (others: the key itself). */
-const PAGE_KEYS = {
-    'space': ' ', 'up arrow': 'ArrowUp', 'down arrow': 'ArrowDown', 'left arrow': 'ArrowLeft',
-    'right arrow': 'ArrowRight', 'enter': 'Enter', 'backspace': 'Backspace', 'delete': 'Delete', 'shift': 'Shift',
-    'caps lock': 'CapsLock', 'scroll lock': 'ScrollLock', 'control': 'Control', 'escape': 'Escape',
-    'insert': 'Insert', 'home': 'Home', 'end': 'End', 'page up': 'PageUp', 'page down': 'PageDown'
-};
+/** Desktop fork (section 469): keys whose page default (moving the focus, browser keys) is kept while the editor's
+ * project is stopped, even when bound. */
+const SYSTEM_KEYS = new Set(['tab'].concat(Keyboard.KEY_NAMES.filter(name => /^f\d+$/.test(name))));
 const SINGLE_NAMES = new Set(Keyboard.KEY_NAMES);
 const FINGER_ON = 'finger on ';
 
@@ -312,7 +308,9 @@ class InputMap {
         if (event.ctrlKey || event.metaKey || event.altKey) return;
         if (event.target !== document && event.target !== document.body) return;
         const key = this.runtime.ioDevices.keyboard.scratchKeyOf(event.key);
-        if (key && this._boundKeys.has(key)) event.preventDefault();
+        if (!key || !this._boundKeys.has(key)) return;
+        if (SYSTEM_KEYS.has(key) && !this.runtime.isPackagedProject && this.runtime._nonMonitorThreadCount === 0) return;
+        event.preventDefault();
     }
 
     _pads () {
@@ -530,11 +528,10 @@ class InputMap {
     }
 
     pressKey (args) {
-        const name = Cast.toString(args.KEY);
-        const key = Object.prototype.hasOwnProperty.call(PAGE_KEYS, name) ? PAGE_KEYS[name] : name;
+        const {key, code} = Keyboard.eventOf(Cast.toString(args.KEY));
         const keyboard = this.runtime.ioDevices.keyboard;
-        keyboard.postData({key, isDown: true});
-        return this._later(args.SECONDS, args.AND_WAIT, () => keyboard.postData({key, isDown: false}));
+        keyboard.postData({key, code, isDown: true});
+        return this._later(args.SECONDS, args.AND_WAIT, () => keyboard.postData({key, code, isDown: false}));
     }
 
     // The mouse at the simulated place, given in the stage's own size so it lands exactly there.
