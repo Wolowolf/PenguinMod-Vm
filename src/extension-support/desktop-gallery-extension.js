@@ -84,19 +84,6 @@ const createExtensionAPI = (vm, register) => {
         return vm.securityManager.canOpenWindow(parsed.href);
     };
 
-    Scratch.canRedirect = async url => {
-        const parsed = parseURL(url);
-        if (!parsed) {
-            return false;
-        }
-        // Always reject protocols that would allow code execution.
-        // eslint-disable-next-line no-script-url
-        if (parsed.protocol === 'javascript:') {
-            return false;
-        }
-        return vm.securityManager.canRedirect(parsed.href);
-    };
-
     Scratch.fetch = async (url, options) => {
         const actualURL = url instanceof Request ? url.url : url;
         if (!await Scratch.canFetch(actualURL)) {
@@ -110,13 +97,6 @@ const createExtensionAPI = (vm, register) => {
             throw new Error(`Permission to open tab ${url} rejected.`);
         }
         return window.open(url, '_blank', features);
-    };
-
-    Scratch.redirect = async url => {
-        if (!await Scratch.canRedirect(url)) {
-            throw new Error(`Permission to redirect to ${url} rejected.`);
-        }
-        location.href = url;
     };
 
     Scratch.canRecordAudio = async () => vm.securityManager.canRecordAudio();

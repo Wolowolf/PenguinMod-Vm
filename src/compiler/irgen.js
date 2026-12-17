@@ -1084,11 +1084,6 @@ class ScriptTreeGenerator {
         }
 
         switch (block.opcode) {
-        case 'your_mom':
-            return {
-                kind: 'your mom'
-            };
-
         case 'argument_reporter_command': {
             // Desktop fork (section 237): a name saved as a number is text, as the interpreter's lookup sees it
             const name = String(block.fields.VALUE.value);

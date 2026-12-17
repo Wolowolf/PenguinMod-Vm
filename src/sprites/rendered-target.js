@@ -161,13 +161,6 @@ class RenderedTarget extends Target {
         this.volume = 100;
 
         /**
-         * Current tempo (used by the music extension).
-         * This property is global to the project and stored in the stage.
-         * @type {number}
-         */
-        this.tempo = 60;
-
-        /**
          * The transparency of the video (used by extensions with camera input).
          * This property is global to the project and stored in the stage.
          * @type {number}
@@ -1332,7 +1325,6 @@ class RenderedTarget extends Target {
             costumes: costumes,
             sounds: this.getSounds(),
             textToSpeechLanguage: this.textToSpeechLanguage,
-            tempo: this.tempo,
             volume: this.volume,
             videoTransparency: this.videoTransparency,
             videoState: this.videoState,

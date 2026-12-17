@@ -13,9 +13,6 @@
  * vm.securityManager.canOpenWindow = (url) => {
  *   return url.startsWith('https://turbowarp.org/');
  * };
- * vm.securityManager.canRedirect = (url) => {
- *   return url.startsWith('https://turbowarp.org/');
- * };
  * ```
  */
 class SecurityManager {
@@ -43,19 +40,6 @@ class SecurityManager {
      * @returns {Promise<boolean>|boolean} -
      */
     canOpenWindow (websiteURL) {
-        // By default, allow all.
-        return Promise.resolve(true);
-    }
-
-    /**
-     * Determine whether an extension is allowed to redirect the current tab to a given URL.
-     * This only applies to unsandboxed extensions. Sandboxed extensions are unable to redirect the parent
-     * window, but are free to redirect their own sandboxed window.
-     * javascript: URLs are always rejected (this method is never called).
-     * @param {string} websiteURL The url to check
-     * @returns {Promise<boolean>|boolean} -
-     */
-    canRedirect (websiteURL) {
         // By default, allow all.
         return Promise.resolve(true);
     }

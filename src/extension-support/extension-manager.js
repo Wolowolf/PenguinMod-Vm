@@ -33,7 +33,6 @@ const defaultBuiltinExtensions = {
     // but serves as a reference for loading core blocks as extensions.
     // These are the non-core built-in extensions.
     pen: () => require('../extensions/scratch3_pen'),
-    music: () => require('../extensions/scratch3_music'),
 
     // garbomuffin: *silence*
 
@@ -95,9 +94,6 @@ const defaultBuiltinExtensions = {
     // Desktop fork (section 421): Pathfinding, A* over a grid kept in typed arrays
     pmPathfinding: () => require('../extensions/pm_pathfinding'),
 
-    // sharkpool: insert sharkpools epic introduction here
-    // sharkpoolPrinting: ...
-    sharkpoolPrinting: () => require("../extensions/sharkpool_printing"),
 
     // silvxrcat: ...
 
@@ -117,7 +113,6 @@ const defaultBuiltinExtensions = {
     // only when the extension is loaded (see _loadMovedGalleryExtension)
     // PenguinMod gallery
     P7BoxPhys: () => import(/* webpackChunkName: "ext-P7BoxPhys" */ '../extensions/penguinmod_gallery/pooiod/Box2D'),
-    SPgrids: () => import(/* webpackChunkName: "ext-SPgrids" */ '../extensions/penguinmod_gallery/SharkPool/Tile-Grids'),
     SPsoundWaves: () => import(/* webpackChunkName: "ext-SPsoundWaves" */ '../extensions/penguinmod_gallery/SharkPool/Sound-Waves'),
     beatSync: () => import(/* webpackChunkName: "ext-beatSync" */ '../extensions/penguinmod_gallery/Gen1x/beat_sync'),
     dogeiscutResolution: () => import(/* webpackChunkName: "ext-dogeiscutResolution" */ '../extensions/penguinmod_gallery/DogeisCut/Resolution'),
@@ -151,7 +146,6 @@ const defaultBuiltinExtensions = {
     // Desktop fork (extension merges): Video Sensing, Camera Sensing+ and Face Sensing as one camera extension, in Face Sensing's place
     videoSensing: () => import(/* webpackChunkName: "ext-videoSensing" */ '../extensions/turbowarp_gallery/lab/face-sensing'),
     gsaWebsocket: () => import(/* webpackChunkName: "ext-gsaWebsocket" */ '../extensions/turbowarp_gallery/godslayerakp/ws'),
-    itch: () => import(/* webpackChunkName: "ext-itch" */ '../extensions/turbowarp_gallery/itchio'),
     lmsLooksPlus: () => import(/* webpackChunkName: "ext-lmsLooksPlus" */ '../extensions/turbowarp_gallery/Lily/LooksPlus'),
     lmsSoundExpanded: () => import(/* webpackChunkName: "ext-lmsSoundExpanded" */ '../extensions/turbowarp_gallery/Lily/SoundExpanded'),
     lmsVideo: () => import(/* webpackChunkName: "ext-lmsVideo" */ '../extensions/turbowarp_gallery/Lily/Video'),

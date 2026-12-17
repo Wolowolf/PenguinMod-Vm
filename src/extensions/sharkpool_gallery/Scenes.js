@@ -395,7 +395,6 @@ module.exports = require('../../extension-support/desktop-gallery-extension')(fu
           costume: target.currentCostume,
           vars: safeVars,
 
-          tempo: target.tempo,
           isStage: target.isStage,
           isOg: target.isOriginal,
           ogID: isPM ? cloneOrigin.id : cloneOrigin.extensionStorage["SPscenes"]?.ogID || cloneOrigin.id,
@@ -483,7 +482,6 @@ module.exports = require('../../extension-support/desktop-gallery-extension')(fu
         target.effects = data.effects;
         target.visible = data.visible;
         target.currentCostume = data.costume;
-        target.tempo = data.tempo;
         target.extensionStorage = data.extStore;
         for (let i = data.vars.length - 1; i >= 0; i--) {
           const item = data.vars[i];

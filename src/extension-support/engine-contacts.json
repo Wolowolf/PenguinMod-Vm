@@ -114,7 +114,6 @@
             "window.URL": 1
         }
     },
-    "SPgrids": {},
     "SPlayering": {
         "internals": {
             "._allDrawables": 6,
@@ -412,12 +411,6 @@
         }
     },
     "gsaWebsocket": {},
-    "itch": {
-        "page": {
-            "screen.height": 1,
-            "screen.width": 1
-        }
-    },
     "jgPrism": {
         "page": {
             "Audio": 1,
@@ -477,7 +470,6 @@
             "document.createElement": 1
         }
     },
-    "music": {},
     "navigatorinfo": {
         "page": {
             "document.visibilityState": 3,
@@ -621,16 +613,6 @@
     "qxsckbignumber": {},
     "randomutils": {},
     "runtimeoptions": {},
-    "sharkpoolPrinting": {
-        "clock": {
-            "setTimeout": 1
-        },
-        "page": {
-            "Image": 1,
-            "document.createElement": 4,
-            "window.open": 1
-        }
-    },
     "shovelColorPicker": {
         "page": {
             "document.createElement": 1

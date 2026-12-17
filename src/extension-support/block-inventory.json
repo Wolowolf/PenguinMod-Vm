@@ -383,22 +383,6 @@
       "getFrame": {"type":"reporter","pure":false,"reads":[],"writes":[],"time":false,"random":false,"waits":true,"hiddenState":false,"page":true,"answer":"any","compiled":false,"note":"reads the GIF from the address"}
     }
   },
-  "SPgrids": {
-    "source": "src/extensions/penguinmod_gallery/SharkPool/Tile-Grids.js",
-    "replaces": [],
-    "state": {"myGrids":"shared"},
-    "blocks": {
-      "createGrid": {"type":"command","pure":false,"reads":[],"writes":[],"time":false,"random":false,"waits":false,"hiddenState":true,"stateReads":[],"stateWrites":["shared"],"page":false,"answer":null,"compiled":false,"direct":true},
-      "deleteGrid": {"type":"command","pure":false,"reads":[],"writes":[],"time":false,"random":false,"waits":false,"hiddenState":true,"stateReads":[],"stateWrites":["shared"],"page":false,"answer":null,"compiled":false,"direct":true},
-      "deleteGrids": {"type":"command","pure":false,"reads":[],"writes":[],"time":false,"random":false,"waits":false,"hiddenState":true,"stateReads":[],"stateWrites":["shared"],"page":false,"answer":null,"compiled":false,"direct":true},
-      "gridExists": {"type":"Boolean","pure":false,"reads":[],"writes":[],"time":false,"random":false,"waits":false,"hiddenState":true,"stateReads":["shared"],"stateWrites":[],"page":false,"answer":"boolean","compiled":false,"direct":true},
-      "setGrid": {"type":"command","pure":false,"reads":[],"writes":[],"time":false,"random":false,"waits":false,"hiddenState":true,"stateReads":[],"stateWrites":["shared"],"page":false,"answer":null,"compiled":false,"direct":true},
-      "gridData": {"type":"reporter","pure":false,"reads":[],"writes":[],"time":false,"random":false,"waits":false,"hiddenState":true,"stateReads":["shared"],"stateWrites":[],"page":false,"answer":"any","compiled":false,"direct":true},
-      "placeOnGrid": {"type":"command","pure":false,"reads":["sprite","sprites"],"writes":["sprite","sprites"],"time":false,"random":false,"waits":false,"hiddenState":true,"stateReads":[],"stateWrites":["shared"],"page":false,"answer":null,"compiled":false,"direct":true},
-      "placeOnAxisGrid": {"type":"command","pure":false,"reads":["sprite","sprites"],"writes":["sprite","sprites"],"time":false,"random":false,"waits":false,"hiddenState":true,"stateReads":[],"stateWrites":["shared"],"page":false,"answer":null,"compiled":false,"direct":true},
-      "offsetCenter": {"type":"reporter","pure":false,"reads":[],"writes":[],"time":false,"random":false,"waits":false,"hiddenState":true,"stateReads":["shared"],"stateWrites":[],"page":false,"answer":"any","compiled":false,"direct":true}
-    }
-  },
   "SPlayering": {
     "source": "src/extensions/sharkpool_gallery/Layer-Control.js",
     "replaces": [],
@@ -1224,28 +1208,6 @@
       "closeWithReason": {"type":"command","pure":false,"reads":["sprite"],"writes":[],"time":false,"random":false,"waits":false,"hiddenState":true,"stateReads":["outside"],"stateWrites":[],"page":true,"answer":null,"compiled":false,"direct":true}
     }
   },
-  "itch": {
-    "source": "src/extensions/turbowarp_gallery/itchio.js",
-    "replaces": [],
-    "note": "fetches itch.io's API (online)",
-    "state": {"data":"outside"},
-    "blocks": {
-      "openItchWindow": {"type":"command","pure":false,"reads":[],"writes":[],"time":false,"random":false,"waits":false,"hiddenState":false,"page":true,"answer":null,"compiled":false,"direct":true},
-      "getGameData": {"type":"command","pure":false,"reads":[],"writes":[],"time":false,"random":false,"waits":true,"hiddenState":true,"stateReads":[],"stateWrites":["outside"],"page":true,"answer":null,"compiled":false},
-      "getGameDataJson": {"type":"reporter","pure":false,"reads":[],"writes":[],"time":false,"random":false,"waits":true,"hiddenState":true,"stateReads":[],"stateWrites":["outside"],"page":true,"answer":"string","compiled":false},
-      "returnGameDataJson": {"type":"reporter","pure":false,"reads":[],"writes":[],"time":false,"random":false,"waits":false,"hiddenState":true,"stateReads":["outside"],"stateWrites":[],"page":false,"answer":"string","compiled":false,"note":"last fetched game data","direct":true},
-      "returnGameData": {"type":"reporter","pure":false,"reads":[],"writes":[],"time":false,"random":false,"waits":false,"hiddenState":true,"stateReads":["outside"],"stateWrites":[],"page":false,"answer":"any","compiled":false,"note":"last fetched game data","direct":true},
-      "gameBool": {"type":"Boolean","pure":false,"reads":[],"writes":[],"time":false,"random":false,"waits":false,"hiddenState":true,"stateReads":["outside"],"stateWrites":[],"page":false,"answer":"boolean","compiled":false,"note":"last fetched game data","direct":true},
-      "returnGameRewards": {"type":"reporter","pure":false,"reads":[],"writes":[],"time":false,"random":false,"waits":false,"hiddenState":true,"stateReads":["outside"],"stateWrites":[],"page":false,"answer":"any","compiled":false,"note":"last fetched game data","direct":true},
-      "rewardsLenght": {"type":"reporter","pure":false,"reads":[],"writes":[],"time":false,"random":false,"waits":false,"hiddenState":true,"stateReads":["outside"],"stateWrites":[],"page":false,"answer":"number","compiled":false,"note":"last fetched game data","direct":true},
-      "rewardsBool": {"type":"Boolean","pure":false,"reads":[],"writes":[],"time":false,"random":false,"waits":false,"hiddenState":true,"stateReads":["outside"],"stateWrites":[],"page":false,"answer":"boolean","compiled":false,"note":"last fetched game data","direct":true},
-      "returnGameSubProducts": {"type":"reporter","pure":false,"reads":[],"writes":[],"time":false,"random":false,"waits":false,"hiddenState":true,"stateReads":["outside"],"stateWrites":[],"page":false,"answer":"any","compiled":false,"note":"last fetched game data","direct":true},
-      "subProductsLength": {"type":"reporter","pure":false,"reads":[],"writes":[],"time":false,"random":false,"waits":false,"hiddenState":true,"stateReads":["outside"],"stateWrites":[],"page":false,"answer":"number","compiled":false,"note":"last fetched game data","direct":true},
-      "subProductsBool": {"type":"Boolean","pure":false,"reads":[],"writes":[],"time":false,"random":false,"waits":false,"hiddenState":true,"stateReads":["outside"],"stateWrites":[],"page":false,"answer":"boolean","compiled":false,"note":"last fetched game data","direct":true},
-      "returnGameSale": {"type":"reporter","pure":false,"reads":[],"writes":[],"time":false,"random":false,"waits":false,"hiddenState":true,"stateReads":["outside"],"stateWrites":[],"page":false,"answer":"any","compiled":false,"note":"last fetched game data","direct":true},
-      "saleBool": {"type":"Boolean","pure":false,"reads":[],"writes":[],"time":false,"random":false,"waits":false,"hiddenState":true,"stateReads":["outside"],"stateWrites":[],"page":false,"answer":"boolean","compiled":false,"note":"last fetched game data","direct":true}
-    }
-  },
   "jgPrism": {
     "replaces": [],
     "blocks": {
@@ -1462,19 +1424,6 @@
       "setCursorPosition": {"type":"command","pure":false,"reads":[],"writes":[],"time":false,"random":false,"waits":false,"hiddenState":true,"stateReads":[],"stateWrites":["outside"],"page":true,"answer":null,"compiled":false,"direct":true},
       "setSelectedText": {"type":"command","pure":false,"reads":[],"writes":[],"time":false,"random":false,"waits":false,"hiddenState":true,"stateReads":[],"stateWrites":["outside"],"page":true,"answer":null,"compiled":false,"direct":true},
       "closeKeyboardBlock": {"type":"command","pure":false,"reads":[],"writes":[],"time":false,"random":false,"waits":false,"hiddenState":true,"stateReads":[],"stateWrites":["outside"],"page":true,"answer":null,"compiled":false,"direct":true}
-    }
-  },
-  "music": {
-    "replaces": [],
-    "state": {"this._instrumentPlayerArrays":"cache","this._instrumentPlayerNoteArrays":"cache","this._concurrencyCounter":"shared"},
-    "blocks": {
-      "playDrumForBeats": {"type":"command","pure":false,"reads":["sprite","stage"],"writes":["sound"],"time":true,"random":false,"waits":true,"hiddenState":true,"stateReads":[],"stateWrites":["shared"],"page":false,"answer":null,"compiled":false,"note":"stage = tempo; hidden = sound players, concurrency counter"},
-      "restForBeats": {"type":"command","pure":false,"reads":["stage"],"writes":[],"time":true,"random":false,"waits":true,"hiddenState":false,"page":false,"answer":null,"compiled":false},
-      "playNoteForBeats": {"type":"command","pure":false,"reads":["sprite","stage"],"writes":["sound"],"time":true,"random":false,"waits":true,"hiddenState":true,"stateReads":[],"stateWrites":["shared","cache"],"page":false,"answer":null,"compiled":false},
-      "setInstrument": {"type":"command","pure":false,"reads":["sprite"],"writes":["sprite"],"time":false,"random":false,"waits":false,"hiddenState":false,"page":false,"answer":null,"compiled":false,"direct":true},
-      "setTempo": {"type":"command","pure":false,"reads":[],"writes":["stage"],"time":false,"random":false,"waits":false,"hiddenState":false,"page":false,"answer":null,"compiled":false,"direct":true},
-      "changeTempo": {"type":"command","pure":false,"reads":["stage"],"writes":["stage"],"time":false,"random":false,"waits":false,"hiddenState":false,"page":false,"answer":null,"compiled":false,"direct":true},
-      "getTempo": {"type":"reporter","pure":false,"reads":["stage"],"writes":[],"time":false,"random":false,"waits":false,"hiddenState":false,"page":false,"answer":"number","compiled":false,"direct":true}
     }
   },
   "navigatorinfo": {
@@ -2089,29 +2038,6 @@
       "whenChange": {"type":"event","pure":false,"reads":[],"writes":[],"time":false,"random":false,"waits":false,"hiddenState":false,"page":false,"answer":null,"compiled":false,"note":"event: started by the extension itself"}
     }
   },
-  "sharkpoolPrinting": {
-    "replaces": [],
-    "state": {"this.elementsToPrint":"shared","this.letterInfo":"setting","this.imgInfo":"setting","this.printBackground":"setting","this.lastHTMLtxt":"shared"},
-    "blocks": {
-      "printElements": {"type":"command","pure":false,"reads":[],"writes":[],"time":false,"random":false,"waits":true,"hiddenState":true,"stateReads":["setting"],"stateWrites":["shared"],"page":true,"answer":null,"compiled":false,"note":"opens a print window"},
-      "addElementText": {"type":"command","pure":false,"reads":[],"writes":[],"time":false,"random":false,"waits":false,"hiddenState":true,"stateReads":["setting"],"stateWrites":["shared"],"page":false,"answer":null,"compiled":false,"direct":true},
-      "addElementScreenshot": {"type":"command","pure":false,"reads":["renderer"],"writes":[],"time":false,"random":false,"waits":true,"hiddenState":true,"stateReads":["setting"],"stateWrites":["shared"],"page":false,"answer":null,"compiled":false},
-      "addElementImg": {"type":"command","pure":false,"reads":[],"writes":[],"time":false,"random":false,"waits":true,"hiddenState":true,"stateReads":["setting"],"stateWrites":["shared"],"page":true,"answer":null,"compiled":false,"note":"asks the security manager"},
-      "removeElements": {"type":"command","pure":false,"reads":[],"writes":[],"time":false,"random":false,"waits":false,"hiddenState":true,"stateReads":[],"stateWrites":["shared"],"page":false,"answer":null,"compiled":false,"direct":true},
-      "txtFont": {"type":"command","pure":false,"reads":[],"writes":[],"time":false,"random":false,"waits":false,"hiddenState":true,"stateReads":[],"stateWrites":["setting"],"page":false,"answer":null,"compiled":false,"direct":true},
-      "txtColor": {"type":"command","pure":false,"reads":[],"writes":[],"time":false,"random":false,"waits":false,"hiddenState":true,"stateReads":[],"stateWrites":["setting"],"page":false,"answer":null,"compiled":false,"direct":true},
-      "txtAlign": {"type":"command","pure":false,"reads":[],"writes":[],"time":false,"random":false,"waits":false,"hiddenState":true,"stateReads":[],"stateWrites":["setting"],"page":false,"answer":null,"compiled":false,"direct":true},
-      "txtSpacing": {"type":"command","pure":false,"reads":[],"writes":[],"time":false,"random":false,"waits":false,"hiddenState":true,"stateReads":[],"stateWrites":["setting"],"page":false,"answer":null,"compiled":false,"direct":true},
-      "imgSize": {"type":"command","pure":false,"reads":[],"writes":[],"time":false,"random":false,"waits":false,"hiddenState":true,"stateReads":[],"stateWrites":["setting"],"page":false,"answer":null,"compiled":false,"direct":true},
-      "imgPos": {"type":"command","pure":false,"reads":[],"writes":[],"time":false,"random":false,"waits":false,"hiddenState":true,"stateReads":[],"stateWrites":["setting"],"page":false,"answer":null,"compiled":false,"direct":true},
-      "imgRot": {"type":"command","pure":false,"reads":[],"writes":[],"time":false,"random":false,"waits":false,"hiddenState":true,"stateReads":[],"stateWrites":["setting"],"page":false,"answer":null,"compiled":false,"direct":true},
-      "setBGColor": {"type":"command","pure":false,"reads":[],"writes":[],"time":false,"random":false,"waits":false,"hiddenState":true,"stateReads":[],"stateWrites":["setting"],"page":false,"answer":null,"compiled":false,"direct":true},
-      "setBGImage": {"type":"command","pure":false,"reads":[],"writes":[],"time":false,"random":false,"waits":true,"hiddenState":true,"stateReads":[],"stateWrites":["setting"],"page":true,"answer":null,"compiled":false,"note":"asks the security manager"},
-      "setBGRepeat": {"type":"command","pure":false,"reads":[],"writes":[],"time":false,"random":false,"waits":false,"hiddenState":true,"stateReads":[],"stateWrites":["setting"],"page":false,"answer":null,"compiled":false,"direct":true},
-      "resetBackground": {"type":"command","pure":false,"reads":[],"writes":[],"time":false,"random":false,"waits":false,"hiddenState":true,"stateReads":[],"stateWrites":["setting"],"page":false,"answer":null,"compiled":false,"direct":true},
-      "elementCount": {"type":"reporter","pure":false,"reads":[],"writes":[],"time":false,"random":false,"waits":false,"hiddenState":true,"stateReads":["shared"],"stateWrites":[],"page":false,"answer":"number","compiled":false,"direct":true}
-    }
-  },
   "shovelColorPicker": {
     "source": "src/extensions/turbowarp_gallery/TheShovel/ColorPicker.js",
     "replaces": [],
@@ -2239,8 +2165,7 @@
       "delete_form_block": {"type":"command","pure":false,"reads":[],"writes":[],"time":false,"random":false,"waits":false,"hiddenState":true,"stateReads":[],"stateWrites":["setting"],"page":false,"answer":null,"compiled":false,"direct":true},
       "clear_form_block": {"type":"command","pure":false,"reads":[],"writes":[],"time":false,"random":false,"waits":false,"hiddenState":true,"stateReads":[],"stateWrites":["setting"],"page":false,"answer":null,"compiled":false,"direct":true},
       "open_link_block": {"type":"command","pure":false,"reads":[],"writes":[],"time":false,"random":false,"waits":false,"hiddenState":false,"page":true,"answer":null,"compiled":false,"direct":true},
-      "open_window_block": {"type":"command","pure":false,"reads":[],"writes":[],"time":false,"random":false,"waits":false,"hiddenState":false,"page":true,"answer":null,"compiled":false,"direct":true},
-      "redirect_link_block": {"type":"command","pure":false,"reads":[],"writes":[],"time":false,"random":false,"waits":false,"hiddenState":false,"page":true,"answer":null,"compiled":false,"direct":true}
+      "open_window_block": {"type":"command","pure":false,"reads":[],"writes":[],"time":false,"random":false,"waits":false,"hiddenState":false,"page":true,"answer":null,"compiled":false,"direct":true}
     }
   },
   "videoSensing": {

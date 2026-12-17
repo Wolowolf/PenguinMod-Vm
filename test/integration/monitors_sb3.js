@@ -226,17 +226,6 @@ test('importing sb3 project with monitors', t => {
         t.equal(monitorRecord.spriteName, null);
         t.equal(monitorRecord.targetId, null);
 
-        // Extension Monitors
-        monitorId = 'music_getTempo';
-        monitorRecord = vm.runtime._monitorState.get(monitorId);
-        t.equal(monitorRecord.opcode, 'music_getTempo');
-        monitorBlock = vm.runtime.monitorBlocks.getBlock(monitorId);
-        t.equal(monitorRecord.mode, 'default');
-        t.equal(monitorRecord.visible, true);
-        t.equal(monitorRecord.spriteName, null);
-        t.equal(monitorRecord.targetId, null);
-        t.equal(vm.extensionManager.isExtensionLoaded('music'), true);
-
         t.end();
         process.nextTick(process.exit);
     });

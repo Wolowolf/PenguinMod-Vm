@@ -3,7 +3,7 @@
  * sounds), and the editor is told when a sprite has a sound playing and when a block stops one of its sounds. A muted
  * sound still plays, silently, so its timing ("play until done", "is sound playing") stays the same, and it still
  * counts as playing. Covers the sprite's own sounds (Sound blocks and the extensions that play them through its sound
- * bank), Music notes and drums, and the extensions with their own audio that send it through the sprite's channel
+ * bank) and the extensions with their own audio that send it through the sprite's channel
  * (channel(); section 366: Sound Waves). Not saved with the project; nothing mutes a sprite in a
  * packaged game.
  * Events: PM_SPRITE_SOUND (original sprite id, on) when the sprite starts or stops having a sound playing;
@@ -82,17 +82,6 @@ class SpriteSound {
             if (this.forcing) this._stopped(sprite);
             this._update(sprite);
         };
-    }
-
-    /**
-     * A Music note or drum counts as the sprite's sound until the player's next 'stop'.
-     * @param {Sprite} sprite - the sprite that plays it
-     * @param {SoundPlayer} player - its player, already playing
-     * @returns {number} the gain to play it at: 0 when the sprite is muted, else 1
-     */
-    track (sprite, player) {
-        player.once('stop', this.start(sprite));
-        return sprite.pmMuted ? 0 : 1;
     }
 
     /**
