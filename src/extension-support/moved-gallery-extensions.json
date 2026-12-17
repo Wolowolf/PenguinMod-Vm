@@ -21,7 +21,6 @@
     "SPrecording2": "https://sharkpools-extensions.vercel.app/extension-code/Recording-V2.js",
     "SPscenes": "https://sharkpools-extensions.vercel.app/extension-code/Scenes.js",
     "SPsoundWaves": "https://extensions.penguinmod.com/extensions/SharkPool/Sound-Waves.js",
-    "SPspriteParent": "https://sharkpools-extensions.vercel.app/extension-code/Sprite-Parenting.js",
     "SPtempVars": "https://sharkpools-extensions.vercel.app/extension-code/Temporary-Variables.js",
     "SPtimeCalc": "https://sharkpools-extensions.vercel.app/extension-code/Time-Calculation.js",
     "SPturboSkins": "https://sharkpools-extensions.vercel.app/extension-code/Turbo-Skins.js",

@@ -532,26 +532,6 @@
       "getKeyPressedDuration": {"type":"reporter","pure":false,"reads":["input","sound"],"writes":[],"time":true,"random":false,"waits":false,"hiddenState":true,"stateReads":["outside"],"stateWrites":[],"page":true,"answer":"number","compiled":false,"direct":true}
     }
   },
-  "SPspriteParent": {
-    "source": "src/extensions/sharkpool_gallery/Sprite-Parenting.js",
-    "replaces": [],
-    "state": {"this.links":"shared"},
-    "blocks": {
-      "makeLink": {"type":"command","pure":false,"reads":[],"writes":[],"time":false,"random":false,"waits":false,"hiddenState":true,"stateReads":[],"stateWrites":["shared"],"page":false,"answer":null,"compiled":false,"direct":true},
-      "deleteLink": {"type":"command","pure":false,"reads":[],"writes":[],"time":false,"random":false,"waits":false,"hiddenState":true,"stateReads":[],"stateWrites":["shared"],"page":false,"answer":null,"compiled":false,"direct":true},
-      "deleteAll": {"type":"command","pure":false,"reads":[],"writes":[],"time":false,"random":false,"waits":false,"hiddenState":true,"stateReads":[],"stateWrites":["shared"],"page":false,"answer":null,"compiled":false,"direct":true},
-      "addSprite": {"type":"command","pure":false,"reads":["sprite","sprites"],"writes":[],"time":false,"random":false,"waits":false,"hiddenState":true,"stateReads":[],"stateWrites":["shared"],"page":false,"answer":null,"compiled":false,"direct":true},
-      "removeSprite": {"type":"command","pure":false,"reads":["sprite","sprites"],"writes":[],"time":false,"random":false,"waits":false,"hiddenState":true,"stateReads":[],"stateWrites":["shared"],"page":false,"answer":null,"compiled":false,"direct":true},
-      "linkExists": {"type":"Boolean","pure":false,"reads":[],"writes":[],"time":false,"random":false,"waits":false,"hiddenState":true,"stateReads":["shared"],"stateWrites":[],"page":false,"answer":"boolean","compiled":false,"direct":true},
-      "contentsLink": {"type":"reporter","pure":false,"reads":["sprites"],"writes":[],"time":false,"random":false,"waits":false,"hiddenState":true,"stateReads":["shared"],"stateWrites":[],"page":false,"answer":"string","compiled":false,"direct":true},
-      "linkMaster": {"type":"command","pure":false,"reads":["sprite","sprites"],"writes":[],"time":false,"random":false,"waits":false,"hiddenState":true,"stateReads":[],"stateWrites":["shared"],"page":false,"answer":null,"compiled":false,"direct":true},
-      "whoMaster": {"type":"reporter","pure":false,"reads":[],"writes":[],"time":false,"random":false,"waits":false,"hiddenState":true,"stateReads":["shared"],"stateWrites":[],"page":false,"answer":"string","compiled":false,"direct":true},
-      "updateLink": {"type":"command","pure":false,"reads":["sprites"],"writes":["sprites"],"time":false,"random":false,"waits":false,"hiddenState":true,"stateReads":["shared"],"stateWrites":[],"page":false,"answer":null,"compiled":false,"note":"copies the parent's position, direction, size, visibility and effects to the children","direct":true},
-      "updateAll": {"type":"command","pure":false,"reads":["sprites"],"writes":["sprites"],"time":false,"random":false,"waits":false,"hiddenState":true,"stateReads":["shared"],"stateWrites":[],"page":false,"answer":null,"compiled":false,"note":"copies the parent's position, direction, size, visibility and effects to the children","direct":true},
-      "refreshLink": {"type":"command","pure":false,"reads":["sprites"],"writes":[],"time":false,"random":false,"waits":false,"hiddenState":true,"stateReads":["shared"],"stateWrites":[],"page":false,"answer":null,"compiled":false,"direct":true},
-      "refreshAll": {"type":"command","pure":false,"reads":["sprites"],"writes":[],"time":false,"random":false,"waits":false,"hiddenState":true,"stateReads":["shared"],"stateWrites":[],"page":false,"answer":null,"compiled":false,"direct":true}
-    }
-  },
   "SPtempVars": {
     "source": "src/extensions/sharkpool_gallery/Temporary-Variables.js",
     "replaces": [],
@@ -1712,6 +1692,19 @@
       "frameCostume": {"type":"reporter","pure":false,"random":false,"compiled":false,"reads":["sprite"],"writes":[],"time":false,"waits":false,"hiddenState":true,"stateReads":["sprite"],"stateWrites":[],"page":false,"answer":"string","direct":true},
       "allAnimations": {"type":"reporter","pure":false,"random":false,"compiled":false,"reads":[],"writes":[],"time":false,"waits":false,"hiddenState":true,"stateReads":["sprite"],"stateWrites":[],"page":false,"answer":"string","direct":true},
       "exists": {"type":"Boolean","pure":false,"random":false,"compiled":false,"reads":[],"writes":[],"time":false,"waits":false,"hiddenState":true,"stateReads":["sprite"],"stateWrites":[],"page":false,"answer":"boolean","direct":true}
+    }
+  },
+  "pmSpriteTree": {
+    "note": "Desktop fork (section 464): the engine keeps a parent-child tree of sprites (src/engine/sprite-tree.js): the target setters place children when their parent moves, turns or resizes, and measure a child's local values when it moves itself; parents are saved with the project",
+    "replaces": [],
+    "state": {"target.pmParent":"sprite","target.pmChildren":"sprite","target.pmLocal":"sprite","this._pending":"shared"},
+    "blocks": {
+      "setParent": {"type":"command","pure":false,"random":false,"compiled":false,"reads":["sprites"],"writes":["sprite","sprites"],"time":false,"waits":false,"hiddenState":true,"stateReads":[],"stateWrites":["sprite"],"page":false,"answer":null,"direct":true,"note":"the child stays where it is; refused for itself, the stage or a loop"},
+      "removeParent": {"type":"command","pure":false,"random":false,"compiled":false,"reads":[],"writes":[],"time":false,"waits":false,"hiddenState":true,"stateReads":[],"stateWrites":["sprite"],"page":false,"answer":null,"direct":true},
+      "parent": {"type":"reporter","pure":false,"random":false,"compiled":false,"reads":[],"writes":[],"time":false,"waits":false,"hiddenState":true,"stateReads":["sprite"],"stateWrites":[],"page":false,"answer":"string","direct":true},
+      "children": {"type":"reporter","pure":false,"random":false,"compiled":false,"reads":[],"writes":[],"time":false,"waits":false,"hiddenState":true,"stateReads":["sprite"],"stateWrites":[],"page":false,"answer":"string","direct":true},
+      "setLocal": {"type":"command","pure":false,"random":false,"compiled":false,"reads":["sprite"],"writes":["sprite","sprites"],"time":false,"waits":false,"hiddenState":true,"stateReads":[],"stateWrites":["sprite"],"page":false,"answer":null,"direct":true,"note":"moves the sprite and its children"},
+      "local": {"type":"reporter","pure":false,"random":false,"compiled":false,"reads":["sprite"],"writes":[],"time":false,"waits":false,"hiddenState":true,"stateReads":["sprite"],"stateWrites":[],"page":false,"answer":"number","direct":true}
     }
   },
   "pmPathfinding": {

@@ -211,7 +211,6 @@
         }
     },
     "SPsoundWaves": {},
-    "SPspriteParent": {},
     "SPtempVars": {
         "internals": {
             "write runtime.[]": 1
@@ -520,6 +519,7 @@
             "._paused": 1
         }
     },
+    "pmSpriteTree": {},
     "pmPathfinding": {},
     "pmControlsExpansion": {
         "internals": {

@@ -95,6 +95,7 @@ const defaultBuiltinExtensions = {
     pmInputMap: () => require('../extensions/pm_inputMap'),
     // Desktop fork (section 463): named animations of costume frames, played like in game engines
     pmAnimation: () => require('../extensions/pm_animation'),
+    pmSpriteTree: () => require('../extensions/pm_sprite_tree'),
     // Desktop fork (section 421): Pathfinding, A* over a grid kept in typed arrays
     pmPathfinding: () => require('../extensions/pm_pathfinding'),
 
@@ -182,7 +183,6 @@ const defaultBuiltinExtensions = {
     SPqrCodes: () => import(/* webpackChunkName: "ext-SPqrCodes" */ '../extensions/sharkpool_gallery/QR-Codes'),
     SPrecording2: () => import(/* webpackChunkName: "ext-SPrecording2" */ '../extensions/sharkpool_gallery/Recording-V2'),
     SPscenes: () => import(/* webpackChunkName: "ext-SPscenes" */ '../extensions/sharkpool_gallery/Scenes'),
-    SPspriteParent: () => import(/* webpackChunkName: "ext-SPspriteParent" */ '../extensions/sharkpool_gallery/Sprite-Parenting'),
     SPtempVars: () => import(/* webpackChunkName: "ext-SPtempVars" */ '../extensions/sharkpool_gallery/Temporary-Variables'),
     SPtimeCalc: () => import(/* webpackChunkName: "ext-SPtimeCalc" */ '../extensions/sharkpool_gallery/Time-Calculation'),
     SPturboSkins: () => import(/* webpackChunkName: "ext-SPturboSkins" */ '../extensions/sharkpool_gallery/Turbo-Skins'),

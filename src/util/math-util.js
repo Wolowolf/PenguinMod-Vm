@@ -18,6 +18,15 @@ class MathUtil {
     }
 
     /**
+     * Desktop fork (section 464): rounds away floating-point noise (10 decimals; -0 becomes 0).
+     * @param {number} value A number.
+     * @return {number} The tidy number.
+     */
+    static tidy (value) {
+        return (Math.round(value * 1e10) / 1e10) + 0;
+    }
+
+    /**
      * Clamp a number between two limits.
      * If n < min, return min. If n > max, return max. Else, return n.
      * @param {!number} n Number to clamp.

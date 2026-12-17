@@ -5,6 +5,7 @@
 const BlockType = require('../../extension-support/block-type');
 const ArgumentType = require('../../extension-support/argument-type');
 const Cast = require('../../util/cast');
+const MathUtil = require('../../util/math-util');
 
 /** Most cells a grid may have (as many as the Tilemaps extension reads at once). */
 const MAX_CELLS = 1 << 22;
@@ -411,7 +412,7 @@ class Pathfinding {
 
     pathCost (args, util) {
         const result = this.results.get(util.target);
-        return result && result.found ? Math.round(result.cost * 1e10) / 1e10 : 0;
+        return result && result.found ? MathUtil.tidy(result.cost) : 0;
     }
 
     pathPoint (args, util) {

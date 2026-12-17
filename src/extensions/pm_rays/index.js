@@ -8,6 +8,7 @@
 const BlockType = require('../../extension-support/block-type');
 const ArgumentType = require('../../extension-support/argument-type');
 const Cast = require('../../util/cast');
+const MathUtil = require('../../util/math-util');
 const {cameraStill, screenToWorld, turnOf} = require('../../util/pos-math');
 
 const ANY = '_any_';
@@ -23,7 +24,7 @@ const COS = [1, 0, -1, 0];
  * @param {number} value - a number that may be off by rounding
  * @returns {number} it, rounded to 10 decimals (no -0)
  */
-const tidy = value => (Math.round(value * 1e10) / 1e10) + 0;
+const {tidy} = MathUtil;
 
 class Rays {
     constructor (runtime) {

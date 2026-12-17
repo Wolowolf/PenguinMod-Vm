@@ -8,6 +8,7 @@ const __xy = [0, 0];
 const Target = require('../engine/target');
 const StageLayering = require('../engine/stage-layering');
 const pmFindFromEnds = require('../util/pm-find-from-ends');
+const SpriteTree = require('../engine/sprite-tree');
 
 /**
  * Rendered target: instance of a sprite (clone), or the stage.
@@ -141,6 +142,17 @@ class RenderedTarget extends Target {
          * @type {array}
          */
         this.stretch = [100, 100];
+
+        /**
+         * Desktop fork (section 464): the sprite tree (engine/sprite-tree.js): the parent, the children and the
+         * local position, direction and size in the parent's frame ({x, y, direction, size}, only with a parent).
+         * @type {?RenderedTarget}
+         */
+        this.pmParent = null;
+        /** @type {?Array.<RenderedTarget>} */
+        this.pmChildren = null;
+        /** @type {?object} */
+        this.pmLocal = null;
 
         /**
          * Currently selected costume index.
@@ -434,6 +446,7 @@ class RenderedTarget extends Target {
         if (this.onTargetMoved) {
             this.onTargetMoved(this, oldX, oldY, force);
         }
+        if (this.pmParent !== null || this.pmChildren !== null) SpriteTree.changed(this, 'xy');
         this.runtime.requestTargetsUpdate(this);
     }
 
@@ -491,6 +504,7 @@ class RenderedTarget extends Target {
                 this.runtime.requestRedraw();
             }
         }
+        if (this.pmChildren !== null) SpriteTree.changed(this, 'frame');
         this.runtime.requestTargetsUpdate(this);
     }
 
@@ -517,6 +531,7 @@ class RenderedTarget extends Target {
                 this.runtime.requestRedraw();
             }
         }
+        if (this.pmParent !== null || this.pmChildren !== null) SpriteTree.changed(this, 'direction');
         this.runtime.requestTargetsUpdate(this);
     }
 
@@ -570,6 +585,7 @@ class RenderedTarget extends Target {
             // needed by tw-change-size-does-not-use-rounded-size.sb3 test
             this.size = size;
         }
+        if (this.pmParent !== null || this.pmChildren !== null) SpriteTree.changed(this, 'size');
         this.runtime.requestTargetsUpdate(this);
     }
 
@@ -786,6 +802,7 @@ class RenderedTarget extends Target {
                 this.runtime.requestRedraw();
             }
         }
+        if (this.pmChildren !== null) SpriteTree.changed(this, 'frame');
         this.runtime.requestTargetsUpdate(this);
     }
 
@@ -1180,6 +1197,7 @@ class RenderedTarget extends Target {
         newClone._edgeActivatedHatValues = Clone.simple(this._edgeActivatedHatValues);
         newClone.initDrawable(StageLayering.SPRITE_LAYER);
         newClone.updateAllDrawableProperties();
+        if (this.pmParent !== null) SpriteTree.cloned(newClone, this); // section 464
         const hooks = this.runtime.pmCloneCreatedHooks;
         for (let i = 0; i < hooks.length; i++) hooks[i](newClone, this);
         return newClone;
@@ -1340,6 +1358,7 @@ class RenderedTarget extends Target {
             this.runtime.changeCloneCounter(-1);
         }
         this.isDisposed = true;
+        SpriteTree.disposed(this); // section 464
         this.runtime.stopForTarget(this);
         this.runtime.removeExecutable(this);
         this.sprite.removeClone(this);
