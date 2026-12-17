@@ -10,6 +10,8 @@
 // attached sprite goes to its object's position and, with rotation style "all around", its angle; a sprite a script
 // moved or turned moves its object (what the removed Physics extension did with its sprites). Marked "Desktop fork (section 259)".
 // Desktop fork (section 351): defined once for the interpreter and the compiler (src/blocks/shared/ext-pure.js)
+// Desktop fork (section 465): "define shape as this sprite's hitbox" makes objects from the sprite's hitbox shapes
+// (no costume tracing here any more), and impacts / touching use the hitbox touching test after each step. Marked "section 465".
 const SharedBlocks = require('../../../blocks/shared');
 module.exports = require('../../../extension-support/desktop-gallery-extension')(function (Scratch, require, module, exports, define, global, process, Buffer, setImmediate, __dirname, __filename) {
 // Name: Boxed Physics
@@ -52,6 +54,124 @@ but has since deviated to be its own thing. (made with box2D js es6) */
 	var joints = {};
 	// Desktop fork (section 259): attached sprites, target ID => {name: object name, x, y, dir: where it was put last}
 	const attachedSprites = new Map();
+
+	// Desktop fork (section 465): the shapes of "define shape as this sprite's hitbox" ({shape, density factor}), used
+	// by the next "create object" instead of fixDef.shape; null after any other "define" block
+	var defShapes = null;
+
+	// Desktop fork (section 465): a convex polygon (flat stage units, local) as a Box2D polygon with no skin, so the
+	// object collides at its real edge as the hitbox touches; counter-clockwise, repeated points dropped; null when
+	// it has no area
+	const pmPolygonShape = (flat, radius) => {
+		const points = [];
+		for (let i = 0; i < flat.length; i += 2) {
+			const x = flat[i] / b2Dzoom;
+			const y = flat[i + 1] / b2Dzoom;
+			const last = points[points.length - 1];
+			if (last && Math.abs(last.x - x) < 1e-9 && Math.abs(last.y - y) < 1e-9) continue;
+			points.push(new b2Vec2(x, y));
+		}
+		while (points.length > 1 && Math.abs(points[0].x - points[points.length - 1].x) < 1e-9 &&
+			Math.abs(points[0].y - points[points.length - 1].y) < 1e-9) points.pop();
+		if (points.length < 3) return null;
+		let area = 0;
+		for (let i = 0; i < points.length; i++) {
+			const a = points[i];
+			const b = points[(i + 1) % points.length];
+			area += (a.x * b.y) - (b.x * a.y);
+		}
+		if (!(Math.abs(area) > 1e-12)) return null;
+		if (area < 0) points.reverse();
+		const shape = new b2PolygonShape();
+		shape.SetAsArray(points);
+		shape.m_radius = radius;
+		return shape;
+	};
+
+	const pmCircleShape = (x, y, r) => {
+		const shape = new b2CircleShape(r / b2Dzoom);
+		shape.SetLocalPosition(new b2Vec2(x / b2Dzoom, y / b2Dzoom));
+		return shape;
+	};
+
+	// Desktop fork (section 465): hitbox shapes (RenderWebGL.pmHitboxBodyShapes: flat convex cores in stage units, a
+	// rounded one with its radius r) as Box2D shapes: a circle as a circle, a pill as two circles and the box between
+	// them (their density lowered so the pill weighs as one), a polygon as a polygon (with its radius, if rounded)
+	const pmBodyShapes = cores => {
+		const out = [];
+		for (const core of cores) {
+			const r = core.r || 0;
+			if (core.length === 2) {
+				if (r > 0) out.push({ shape: pmCircleShape(core[0], core[1], r), density: 1 });
+			} else if (core.length === 4) {
+				if (!(r > 0)) continue;
+				const [x1, y1, x2, y2] = core;
+				const length = Math.hypot(x2 - x1, y2 - y1);
+				if (!(length > 0)) {
+					out.push({ shape: pmCircleShape(x1, y1, r), density: 1 });
+					continue;
+				}
+				const nx = -(y2 - y1) / length * r;
+				const ny = (x2 - x1) / length * r;
+				const box = pmPolygonShape([x1 - nx, y1 - ny, x2 - nx, y2 - ny, x2 + nx, y2 + ny, x1 + nx, y1 + ny], 0);
+				const density = ((2 * r * length) + (Math.PI * r * r)) / ((2 * r * length) + (2 * Math.PI * r * r));
+				out.push({ shape: pmCircleShape(x1, y1, r), density });
+				out.push({ shape: pmCircleShape(x2, y2, r), density });
+				if (box) out.push({ shape: box, density });
+			} else {
+				const shape = pmPolygonShape(core, r / b2Dzoom);
+				if (shape) out.push({ shape, density: 1 });
+			}
+		}
+		return out;
+	};
+
+	// Desktop fork (section 465): a fixture's shape where it is now, in stage units, as hitbox touching takes it
+	// (flat convex core, radius r)
+	const pmFixtureCore = fixture => {
+		const shape = fixture.GetShape();
+		const xf = fixture.GetBody().GetTransform();
+		const px = xf.position.x;
+		const py = xf.position.y;
+		const c1 = xf.R.col1;
+		const c2 = xf.R.col2;
+		let core;
+		if (shape instanceof b2CircleShape) {
+			const p = shape.m_p;
+			core = [(px + (c1.x * p.x) + (c2.x * p.y)) * b2Dzoom, (py + (c1.y * p.x) + (c2.y * p.y)) * b2Dzoom];
+		} else {
+			const n = shape.m_vertexCount;
+			core = new Array(n * 2);
+			for (let i = 0; i < n; i++) {
+				const v = shape.m_vertices[i];
+				core[i * 2] = (px + (c1.x * v.x) + (c2.x * v.y)) * b2Dzoom;
+				core[(i * 2) + 1] = (py + (c1.y * v.x) + (c2.y * v.y)) * b2Dzoom;
+			}
+		}
+		const r = shape.m_radius * b2Dzoom;
+		if (r > 0) core.r = r;
+		return core;
+	};
+
+	// Desktop fork (section 465): the objects a body touches now, each once: two objects touch when any of their
+	// shapes overlap by the test hitbox touching uses (RenderWebGL.pmShapesTouch); the contact list only gives the
+	// candidates (Box2D keeps one for every pair whose boxes are near)
+	const pmTouchingBodies = (body, renderer) => {
+		const found = [];
+		for (let edge = body.GetContactList(); edge; edge = edge.next) {
+			const other = edge.other;
+			if (!other || found.includes(other)) continue;
+			const contact = edge.contact;
+			let touching;
+			if (renderer && renderer.pmShapesTouch) {
+				touching = renderer.pmShapesTouch(pmFixtureCore(contact.GetFixtureA()), pmFixtureCore(contact.GetFixtureB()));
+			} else {
+				touching = contact.IsTouching();
+			}
+			if (touching) found.push(other);
+		}
+		return found;
+	};
 
 	var bodyCategoryBits = 1;
 	var bodyMaskBits = 1;
@@ -166,13 +286,7 @@ but has since deviated to be its own thing. (made with box2D js es6) */
 						opcode: 'difineCostume',
 						blockType: Scratch.BlockType.COMMAND,
 						filter: [Scratch.TargetType.SPRITE],
-						text: 'define polygon as this costume',
-						arguments: {
-							TYPE: {
-								type: Scratch.ArgumentType.STRING,
-								menu: 'costumeType'
-							}
-						}
+						text: 'define shape as this sprite\'s hitbox',
 					},
 					{
 						opcode: 'placeBody',
@@ -836,10 +950,6 @@ but has since deviated to be its own thing. (made with box2D js es6) */
 					JointAttr: ['Motor On', 'Motor Speed', 'Max Torque', 'Limits On', 'Lower Limit', 'Upper Limit'],
 					JointAttrRead: ['Angle', 'Speed', 'Motor Torque', 'Reaction Torque', 'tension'],
 					xy: ['x', 'y'],
-					costumeType: [
-						{ text: "convex hull", value: "hull" },
-						{ text: "edge points", value: "img" }
-					],
 				},
 			};
 		}
@@ -926,6 +1036,7 @@ but has since deviated to be its own thing. (made with box2D js es6) */
 
 			fixDef.shape = new b2CircleShape; // Default shape is circle 100
 			fixDef.shape.SetRadius(100 / 2 / b2Dzoom);
+			defShapes = null; // Desktop fork (section 465)
 
 			this.impacts = [];
 			this.scraping = [];
@@ -999,150 +1110,33 @@ but has since deviated to be its own thing. (made with box2D js es6) */
 		}
 
 		defineCircle(args) {
+			defShapes = null; // Desktop fork (section 465)
 			fixDef.shape = new b2CircleShape;
 			fixDef.shape.SetRadius(args.SIZE / 2 / b2Dzoom);
 		}
 
 		defineRect(args) {
+			defShapes = null; // Desktop fork (section 465)
 			fixDef.shape = new b2PolygonShape;
 			fixDef.shape.SetAsBox(args.WIDTH / 2 / b2Dzoom, args.HEIGHT / 2 / b2Dzoom);
 		}
 
+		// Desktop fork (section 465): the object is made of this sprite's hitbox shapes (boxes, circles, pills,
+		// polygons; RenderWebGL.pmHitboxBodyShapes), the same shapes hitbox touching uses, so each shape is defined
+		// once and the costume is not traced again here. A sprite whose hitbox is off or empty makes an object with no
+		// shape, which touches nothing (as its hitbox).
 		difineCostume(_, util) {
-			try { // does not work with hidden sprites
-				const target = util.target;
-				if (target.isStage) {
-					return;
-				}
-
-				const r = this.runtime.renderer;
-				const drawable = r._allDrawables[target.drawableID];
-
-				// if (TYPE == "img") {
-				// 	function uint8ArrayToBase64(uint8Array) {
-				// 		let binary = '';
-				// 		const len = uint8Array.byteLength;
-				// 		for (let i = 0; i < len; i++) {
-				// 			binary += String.fromCharCode(uint8Array[i]);
-				// 		}
-				// 		return window.btoa(binary);
-				// 	}
-
-				// 	var costume = sprite.costumes_[util.target.currentCostume];
-				// 	const costumeData = costume.asset.data;
-				// 	const mimeType = costume.asset.assetType.contentType;
-
-				// 	if (costumeData) {
-				// 		const base64Data = uint8ArrayToBase64(costumeData);
-				// 		this.definePoly(`data:${mimeType};base64,${base64Data}`);
-				// 		return;
-				// 	} else {
-				// 		console.warn("Unable to ubtain costume data, using hull method")
-				// 	}
-				// }
-
-				// Tell the Drawable about its updated convex hullPoints, if necessary.
-				if (drawable.needsConvexHullPoints()) {
-					const points = r._getConvexHullPointsForDrawable(target.drawableID);
-					drawable.setConvexHullPoints(points);
-				}
-
-				const points = drawable._convexHullPoints;
-				const scaleX = drawable.scale[0] / 100;
-				const scaleY = drawable.scale[1] / -100; // Flip Y for hulls
-				const offset = drawable.skin.rotationCenter;
-				let allHulls = null;
-
-				const hullPoints = [];
-				for (const i in points) {
-					hullPoints.push({
-						x: (points[i][0] - offset[0]) * scaleX,
-						y: (points[i][1] - offset[1]) * scaleY,
-					});
-				}
-
-				fixDef.shape = new b2PolygonShape();
-
-				const vertices = [];
-
-				let prev = null;
-				for (let i = hullPoints.length - 1; i >= 0; i--) {
-					const b2Vec = new b2Vec2(hullPoints[i].x / b2Dzoom, hullPoints[i].y / b2Dzoom);
-					if (prev !== null && b2Math.SubtractVV(b2Vec, prev).LengthSquared() > Number.MIN_VALUE) {
-						vertices.push(b2Vec);
-					}
-					prev = b2Vec;
-				}
-
-				fixDef.shape.SetAsArray(vertices);
-			} catch (error) {
-				// console.warn(error);
-				fixDef.shape = new b2CircleShape;
-				fixDef.shape.SetRadius(100 / 2 / b2Dzoom);
-				console.error("Unable to create hull for hidden sprite.");
-				console.warn("Defaulting to \"circle 100\"");
-				return;
-			}
+			const target = util.target;
+			if (target.isStage) return;
+			const renderer = this.runtime.renderer;
+			const cores = renderer && renderer.pmHitboxBodyShapes ? renderer.pmHitboxBodyShapes(target.drawableID) : [];
+			defShapes = pmBodyShapes(cores);
 		}
 
-		async svgtopoints(source) {
-			return new Promise(resolve => {
-				let url, isBlob = false;
-				const img = new Image();
-				img.onload = function() {
-					const canvas = document.createElement('canvas');
-					const ctx = canvas.getContext('2d');
-					canvas.width = img.width;
-					canvas.height = img.height;
-					ctx.drawImage(img, 0, 0);
-
-					const { width, height } = canvas;
-					const data = ctx.getImageData(0, 0, width, height).data;
-					const edges = [];
-
-					for (let y = 0; y < height; y++) {
-						for (let x = 0; x < width; x++) {
-							const i = (y * width + x) * 4;
-							const a = data[i + 3];
-							if (a > 0) {
-								if (
-									x === 0 ||
-									y === 0 ||
-									x === width - 1 ||
-									y === height - 1 ||
-									data[((y - 1) * width + x) * 4 + 3] === 0 ||
-									data[((y + 1) * width + x) * 4 + 3] === 0 ||
-									data[(y * width + (x - 1)) * 4 + 3] === 0 ||
-									data[(y * width + (x + 1)) * 4 + 3] === 0
-								) {
-									edges.push(x + ' ' + y);
-								}
-							}
-						}
-					}
-					if (isBlob) URL.revokeObjectURL(url);
-					resolve(edges.join('    '));
-				};
-
-				const trimmed = source.trim();
-				if (trimmed.startsWith('<svg')) {
-					const blob = new Blob([source], { type: 'image/svg+xml' });
-					url = URL.createObjectURL(blob);
-					isBlob = true;
-					img.src = url;
-				} else {
-					img.src = source;
-				}
-			});
-		}
-
-
-		async definePoly(args) {
+		definePoly(args) {
+			defShapes = null;
 			fixDef.shape = new b2PolygonShape;
-			var points = args.POINTS;
-			if (points.includes("data:") || points.includes("svg")) {
-				points = await this.svgtopoints(points);
-			}
+			var points = Scratch.Cast.toString(args.POINTS);
 
 			try {
 				var pts = points.split(' ');
@@ -1183,7 +1177,20 @@ but has since deviated to be its own thing. (made with box2D js es6) */
 			bodyDef.angle = (90 - args.DIR) * toRad;
 			var body = b2Dworld.CreateBody(bodyDef);
 			body.uid = id;
-			body.CreateFixture(fixDef);
+			if (defShapes) {
+				// Desktop fork (section 465): one fixture per hitbox shape, its density scaled where pieces overlap
+				const shape = fixDef.shape;
+				const density = fixDef.density;
+				for (const piece of defShapes) {
+					fixDef.shape = piece.shape;
+					fixDef.density = density * piece.density;
+					body.CreateFixture(fixDef);
+				}
+				fixDef.shape = shape;
+				fixDef.density = density;
+			} else {
+				body.CreateFixture(fixDef);
+			}
 			bodies[id] = body;
 		}
 
@@ -1533,24 +1540,11 @@ but has since deviated to be its own thing. (made with box2D js es6) */
 			return totalFrictionForce;
 		}
 
+		// Desktop fork (section 465): the objects touching it by the hitbox touching test (pmTouchingBodies)
 		getTouching({ NAME }) {
 			var body = bodies[NAME];
 			if (!body) return '';
-			
-			var touchingObjects = [];
-			var contacts = body.GetContactList();
-			
-			while (contacts) {
-				if (contacts.contact.IsTouching()) {
-					var otherBody = contacts.contact.GetFixtureA().GetBody() === body ? contacts.contact.GetFixtureB().GetBody() : contacts.contact.GetFixtureA().GetBody();
-					if (otherBody && otherBody.uid) {
-						touchingObjects.push(otherBody.uid);
-					}
-				}
-				contacts = contacts.next;
-			}
-			
-			return touchingObjects.join(', ');
+			return pmTouchingBodies(body, this.runtime.renderer).filter(other => other.uid).map(other => other.uid).join(', ');
 		}
 
 		getBodyIDAt(args) {
@@ -1926,38 +1920,27 @@ but has since deviated to be its own thing. (made with box2D js es6) */
 			var secondsimspeed = Math.abs(simspeed + 30);
 			if (secondsimspeed == 0) secondsimspeed = 1;
 
-			this.impacts = [];
-			this.scraping = [];
-
-			for (let name in bodies) {
-				const body = bodies[name];
-				if (!body) continue;
-
-				let contacts = body.GetContactList();
-				while (contacts) {
-					const contact = contacts.contact;
-					if (contact.IsTouching()) {
-						this.scraping.push(name);
-						this.impacts.push(name);
-
-						// const manifold = contact.GetManifold();
-						// if (manifold && manifold.m_pointCount > 0) {
-						//   const impulse = manifold.m_points[0].normalImpulse || 0;
-						//   if (impulse > 0) {
-						//     this.impacts.push(name);
-						//   }
-						// }
-					}
-					contacts = contacts.next;
-				}
-			}
-
-			Scratch.vm.runtime.startHats('P7BoxPhys_whenImpactDetected');
-
 			this.pushAttachedSprites(); // Desktop fork (section 259)
 			b2Dworld.Step(1 / secondsimspeed, veliterations, positerations);
 			b2Dworld.ClearForces();
 			this.pullAttachedSprites(); // Desktop fork (section 259)
+
+			// Desktop fork (section 465): impacts and touching are found after the step, where the objects (and the
+			// sprites attached to them) are now, by the hitbox touching test; each touching object counts once
+			this.impacts = [];
+			this.scraping = [];
+			const renderer = this.runtime.renderer;
+			for (let name in bodies) {
+				const body = bodies[name];
+				if (!body) continue;
+				const count = pmTouchingBodies(body, renderer).length;
+				for (let i = 0; i < count; i++) {
+					this.scraping.push(name);
+					this.impacts.push(name);
+				}
+			}
+
+			Scratch.vm.runtime.startHats('P7BoxPhys_whenImpactDetected');
 
 			Scratch.vm.runtime.pmSetTimeout(()=>{
 				this.lastimpacts = this.impacts;
