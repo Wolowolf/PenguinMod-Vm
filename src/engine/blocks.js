@@ -256,7 +256,9 @@ class Blocks {
 
     /**
      * Desktop fork (section 468): the top blocks sorted by (1) priority of the hat (lower first, default 0),
-     * (2) y (top first), (3) x (left first), (4) block id. A new array: _scripts keeps its own order.
+     * (2) y (top first), (3) x (left first), (4) block id. y and x
+     * are compared in hundredths (section 472), so a rounding error of 1e-14 in a moved script never decides.
+     * A new array: _scripts keeps its own order.
      * @return {Array.<string>} List of block IDs.
      */
     _pmSortScripts () {
@@ -266,8 +268,8 @@ class Blocks {
             return {
                 id,
                 p: (block && Number(block.priority)) || 0,
-                y: (block && parseFloat(block.y)) || 0,
-                x: (block && parseFloat(block.x)) || 0
+                y: Math.round(((block && parseFloat(block.y)) || 0) * 100),
+                x: Math.round(((block && parseFloat(block.x)) || 0) * 100)
             };
         });
         list.sort((a, b) => (a.p - b.p) || (a.y - b.y) || (a.x - b.x) || (a.id < b.id ? -1 : a.id > b.id ? 1 : 0));
