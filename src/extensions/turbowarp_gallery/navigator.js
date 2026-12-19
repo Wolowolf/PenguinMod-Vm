@@ -121,7 +121,7 @@ module.exports = require('../../extension-support/desktop-gallery-extension')(fu
           {
             opcode: "getPreferredColorScheme",
             blockType: Scratch.BlockType.BOOLEAN,
-            text: Scratch.translate("user prefers [THEME] color scheme?"),
+            text: Scratch.translate("user prefers [THEME] color scheme"),
             arguments: {
               THEME: {
                 type: Scratch.ArgumentType.STRING,
@@ -133,12 +133,12 @@ module.exports = require('../../extension-support/desktop-gallery-extension')(fu
           {
             opcode: "getPreferredReducedMotion",
             blockType: Scratch.BlockType.BOOLEAN,
-            text: Scratch.translate("user prefers reduced motion?"),
+            text: Scratch.translate("user prefers reduced motion"),
           },
           {
             opcode: "getPreferredContrast",
             blockType: Scratch.BlockType.BOOLEAN,
-            text: Scratch.translate("user prefers more contrast?"),
+            text: Scratch.translate("user prefers more contrast"),
           },
           // Desktop fork (extension merges): from Wake Lock
           {
@@ -160,7 +160,7 @@ module.exports = require('../../extension-support/desktop-gallery-extension')(fu
           {
             opcode: "isLocked",
             blockType: Scratch.BlockType.BOOLEAN,
-            text: "screen kept awake?",
+            text: "screen kept awake",
           },
           // Desktop fork (extension merges): from Battery
           {
@@ -170,7 +170,7 @@ module.exports = require('../../extension-support/desktop-gallery-extension')(fu
           {
             opcode: "charging",
             blockType: Scratch.BlockType.BOOLEAN,
-            text: "charging?",
+            text: "charging",
           },
           {
             opcode: "level",

@@ -175,7 +175,7 @@ module.exports = require('../../extension-support/desktop-gallery-extension')(fu
           {
             opcode: "get",
             blockType: Scratch.BlockType.REPORTER,
-            text: Scratch.translate("get [KEY] from storage"),
+            text: Scratch.translate("[KEY] from storage"),
             arguments: {
               KEY: {
                 type: Scratch.ArgumentType.STRING,

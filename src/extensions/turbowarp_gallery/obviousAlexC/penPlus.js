@@ -1372,7 +1372,7 @@ module.exports = require('../../../extension-support/desktop-gallery-extension')
             disableMonitor: true,
             opcode: "isPenDown",
             blockType: Scratch.BlockType.BOOLEAN,
-            text: Scratch.translate("pen is down?"),
+            text: Scratch.translate("pen is down"),
             arguments: {},
             filter: "sprite",
           },
@@ -1470,7 +1470,7 @@ module.exports = require('../../../extension-support/desktop-gallery-extension')
             disableMonitor: true,
             opcode: "getStampAttribute",
             blockType: Scratch.BlockType.REPORTER,
-            text: Scratch.translate("get pen square's [target]"),
+            text: Scratch.translate("pen square's [target]"),
             arguments: {
               target: {
                 type: Scratch.ArgumentType.NUMBER,
@@ -1580,7 +1580,7 @@ module.exports = require('../../../extension-support/desktop-gallery-extension')
             disableMonitor: true,
             opcode: "getTrianglePointAttribute",
             blockType: Scratch.BlockType.REPORTER,
-            text: Scratch.translate("get triangle point [point]'s [attribute]"),
+            text: Scratch.translate("triangle point [point]'s [attribute]"),
             arguments: {
               point: {
                 type: Scratch.ArgumentType.STRING,
@@ -1728,7 +1728,7 @@ module.exports = require('../../../extension-support/desktop-gallery-extension')
             disableMonitor: true,
             opcode: "doesIMGexist",
             blockType: Scratch.BlockType.BOOLEAN,
-            text: Scratch.translate("does [name] exist in Pen+ Library"),
+            text: Scratch.translate("[name] exists in Pen+ Library"),
             arguments: {
               name: {
                 type: Scratch.ArgumentType.STRING,
@@ -1742,7 +1742,7 @@ module.exports = require('../../../extension-support/desktop-gallery-extension')
             disableMonitor: true,
             opcode: "getCostumeDataURI",
             blockType: Scratch.BlockType.REPORTER,
-            text: Scratch.translate("get data uri for costume [costume]"),
+            text: Scratch.translate("data uri for costume [costume]"),
             arguments: {
               costume: {
                 type: Scratch.ArgumentType.STRING,
@@ -1756,7 +1756,7 @@ module.exports = require('../../../extension-support/desktop-gallery-extension')
             opcode: "getDimensionOf",
             blockType: Scratch.BlockType.REPORTER,
             text: Scratch.translate(
-              "get the [dimension] of [costume] in pen+ costume library"
+              "[dimension] of [costume] in pen+ costume library"
             ),
             arguments: {
               dimension: {
@@ -1795,7 +1795,7 @@ module.exports = require('../../../extension-support/desktop-gallery-extension')
             disableMonitor: true,
             opcode: "getpixelcolor",
             blockType: Scratch.BlockType.REPORTER,
-            text: Scratch.translate("get pixel [x] [y]'s color in [costume]"),
+            text: Scratch.translate("pixel [x] [y]'s color in [costume]"),
             arguments: {
               x: { type: Scratch.ArgumentType.NUMBER, defaultValue: 1 },
               y: { type: Scratch.ArgumentType.NUMBER, defaultValue: 1 },
@@ -1811,7 +1811,7 @@ module.exports = require('../../../extension-support/desktop-gallery-extension')
             blockShape: Scratch.BlockShape.SQUARE, // Desktop fork (section 319): type shapes, a data URL or empty
             blockType: Scratch.BlockType.REPORTER,
             text: Scratch.translate(
-              "get data uri of [costume] in the pen+ costume library"
+              "data uri of [costume] in the pen+ costume library"
             ),
             arguments: {
               costume: {
@@ -2045,7 +2045,7 @@ module.exports = require('../../../extension-support/desktop-gallery-extension')
             opcode: "getNumberInShader",
             blockType: Scratch.BlockType.REPORTER,
             text: Scratch.translate(
-              "get value of number [uniformName] in [shader]"
+              "value of number [uniformName] in [shader]"
             ),
             arguments: {
               uniformName: {
@@ -2062,7 +2062,7 @@ module.exports = require('../../../extension-support/desktop-gallery-extension')
             opcode: "getVec2InShader",
             blockType: Scratch.BlockType.REPORTER,
             text: Scratch.translate(
-              "get value of [component] in vector 2 [uniformName] in [shader]"
+              "value of [component] in vector 2 [uniformName] in [shader]"
             ),
             arguments: {
               component: {
@@ -2083,7 +2083,7 @@ module.exports = require('../../../extension-support/desktop-gallery-extension')
             opcode: "getVec3InShader",
             blockType: Scratch.BlockType.REPORTER,
             text: Scratch.translate(
-              "get value of [component] in vector 3 [uniformName] in [shader]"
+              "value of [component] in vector 3 [uniformName] in [shader]"
             ),
             arguments: {
               component: {
@@ -2104,7 +2104,7 @@ module.exports = require('../../../extension-support/desktop-gallery-extension')
             opcode: "getVec4InShader",
             blockType: Scratch.BlockType.REPORTER,
             text: Scratch.translate(
-              "get value of [component] in vector 4 [uniformName] in [shader]"
+              "value of [component] in vector 4 [uniformName] in [shader]"
             ),
             arguments: {
               component: {
@@ -2125,7 +2125,7 @@ module.exports = require('../../../extension-support/desktop-gallery-extension')
             opcode: "getMatrixInShader",
             blockType: Scratch.BlockType.REPORTER,
             text: Scratch.translate(
-              "get value of matrix [uniformName] in [shader] as an array"
+              "value of matrix [uniformName] in [shader] as an array"
             ),
             arguments: {
               uniformName: {
@@ -2142,7 +2142,7 @@ module.exports = require('../../../extension-support/desktop-gallery-extension')
             opcode: "getTextureInShader",
             blockType: Scratch.BlockType.REPORTER,
             text: Scratch.translate(
-              "get the texture of [uniformName] in [shader]"
+              "texture of [uniformName] in [shader]"
             ),
             arguments: {
               uniformName: {
@@ -2159,7 +2159,7 @@ module.exports = require('../../../extension-support/desktop-gallery-extension')
             opcode: "getCubemapInShader",
             blockType: Scratch.BlockType.REPORTER,
             text: Scratch.translate(
-              "get the cubemap of [uniformName] in [shader]"
+              "cubemap of [uniformName] in [shader]"
             ),
             arguments: {
               uniformName: {
@@ -2259,7 +2259,7 @@ module.exports = require('../../../extension-support/desktop-gallery-extension')
             opcode: "getArrayNumberInShader",
             blockType: Scratch.BlockType.REPORTER,
             text: Scratch.translate(
-              "get item [item]'s value in number array [uniformName] in [shader]"
+              "item [item]'s value in number array [uniformName] in [shader]"
             ),
             arguments: {
               item: { type: Scratch.ArgumentType.NUMBER, defaultValue: 1 },
@@ -2277,7 +2277,7 @@ module.exports = require('../../../extension-support/desktop-gallery-extension')
             opcode: "getArrayVec2InShader",
             blockType: Scratch.BlockType.REPORTER,
             text: Scratch.translate(
-              "get item [item]'s [component] value in vector 2 array [uniformName] in [shader]"
+              "item [item]'s [component] value in vector 2 array [uniformName] in [shader]"
             ),
             arguments: {
               item: { type: Scratch.ArgumentType.NUMBER, defaultValue: 1 },
@@ -2299,7 +2299,7 @@ module.exports = require('../../../extension-support/desktop-gallery-extension')
             opcode: "getArrayVec3InShader",
             blockType: Scratch.BlockType.REPORTER,
             text: Scratch.translate(
-              "get item [item]'s [component] value in vector 3 array [uniformName] in [shader]"
+              "item [item]'s [component] value in vector 3 array [uniformName] in [shader]"
             ),
             arguments: {
               item: { type: Scratch.ArgumentType.NUMBER, defaultValue: 1 },
@@ -2321,7 +2321,7 @@ module.exports = require('../../../extension-support/desktop-gallery-extension')
             opcode: "getArrayVec4InShader",
             blockType: Scratch.BlockType.REPORTER,
             text: Scratch.translate(
-              "get item [item]'s [component] value in vector 4 array [uniformName] in [shader]"
+              "item [item]'s [component] value in vector 4 array [uniformName] in [shader]"
             ),
             arguments: {
               item: { type: Scratch.ArgumentType.NUMBER, defaultValue: 1 },
@@ -2466,7 +2466,7 @@ module.exports = require('../../../extension-support/desktop-gallery-extension')
             disableMonitor: true,
             opcode: "doesCubemapexist",
             blockType: Scratch.BlockType.BOOLEAN,
-            text: Scratch.translate("does [name] exist as a cubemap"),
+            text: Scratch.translate("[name] exists as a cubemap"),
             arguments: {
               name: {
                 type: Scratch.ArgumentType.STRING,
@@ -2649,7 +2649,7 @@ module.exports = require('../../../extension-support/desktop-gallery-extension')
           {
             opcode: "doesRenderTextureExist",
             blockType: Scratch.BlockType.BOOLEAN,
-            text: Scratch.translate("does render texture named [name] exist?"),
+            text: Scratch.translate("render texture named [name] exists"),
             arguments: {
               name: {
                 type: Scratch.ArgumentType.STRING,

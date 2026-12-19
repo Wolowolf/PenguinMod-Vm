@@ -234,7 +234,7 @@ module.exports = require('../../extension-support/desktop-gallery-extension')(fu
           {
             opcode: 'isMidiPlaying',
             blockType: Scratch.BlockType.BOOLEAN,
-            text: 'MIDI is playing?'
+            text: 'MIDI is playing'
           },
           {
             opcode: 'getCurrentTime',

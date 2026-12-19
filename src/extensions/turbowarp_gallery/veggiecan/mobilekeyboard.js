@@ -75,7 +75,7 @@ module.exports = require('../../../extension-support/desktop-gallery-extension')
           {
             opcode: "isKeyboardOpen",
             blockType: Scratch.BlockType.BOOLEAN,
-            text: Scratch.translate("is keyboard open?"),
+            text: Scratch.translate("keyboard open"),
           },
           {
             opcode: "setDefaultValue",
@@ -112,7 +112,7 @@ module.exports = require('../../../extension-support/desktop-gallery-extension')
           {
             opcode: "isAnySelected",
             blockType: Scratch.BlockType.BOOLEAN,
-            text: Scratch.translate("is any text selected?"),
+            text: Scratch.translate("any text selected"),
           },
           {
             opcode: "setCursorPosition",

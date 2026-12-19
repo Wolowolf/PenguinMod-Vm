@@ -299,7 +299,7 @@ module.exports = require('../../extension-support/desktop-gallery-extension')(fu
           {
             opcode: "isBase",
             blockType: Scratch.BlockType.BOOLEAN,
-            text: "is [number] a base [base] number?",
+            text: "is [number] a base [base] number",
             arguments: {
               number: {
                 type: Scratch.ArgumentType.STRING,

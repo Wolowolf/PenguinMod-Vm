@@ -298,7 +298,7 @@ module.exports = require('../../../extension-support/desktop-gallery-extension')
           {
             opcode: 'isFinite',
             blockType: BlockType.BOOLEAN,
-            text: 'is [NUMBER] finite?',
+            text: '[NUMBER] finite',
             arguments: {
               NUMBER: {
                 type: ArgumentType.NUMBER,

@@ -74,7 +74,7 @@ module.exports = require('../../extension-support/desktop-gallery-extension')(fu
           {
             opcode: "paperExists",
             blockType: Scratch.BlockType.BOOLEAN,
-            text: "paper [NAME] exists?",
+            text: "paper [NAME] exists",
             arguments: {
               NAME: { type: Scratch.ArgumentType.STRING, defaultValue: "my-paper" }
             },
@@ -121,7 +121,7 @@ module.exports = require('../../extension-support/desktop-gallery-extension')(fu
           {
             opcode: "paperVisibe",
             blockType: Scratch.BlockType.BOOLEAN,
-            text: "is paper [NAME] shown?",
+            text: "paper [NAME] shown",
             arguments: {
               NAME: { type: Scratch.ArgumentType.STRING, menu: "PAPERS" }
             },

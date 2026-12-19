@@ -998,7 +998,7 @@ module.exports = require('../../../extension-support/desktop-gallery-extension')
                     { opcode: "speakAndWait", blockType: Scratch.BlockType.COMMAND, text: "speak [TEXT] and wait",
                         arguments: { TEXT: { type: Scratch.ArgumentType.STRING, defaultValue: "Hello!" } } },
                     { opcode: "stopSpeaking", blockType: Scratch.BlockType.COMMAND, text: "stop speaking" },
-                    { opcode: "isSpeaking", blockType: Scratch.BlockType.BOOLEAN, text: "speaking?" },
+                    { opcode: "isSpeaking", blockType: Scratch.BlockType.BOOLEAN, text: "speaking" },
                     "---",
                     { opcode: "setVoice", blockType: Scratch.BlockType.COMMAND, text: "set voice to [VOICE] language to [LANGUAGE]",
                         arguments: { VOICE: { type: Scratch.ArgumentType.STRING, menu: "voices", defaultValue: "alba" },

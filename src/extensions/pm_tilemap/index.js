@@ -325,14 +325,14 @@ class Tilemaps {
                 {
                     opcode: 'touchingMap',
                     blockType: BlockType.BOOLEAN,
-                    text: 'touching tilemap [MAP]?',
+                    text: 'touching tilemap [MAP]',
                     arguments: {MAP: map},
                     filter: [TargetType.SPRITE]
                 },
                 {
                     opcode: 'touchingTile',
                     blockType: BlockType.BOOLEAN,
-                    text: 'touching tile [TILE] of [MAP]?',
+                    text: 'touching tile [TILE] of [MAP]',
                     arguments: {TILE: tile, MAP: map},
                     filter: [TargetType.SPRITE]
                 },
@@ -366,14 +366,14 @@ class Tilemaps {
                 {
                     opcode: 'isSolid',
                     blockType: BlockType.BOOLEAN,
-                    text: 'tile at column [COLUMN] row [ROW] of [MAP] solid?',
+                    text: 'tile at column [COLUMN] row [ROW] of [MAP] solid',
                     arguments: {COLUMN: column, ROW: row, MAP: map}
                 },
                 '---',
                 {
                     opcode: 'exists',
                     blockType: BlockType.BOOLEAN,
-                    text: 'tilemap [MAP] exists?',
+                    text: 'tilemap [MAP] exists',
                     arguments: {MAP: map}
                 },
                 {

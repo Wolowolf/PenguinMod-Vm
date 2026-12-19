@@ -143,7 +143,7 @@ module.exports = require('../../extension-support/desktop-gallery-extension')(fu
           {
             opcode: "skinLoaded",
             blockType: Scratch.BlockType.BOOLEAN,
-            text: "is skin [NAME] loaded?",
+            text: "skin [NAME] loaded",
             arguments: {
               NAME: { type: Scratch.ArgumentType.STRING, defaultValue: "skin-1" },
             },

@@ -371,7 +371,7 @@ module.exports = require('../../extension-support/desktop-gallery-extension')(fu
           {
             opcode: "isLocked",
             blockType: Scratch.BlockType.BOOLEAN,
-            text: "pointer locked?",
+            text: "pointer locked",
           },
         ],
         menus: {

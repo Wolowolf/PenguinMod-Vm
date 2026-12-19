@@ -139,7 +139,7 @@ class PenguinModCamera {
                 {
                     opcode: 'isFixed',
                     blockType: BlockType.BOOLEAN,
-                    text: '[TARGET] fixed to the screen?',
+                    text: '[TARGET] fixed to the screen',
                     arguments: {TARGET: {type: ArgumentType.STRING, menu: 'targets'}}
                 }
             ],

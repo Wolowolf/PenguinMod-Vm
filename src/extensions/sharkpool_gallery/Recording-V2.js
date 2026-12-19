@@ -82,7 +82,7 @@ module.exports = require('../../extension-support/desktop-gallery-extension')(fu
           {
             opcode: "isRecordingMic",
             blockType: Scratch.BlockType.BOOLEAN,
-            text: Scratch.translate("is recording?"),
+            text: Scratch.translate("recording"),
           },
           "---",
           {

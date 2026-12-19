@@ -106,7 +106,7 @@ module.exports = require('../../extension-support/desktop-gallery-extension')(fu
           {
             opcode: "gamepadConnected",
             blockType: Scratch.BlockType.BOOLEAN,
-            text: "gamepad [pad] connected?",
+            text: "gamepad [pad] connected",
             arguments: {
               pad: {
                 type: Scratch.ArgumentType.NUMBER,
@@ -120,7 +120,7 @@ module.exports = require('../../extension-support/desktop-gallery-extension')(fu
           {
             opcode: 'gamepadDetail',
             blockType: Scratch.BlockType.REPORTER,
-            text: 'get [d] of pad [i]',
+            text: '[d] of pad [i]',
             arguments: {
               d: {
                 type: Scratch.ArgumentType.STRING,
@@ -142,7 +142,7 @@ module.exports = require('../../extension-support/desktop-gallery-extension')(fu
           {
             opcode: "buttonDown",
             blockType: Scratch.BlockType.BOOLEAN,
-            text: "button [b] on pad [i] pressed?",
+            text: "button [b] on pad [i] pressed",
             arguments: {
               b: {
                 type: Scratch.ArgumentType.NUMBER,
@@ -342,12 +342,12 @@ module.exports = require('../../extension-support/desktop-gallery-extension')(fu
 	{
             opcode: "getdeadzone",
             blockType: Scratch.BlockType.REPORTER,
-            text: "get axis deadzone", 
+            text: "axis deadzone", 
           },
         {
             opcode: "getdeadzoneButton",
             blockType: Scratch.BlockType.REPORTER,
-            text: "get button deadzone",
+            text: "button deadzone",
           },
         ],
         menus: {

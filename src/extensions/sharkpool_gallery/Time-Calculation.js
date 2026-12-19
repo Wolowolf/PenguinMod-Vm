@@ -113,7 +113,7 @@ module.exports = require('../../extension-support/desktop-gallery-extension')(fu
           {
             opcode: "countdownBoolean",
             blockType: Scratch.BlockType.BOOLEAN,
-            text: "countdown to [TIME] reached?",
+            text: "countdown to [TIME] reached",
             arguments: {
               TIME: { type: Scratch.ArgumentType.STRING, defaultValue: "2007-03-14 09:34:00" }
             },

@@ -704,7 +704,7 @@ module.exports = require('../../../extension-support/desktop-gallery-extension')
           {
             opcode: "soundIs",
             blockType: Scratch.BlockType.BOOLEAN,
-            text: Scratch.translate("sound [SOUND] is [STATE]?"),
+            text: Scratch.translate("sound [SOUND] is [STATE]"),
             arguments: {
               SOUND: {
                 type: Scratch.ArgumentType.SOUND,

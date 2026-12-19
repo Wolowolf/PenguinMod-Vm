@@ -44,13 +44,13 @@ module.exports = require('../../extension-support/desktop-gallery-extension')(fu
           {
             opcode: "isAvailiable",
             blockType: Scratch.BlockType.BOOLEAN,
-            text: "user allows geolocation?",
+            text: "user allows geolocation",
             disableMonitor: true
           },
           {
             opcode: "getLocation",
             blockType: Scratch.BlockType.REPORTER,
-            text: "get [TYPE]",
+            text: "[TYPE]",
             arguments: {
               TYPE: { type: Scratch.ArgumentType.STRING, menu: "TYPES" }
             }
@@ -59,7 +59,7 @@ module.exports = require('../../extension-support/desktop-gallery-extension')(fu
             opcode: "getCountryName",
             blockShape: Scratch.BlockShape.SQUARE, // Desktop fork (section 321): type shapes, a country name, error text or empty
             blockType: Scratch.BlockType.REPORTER,
-            text: "get country name from code [CODE]",
+            text: "country name from code [CODE]",
             arguments: {
               CODE: { type: Scratch.ArgumentType.STRING, defaultValue: "CA" }
             }
@@ -97,7 +97,7 @@ module.exports = require('../../extension-support/desktop-gallery-extension')(fu
           {
             opcode: "isWatching",
             blockType: Scratch.BlockType.BOOLEAN,
-            text: "watching position?",
+            text: "watching position",
             disableMonitor: true
           },
           "---",
@@ -112,7 +112,7 @@ module.exports = require('../../extension-support/desktop-gallery-extension')(fu
           {
             opcode: "getTimeout",
             blockType: Scratch.BlockType.REPORTER,
-            text: "get timeout",
+            text: "timeout",
             disableMonitor: true
           },
           {
@@ -126,14 +126,14 @@ module.exports = require('../../extension-support/desktop-gallery-extension')(fu
           {
             opcode: "isHighAccuracy",
             blockType: Scratch.BlockType.BOOLEAN,
-            text: "is high accuracy?",
+            text: "is high accuracy",
             disableMonitor: true
           },
           { blockType: Scratch.BlockType.LABEL, text: "These are Unreliable" },
           {
             opcode: "getOthers",
             blockType: Scratch.BlockType.REPORTER,
-            text: "get [TYPE]",
+            text: "[TYPE]",
             arguments: {
               TYPE: { type: Scratch.ArgumentType.STRING,  menu: "TYPES2" }
             }

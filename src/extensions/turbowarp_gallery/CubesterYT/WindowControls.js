@@ -249,7 +249,7 @@ module.exports = require('../../../extension-support/desktop-gallery-extension')
           {
             opcode: "isTouchingEdge",
             blockType: Scratch.BlockType.BOOLEAN,
-            text: Scratch.translate("is window touching screen edge?"),
+            text: Scratch.translate("window touching screen edge"),
           },
           {
             opcode: "screenW",
@@ -267,7 +267,7 @@ module.exports = require('../../../extension-support/desktop-gallery-extension')
           {
             opcode: "isFocused",
             blockType: Scratch.BlockType.BOOLEAN,
-            text: Scratch.translate("is window focused?"),
+            text: Scratch.translate("window focused"),
           },
 
           "---",
@@ -304,7 +304,7 @@ module.exports = require('../../../extension-support/desktop-gallery-extension')
           {
             opcode: "isFullscreen",
             blockType: Scratch.BlockType.BOOLEAN,
-            text: Scratch.translate("is window fullscreen?"),
+            text: Scratch.translate("window fullscreen"),
           },
 
           "---",

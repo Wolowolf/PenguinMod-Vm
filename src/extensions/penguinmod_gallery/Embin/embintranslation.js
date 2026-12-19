@@ -51,14 +51,14 @@ module.exports = require('../../../extension-support/desktop-gallery-extension')
                     {
                         opcode: 'get_translation_json',
                         blockType: Scratch.BlockType.REPORTER,
-                        text: 'get current translation data as json',
+                        text: 'current translation data as json',
                         disableMonitor: true
                     },
                     {
                         opcode: 'get_all_translation_json',
                         blockShape: Scratch.BlockShape.SQUARE, // Desktop fork (section 322): type shapes, always a JSON object
                         blockType: Scratch.BlockType.REPORTER,
-                        text: 'get all translation data as json',
+                        text: 'all translation data as json',
                         disableMonitor: true
                     },
                     {
@@ -112,7 +112,7 @@ module.exports = require('../../../extension-support/desktop-gallery-extension')
                     {
                         opcode: 'get_translation',
                         blockType: Scratch.BlockType.REPORTER,
-                        text: 'get translation [translation_key]',
+                        text: 'translation [translation_key]',
                         disableMonitor: true,
                         arguments: {
                             translation_key: {
@@ -124,7 +124,7 @@ module.exports = require('../../../extension-support/desktop-gallery-extension')
                     {
                         opcode: 'get_translation_with_data',
                         blockType: Scratch.BlockType.REPORTER,
-                        text: 'get translation [translation_key] with data [data]',
+                        text: 'translation [translation_key] with data [data]',
                         disableMonitor: true,
                         arguments: {
                             translation_key: {

@@ -4560,7 +4560,7 @@ Enjoy!! :D
                     {
                         opcode: 'isTyping',
                         blockType: Scratch.BlockType.BOOLEAN,
-                        text: 'is typing?'
+                        text: 'typing'
                     },
 					'---',
                     {
@@ -5528,7 +5528,7 @@ Enjoy!! :D
                     {
                         opcode: 'characterHasMask',
                         blockType: Scratch.BlockType.BOOLEAN,
-                        text: 'character [INDEX] has a mask?',
+                        text: 'character [INDEX] has a mask',
                         arguments: {
                             INDEX: {
                                 type: Scratch.ArgumentType.NUMBER,

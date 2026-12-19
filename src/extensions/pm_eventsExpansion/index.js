@@ -366,7 +366,7 @@ class pmEventsExpansion {
                 },
                 {
                     opcode: 'isBroadcastReceived',
-                    text: 'is message [BROADCAST] received?',
+                    text: 'message [BROADCAST] received',
                     blockType: BlockType.BOOLEAN,
                     hideFromPalette: true,
                     arguments: {
@@ -639,7 +639,7 @@ class pmEventsExpansion {
                 // clicked hat by orderCategoryBlocks (%spriteClicked in the palette template above)
                 {
                     opcode: 'spriteClicked',
-                    text: 'sprite clicked?',
+                    text: 'sprite clicked',
                     blockType: BlockType.BOOLEAN,
                     filter: [TargetType.SPRITE],
                     disableMonitor: true

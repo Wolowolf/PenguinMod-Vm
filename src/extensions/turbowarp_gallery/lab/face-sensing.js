@@ -388,7 +388,7 @@ const menuIconURI = 'data:image/svg+xml;base64,PD94bWwgdmVyc2lvbj0iMS4wIiBlbmNvZ
           {
             opcode: "isVideoOn",
             blockType: Scratch.BlockType.BOOLEAN,
-            text: "video on?",
+            text: "video on",
           },
           "---",
           {
@@ -545,7 +545,7 @@ const menuIconURI = 'data:image/svg+xml;base64,PD94bWwgdmVyc2lvbj0iMS4wIiBlbmNvZ
           {
             opcode: "faceIsDetected",
             blockType: Scratch.BlockType.BOOLEAN,
-            text: Scratch.translate("a face is detected?"),
+            text: Scratch.translate("a face is detected"),
             disableMonitor: true,
           },
           {

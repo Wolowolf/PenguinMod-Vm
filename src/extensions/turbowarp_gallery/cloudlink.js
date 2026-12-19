@@ -1027,37 +1027,37 @@ module.exports = require('../../extension-support/desktop-gallery-extension')(fu
           {
             opcode: "getComState",
             blockType: Scratch.BlockType.BOOLEAN,
-            text: Scratch.translate("connected?"),
+            text: Scratch.translate("connected"),
           },
 
           {
             opcode: "getRoomState",
             blockType: Scratch.BlockType.BOOLEAN,
-            text: Scratch.translate("linked to rooms?"),
+            text: Scratch.translate("linked to rooms"),
           },
 
           {
             opcode: "getComLostConnectionState",
             blockType: Scratch.BlockType.BOOLEAN,
-            text: Scratch.translate("lost connection?"),
+            text: Scratch.translate("lost connection"),
           },
 
           {
             opcode: "getComFailedConnectionState",
             blockType: Scratch.BlockType.BOOLEAN,
-            text: Scratch.translate("failed to connnect?"),
+            text: Scratch.translate("failed to connnect"),
           },
 
           {
             opcode: "getUsernameState",
             blockType: Scratch.BlockType.BOOLEAN,
-            text: Scratch.translate("username synced?"),
+            text: Scratch.translate("username synced"),
           },
 
           {
             opcode: "returnIsNewData",
             blockType: Scratch.BlockType.BOOLEAN,
-            text: Scratch.translate("got new [TYPE]?"),
+            text: Scratch.translate("got new [TYPE]"),
             arguments: {
               TYPE: {
                 type: Scratch.ArgumentType.STRING,
@@ -1070,7 +1070,7 @@ module.exports = require('../../extension-support/desktop-gallery-extension')(fu
           {
             opcode: "returnIsNewVarData",
             blockType: Scratch.BlockType.BOOLEAN,
-            text: Scratch.translate("got new [TYPE] data for variable [VAR]?"),
+            text: Scratch.translate("got new [TYPE] data for variable [VAR]"),
             arguments: {
               TYPE: {
                 type: Scratch.ArgumentType.STRING,
@@ -1087,7 +1087,7 @@ module.exports = require('../../extension-support/desktop-gallery-extension')(fu
           {
             opcode: "returnIsNewListener",
             blockType: Scratch.BlockType.BOOLEAN,
-            text: Scratch.translate("got new packet with listener [ID]?"),
+            text: Scratch.translate("got new packet with listener [ID]"),
             arguments: {
               ID: {
                 type: Scratch.ArgumentType.STRING,
@@ -1099,7 +1099,7 @@ module.exports = require('../../extension-support/desktop-gallery-extension')(fu
           {
             opcode: "checkForID",
             blockType: Scratch.BlockType.BOOLEAN,
-            text: Scratch.translate("ID [ID] connected?"),
+            text: Scratch.translate("ID [ID] connected"),
             arguments: {
               ID: {
                 type: Scratch.ArgumentType.STRING,

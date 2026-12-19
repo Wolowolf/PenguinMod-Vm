@@ -45,12 +45,12 @@ module.exports = require('../../extension-support/desktop-gallery-extension')(fu
             opcode: "getAllID",
             blockShape: Scratch.BlockShape.SQUARE, // Desktop fork (section 321): type shapes, always a JSON list
             blockType: Scratch.BlockType.REPORTER,
-            text: Scratch.translate("get all layer IDs")
+            text: Scratch.translate("all layer IDs")
           },
           {
             opcode: "getID",
             blockType: Scratch.BlockType.REPORTER,
-            text: Scratch.translate("get ID layer of [TARGET]"),
+            text: Scratch.translate("ID layer of [TARGET]"),
             arguments: {
               TARGET: { type: Scratch.ArgumentType.STRING, menu: "TARGETS" }
             }
@@ -58,7 +58,7 @@ module.exports = require('../../extension-support/desktop-gallery-extension')(fu
           {
             opcode: "getOwner",
             blockType: Scratch.BlockType.REPORTER,
-            text: Scratch.translate("get owner of layer ID [ID]"),
+            text: Scratch.translate("owner of layer ID [ID]"),
             arguments: {
               ID: { type: Scratch.ArgumentType.NUMBER, defaultValue: 0 }
             }

@@ -75,7 +75,7 @@ module.exports = require('../../../extension-support/desktop-gallery-extension')
           {
             opcode: "fontAdded",
             blockType: Scratch.BlockType.BOOLEAN,
-            text: Scratch.translate("font [NAME] added?"),
+            text: Scratch.translate("font [NAME] added"),
             arguments: {
               NAME: {
                 type: Scratch.ArgumentType.STRING,

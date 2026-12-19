@@ -99,7 +99,7 @@ class pmSensingExpansion {
                 },
                 {
                     opcode: 'packaged',
-                    text: 'project packaged?',
+                    text: 'project packaged',
                     blockType: BlockType.BOOLEAN,
                     disableMonitor: true
                 },
@@ -129,7 +129,7 @@ class pmSensingExpansion {
                     opcode: 'getButtonIsDown',
                     text: formatMessage({
                         id: 'tw.blocks.buttonIsDown',
-                        default: '[MOUSE_BUTTON] mouse button down?',
+                        default: '[MOUSE_BUTTON] mouse button down',
                         description: 'Block that returns whether a specific mouse button is down'
                     }),
                     blockType: BlockType.BOOLEAN,
@@ -145,7 +145,7 @@ class pmSensingExpansion {
                 {
                     opcode: 'changed',
                     blockType: BlockType.BOOLEAN,
-                    text: '[ONE] changed?',
+                    text: '[ONE] changed',
                     arguments: {
                         ONE: {
                           type: null,

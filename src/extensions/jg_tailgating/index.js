@@ -114,7 +114,7 @@ class TailgatingExtension {
           blockShape: BlockShape.SQUARE, // Desktop fork (section 318): type shapes, its answer is always JSON text
           blockType: BlockType.REPORTER,
           disableMonitor: true,
-          text: "get position [INDEX] behind [NAME]",
+          text: "position [INDEX] behind [NAME]",
           arguments: {
             INDEX: {
               type: ArgumentType.NUMBER,

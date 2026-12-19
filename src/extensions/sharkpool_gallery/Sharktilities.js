@@ -40,7 +40,7 @@ module.exports = require('../../extension-support/desktop-gallery-extension')(fu
             opcode: "penLayer",
             blockShape: Scratch.BlockShape.SQUARE, // Desktop fork (section 321): type shapes, a data URL or empty
             blockType: Scratch.BlockType.REPORTER,
-            text: "get pen layer",
+            text: "pen layer",
             disableMonitor: true
           },
           {

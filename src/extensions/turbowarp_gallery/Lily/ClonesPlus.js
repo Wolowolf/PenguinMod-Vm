@@ -132,7 +132,7 @@ module.exports = require('../../../extension-support/desktop-gallery-extension')
             opcode: "touchingCloneWithVar",
             blockType: Scratch.BlockType.BOOLEAN,
             text: Scratch.translate(
-              "touching clone with [INPUTA] set to [INPUTB]?"
+              "touching clone with [INPUTA] set to [INPUTB]"
             ),
             filter: [Scratch.TargetType.SPRITE],
             arguments: {
@@ -150,7 +150,7 @@ module.exports = require('../../../extension-support/desktop-gallery-extension')
           {
             opcode: "touchingMainSprite",
             blockType: Scratch.BlockType.BOOLEAN,
-            text: Scratch.translate("touching main sprite?"),
+            text: Scratch.translate("touching main sprite"),
             filter: [Scratch.TargetType.SPRITE],
             disableMonitor: true,
             extensions: ["colours_control"],
@@ -249,7 +249,7 @@ module.exports = require('../../../extension-support/desktop-gallery-extension')
             opcode: "cloneExists",
             blockType: Scratch.BlockType.BOOLEAN,
             text: Scratch.translate(
-              "clone with [INPUTA] set to [INPUTB] exists?"
+              "clone with [INPUTA] set to [INPUTB] exists"
             ),
             filter: [Scratch.TargetType.SPRITE],
             arguments: {

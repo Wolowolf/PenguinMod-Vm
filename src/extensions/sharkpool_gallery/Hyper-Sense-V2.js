@@ -143,7 +143,7 @@ module.exports = require('../../extension-support/desktop-gallery-extension')(fu
           {
             opcode: "spritePointing",
             blockType: Scratch.BlockType.BOOLEAN,
-            text: Scratch.translate("is [SPRITE1] pointing towards [SPRITE2]?"),
+            text: Scratch.translate("[SPRITE1] pointing towards [SPRITE2]"),
             arguments: {
               SPRITE1: { type: Scratch.ArgumentType.STRING, menu: "ALL_TARGETS" },
               SPRITE2: { type: Scratch.ArgumentType.STRING, menu: "OBJECTS" }
@@ -194,7 +194,7 @@ module.exports = require('../../extension-support/desktop-gallery-extension')(fu
           {
             opcode: "isAsking",
             blockType: Scratch.BlockType.BOOLEAN,
-            text: Scratch.translate("is asking question?")
+            text: Scratch.translate("asking question")
           },
           "---",
           {
@@ -237,7 +237,7 @@ module.exports = require('../../extension-support/desktop-gallery-extension')(fu
           {
             opcode: "boolean",
             blockType: Scratch.BlockType.BOOLEAN,
-            text: Scratch.translate("is [STRING] real?"),
+            text: Scratch.translate("[STRING] real"),
             arguments: {
               STRING: { type: Scratch.ArgumentType.STRING, exemptFromNormalization: true }
             }
@@ -245,7 +245,7 @@ module.exports = require('../../extension-support/desktop-gallery-extension')(fu
           {
             opcode: "getAllString",
             blockType: Scratch.BlockType.REPORTER,
-            text: Scratch.translate("get [TEXT] in [STRING]"),
+            text: Scratch.translate("[TEXT] in [STRING]"),
             arguments: {
               STRING: { type: Scratch.ArgumentType.STRING, defaultValue: Scratch.translate("rotating a 6 makes a 9!") },
               TEXT: { type: Scratch.ArgumentType.STRING, menu: "string_types" }

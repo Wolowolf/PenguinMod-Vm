@@ -95,7 +95,7 @@ module.exports = require('../../../extension-support/desktop-gallery-extension')
             disableMonitor: true,
             opcode: "getAxisOfV3",
             blockType: Scratch.BlockType.REPORTER,
-            text: "get the [axis] axis of [vector]",
+            text: "[axis] axis of [vector]",
             arguments: {
               axis: { type: Scratch.ArgumentType.STRING, menu: "axisMenu" },
               vector: {
@@ -442,7 +442,7 @@ module.exports = require('../../../extension-support/desktop-gallery-extension')
             disableMonitor: true,
             opcode: "getAxisOfV2",
             blockType: Scratch.BlockType.REPORTER,
-            text: "V2: get the [axis] axis of [vector]",
+            text: "V2: [axis] axis of [vector]",
             arguments: {
               axis: { type: Scratch.ArgumentType.STRING, menu: "axisMenu2D" },
               vector: {
@@ -456,7 +456,7 @@ module.exports = require('../../../extension-support/desktop-gallery-extension')
             opcode: "project2DFromPos",
             blockShape: Scratch.BlockShape.SQUARE, // Desktop fork (section 322): type shapes, a vector or quaternion as a JSON list (or a list in "return parsed objects" mode)
             blockType: Scratch.BlockType.REPORTER,
-            text: "get projected [a] to 2D from [b] yaw:[yaw] pitch:[pitch] roll:[roll]",
+            text: "projected [a] to 2D from [b] yaw:[yaw] pitch:[pitch] roll:[roll]",
             arguments: {
               a: {
                 type: Scratch.ArgumentType.STRING,

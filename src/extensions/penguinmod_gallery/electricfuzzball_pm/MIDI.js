@@ -90,7 +90,7 @@ class MIDI {
                 { opcode: "currentPadVelocity", blockType: Scratch.BlockType.REPORTER, text: "current pad velocity" },
 
                 { opcode: "currentInstrument", blockType: Scratch.BlockType.REPORTER, text: "current instrument number" },
-                { opcode: "isDrumInstrument", blockType: Scratch.BlockType.BOOLEAN, text: "is drum instrument?" },
+                { opcode: "isDrumInstrument", blockType: Scratch.BlockType.BOOLEAN, text: "is drum instrument" },
 
                 // Desktop fork (section 322): type shapes, always a JSON list
                 { opcode: "notesPressed", blockType: Scratch.BlockType.REPORTER, blockShape: Scratch.BlockShape.SQUARE, text: "notes currently pressed" },

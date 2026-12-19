@@ -613,7 +613,7 @@ TODO 3: Audio panning support https://developer.mozilla.org/en-US/docs/Web/API/S
                                     defaultValue: "apple",
                                 }
                             },
-                            text: 'is peer [peer] connected?'
+                            text: 'peer [peer] connected'
                         },
                         "---",
                         {
@@ -809,7 +809,7 @@ TODO 3: Audio panning support https://developer.mozilla.org/en-US/docs/Web/API/S
                                     defaultValue: "apple",
                                 }
                             },
-                            text: 'does data channel [channel] with peer [peer] exist?'
+                            text: 'data channel [channel] with peer [peer] exists'
                         },
                     ]
                 }

@@ -200,7 +200,7 @@ module.exports = require('../../../extension-support/desktop-gallery-extension')
           {
             opcode: "supportsTouches",
             blockType: Scratch.BlockType.BOOLEAN,
-            text: Scratch.translate("supports touches?"),
+            text: Scratch.translate("supports touches"),
             arguments: {},
             extensions: ["colours_sensing"],
           },
@@ -221,7 +221,7 @@ module.exports = require('../../../extension-support/desktop-gallery-extension')
           {
             opcode: "touchingFinger",
             blockType: Scratch.BlockType.BOOLEAN,
-            text: Scratch.translate("touching a finger?"),
+            text: Scratch.translate("touching a finger"),
             filter: [Scratch.TargetType.SPRITE],
             arguments: {},
             disableMonitor: true,
@@ -230,7 +230,7 @@ module.exports = require('../../../extension-support/desktop-gallery-extension')
           {
             opcode: "touchingSpecificFinger",
             blockType: Scratch.BlockType.BOOLEAN,
-            text: Scratch.translate("touching finger [ID]?"),
+            text: Scratch.translate("touching finger [ID]"),
             filter: [Scratch.TargetType.SPRITE],
             arguments: {
               ID: {
@@ -271,7 +271,7 @@ module.exports = require('../../../extension-support/desktop-gallery-extension')
           {
             opcode: "hasDevice",
             blockType: Scratch.BlockType.BOOLEAN,
-            text: Scratch.translate("has a [device]?"),
+            text: Scratch.translate("has a [device]"),
             arguments: {
               device: {
                 type: Scratch.ArgumentType.STRING,

@@ -143,19 +143,19 @@ class InputMap {
                 {
                     opcode: 'actionPressed',
                     blockType: BlockType.BOOLEAN,
-                    text: 'action [ACTION] pressed?',
+                    text: 'action [ACTION] pressed',
                     arguments: {ACTION: action}
                 },
                 {
                     opcode: 'actionJustPressed',
                     blockType: BlockType.BOOLEAN,
-                    text: 'action [ACTION] just pressed?',
+                    text: 'action [ACTION] just pressed',
                     arguments: {ACTION: action}
                 },
                 {
                     opcode: 'actionJustReleased',
                     blockType: BlockType.BOOLEAN,
-                    text: 'action [ACTION] just released?',
+                    text: 'action [ACTION] just released',
                     arguments: {ACTION: action}
                 },
                 {

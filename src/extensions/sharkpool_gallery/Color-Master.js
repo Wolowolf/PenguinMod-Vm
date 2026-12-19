@@ -103,7 +103,7 @@ module.exports = require('../../extension-support/desktop-gallery-extension')(fu
           {
             opcode: "sameColor",
             blockType: Scratch.BlockType.BOOLEAN,
-            text: "does [COLOR] match [COLOR2] with softness [NUM]%",
+            text: "[COLOR] matches [COLOR2] with softness [NUM]%",
             arguments: {
               COLOR: { type: Scratch.ArgumentType.COLOR, defaultValue: "#ff0000" },
               COLOR2: { type: Scratch.ArgumentType.COLOR, defaultValue: "#ff6600" },

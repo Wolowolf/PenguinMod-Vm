@@ -377,7 +377,7 @@ module.exports = require('../../../extension-support/desktop-gallery-extension')
           {
             opcode: "getState",
             blockType: Scratch.BlockType.BOOLEAN,
-            text: Scratch.translate("video [NAME] is [STATE]?"),
+            text: Scratch.translate("video [NAME] is [STATE]"),
             arguments: {
               NAME: {
                 type: Scratch.ArgumentType.STRING,

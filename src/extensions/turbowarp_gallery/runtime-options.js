@@ -52,7 +52,7 @@ module.exports = require('../../extension-support/desktop-gallery-extension')(fu
           {
             opcode: "getEnabled",
             // Desktop fork (section 270): only Turbo mode (the other switches are always on in this app)
-            text: Scratch.translate("turbo mode on?"),
+            text: Scratch.translate("turbo mode on"),
             blockType: Scratch.BlockType.BOOLEAN,
           },
           {

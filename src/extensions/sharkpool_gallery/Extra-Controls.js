@@ -215,7 +215,7 @@ module.exports = require('../../extension-support/desktop-gallery-extension')(fu
             opcode: "ifElseVal",
             extensions: ["colours_control"],
             blockType: Scratch.BlockType.BOOLEAN,
-            text: "is branch with ID [ID] true?",
+            text: "is branch with ID [ID] true",
             arguments: {
               ID: { type: Scratch.ArgumentType.STRING, defaultValue: "my-block1" }
             }
@@ -252,7 +252,7 @@ module.exports = require('../../extension-support/desktop-gallery-extension')(fu
             opcode: "getInSprite",
             extensions: ["colours_control"],
             blockType: Scratch.BlockType.REPORTER,
-            text: "get [THING] from [SPRITE]",
+            text: "[THING] from [SPRITE]",
             allowDropAnywhere: true,
             arguments: {
               SPRITE: { type: Scratch.ArgumentType.STRING, menu: "targets" },

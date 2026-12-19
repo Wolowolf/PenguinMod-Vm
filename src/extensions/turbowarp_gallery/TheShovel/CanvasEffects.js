@@ -150,7 +150,7 @@ module.exports = require('../../../extension-support/desktop-gallery-extension')
           {
             opcode: "geteffect",
             blockType: Scratch.BlockType.REPORTER,
-            text: Scratch.translate("get canvas [EFFECT]"),
+            text: Scratch.translate("canvas [EFFECT]"),
             arguments: {
               EFFECT: {
                 type: Scratch.ArgumentType.STRING,

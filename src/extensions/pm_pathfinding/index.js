@@ -73,7 +73,7 @@ class Pathfinding {
                 {
                     opcode: 'isBlocked',
                     blockType: BlockType.BOOLEAN,
-                    text: 'cell x [X] y [Y] blocked?',
+                    text: 'cell x [X] y [Y] blocked',
                     arguments: cell
                 },
                 {
@@ -104,7 +104,7 @@ class Pathfinding {
                 {
                     opcode: 'pathFound',
                     blockType: BlockType.BOOLEAN,
-                    text: 'path found?'
+                    text: 'path found'
                 },
                 {
                     opcode: 'pathLength',

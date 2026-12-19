@@ -534,7 +534,7 @@ module.exports = require('../../extension-support/desktop-gallery-extension')(fu
           {
             opcode: "modalOpen",
             blockType: Scratch.BlockType.BOOLEAN,
-            text: Scratch.translate("is modal open?"),
+            text: Scratch.translate("modal open"),
           },
           {
             opcode: "findFileSize",

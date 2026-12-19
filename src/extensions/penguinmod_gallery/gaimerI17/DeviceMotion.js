@@ -153,7 +153,7 @@ class gaimeriDeviceMotionExtension {
                 {
                     opcode: 'deviceDirectionAbs',
                     blockType: Scratch.BlockType.BOOLEAN,
-                    text: 'is device direction absolute?',
+                    text: 'device direction absolute',
                     disableMonitor: false
                 }, {
                     opcode: 'deviceTiltDirection',
@@ -175,12 +175,12 @@ class gaimeriDeviceMotionExtension {
                 '---', {
                     opcode: 'deviceMotionIsShakenContinuous',
                     blockType: Scratch.BlockType.BOOLEAN,
-                    text: 'device shaking?',
+                    text: 'device shaking',
                     disableMonitor: false
                 }, {
                     opcode: 'deviceMotionIsShakenSingle',
                     blockType: Scratch.BlockType.BOOLEAN,
-                    text: 'device shaken?',
+                    text: 'device shaken',
                     disableMonitor: false
                 }, {
                     opcode: 'setShakeThreshold',

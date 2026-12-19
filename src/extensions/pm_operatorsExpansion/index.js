@@ -176,7 +176,7 @@ class pmOperatorsExpansion {
         "---",
         {
           opcode: "isNumberMultipleOf",
-          text: "is [NUM] multiple of [MULTIPLE]?",
+          text: "[NUM] multiple of [MULTIPLE]",
           blockType: BlockType.BOOLEAN,
           extensions: ["colours_operators"],
           disableMonitor: true,
@@ -200,7 +200,7 @@ class pmOperatorsExpansion {
         },
         {
           opcode: "isInteger",
-          text: "is [NUM] an integer?",
+          text: "is [NUM] an integer",
           blockType: BlockType.BOOLEAN,
           extensions: ["colours_operators"],
           disableMonitor: true,
@@ -220,7 +220,7 @@ class pmOperatorsExpansion {
         },
         {
           opcode: "isPrime",
-          text: "is [NUM] a prime number?",
+          text: "is [NUM] a prime number",
           blockType: BlockType.BOOLEAN,
           extensions: ["colours_operators"],
           disableMonitor: true,
@@ -240,7 +240,7 @@ class pmOperatorsExpansion {
         },
         {
           opcode: "isEven",
-          text: "is [NUM] even?",
+          text: "[NUM] even",
           blockType: BlockType.BOOLEAN,
           extensions: ["colours_operators"],
           disableMonitor: true,
@@ -260,7 +260,7 @@ class pmOperatorsExpansion {
         },
         {
           opcode: "betweenNumbers",
-          text: "is [NUM] between [MIN] and [MAX]?",
+          text: "[NUM] between [MIN] and [MAX]",
           blockType: BlockType.BOOLEAN,
           extensions: ["colours_operators"],
           disableMonitor: true,
@@ -456,7 +456,7 @@ class pmOperatorsExpansion {
         {
           opcode: "is_safe_number_block",
           blockType: BlockType.BOOLEAN,
-          text: "is safe number [A]?",
+          text: "is safe number [A]",
           arguments: {
             A: {
               type: ArgumentType.NUMBER,
@@ -468,7 +468,7 @@ class pmOperatorsExpansion {
         {
           opcode: "is_float_block",
           blockType: BlockType.BOOLEAN,
-          text: "is float [A]?",
+          text: "is float [A]",
           arguments: {
             A: {
               type: ArgumentType.NUMBER,
@@ -607,7 +607,7 @@ class pmOperatorsExpansion {
         "---",
         {
           opcode: "exactlyEqual",
-          text: "[ONE] exactly equals [TWO]?",
+          text: "[ONE] exactly equals [TWO]",
           blockType: BlockType.BOOLEAN,
           extensions: ["colours_operators"],
           disableMonitor: true,
@@ -646,7 +646,7 @@ class pmOperatorsExpansion {
         {
           opcode: "exactly_cont_block",
           blockType: BlockType.BOOLEAN,
-          text: "[A] exactly contains [B]?",
+          text: "[A] exactly contains [B]",
           arguments: {
             A: { type: ArgumentType.STRING, defaultValue: "apple" },
             B: { type: ArgumentType.STRING, defaultValue: "a" },
@@ -706,7 +706,7 @@ class pmOperatorsExpansion {
         {
           opcode: "isCase",
           blockType: BlockType.BOOLEAN,
-          text: "is [STRING] [TEXTCASE]?",
+          text: "[STRING] [TEXTCASE]",
           arguments: {
             STRING: { type: ArgumentType.STRING, defaultValue: "apple" },
             TEXTCASE: { type: ArgumentType.STRING, menu: "textCase", defaultValue: CaseParam.LOWERCASE },

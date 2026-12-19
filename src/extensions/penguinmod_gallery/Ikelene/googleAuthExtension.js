@@ -210,7 +210,7 @@ module.exports = require('../../../extension-support/desktop-gallery-extension')
                     {
                         opcode: 'isLoggedIn',
                         blockType: Scratch.BlockType.BOOLEAN,
-                        text: 'logged in?',
+                        text: 'logged in',
                     },
                     {
                         opcode: 'getUser',

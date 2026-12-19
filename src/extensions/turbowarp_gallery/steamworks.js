@@ -32,14 +32,14 @@ module.exports = require('../../extension-support/desktop-gallery-extension')(fu
           {
             blockType: Scratch.BlockType.BOOLEAN,
             opcode: "hasSteamworks",
-            text: Scratch.translate("has steamworks?"),
+            text: Scratch.translate("has steamworks"),
           },
 
           {
             blockType: Scratch.BlockType.REPORTER,
             opcode: "getUserInfo",
             text: Scratch.translate({
-              default: "get user [THING]",
+              default: "user [THING]",
               description:
                 "[THING] is a dropdown with name, steam ID, account level, IP country, etc.",
             }),
@@ -74,7 +74,7 @@ module.exports = require('../../extension-support/desktop-gallery-extension')(fu
           {
             blockType: Scratch.BlockType.BOOLEAN,
             opcode: "getAchievement",
-            text: Scratch.translate("achievement [ACHIEVEMENT] unlocked?"),
+            text: Scratch.translate("achievement [ACHIEVEMENT] unlocked"),
             arguments: {
               ACHIEVEMENT: {
                 type: Scratch.ArgumentType.STRING,
@@ -89,7 +89,7 @@ module.exports = require('../../extension-support/desktop-gallery-extension')(fu
             blockType: Scratch.BlockType.BOOLEAN,
             opcode: "getInstalled",
             text: Scratch.translate({
-              default: "[TYPE] [ID] installed?",
+              default: "[TYPE] [ID] installed",
               description: "eg. can be read as 'DLC 1234 installed?'",
             }),
             arguments: {

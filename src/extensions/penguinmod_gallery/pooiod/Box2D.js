@@ -544,7 +544,7 @@ but has since deviated to be its own thing. (made with box2D js es6) */
 					{
 						opcode: 'getTouching',
 						blockType: Scratch.BlockType.REPORTER,
-						text: 'get all objects touching [NAME]',
+						text: 'all objects touching [NAME]',
 						arguments: {
 							NAME: {
 								type: Scratch.ArgumentType.STRING,
@@ -555,7 +555,7 @@ but has since deviated to be its own thing. (made with box2D js es6) */
 					{
 						opcode: 'getBodyIDAt',
 						blockType: Scratch.BlockType.REPORTER,
-						text: 'get object of type [type] at x: [X] y: [Y]',
+						text: 'object of type [type] at x: [X] y: [Y]',
 						arguments: {
 							type: {
 								type: Scratch.ArgumentType.STRING,
@@ -575,7 +575,7 @@ but has since deviated to be its own thing. (made with box2D js es6) */
 					{
 						opcode: 'getBodyAttr',
 						blockType: Scratch.BlockType.REPORTER,
-						text: 'get [BODYATTRREAD] from object [NAME]',
+						text: '[BODYATTRREAD] from object [NAME]',
 						arguments: {
 							BODYATTRREAD: {
 								type: Scratch.ArgumentType.STRING,
@@ -741,7 +741,7 @@ but has since deviated to be its own thing. (made with box2D js es6) */
 					{
 						opcode: 'getJointAttr',
 						blockType: Scratch.BlockType.REPORTER,
-						text: 'get [JOINTATTRREAD] of joint: [JOINTID]',
+						text: '[JOINTATTRREAD] of joint: [JOINTID]',
 						arguments: {
 							JOINTATTRREAD: {
 								type: Scratch.ArgumentType.STRING,
@@ -849,7 +849,7 @@ but has since deviated to be its own thing. (made with box2D js es6) */
 					{
 						opcode: 'rotatePoint',
 						blockType: Scratch.BlockType.REPORTER,
-						text: 'get [PART] from point x: [X] y: [Y] rotated by [ANGLE]',
+						text: '[PART] from point x: [X] y: [Y] rotated by [ANGLE]',
 						arguments: {
 							X: {
 								type: Scratch.ArgumentType.NUMBER,
@@ -873,7 +873,7 @@ but has since deviated to be its own thing. (made with box2D js es6) */
 					{
 						opcode: 'rotationFromPoint',
 						blockType: Scratch.BlockType.REPORTER,
-						text: 'get rotation from x: [x1] y: [y1] to x: [x2] y: [y2]',
+						text: 'rotation from x: [x1] y: [y1] to x: [x2] y: [y2]',
 						arguments: {
 							x1: {
 								type: Scratch.ArgumentType.NUMBER,

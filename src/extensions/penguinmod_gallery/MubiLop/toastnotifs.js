@@ -384,7 +384,7 @@ module.exports = require('../../../extension-support/desktop-gallery-extension')
                 {
                    opcode: 'hasPermission',
                    blockType: BlockType.BOOLEAN,
-                   text: 'system notifications allowed?',
+                   text: 'system notifications allowed',
                    disableMonitor: true
                 }
              ],

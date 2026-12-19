@@ -124,7 +124,7 @@ class Animation {
                 {
                     opcode: 'isPlaying',
                     blockType: BlockType.BOOLEAN,
-                    text: 'animation playing?'
+                    text: 'animation playing'
                 },
                 {blockType: BlockType.LABEL, text: 'Animations'},
                 {
@@ -198,7 +198,7 @@ class Animation {
                 {
                     opcode: 'exists',
                     blockType: BlockType.BOOLEAN,
-                    text: 'animation [NAME] exists?',
+                    text: 'animation [NAME] exists',
                     arguments: {NAME: name}
                 }
             ],

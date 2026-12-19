@@ -83,7 +83,7 @@ module.exports = require('../../extension-support/desktop-gallery-extension')(fu
           {
             opcode: "exists",
             blockType: Scratch.BlockType.BOOLEAN,
-            text: "does variable [VARIABLE] exist?",
+            text: "variable [VARIABLE] exists",
             arguments: {
               VARIABLE: { type: Scratch.ArgumentType.STRING, defaultValue: "my variable" }
             },
@@ -258,7 +258,7 @@ module.exports = require('../../extension-support/desktop-gallery-extension')(fu
           {
             opcode: "listContains",
             blockType: Scratch.BlockType.BOOLEAN,
-            text: "list [LIST] contains [VALUE]?",
+            text: "list [LIST] contains [VALUE]",
             arguments: {
               LIST: { type: Scratch.ArgumentType.STRING, menu: "lists" },
               VALUE: { type: Scratch.ArgumentType.STRING, defaultValue: "thing" }
@@ -286,7 +286,7 @@ module.exports = require('../../extension-support/desktop-gallery-extension')(fu
           {
             opcode: "orderIs",
             blockType: Scratch.BlockType.BOOLEAN,
-            text: "order of list [LIST] is [ORDER]?",
+            text: "order of list [LIST] is [ORDER]",
             arguments: {
               LIST: { type: Scratch.ArgumentType.STRING, menu: "lists" },
               ORDER: { type: Scratch.ArgumentType.STRING, menu: "orderTypeSort" }
@@ -342,7 +342,7 @@ module.exports = require('../../extension-support/desktop-gallery-extension')(fu
           {
             opcode: "isShowing",
             blockType: Scratch.BlockType.BOOLEAN,
-            text: "is variable [VARIABLE] shown?",
+            text: "variable [VARIABLE] shown",
             arguments: {
               VARIABLE: { type: Scratch.ArgumentType.STRING, menu: "variableMenu" }
             },
@@ -419,7 +419,7 @@ module.exports = require('../../extension-support/desktop-gallery-extension')(fu
           {
             opcode: "isButtonPressed",
             blockType: Scratch.BlockType.BOOLEAN,
-            text: "is [VARIABLE] button [TYPE]?",
+            text: "is [VARIABLE] button [TYPE]",
             arguments: {
               VARIABLE: { type: Scratch.ArgumentType.STRING, menu: "variableMenu" },
               TYPE: { type: Scratch.ArgumentType.STRING, menu: "BUTTON_CLICK" }

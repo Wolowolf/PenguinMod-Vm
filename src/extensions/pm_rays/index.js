@@ -63,7 +63,7 @@ class Rays {
                 {
                     opcode: 'rayHit',
                     blockType: BlockType.BOOLEAN,
-                    text: 'ray hit something?'
+                    text: 'ray hit something'
                 },
                 {
                     opcode: 'rayResult',
