@@ -20,7 +20,7 @@
           },
           {
             opcode: 'doesVariableExist',
-            text: 'is there a [TYPE] named [NAME]?',
+            text: '[TYPE] named [NAME] exists',
             blockType: Scratch.BlockType.BOOLEAN,
             arguments: {
               NAME: {

@@ -72,7 +72,7 @@
           {
             opcode: "isKeyboardOpen",
             blockType: Scratch.BlockType.BOOLEAN,
-            text: Scratch.translate("is keyboard open?"),
+            text: Scratch.translate("keyboard open"),
           },
           {
             opcode: "setDefaultValue",
@@ -109,7 +109,7 @@
           {
             opcode: "isAnySelected",
             blockType: Scratch.BlockType.BOOLEAN,
-            text: Scratch.translate("is any text selected?"),
+            text: Scratch.translate("any text selected"),
           },
           {
             opcode: "setCursorPosition",

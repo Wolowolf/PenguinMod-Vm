@@ -83,7 +83,7 @@
           {
             opcode: "isLooping",
             blockType: Scratch.BlockType.BOOLEAN,
-            text: Scratch.translate("[SOUND] is looping?"),
+            text: Scratch.translate("[SOUND] is looping"),
             arguments: {
               SOUND: {
                 type: Scratch.ArgumentType.SOUND,
@@ -209,7 +209,7 @@
           {
             opcode: "isSoundPlaying",
             blockType: Scratch.BlockType.BOOLEAN,
-            text: Scratch.translate("sound [SOUND] is playing?"),
+            text: Scratch.translate("sound [SOUND] is playing"),
             arguments: {
               SOUND: {
                 type: Scratch.ArgumentType.SOUND,

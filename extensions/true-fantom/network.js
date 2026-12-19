@@ -183,7 +183,7 @@
             opcode: "get_block",
             blockType: Scratch.BlockType.REPORTER,
             text: Scratch.translate(
-              "get [USER_URL] respond [RESPONSES_TYPES] split by [SPLIT]"
+              "[USER_URL] respond [RESPONSES_TYPES] split by [SPLIT]"
             ),
             arguments: {
               USER_URL: {

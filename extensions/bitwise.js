@@ -42,7 +42,7 @@
           {
             opcode: "isNumberBits",
             blockType: Scratch.BlockType.BOOLEAN,
-            text: Scratch.translate("is [CENTRAL] binary?"),
+            text: Scratch.translate("[CENTRAL] binary"),
             arguments: {
               CENTRAL: {
                 type: Scratch.ArgumentType.NUMBER,

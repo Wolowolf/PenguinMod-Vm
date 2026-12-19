@@ -364,7 +364,7 @@
           {
             opcode: "getState",
             blockType: Scratch.BlockType.BOOLEAN,
-            text: Scratch.translate("video [NAME] is [STATE]?"),
+            text: Scratch.translate("video [NAME] is [STATE]"),
             arguments: {
               NAME: {
                 type: Scratch.ArgumentType.STRING,

@@ -384,7 +384,7 @@
           {
             blockType: Scratch.BlockType.BOOLEAN,
             opcode: "faceIsDetected",
-            text: Scratch.translate("a face is detected?"),
+            text: Scratch.translate("a face is detected"),
             disableMonitor: true, // parity with Scratch
           },
 

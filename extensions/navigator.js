@@ -33,7 +33,7 @@
           {
             opcode: "getPreferredColorScheme",
             blockType: Scratch.BlockType.BOOLEAN,
-            text: Scratch.translate("user prefers [THEME] color scheme?"),
+            text: Scratch.translate("user prefers [THEME] color scheme"),
             arguments: {
               THEME: {
                 type: Scratch.ArgumentType.STRING,
@@ -45,12 +45,12 @@
           {
             opcode: "getPreferredReducedMotion",
             blockType: Scratch.BlockType.BOOLEAN,
-            text: Scratch.translate("user prefers reduced motion?"),
+            text: Scratch.translate("user prefers reduced motion"),
           },
           {
             opcode: "getPreferredContrast",
             blockType: Scratch.BlockType.BOOLEAN,
-            text: Scratch.translate("user prefers more contrast?"),
+            text: Scratch.translate("user prefers more contrast"),
           },
         ],
         menus: {

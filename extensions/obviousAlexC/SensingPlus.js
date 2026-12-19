@@ -395,7 +395,7 @@
           {
             opcode: "supportsTouches",
             blockType: Scratch.BlockType.BOOLEAN,
-            text: Scratch.translate("supports touches?"),
+            text: Scratch.translate("supports touches"),
             blockIconURI: touchIco,
             arguments: {},
             extensions: ["colours_sensing"],
@@ -419,7 +419,7 @@
           {
             opcode: "isFingerDown",
             blockType: Scratch.BlockType.BOOLEAN,
-            text: Scratch.translate("is finger [ID] down?"),
+            text: Scratch.translate("finger [ID] down"),
             blockIconURI: touchIco,
             arguments: {
               ID: {
@@ -432,7 +432,7 @@
           {
             opcode: "touchingFinger",
             blockType: Scratch.BlockType.BOOLEAN,
-            text: Scratch.translate("touching a finger?"),
+            text: Scratch.translate("touching a finger"),
             blockIconURI: touchIco,
             filter: [Scratch.TargetType.SPRITE],
             arguments: {},
@@ -442,7 +442,7 @@
           {
             opcode: "touchingSpecificFinger",
             blockType: Scratch.BlockType.BOOLEAN,
-            text: Scratch.translate("touching finger [ID]?"),
+            text: Scratch.translate("touching finger [ID]"),
             blockIconURI: touchIco,
             filter: [Scratch.TargetType.SPRITE],
             arguments: {
@@ -497,7 +497,7 @@
           {
             opcode: "listInSprite",
             blockType: Scratch.BlockType.REPORTER,
-            text: Scratch.translate("get index [index] of [List]"),
+            text: Scratch.translate("index [index] of [List]"),
             blockIconURI: listIco,
             arguments: {
               index: {
@@ -528,7 +528,7 @@
           {
             opcode: "listContains",
             blockType: Scratch.BlockType.BOOLEAN,
-            text: Scratch.translate("does [List] contain [term]"),
+            text: Scratch.translate("[List] contains [term]"),
             blockIconURI: listIco,
             arguments: {
               term: {
@@ -563,7 +563,7 @@
           {
             opcode: "touchingOriginal",
             blockType: Scratch.BlockType.BOOLEAN,
-            text: Scratch.translate("touching the original [Sprite]?"),
+            text: Scratch.translate("touching the original [Sprite]"),
             blockIconURI: catIco,
             filter: [Scratch.TargetType.SPRITE],
             arguments: {
@@ -577,7 +577,7 @@
           {
             opcode: "touchingClone",
             blockType: Scratch.BlockType.BOOLEAN,
-            text: Scratch.translate("touching a clone of [Sprite]?"),
+            text: Scratch.translate("touching a clone of [Sprite]"),
             blockIconURI: catIco,
             filter: [Scratch.TargetType.SPRITE],
             arguments: {
@@ -620,7 +620,7 @@
           {
             opcode: "isHidden",
             blockType: Scratch.BlockType.BOOLEAN,
-            text: Scratch.translate("hidden?"),
+            text: Scratch.translate("hidden"),
             blockIconURI: effectIco,
             filter: [Scratch.TargetType.SPRITE],
             disableMonitor: true,
@@ -671,7 +671,7 @@
             opcode: "isPackaged",
             blockIconURI: packagedIco,
             blockType: Scratch.BlockType.BOOLEAN,
-            text: Scratch.translate("is packaged?"),
+            text: Scratch.translate("packaged"),
             extensions: ["colours_sensing"],
           },
           "---",
@@ -702,7 +702,7 @@
           {
             opcode: "isrecording",
             blockType: Scratch.BlockType.BOOLEAN,
-            text: Scratch.translate("recording?"),
+            text: Scratch.translate("recording"),
             blockIconURI: speechIco,
             extensions: ["colours_sensing"],
           },
@@ -715,7 +715,7 @@
             opcode: "hasDevice",
             blockIconURI: deviceVelIco,
             blockType: Scratch.BlockType.BOOLEAN,
-            text: Scratch.translate("has a [device]?"),
+            text: Scratch.translate("has a [device]"),
             arguments: {
               device: {
                 type: Scratch.ArgumentType.STRING,

@@ -96,7 +96,7 @@
           {
             opcode: "spriteVisible",
             blockType: Scratch.BlockType.BOOLEAN,
-            text: Scratch.translate("[TARGET] visible?"),
+            text: Scratch.translate("[TARGET] visible"),
             arguments: {
               TARGET: {
                 type: Scratch.ArgumentType.STRING,

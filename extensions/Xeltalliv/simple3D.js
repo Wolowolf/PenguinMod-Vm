@@ -4995,7 +4995,7 @@ void main() {
     {
       opcode: "getHqPen",
       blockType: BlockType.BOOLEAN,
-      text: "high quality pen enabled?",
+      text: "high quality pen enabled",
       def: function () {
         return renderer.useHighQualityRender;
       },

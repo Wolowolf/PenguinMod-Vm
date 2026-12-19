@@ -131,7 +131,7 @@
           {
             opcode: "isConnected",
             blockType: BlockType.BOOLEAN,
-            text: Scratch.translate("is connected?"),
+            text: Scratch.translate("connected"),
             disableMonitor: true,
           },
           "---",
@@ -171,7 +171,7 @@
           {
             opcode: "hasErrored",
             blockType: BlockType.BOOLEAN,
-            text: Scratch.translate("connection errored?"),
+            text: Scratch.translate("connection errored"),
             disableMonitor: true,
           },
           "---",
@@ -185,7 +185,7 @@
           {
             opcode: "isClosed",
             blockType: BlockType.BOOLEAN,
-            text: Scratch.translate("is connection closed?"),
+            text: Scratch.translate("connection closed"),
             disableMonitor: true,
           },
           {

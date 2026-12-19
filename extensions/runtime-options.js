@@ -79,7 +79,7 @@
         blocks: [
           {
             opcode: "getEnabled",
-            text: Scratch.translate("[thing] enabled?"),
+            text: Scratch.translate("[thing] enabled"),
             blockType: Scratch.BlockType.BOOLEAN,
             arguments: {
               thing: {

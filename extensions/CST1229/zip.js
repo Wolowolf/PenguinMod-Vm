@@ -154,13 +154,13 @@
           {
             opcode: "isOpen",
             blockType: Scratch.BlockType.BOOLEAN,
-            text: Scratch.translate("archive is open?"),
+            text: Scratch.translate("archive is open"),
             arguments: {},
           },
           {
             opcode: "isError",
             blockType: Scratch.BlockType.BOOLEAN,
-            text: Scratch.translate("error opening archive?"),
+            text: Scratch.translate("error opening archive"),
             arguments: {},
           },
 
@@ -201,7 +201,7 @@
           {
             opcode: "exists",
             blockType: Scratch.BlockType.BOOLEAN,
-            text: Scratch.translate("[OBJECT] exists?"),
+            text: Scratch.translate("[OBJECT] exists"),
             arguments: {
               OBJECT: {
                 type: Scratch.ArgumentType.STRING,

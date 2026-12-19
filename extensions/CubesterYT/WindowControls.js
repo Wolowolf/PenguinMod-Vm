@@ -239,7 +239,7 @@
           {
             opcode: "isTouchingEdge",
             blockType: Scratch.BlockType.BOOLEAN,
-            text: Scratch.translate("is window touching screen edge?"),
+            text: Scratch.translate("window touching screen edge"),
           },
           {
             opcode: "screenW",
@@ -257,7 +257,7 @@
           {
             opcode: "isFocused",
             blockType: Scratch.BlockType.BOOLEAN,
-            text: Scratch.translate("is window focused?"),
+            text: Scratch.translate("window focused"),
           },
 
           "---",
@@ -294,7 +294,7 @@
           {
             opcode: "isFullscreen",
             blockType: Scratch.BlockType.BOOLEAN,
-            text: Scratch.translate("is window fullscreen?"),
+            text: Scratch.translate("window fullscreen"),
           },
 
           "---",
