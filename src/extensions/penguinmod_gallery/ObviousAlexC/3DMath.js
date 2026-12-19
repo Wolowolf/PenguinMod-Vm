@@ -74,7 +74,7 @@ module.exports = require('../../../extension-support/desktop-gallery-extension')
             opcode: "newV3",
             blockShape: Scratch.BlockShape.SQUARE, // Desktop fork (section 322): type shapes, a vector or quaternion as a JSON list (or a list in "return parsed objects" mode)
             blockType: Scratch.BlockType.REPORTER,
-            text: "vector 3 x:[x] y:[y] z:[z]",
+            text: "vector 3 x [x] y [y] z [z]",
             arguments: {
               x: { type: Scratch.ArgumentType.NUMBER, defaultValue: 0 },
               y: { type: Scratch.ArgumentType.NUMBER, defaultValue: 0 },
@@ -95,7 +95,7 @@ module.exports = require('../../../extension-support/desktop-gallery-extension')
             disableMonitor: true,
             opcode: "getAxisOfV3",
             blockType: Scratch.BlockType.REPORTER,
-            text: "[axis] axis of [vector]",
+            text: "[axis] of [vector]",
             arguments: {
               axis: { type: Scratch.ArgumentType.STRING, menu: "axisMenu" },
               vector: {
@@ -167,7 +167,7 @@ module.exports = require('../../../extension-support/desktop-gallery-extension')
             disableMonitor: true,
             opcode: "dotProductOfV3",
             blockType: Scratch.BlockType.REPORTER,
-            text: "V3: dot product between [a] and [b]",
+            text: "V3: dot product of [a] and [b]",
             arguments: {
               a: { type: Scratch.ArgumentType.STRING, defaultValue: "[0,0,0]" },
               b: { type: Scratch.ArgumentType.STRING, defaultValue: "[0,0,0]" },
@@ -178,7 +178,7 @@ module.exports = require('../../../extension-support/desktop-gallery-extension')
             opcode: "crossProductOfV3",
             blockShape: Scratch.BlockShape.SQUARE, // Desktop fork (section 322): type shapes, a vector or quaternion as a JSON list (or a list in "return parsed objects" mode)
             blockType: Scratch.BlockType.REPORTER,
-            text: "V3: cross product between [a] and [b]",
+            text: "V3: cross product of [a] and [b]",
             arguments: {
               a: { type: Scratch.ArgumentType.STRING, defaultValue: "[0,0,0]" },
               b: { type: Scratch.ArgumentType.STRING, defaultValue: "[0,0,0]" },
@@ -263,7 +263,7 @@ module.exports = require('../../../extension-support/desktop-gallery-extension')
             opcode: "rotateAroundPointV3",
             blockShape: Scratch.BlockShape.SQUARE, // Desktop fork (section 322): type shapes, a vector or quaternion as a JSON list (or a list in "return parsed objects" mode)
             blockType: Scratch.BlockType.REPORTER,
-            text: "V3: rotate [a] around [b] by yaw:[yaw] pitch:[pitch], and roll:[roll]",
+            text: "V3: rotate [a] around [b] by yaw [yaw] pitch [pitch] roll [roll]",
             arguments: {
               a: { type: Scratch.ArgumentType.STRING, defaultValue: "[0,0,0]" },
               b: { type: Scratch.ArgumentType.STRING, defaultValue: "[0,0,0]" },
@@ -277,7 +277,7 @@ module.exports = require('../../../extension-support/desktop-gallery-extension')
             opcode: "rotateAroundCenterV3",
             blockShape: Scratch.BlockShape.SQUARE, // Desktop fork (section 322): type shapes, a vector or quaternion as a JSON list (or a list in "return parsed objects" mode)
             blockType: Scratch.BlockType.REPORTER,
-            text: "V3: rotate [a] around the center by yaw:[yaw] pitch:[pitch], and roll:[roll]",
+            text: "V3: rotate [a] around center by yaw [yaw] pitch [pitch] roll [roll]",
             arguments: {
               a: { type: Scratch.ArgumentType.STRING, defaultValue: "[0,0,0]" },
               yaw: { type: Scratch.ArgumentType.STRING, shape: Scratch.BlockShape.ROUND, defaultValue: "0" }, // Desktop fork (section 322): type shapes, only used as a number
@@ -296,7 +296,7 @@ module.exports = require('../../../extension-support/desktop-gallery-extension')
             opcode: "newQuat",
             blockShape: Scratch.BlockShape.SQUARE, // Desktop fork (section 322): type shapes, a vector or quaternion as a JSON list (or a list in "return parsed objects" mode)
             blockType: Scratch.BlockType.REPORTER,
-            text: "quaternion w:[w] x:[x] y:[y] z:[z]",
+            text: "quaternion w [w] x [x] y [y] z [z]",
             arguments: {
               w: { type: Scratch.ArgumentType.NUMBER, defaultValue: 1 },
               x: { type: Scratch.ArgumentType.NUMBER, defaultValue: 0 },
@@ -362,7 +362,7 @@ module.exports = require('../../../extension-support/desktop-gallery-extension')
             opcode: "quatScale",
             blockShape: Scratch.BlockShape.SQUARE, // Desktop fork (section 322): type shapes, a vector or quaternion as a JSON list (or a list in "return parsed objects" mode)
             blockType: Scratch.BlockType.REPORTER,
-            text: "Q: [a] * number [s]",
+            text: "Q: [a] × number [s]",
             arguments: {
               a: { type: Scratch.ArgumentType.STRING, defaultValue: "[1,0,0,0]" },
               s: { type: Scratch.ArgumentType.NUMBER, defaultValue: 2 },
@@ -422,7 +422,7 @@ module.exports = require('../../../extension-support/desktop-gallery-extension')
             opcode: "newV2",
             blockShape: Scratch.BlockShape.SQUARE, // Desktop fork (section 322): type shapes, a vector or quaternion as a JSON list (or a list in "return parsed objects" mode)
             blockType: Scratch.BlockType.REPORTER,
-            text: "vector 2 x:[x] y:[y]",
+            text: "vector 2 x [x] y [y]",
             arguments: {
               x: { type: Scratch.ArgumentType.NUMBER, defaultValue: 0 },
               y: { type: Scratch.ArgumentType.NUMBER, defaultValue: 0 },
@@ -442,7 +442,7 @@ module.exports = require('../../../extension-support/desktop-gallery-extension')
             disableMonitor: true,
             opcode: "getAxisOfV2",
             blockType: Scratch.BlockType.REPORTER,
-            text: "V2: [axis] axis of [vector]",
+            text: "V2: [axis] of [vector]",
             arguments: {
               axis: { type: Scratch.ArgumentType.STRING, menu: "axisMenu2D" },
               vector: {
@@ -456,7 +456,7 @@ module.exports = require('../../../extension-support/desktop-gallery-extension')
             opcode: "project2DFromPos",
             blockShape: Scratch.BlockShape.SQUARE, // Desktop fork (section 322): type shapes, a vector or quaternion as a JSON list (or a list in "return parsed objects" mode)
             blockType: Scratch.BlockType.REPORTER,
-            text: "projected [a] to 2D from [b] yaw:[yaw] pitch:[pitch] roll:[roll]",
+            text: "projected [a] to 2D from [b] yaw [yaw] pitch [pitch] roll [roll]",
             arguments: {
               a: {
                 type: Scratch.ArgumentType.STRING,
@@ -531,7 +531,7 @@ module.exports = require('../../../extension-support/desktop-gallery-extension')
             disableMonitor: true,
             opcode: "dotProductOfV2",
             blockType: Scratch.BlockType.REPORTER,
-            text: "V2: dot product between [a] and [b]",
+            text: "V2: dot product of [a] and [b]",
             arguments: {
               a: { type: Scratch.ArgumentType.STRING, defaultValue: "[0,0]" },
               b: { type: Scratch.ArgumentType.STRING, defaultValue: "[0,0]" },
@@ -541,7 +541,7 @@ module.exports = require('../../../extension-support/desktop-gallery-extension')
             disableMonitor: true,
             opcode: "crossProductOfV2",
             blockType: Scratch.BlockType.REPORTER,
-            text: "V2: cross product between [a] and [b]",
+            text: "V2: cross product of [a] and [b]",
             arguments: {
               a: { type: Scratch.ArgumentType.STRING, defaultValue: "[0,0]" },
               b: { type: Scratch.ArgumentType.STRING, defaultValue: "[0,0]" },
@@ -637,7 +637,7 @@ module.exports = require('../../../extension-support/desktop-gallery-extension')
             opcode: "rotateAroundCenterV2",
             blockShape: Scratch.BlockShape.SQUARE, // Desktop fork (section 322): type shapes, a vector or quaternion as a JSON list (or a list in "return parsed objects" mode)
             blockType: Scratch.BlockType.REPORTER,
-            text: "V2: rotate [a] around the center by [yaw] degrees",
+            text: "V2: rotate [a] around center by [yaw] degrees",
             arguments: {
               a: { type: Scratch.ArgumentType.STRING, defaultValue: "[0,0]" },
               yaw: { type: Scratch.ArgumentType.STRING, shape: Scratch.BlockShape.ROUND, defaultValue: "0" }, // Desktop fork (section 322): type shapes, only used as a number

@@ -270,12 +270,12 @@ module.exports = require('../../../extension-support/desktop-gallery-extension')
                     {
                         opcode: 'getCurrentBeat',
                         blockType: Scratch.BlockType.REPORTER,
-                        text: 'current beat number'
+                        text: 'beat number'
                     },
                     {
                         opcode: 'getCurrentMeasure',
                         blockType: Scratch.BlockType.REPORTER,
-                        text: 'current measure number'
+                        text: 'measure number'
                     },
                     {
                         opcode: 'getBeatInMeasure',
@@ -296,7 +296,7 @@ module.exports = require('../../../extension-support/desktop-gallery-extension')
                     {
                         opcode: 'onBeat',
                         blockType: Scratch.BlockType.HAT,
-                        text: 'on beat [BEAT]',
+                        text: 'when beat [BEAT]',
                         isEdgeActivated: true, pmEdgeHat: { signals: ['beatSync'] },
                         arguments: {
                             BEAT: {
@@ -348,7 +348,7 @@ module.exports = require('../../../extension-support/desktop-gallery-extension')
                     {
                         opcode: 'whenFullBeat',
                         blockType: Scratch.BlockType.HAT,
-                        text: 'when full beat happens',
+                        text: 'when full beat',
                         isEdgeActivated: true, pmEdgeHat: { signals: ['beatSync'] }
                     },
                     {

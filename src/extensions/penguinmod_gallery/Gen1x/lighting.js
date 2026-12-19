@@ -2104,7 +2104,7 @@ self.onmessage = ({ data: msg }) => {
                     {
                         opcode: 'createPointLight',
                         blockType: Scratch.BlockType.COMMAND,
-                        text: 'create point light [ID] at x: [X] y: [Y] radius: [RADIUS] color: [COLOR]',
+                        text: 'create point light [ID] at x [X] y [Y] radius [RADIUS] color [COLOR]',
                         arguments: {
                             ID: {
                                 type: Scratch.ArgumentType.STRING,
@@ -2131,7 +2131,7 @@ self.onmessage = ({ data: msg }) => {
                     {
                         opcode: 'createSpotLight',
                         blockType: Scratch.BlockType.COMMAND,
-                        text: 'create spot light [ID] at x: [X] y: [Y] direction: [DIRECTION] angle: [ANGLE]\u00b0 radius: [RADIUS] color: [COLOR] softness: [SOFTNESS]',
+                        text: 'create spot light [ID] at x [X] y [Y] direction [DIRECTION] angle [ANGLE]° radius [RADIUS] color [COLOR] softness [SOFTNESS]',
                         arguments: {
                             ID: {
                                 type: Scratch.ArgumentType.STRING,
@@ -2170,7 +2170,7 @@ self.onmessage = ({ data: msg }) => {
                     {
                         opcode: 'createAreaLight',
                         blockType: Scratch.BlockType.COMMAND,
-                        text: 'create area light [ID] at x: [X] y: [Y] width: [WIDTH] height: [HEIGHT] color: [COLOR] softness: [SOFTNESS]',
+                        text: 'create area light [ID] at x [X] y [Y] width [WIDTH] height [HEIGHT] color [COLOR] softness [SOFTNESS]',
                         arguments: {
                             ID: {
                                 type: Scratch.ArgumentType.STRING,
@@ -2253,7 +2253,7 @@ self.onmessage = ({ data: msg }) => {
                     {
                         opcode: 'setLightXY',
                         blockType: Scratch.BlockType.COMMAND,
-                        text: 'set light [ID] x: [X] y: [Y]',
+                        text: 'set light [ID] x [X] y [Y]',
                         arguments: {
                             ID: {
                                 type: Scratch.ArgumentType.STRING,
@@ -2292,7 +2292,7 @@ self.onmessage = ({ data: msg }) => {
                         opcode: 'getLightIds',
                         blockShape: Scratch.BlockShape.SQUARE, // Desktop fork (section 322): type shapes, always a JSON list
                         blockType: Scratch.BlockType.REPORTER,
-                        text: 'all light IDs'
+                        text: 'light IDs'
                     },
                     {
                         opcode: 'getLightProp',
@@ -2482,7 +2482,7 @@ self.onmessage = ({ data: msg }) => {
                         opcode: 'settingSetResetLightsOnStart',
                         blockType: Scratch.BlockType.COMMAND,
                         hideFromPalette: false,
-                        text: 'set reset lights on project start [STATE]',
+                        text: 'reset lights on project start [STATE]',
                         arguments: {
                             STATE: {
                                 type: Scratch.ArgumentType.STRING,
@@ -2507,7 +2507,7 @@ self.onmessage = ({ data: msg }) => {
                         opcode: 'settingResetAll',
                         blockType: Scratch.BlockType.COMMAND,
                         hideFromPalette: false,
-                        text: 'reset all render settings to defaults'
+                        text: 'reset render settings'
                     },
                 ],
                 menus: {

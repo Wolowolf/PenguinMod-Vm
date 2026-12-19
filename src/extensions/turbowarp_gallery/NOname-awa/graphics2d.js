@@ -39,7 +39,7 @@ module.exports = require('../../../extension-support/desktop-gallery-extension')
             blockType: Scratch.BlockType.REPORTER,
             text: Scratch.translate({
               id: "line_section",
-              default: "length from ([x1],[y1]) to ([x2],[y2])",
+              default: "distance from ([x1],[y1]) to ([x2],[y2])",
             }),
             arguments: {
               x1: {
@@ -71,7 +71,7 @@ module.exports = require('../../../extension-support/desktop-gallery-extension')
             blockType: Scratch.BlockType.REPORTER,
             text: Scratch.translate({
               id: "ray_direction",
-              default: "direction of ([x1],[y1]) to ([x2],[y2])",
+              default: "direction from ([x1],[y1]) to ([x2],[y2])",
             }),
             arguments: {
               x1: {
@@ -115,7 +115,7 @@ module.exports = require('../../../extension-support/desktop-gallery-extension')
             blockType: Scratch.BlockType.REPORTER,
             text: Scratch.translate({
               id: "triangle",
-              default: "triangle ([x1],[y1]) ([x2],[y2]) ([x3],[y3]) 's [CS]",
+              default: "[CS] of triangle ([x1],[y1]) ([x2],[y2]) ([x3],[y3])",
             }),
             arguments: {
               x1: {
@@ -153,7 +153,7 @@ module.exports = require('../../../extension-support/desktop-gallery-extension')
             blockType: Scratch.BlockType.REPORTER,
             text: Scratch.translate({
               id: "triangle_s",
-              default: "triangle [s1] [s2] [s3] 's area",
+              default: "area of triangle [s1] [s2] [s3]",
             }),
             arguments: {
               s1: {
@@ -177,7 +177,7 @@ module.exports = require('../../../extension-support/desktop-gallery-extension')
             text: Scratch.translate({
               id: "quadrilateral",
               default:
-                "quadrangle ([x1],[y1]) ([x2],[y2]) ([x3],[y3]) ([x4],[y4]) 's [CS]",
+                "[CS] of quadrangle ([x1],[y1]) ([x2],[y2]) ([x3],[y3]) ([x4],[y4])",
             }),
             arguments: {
               x1: {
@@ -235,7 +235,7 @@ module.exports = require('../../../extension-support/desktop-gallery-extension')
             blockType: Scratch.BlockType.REPORTER,
             text: Scratch.translate({
               id: "graph",
-              default: "graph [graph] 's [CS]",
+              default: "[CS] of graph [graph]",
             }),
             arguments: {
               graph: {
@@ -254,7 +254,7 @@ module.exports = require('../../../extension-support/desktop-gallery-extension')
             blockType: Scratch.BlockType.REPORTER,
             text: Scratch.translate({
               id: "round",
-              default: "circle of [rd][a]'s [CS]",
+              default: "[CS] of circle with [rd] [a]",
             }),
             arguments: {
               rd: {

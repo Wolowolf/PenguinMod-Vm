@@ -44,7 +44,7 @@ module.exports = require('../../extension-support/desktop-gallery-extension')(fu
           {
             opcode: "isAvailiable",
             blockType: Scratch.BlockType.BOOLEAN,
-            text: "user allows geolocation",
+            text: "geolocation allowed",
             disableMonitor: true
           },
           {
@@ -126,7 +126,7 @@ module.exports = require('../../extension-support/desktop-gallery-extension')(fu
           {
             opcode: "isHighAccuracy",
             blockType: Scratch.BlockType.BOOLEAN,
-            text: "is high accuracy",
+            text: "high accuracy",
             disableMonitor: true
           },
           { blockType: Scratch.BlockType.LABEL, text: "These are Unreliable" },

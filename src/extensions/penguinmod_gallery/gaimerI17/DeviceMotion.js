@@ -125,14 +125,14 @@ class gaimeriDeviceMotionExtension {
                 '---', {
                     opcode: 'deviceMotionInterval',
                     blockType: Scratch.BlockType.REPORTER,
-                    text: 'device motion capture interval (ms)',
+                    text: 'device motion interval (ms)',
                     disableMonitor: false
                 },
                      // okay so this is the first hat block i've ever written!
                 {
                   opcode: 'whenNewMotionCaptureReceived',
                   blockType: Scratch.BlockType.EVENT,
-                  text: 'when new motion data received',
+                  text: 'when new motion data',
                   isEdgeActivated: false
                 }, 
                      

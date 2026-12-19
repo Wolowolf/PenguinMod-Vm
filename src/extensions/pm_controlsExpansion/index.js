@@ -128,7 +128,7 @@ class pmControlsExpansion {
                 },
                 {
                     opcode: 'restartFromTheTop',
-                    text: 'restart from the top [ICON]',
+                    text: 'restart from top [ICON]',
                     blockType: BlockType.COMMAND,
                     isTerminal: true,
                     arguments: {

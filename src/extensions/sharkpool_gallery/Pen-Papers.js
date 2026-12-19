@@ -58,7 +58,7 @@ module.exports = require('../../extension-support/desktop-gallery-extension')(fu
           {
             opcode: "createPaper",
             blockType: Scratch.BlockType.COMMAND,
-            text: "create paper named [NAME]",
+            text: "create paper [NAME]",
             arguments: {
               NAME: { type: Scratch.ArgumentType.STRING, defaultValue: "my-paper" }
             },
@@ -66,7 +66,7 @@ module.exports = require('../../extension-support/desktop-gallery-extension')(fu
           {
             opcode: "removePaper",
             blockType: Scratch.BlockType.COMMAND,
-            text: "delete paper named [NAME]",
+            text: "delete paper [NAME]",
             arguments: {
               NAME: { type: Scratch.ArgumentType.STRING, menu: "PAPERS" }
             },
@@ -83,7 +83,7 @@ module.exports = require('../../extension-support/desktop-gallery-extension')(fu
             opcode: "allPapers",
             blockShape: Scratch.BlockShape.SQUARE, // Desktop fork (section 321): type shapes, always a JSON list
             blockType: Scratch.BlockType.REPORTER,
-            text: "all papers"
+            text: "papers"
           },
           "---",
           {
@@ -104,7 +104,7 @@ module.exports = require('../../extension-support/desktop-gallery-extension')(fu
             opcode: "paperDrawing",
             blockShape: Scratch.BlockShape.SQUARE, // Desktop fork (section 321): type shapes, a data URL or empty
             blockType: Scratch.BlockType.REPORTER,
-            text: "data.uri of paper [NAME]",
+            text: "data URL of paper [NAME]",
             arguments: {
               NAME: { type: Scratch.ArgumentType.STRING, menu: "PAPERS" }
             },

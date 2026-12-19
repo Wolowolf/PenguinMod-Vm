@@ -446,7 +446,7 @@ module.exports = require('../../extension-support/desktop-gallery-extension')(fu
           {
             opcode: "showPickerAs",
             blockType: Scratch.BlockType.REPORTER,
-            text: Scratch.translate("open a file as [as]"),
+            text: Scratch.translate("open file as [as]"),
             arguments: {
               as: {
                 type: Scratch.ArgumentType.STRING,
@@ -457,7 +457,7 @@ module.exports = require('../../extension-support/desktop-gallery-extension')(fu
           {
             opcode: "showPickerExtensionsAs",
             blockType: Scratch.BlockType.REPORTER,
-            text: Scratch.translate("open a [extension] file as [as]"),
+            text: Scratch.translate("open [extension] file as [as]"),
             arguments: {
               extension: {
                 type: Scratch.ArgumentType.STRING,
@@ -510,7 +510,7 @@ module.exports = require('../../extension-support/desktop-gallery-extension')(fu
           {
             opcode: "setOpenMode",
             blockType: Scratch.BlockType.COMMAND,
-            text: Scratch.translate("set open file selector mode to [mode]"),
+            text: Scratch.translate("set file selector mode to [mode]"),
             arguments: {
               mode: {
                 type: Scratch.ArgumentType.STRING,
@@ -556,13 +556,13 @@ module.exports = require('../../extension-support/desktop-gallery-extension')(fu
             opcode: "allStored",
             blockShape: Scratch.BlockShape.SQUARE, // Desktop fork (section 321): type shapes, always a JSON list
             blockType: Scratch.BlockType.REPORTER,
-            text: Scratch.translate("all stored files"),
+            text: Scratch.translate("stored files"),
           },
           {
             opcode: "setStoredFile",
             blockType: Scratch.BlockType.COMMAND,
             text: Scratch.translate(
-              "open [MULTI] [FILE] file(s) and store as [TYPE] named [NAME]"
+              "open [MULTI] [FILE] files and store as [TYPE] named [NAME]"
             ),
             arguments: {
               MULTI: {
@@ -587,7 +587,7 @@ module.exports = require('../../extension-support/desktop-gallery-extension')(fu
             opcode: "storedFolder",
             blockType: Scratch.BlockType.COMMAND,
             text: Scratch.translate(
-              "open folder and store files as [TYPE] with name [NAME]"
+              "open folder and store files as [TYPE] named [NAME]"
             ),
             arguments: {
               TYPE: {
@@ -676,7 +676,7 @@ module.exports = require('../../extension-support/desktop-gallery-extension')(fu
           {
             opcode: "resetStyle",
             blockType: Scratch.BlockType.COMMAND,
-            text: Scratch.translate("reset selector style to default"),
+            text: Scratch.translate("reset selector style"),
             hideFromPalette: enableVis,
           },
           "---",
@@ -762,7 +762,7 @@ module.exports = require('../../extension-support/desktop-gallery-extension')(fu
           {
             opcode: "currentX",
             blockType: Scratch.BlockType.REPORTER,
-            text: Scratch.translate("current selector [THING]"),
+            text: Scratch.translate("selector [THING]"),
             hideFromPalette: enableVis,
             arguments: {
               THING: {

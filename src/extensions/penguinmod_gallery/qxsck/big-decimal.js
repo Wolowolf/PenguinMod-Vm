@@ -28,9 +28,9 @@ module.exports = require('../../../extension-support/desktop-gallery-extension')
 
       "set max precision to [NUM]": '设置最大精度为 [NUM]',
 
-      "round [NUM] to [NUM2] decimal places": '四舍五入 [NUM] 到第 [NUM2] 位小数',
+      "round [NUM] to [NUM2] decimals": '四舍五入 [NUM] 到第 [NUM2] 位小数',
       "[OPER] of [NUM]": '[OPER] ( [NUM] )',
-      "pick random [NUM] to [NUM2]": '获取从 [NUM] 到 [NUM2] 的随机数',
+      "random [NUM] to [NUM2]": '获取从 [NUM] 到 [NUM2] 的随机数',
     },
   });
   // Desktop fork (section 259): a whole number written plainly ("-12", "007"), as text or as a number. For these the
@@ -624,7 +624,7 @@ module.exports = require('../../../extension-support/desktop-gallery-extension')
           {
             opcode: "round",
             blockType: Scratch.BlockType.REPORTER,
-            text: this.formatMessage("round [NUM] to [NUM2] decimal places"),
+            text: this.formatMessage("round [NUM] to [NUM2] decimals"),
             arguments: {
               NUM: {
                 type: Scratch.ArgumentType.STRING,
@@ -641,7 +641,7 @@ module.exports = require('../../../extension-support/desktop-gallery-extension')
           {
             opcode: "random",
             blockType: Scratch.BlockType.REPORTER,
-            text: this.formatMessage("pick random [NUM] to [NUM2]"),
+            text: this.formatMessage("random [NUM] to [NUM2]"),
             arguments: {
               NUM: {
                 type: Scratch.ArgumentType.STRING,

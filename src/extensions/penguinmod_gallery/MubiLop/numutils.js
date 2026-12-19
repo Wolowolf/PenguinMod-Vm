@@ -175,7 +175,7 @@ module.exports = require('../../../extension-support/desktop-gallery-extension')
           {
             opcode: 'toLocaleString',
             blockType: BlockType.REPORTER,
-            text: 'format number [NUMBER] with locale [LOCALE]',
+            text: 'format [NUMBER] with locale [LOCALE]',
             arguments: {
               NUMBER: {
                 type: ArgumentType.NUMBER,
@@ -191,7 +191,7 @@ module.exports = require('../../../extension-support/desktop-gallery-extension')
           {
             opcode: 'toFixed',
             blockType: BlockType.REPORTER,
-            text: 'format [NUMBER] with [DECIMALS] decimal places',
+            text: 'format [NUMBER] with [DECIMALS] decimals',
             arguments: {
               NUMBER: {
                 type: ArgumentType.NUMBER,

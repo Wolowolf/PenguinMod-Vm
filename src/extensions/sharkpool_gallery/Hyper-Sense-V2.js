@@ -200,7 +200,7 @@ module.exports = require('../../extension-support/desktop-gallery-extension')(fu
           {
             opcode: "setAskDisplay",
             blockType: Scratch.BlockType.COMMAND,
-            text: Scratch.translate("set ask monitor x: [x] y: [y] width: [width]"),
+            text: Scratch.translate("set ask monitor x [x] y [y] width [width]"),
             arguments: {
               x: { type: Scratch.ArgumentType.NUMBER, defaultValue: 0 },
               y: { type: Scratch.ArgumentType.NUMBER, defaultValue: 0, exemptFromNormalization: true },

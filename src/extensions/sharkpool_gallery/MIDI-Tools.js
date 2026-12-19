@@ -137,7 +137,7 @@ module.exports = require('../../extension-support/desktop-gallery-extension')(fu
             opcode: 'getMidiAsBase64',
             blockShape: Scratch.BlockShape.SQUARE, // Desktop fork (section 321): type shapes, base64 MIDI data or empty
             blockType: Scratch.BlockType.REPORTER,
-            text: 'current MIDI as base64'
+            text: 'MIDI as base64'
           },
           {
             opcode: 'loadMidiFromList',
@@ -173,17 +173,6 @@ module.exports = require('../../extension-support/desktop-gallery-extension')(fu
             opcode: 'stopMidi',
             blockType: Scratch.BlockType.COMMAND,
             text: 'stop MIDI'
-          },
-          {
-            opcode: 'setPlaybackSpeed',
-            blockType: Scratch.BlockType.COMMAND,
-            text: 'set playback speed to [SPEED]x',
-            arguments: {
-              SPEED: {
-                type: Scratch.ArgumentType.NUMBER,
-                defaultValue: 1.0
-              }
-            }
           },
           {
             opcode: 'jumpToTime',
@@ -225,7 +214,7 @@ module.exports = require('../../extension-support/desktop-gallery-extension')(fu
           {
             opcode: 'getTranspose',
             blockType: Scratch.BlockType.REPORTER,
-            text: 'current transpose semitones'
+            text: 'transpose semitones'
           },
           {
             blockType: Scratch.BlockType.LABEL,
@@ -284,7 +273,7 @@ module.exports = require('../../extension-support/desktop-gallery-extension')(fu
           {
             opcode: 'onNote',
             blockType: Scratch.BlockType.HAT,
-            text: 'when note [NOTE] is played',
+            text: 'when note [NOTE] played',
             isEdgeActivated: true,
             pmEdgeHat: { signals: ['ObscurasMIDITools'] }, // Desktop fork (section 127)
             arguments: {
@@ -297,7 +286,7 @@ module.exports = require('../../extension-support/desktop-gallery-extension')(fu
           {
             opcode: 'onAnyNote',
             blockType: Scratch.BlockType.HAT,
-            text: 'when any note is played',
+            text: 'when any note played',
             isEdgeActivated: true,
             pmEdgeHat: { signals: ['ObscurasMIDITools'] } // Desktop fork (section 127)
           },
@@ -310,13 +299,13 @@ module.exports = require('../../extension-support/desktop-gallery-extension')(fu
           {
             opcode: 'onPause',
             blockType: Scratch.BlockType.HAT,
-            text: 'when MIDI is paused',
+            text: 'when MIDI paused',
             isEdgeActivated: false
           },
           {
             opcode: 'onResume',
             blockType: Scratch.BlockType.HAT,
-            text: 'when MIDI is resumed',
+            text: 'when MIDI resumed',
             isEdgeActivated: false
           },
           {
@@ -339,13 +328,13 @@ module.exports = require('../../extension-support/desktop-gallery-extension')(fu
             opcode: 'allNotes',
             blockShape: Scratch.BlockShape.SQUARE, // Desktop fork (section 321): type shapes, a JSON list
             blockType: Scratch.BlockType.REPORTER,
-            text: 'all notes in MIDI'
+            text: 'notes in MIDI'
           },
           {
             opcode: 'notesCurrentlyPlaying',
             blockShape: Scratch.BlockShape.SQUARE, // Desktop fork (section 321): type shapes, a JSON list
             blockType: Scratch.BlockType.REPORTER,
-            text: 'notes currently playing'
+            text: 'all notes playing'
           },
           {
             opcode: 'getBPM',
@@ -355,12 +344,12 @@ module.exports = require('../../extension-support/desktop-gallery-extension')(fu
           {
             opcode: 'currentNoteLengthSeconds',
             blockType: Scratch.BlockType.REPORTER,
-            text: 'length of current note in seconds'
+            text: 'length of first note playing (seconds)'
           },
           {
             opcode: 'currentNotePlaying',
             blockType: Scratch.BlockType.REPORTER,
-            text: 'note currently playing'
+            text: 'first note playing'
           },
           {
             opcode: 'getDurationIfNoteIsPlaying',
@@ -376,12 +365,7 @@ module.exports = require('../../extension-support/desktop-gallery-extension')(fu
           {
             opcode: 'getActiveTrack',
             blockType: Scratch.BlockType.REPORTER,
-            text: 'current active track'
-          },
-          {
-            opcode: 'getSongLength',
-            blockType: Scratch.BlockType.REPORTER,
-            text: 'song length (s)'
+            text: 'active track'
           },
           {
             blockType: Scratch.BlockType.LABEL,
@@ -654,10 +638,6 @@ module.exports = require('../../extension-support/desktop-gallery-extension')(fu
       }, (remaining * 1000) / this._playbackRate);
     }
 
-    setPlaybackSpeed(args) {
-      this.setPlaybackRate({ RATE: args.SPEED });
-    }
-
     jumpToTime(args) {
       if (!this.midiData) return;
       const time = Math.max(0, Scratch.Cast.toNumber(args.TIME));
@@ -746,10 +726,6 @@ module.exports = require('../../extension-support/desktop-gallery-extension')(fu
     getDuration() {
       if (!this.midiData) return 0;
       return Math.round(this.midiData.duration * 100) / 100;
-    }
-
-    getSongLength() {
-      return this.getDuration();
     }
 
     getCurrentMeasure() {

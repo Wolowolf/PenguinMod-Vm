@@ -312,7 +312,7 @@ class Tilemaps {
                 {
                     opcode: 'setCamera',
                     blockType: BlockType.COMMAND,
-                    text: 'make [MAP] [FOLLOW] the camera',
+                    text: 'make [MAP] [FOLLOW] camera',
                     arguments: {MAP: map, FOLLOW: menu('follow', 'ignore')}
                 },
                 {

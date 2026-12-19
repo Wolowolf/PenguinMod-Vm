@@ -53,7 +53,7 @@ class PenguinModCamera {
                 {
                     opcode: 'gotoXY',
                     blockType: BlockType.COMMAND,
-                    text: 'set camera x: [X] y: [Y]',
+                    text: 'set camera x [X] y [Y]',
                     arguments: {X: number('0'), Y: number('0')}
                 },
                 {
@@ -102,7 +102,7 @@ class PenguinModCamera {
                 {
                     opcode: 'pointTowardsPoint',
                     blockType: BlockType.COMMAND,
-                    text: 'point camera towards x: [X] y: [Y]',
+                    text: 'point camera towards x [X] y [Y]',
                     arguments: {X: number('0'), Y: number('0')}
                 },
                 '---',
@@ -139,20 +139,20 @@ class PenguinModCamera {
                 {
                     opcode: 'isFixed',
                     blockType: BlockType.BOOLEAN,
-                    text: '[TARGET] fixed to the screen',
+                    text: '[TARGET] fixed to screen',
                     arguments: {TARGET: {type: ArgumentType.STRING, menu: 'targets'}}
                 }
             ],
             menus: {
                 targets: {
                     acceptReporters: false,
-                    items: [{text: 'this sprite', value: 'myself'}, {text: 'backdrop', value: 'backdrop'}]
+                    items: [{text: 'myself', value: 'myself'}, {text: 'backdrop', value: 'backdrop'}]
                 },
                 modes: {
                     acceptReporters: false,
                     items: [
-                        {text: 'fixed to the screen', value: 'screen'},
-                        {text: 'part of the world', value: 'world'}
+                        {text: 'fixed to screen', value: 'screen'},
+                        {text: 'part of world', value: 'world'}
                     ]
                 }
             }

@@ -34,7 +34,7 @@ module.exports = require('../../extension-support/desktop-gallery-extension')(fu
           {
             opcode: "calculatetimedurationfromdate",
             blockType: Scratch.BlockType.REPORTER,
-            text: "difference between [DATE] and now in [TIME_MENU]",
+            text: "[TIME_MENU] between [DATE] and now",
             arguments: {
               DATE: { type: Scratch.ArgumentType.STRING, defaultValue: "2007-03-14 09:34:00" },
               TIME_MENU: { type: Scratch.ArgumentType.STRING, menu: "Time" }
@@ -43,7 +43,7 @@ module.exports = require('../../extension-support/desktop-gallery-extension')(fu
           {
             opcode: "calculatetimedurationfromstamp",
             blockType: Scratch.BlockType.REPORTER,
-            text: "difference between [START_TIME] and [END_TIME] in [TIME_MENU]",
+            text: "[TIME_MENU] between [START_TIME] and [END_TIME]",
             arguments: {
               START_TIME: { type: Scratch.ArgumentType.STRING, defaultValue: "2007-03-14 09:34:00" },
               END_TIME: { type: Scratch.ArgumentType.STRING, defaultValue: "2016-07-21 15:03:00" },
@@ -53,7 +53,7 @@ module.exports = require('../../extension-support/desktop-gallery-extension')(fu
           {
             opcode: "calculatetimedurationfromtime",
             blockType: Scratch.BlockType.REPORTER,
-            text: "difference between [START_TIME] and now in [TIME_MENU]",
+            text: "[TIME_MENU] between [START_TIME] and now",
             arguments: {
               START_TIME: { type: Scratch.ArgumentType.STRING, defaultValue: "00:00:00" },
               TIME_MENU: { type: Scratch.ArgumentType.STRING, menu: "Time" }
@@ -62,7 +62,7 @@ module.exports = require('../../extension-support/desktop-gallery-extension')(fu
           {
             opcode: "calculatetimedifference",
             blockType: Scratch.BlockType.REPORTER,
-            text: "difference between [START_TIME] and [END_TIME] in [TIME_MENU]",
+            text: "[TIME_MENU] between [START_TIME] and [END_TIME]",
             arguments: {
               START_TIME: { type: Scratch.ArgumentType.STRING, defaultValue: "00:00:00" },
               END_TIME: { type: Scratch.ArgumentType.STRING, defaultValue: "00:00:00" },

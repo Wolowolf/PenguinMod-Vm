@@ -78,22 +78,18 @@ class MIDI {
                 { opcode: "startListening", blockType: Scratch.BlockType.COMMAND, text: "start MIDI listener" },
                 { opcode: "stopListening", blockType: Scratch.BlockType.COMMAND, text: "stop MIDI listener" },
 
-                { opcode: "setNote", blockType: Scratch.BlockType.COMMAND, text: "map note [NOTE] to event [EVENT]",
-                  arguments: { NOTE: { type: Scratch.ArgumentType.NUMBER, defaultValue: 60 },
-                               EVENT: { type: Scratch.ArgumentType.STRING, defaultValue: "kick" } } },
-
-                { opcode: "currentNote", blockType: Scratch.BlockType.REPORTER, text: "current note number" },
-                { opcode: "currentVelocity", blockType: Scratch.BlockType.REPORTER, text: "current note velocity" },
+                { opcode: "currentNote", blockType: Scratch.BlockType.REPORTER, text: "note number" },
+                { opcode: "currentVelocity", blockType: Scratch.BlockType.REPORTER, text: "note velocity" },
                 { opcode: "currentChannel", blockType: Scratch.BlockType.REPORTER, text: "current channel" },
 
-                { opcode: "currentPad", blockType: Scratch.BlockType.REPORTER, text: "current pad ID" },
-                { opcode: "currentPadVelocity", blockType: Scratch.BlockType.REPORTER, text: "current pad velocity" },
+                { opcode: "currentPad", blockType: Scratch.BlockType.REPORTER, text: "pad ID" },
+                { opcode: "currentPadVelocity", blockType: Scratch.BlockType.REPORTER, text: "pad velocity" },
 
-                { opcode: "currentInstrument", blockType: Scratch.BlockType.REPORTER, text: "current instrument number" },
+                { opcode: "currentInstrument", blockType: Scratch.BlockType.REPORTER, text: "instrument number" },
                 { opcode: "isDrumInstrument", blockType: Scratch.BlockType.BOOLEAN, text: "is drum instrument" },
 
                 // Desktop fork (section 322): type shapes, always a JSON list
-                { opcode: "notesPressed", blockType: Scratch.BlockType.REPORTER, blockShape: Scratch.BlockShape.SQUARE, text: "notes currently pressed" },
+                { opcode: "notesPressed", blockType: Scratch.BlockType.REPORTER, blockShape: Scratch.BlockShape.SQUARE, text: "notes pressed" },
                 // Desktop fork (section 322): type shapes, always a JSON list
                 { opcode: "notesByChannel", blockType: Scratch.BlockType.REPORTER, blockShape: Scratch.BlockShape.SQUARE, text: "notes by channel" },
 
@@ -121,10 +117,10 @@ class MIDI {
                 { opcode: "lastNNotesPressed", blockType: Scratch.BlockType.REPORTER, blockShape: Scratch.BlockShape.SQUARE, text: "last [N] notes pressed",
                   arguments: { N: { type: Scratch.ArgumentType.NUMBER, defaultValue: 5 } } },
 
-                { opcode: "noteHeldTime", blockType: Scratch.BlockType.REPORTER, text: "time note [NOTE] is held",
+                { opcode: "noteHeldTime", blockType: Scratch.BlockType.REPORTER, text: "time note [NOTE] held",
                   arguments: { NOTE: { type: Scratch.ArgumentType.NUMBER, defaultValue: 60 } } },
 
-                { opcode: "anyNoteHeldTime", blockType: Scratch.BlockType.REPORTER, text: "time note is held" },
+                { opcode: "anyNoteHeldTime", blockType: Scratch.BlockType.REPORTER, text: "time any note held" },
 
                 { opcode: "deviceName", blockType: Scratch.BlockType.REPORTER, text: "MIDI device name [INDEX]",
                   arguments: { INDEX: { type: Scratch.ArgumentType.NUMBER, defaultValue: 0 } } },
@@ -317,7 +313,6 @@ class MIDI {
     notesOnChannel(args){ const arr=[]; const channel=args.CHANNEL; if(this.activeNotes.has(channel)) arr.push(...this.activeNotes.get(channel).keys()); if(this.activePads.has(channel)) arr.push(...this.activePads.get(channel).keys()); return toList(arr); }
     noteNumberToName(args, util){ return pmSharedBlocks.midi_noteNumberToName(args, util); }
 
-    setNote(args){ console.log(`Map note ${args.NOTE} → ${args.EVENT}`); }
 
     showVisualizer(){ if(this.visualizerEl)return; this.visualizerEl=document.createElement("div"); this.visualizerEl.style.position="fixed"; this.visualizerEl.style.top="50px"; this.visualizerEl.style.left="50px"; this.visualizerEl.style.background="#222"; this.visualizerEl.style.color="#fff"; this.visualizerEl.style.padding="10px"; this.visualizerEl.style.borderRadius="8px"; this.visualizerEl.style.fontFamily="monospace"; this.visualizerEl.style.zIndex=9999; this.visualizerEl.style.cursor="move"; this.visualizerEl.innerText="Notes: []"; document.body.appendChild(this.visualizerEl); let dragging=false; let offsetX=0; let offsetY=0; this.visualizerEl.addEventListener("mousedown",(e)=>{dragging=true; offsetX=e.clientX-this.visualizerEl.offsetLeft; offsetY=e.clientY-this.visualizerEl.offsetTop;}); Scratch.vm.runtime.pmPage.addEventListener("document", "mousemove",(e)=>{if(!dragging)return; this.visualizerEl.style.left=e.clientX-offsetX+"px"; this.visualizerEl.style.top=e.clientY-offsetY+"px";}); Scratch.vm.runtime.pmPage.addEventListener("document", "mouseup",()=>dragging=false); this.updateVisualizer(); }
     hideVisualizer(){ if(this.visualizerEl){document.body.removeChild(this.visualizerEl); this.visualizerEl=null;} }

@@ -2050,7 +2050,7 @@ void main() {
     {
       opcode: "clearColor",
       blockType: BlockType.COMMAND,
-      text: "set clear color R: [RED] G: [GREEN] B: [BLUE] A: [ALPHA]",
+      text: "set clear color R [RED] G [GREEN] B [BLUE] A [ALPHA]",
       arguments: {
         RED: {
           type: ArgumentType.NUMBER,
@@ -2109,7 +2109,7 @@ void main() {
     {
       opcode: "allMeshes",
       blockType: BlockType.REPORTER,
-      text: "all meshes",
+      text: "meshes",
       disableMonitor: true,
       def: function () {
         return Array.from(meshes.keys()).join(",");
@@ -4124,7 +4124,7 @@ void main() {
     {
       opcode: "matStartWithPerspective",
       blockType: BlockType.COMMAND,
-      text: "start with perspective FOV: [FOV] near: [NEAR] far: [FAR]",
+      text: "start with perspective FOV [FOV] near [NEAR] far [FAR]",
       arguments: {
         FOV: {
           type: ArgumentType.NUMBER,
@@ -4151,7 +4151,7 @@ void main() {
     {
       opcode: "matStartWithOrthographic",
       blockType: BlockType.COMMAND,
-      text: "start with orthographic near: [NEAR] far: [FAR]",
+      text: "start with orthographic near [NEAR] far [FAR]",
       arguments: {
         NEAR: {
           type: ArgumentType.NUMBER,
@@ -4210,7 +4210,7 @@ void main() {
     {
       opcode: "matMove",
       blockType: BlockType.COMMAND,
-      text: "move x: [X] y: [Y] z: [Z]",
+      text: "move x [X] y [Y] z [Z]",
       arguments: {
         X: {
           type: ArgumentType.NUMBER,
@@ -4259,7 +4259,7 @@ void main() {
     {
       opcode: "matScale",
       blockType: BlockType.COMMAND,
-      text: "scale x: [X] y: [Y] z: [Z]",
+      text: "scale x [X] y [Y] z [Z]",
       arguments: {
         X: {
           type: ArgumentType.NUMBER,
@@ -4385,7 +4385,7 @@ void main() {
     {
       opcode: "matReset",
       blockType: BlockType.COMMAND,
-      text: "reset transformation's [COMPONENT]",
+      text: "reset transformation [COMPONENT]",
       arguments: {
         COMPONENT: {
           type: ArgumentType.STRING,
@@ -4421,7 +4421,7 @@ void main() {
     {
       opcode: "matTransform",
       blockType: BlockType.COMMAND,
-      text: "transform x: [X] y: [Y] z: [Z]",
+      text: "transform x [X] y [Y] z [Z]",
       arguments: {
         X: {
           type: ArgumentType.NUMBER,
@@ -4442,7 +4442,7 @@ void main() {
     {
       opcode: "matTransformFromTo",
       blockType: BlockType.COMMAND,
-      text: "transform x: [X] y: [Y] z: [Z] from [FROM] to [TO]",
+      text: "transform x [X] y [Y] z [Z] from [FROM] to [TO]",
       arguments: {
         X: {
           type: ArgumentType.NUMBER,
@@ -4509,7 +4509,7 @@ void main() {
     {
       opcode: "matTransformFromToDir",
       blockType: BlockType.COMMAND,
-      text: "transform direction x: [X] y: [Y] z: [Z] from [FROM] to [TO]",
+      text: "transform direction x [X] y [Y] z [Z] from [FROM] to [TO]",
       arguments: {
         X: {
           type: ArgumentType.NUMBER,
@@ -4647,7 +4647,7 @@ void main() {
     {
       opcode: "readRenderTarget",
       blockType: BlockType.COMMAND,
-      text: "read current render target into [DSTLIST]",
+      text: "read render target into [DSTLIST]",
       arguments: {
         DSTLIST: {
           type: ArgumentType.STRING,
@@ -4727,7 +4727,7 @@ void main() {
     {
       opcode: "setRenderTargetBox",
       blockType: BlockType.COMMAND,
-      text: "set [BOXTYPE] to x1: [X1] y1: [Y1] x2: [X2] y2: [Y2]",
+      text: "set [BOXTYPE] to x1 [X1] y1 [Y1] x2 [X2] y2 [Y2]",
       arguments: {
         BOXTYPE: {
           type: ArgumentType.STRING,
@@ -4803,7 +4803,7 @@ void main() {
     {
       opcode: "setGlobalColor",
       blockType: BlockType.COMMAND,
-      text: "set global color [OPERATION] R: [RED] G: [GREEN] B: [BLUE] A: [ALPHA]",
+      text: "set global color [OPERATION] R [RED] G [GREEN] B [BLUE] A [ALPHA]",
       arguments: {
         OPERATION: {
           type: ArgumentType.STRING,
@@ -4854,7 +4854,7 @@ void main() {
     {
       opcode: "setFogColor",
       blockType: BlockType.COMMAND,
-      text: "set fog color R: [RED] G: [GREEN] B: [BLUE]",
+      text: "set fog color R [RED] G [GREEN] B [BLUE]",
       arguments: {
         RED: {
           type: ArgumentType.NUMBER,
@@ -4880,7 +4880,7 @@ void main() {
     {
       opcode: "setFogDistance",
       blockType: BlockType.COMMAND,
-      text: "set fog distance near: [NEAR] far: [FAR]",
+      text: "set fog distance near [NEAR] far [FAR]",
       arguments: {
         NEAR: {
           type: ArgumentType.NUMBER,
@@ -4900,7 +4900,7 @@ void main() {
     {
       opcode: "setFogPosition",
       blockType: BlockType.COMMAND,
-      text: "set fog [SPACE] origin at x: [X] y: [Y] z: [Z]",
+      text: "set fog [SPACE] origin at x [X] y [Y] z [Z]",
       arguments: {
         SPACE: {
           type: ArgumentType.STRING,
@@ -4972,7 +4972,7 @@ void main() {
     {
       opcode: "setCanvasSize",
       blockType: BlockType.COMMAND,
-      text: "set canvas [SIZE] to x: [X] y: [Y]",
+      text: "set canvas [SIZE] to x [X] y [Y]",
       arguments: {
         SIZE: {
           type: ArgumentType.STRING,

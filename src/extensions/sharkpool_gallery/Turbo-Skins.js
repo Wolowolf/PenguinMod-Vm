@@ -130,7 +130,7 @@ module.exports = require('../../extension-support/desktop-gallery-extension')(fu
           {
             opcode: "deleteSkin",
             blockType: Scratch.BlockType.COMMAND,
-            text: "delete skin named [NAME]",
+            text: "delete skin [NAME]",
             arguments: {
               NAME: { type: Scratch.ArgumentType.STRING, defaultValue: "skin-1" },
             },
@@ -152,7 +152,7 @@ module.exports = require('../../extension-support/desktop-gallery-extension')(fu
             opcode: "allSkinNames",
             blockShape: Scratch.BlockShape.SQUARE, // Desktop fork (section 321): type shapes, always a JSON list
             blockType: Scratch.BlockType.REPORTER,
-            text: "all skins"
+            text: "skins"
           },
           "---",
           {
@@ -195,7 +195,7 @@ module.exports = require('../../extension-support/desktop-gallery-extension')(fu
           {
             opcode: "currentSkin",
             blockType: Scratch.BlockType.REPORTER,
-            text: "current skin of [TARGET]",
+            text: "skin of [TARGET]",
             arguments: {
               TARGET: { type: Scratch.ArgumentType.STRING, menu: "TARGETS" }
             },
@@ -213,7 +213,7 @@ module.exports = require('../../extension-support/desktop-gallery-extension')(fu
           {
             opcode: "setRotation",
             blockType: Scratch.BlockType.COMMAND,
-            text: "set rotation center of skin [NAME] to x: [x] y: [y]",
+            text: "set rotation center of skin [NAME] to x [x] y [y]",
             arguments: {
               NAME: { type: Scratch.ArgumentType.STRING, defaultValue: "skin-1" },
               x: { type: Scratch.ArgumentType.NUMBER, defaultValue: 0 },

@@ -379,7 +379,7 @@ module.exports = require('../../../extension-support/desktop-gallery-extension')
                 {
                    opcode: 'requestPermission',
                    blockType: BlockType.COMMAND,
-                   text: 'ask for system notification permission'
+                   text: 'ask for notification permission'
                 },
                 {
                    opcode: 'hasPermission',

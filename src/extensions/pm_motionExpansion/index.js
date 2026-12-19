@@ -166,7 +166,7 @@ class pmMotionExpansion {
                 {
                     opcode: "steptowards",
                     blockType: BlockType.COMMAND,
-                    text: "move [STEPS] steps towards x: [X] y: [Y]",
+                    text: "move [STEPS] steps towards x [X] y [Y]",
                     arguments: {
                         STEPS: {
                             type: ArgumentType.NUMBER,
@@ -190,7 +190,7 @@ class pmMotionExpansion {
                 {
                     opcode: "tweentowards",
                     blockType: BlockType.COMMAND,
-                    text: "move [PERCENT]% of the way to x: [X] y: [Y]",
+                    text: "move [PERCENT]% of the way to x [X] y [Y]",
                     arguments: {
                         PERCENT: {
                             type: ArgumentType.NUMBER,

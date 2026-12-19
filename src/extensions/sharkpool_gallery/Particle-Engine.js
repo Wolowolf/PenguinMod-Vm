@@ -660,7 +660,7 @@ void main() {
           {
             opcode: "engineAction",
             blockType: Scratch.BlockType.BOOLEAN,
-            text: Scratch.translate("is [TARGET] engine [TYPE]"),
+            text: Scratch.translate("[TARGET] engine [TYPE]"),
             arguments: {
               TARGET: { type: Scratch.ArgumentType.STRING, menu: "TARGETS" },
               TYPE: { type: Scratch.ArgumentType.STRING, menu: "ACTION" },
@@ -679,7 +679,7 @@ void main() {
             opcode: "setEngineSize",
             blockType: Scratch.BlockType.COMMAND,
             text: Scratch.translate(
-              "set size of [TARGET] engine to x: [x] y: [y]"
+              "set size of [TARGET] engine to x [x] y [y]"
             ),
             arguments: {
               TARGET: { type: Scratch.ArgumentType.STRING, menu: "TARGETS" },
@@ -745,7 +745,7 @@ void main() {
           {
             opcode: "createEmitter",
             blockType: Scratch.BlockType.COMMAND,
-            text: Scratch.translate("create emitter named [NAME] for [TARGET]"),
+            text: Scratch.translate("create emitter [NAME] for [TARGET]"),
             arguments: {
               NAME: {
                 type: Scratch.ArgumentType.STRING,
@@ -797,7 +797,7 @@ void main() {
             opcode: "setEmitPos",
             blockType: Scratch.BlockType.COMMAND,
             text: Scratch.translate(
-              "set position of emitter [NAME] in [TARGET] to x: [x] y: [y]"
+              "set position of emitter [NAME] in [TARGET] to x [x] y [y]"
             ),
             arguments: {
               NAME: {

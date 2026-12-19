@@ -118,7 +118,7 @@ class pmOperatorsExpansion {
         },
         {
           opcode: "ifIsTruthy",
-          text: "if [ONE] is true then [TWO]",
+          text: "if [ONE] then [TWO]",
           blockType: BlockType.REPORTER,
           extensions: ["colours_operators"],
           allowDropAnywhere: true,
@@ -200,7 +200,7 @@ class pmOperatorsExpansion {
         },
         {
           opcode: "isInteger",
-          text: "is [NUM] an integer",
+          text: "[NUM] is integer",
           blockType: BlockType.BOOLEAN,
           extensions: ["colours_operators"],
           disableMonitor: true,
@@ -220,7 +220,7 @@ class pmOperatorsExpansion {
         },
         {
           opcode: "isPrime",
-          text: "is [NUM] a prime number",
+          text: "[NUM] is prime number",
           blockType: BlockType.BOOLEAN,
           extensions: ["colours_operators"],
           disableMonitor: true,
@@ -385,7 +385,7 @@ class pmOperatorsExpansion {
         },
         {
           opcode: "atan2",
-          text: "atan2 of x: [X] y: [Y]",
+          text: "atan2 of x [X] y [Y]",
           blockType: BlockType.REPORTER,
           extensions: ["colours_operators"],
           arguments: {
@@ -456,7 +456,7 @@ class pmOperatorsExpansion {
         {
           opcode: "is_safe_number_block",
           blockType: BlockType.BOOLEAN,
-          text: "is safe number [A]",
+          text: "[A] is safe number",
           arguments: {
             A: {
               type: ArgumentType.NUMBER,
@@ -468,7 +468,7 @@ class pmOperatorsExpansion {
         {
           opcode: "is_float_block",
           blockType: BlockType.BOOLEAN,
-          text: "is float [A]",
+          text: "[A] is float",
           arguments: {
             A: {
               type: ArgumentType.NUMBER,
@@ -842,8 +842,8 @@ class pmOperatorsExpansion {
           acceptReporters: false /* Desktop fork (section 265): only its own items work */,
           items: [
             { text: "both sides", value: "both" },
-            { text: "the end", value: "end" },
-            { text: "the start", value: "start" },
+            { text: "end", value: "end" },
+            { text: "start", value: "start" },
           ]
         }
       }

@@ -1703,7 +1703,7 @@ module.exports = require('../../extension-support/desktop-gallery-extension')(fu
             // custom block was called with again each time it is used; the plain parameter keeps the value from the call.
             opcode: "currentValue",
             blockType: Scratch.BlockType.REPORTER,
-            text: "current value of [PARAM]",
+            text: "value of [PARAM]",
             extensions: ["SPmbpCST_defineColored"],
             hideFromPalette: extensionRemovable,
             arguments: {

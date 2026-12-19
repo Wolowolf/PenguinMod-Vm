@@ -130,7 +130,7 @@ class Animation {
                 {
                     opcode: 'create',
                     blockType: BlockType.COMMAND,
-                    text: 'create animation named [NAME] from costume [FROM] to [TO]',
+                    text: 'create animation [NAME] from costume [FROM] to [TO]',
                     arguments: {
                         NAME: {type: ArgumentType.STRING, defaultValue: 'walk'},
                         FROM: {type: ArgumentType.COSTUME},
@@ -193,7 +193,7 @@ class Animation {
                     opcode: 'allAnimations',
                     blockType: BlockType.REPORTER,
                     blockShape: BlockShape.SQUARE, // always a JSON list
-                    text: 'all animations'
+                    text: 'animations'
                 },
                 {
                     opcode: 'exists',

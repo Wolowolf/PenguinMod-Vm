@@ -561,19 +561,19 @@ TODO 3: Audio panning support https://developer.mozilla.org/en-US/docs/Web/API/S
                             opcode: 'allPeers',
                             blockShape: Scratch.BlockShape.SQUARE, // Desktop fork (section 322): type shapes, always JSON
                             blockType: Scratch2.BlockType.REPORTER,
-                            text: 'all peer connection objects'
+                            text: 'peers'
                         },
                         {
                             opcode: 'allConnectedPeers',
                             blockShape: Scratch.BlockShape.SQUARE, // Desktop fork (section 322): type shapes, always JSON
                             blockType: Scratch2.BlockType.REPORTER,
-                            text: 'all connected peers'
+                            text: 'connected peers'
                         },
                         {
                             opcode: 'allPeerChannels',
                             blockShape: Scratch.BlockShape.SQUARE, // Desktop fork (section 322): type shapes, always JSON
                             blockType: Scratch2.BlockType.REPORTER,
-                            text: 'all channels of peer [peer]',
+                            text: 'channels of peer [peer]',
                             arguments: {
                                 peer: {
                                     type: Scratch2.ArgumentType.STRING,
@@ -591,7 +591,7 @@ TODO 3: Audio panning support https://developer.mozilla.org/en-US/docs/Web/API/S
                                     defaultValue: "apple",
                                 }
                             },
-                            text: 'create peer [name] connection object'
+                            text: 'create peer [name]'
                         },
                         {
                             opcode: 'closePeer',
@@ -602,7 +602,7 @@ TODO 3: Audio panning support https://developer.mozilla.org/en-US/docs/Web/API/S
                                     defaultValue: "apple",
                                 }
                             },
-                            text: 'close peer [name] connection object'
+                            text: 'close peer [name]'
                         },
                         {
                             opcode: 'isPeerConnected',
@@ -625,7 +625,7 @@ TODO 3: Audio panning support https://developer.mozilla.org/en-US/docs/Web/API/S
                                     defaultValue: "apple",
                                 }
                             },
-                            text: 'create an offer for peer [peer]'
+                            text: 'create offer for peer [peer]'
                         },
                         {
                             opcode: 'getOffer',
@@ -653,7 +653,7 @@ TODO 3: Audio panning support https://developer.mozilla.org/en-US/docs/Web/API/S
                                     defaultValue: "offer",
                                 }
                             },
-                            text: 'create an answer for peer [peer] using offer [offer]'
+                            text: 'create answer for peer [peer] using offer [offer]'
                         },
                         {
                             opcode: 'getAnswer',
@@ -689,7 +689,7 @@ TODO 3: Audio panning support https://developer.mozilla.org/en-US/docs/Web/API/S
                                     defaultValue: "apple",
                                 }
                             },
-                            text: 'all ICE candidates for peer [peer]'
+                            text: 'ICE candidates for peer [peer]'
                         },
                         "---",
                         {
@@ -705,7 +705,7 @@ TODO 3: Audio panning support https://developer.mozilla.org/en-US/docs/Web/API/S
                                     defaultValue: "apple",
                                 }
                             },
-                            text: 'handle peer [peer]\'s answer [answer]'
+                            text: 'handle answer [answer] of peer [peer]'
                         },
                         {
                             opcode: 'handleIce',
@@ -720,7 +720,7 @@ TODO 3: Audio panning support https://developer.mozilla.org/en-US/docs/Web/API/S
                                     defaultValue: "apple",
                                 }
                             },
-                            text: 'handle peer [peer]\'s ICE candidates [ice]'
+                            text: 'handle ICE candidates [ice] of peer [peer]'
                         },
                         "---",
                         {
@@ -744,7 +744,7 @@ TODO 3: Audio panning support https://developer.mozilla.org/en-US/docs/Web/API/S
                                     defaultValue: false,
                                 }
                             },
-                            text: 'send [data] to peer [peer] using channel [channel] and wait? [wait]'
+                            text: 'send [data] to peer [peer] using channel [channel] and wait [wait]'
                         }, 
                         {
                             opcode: 'getData',
@@ -779,7 +779,7 @@ TODO 3: Audio panning support https://developer.mozilla.org/en-US/docs/Web/API/S
                                     defaultValue: false,
                                 }
                             },
-                            text: 'create data channel [channel] with peer [peer] and is this channel ordered? [ordered]'
+                            text: 'create data channel [channel] with peer [peer] ordered [ordered]'
                         },
                         {
                             opcode: 'closeChannel',

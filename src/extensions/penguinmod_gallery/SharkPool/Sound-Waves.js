@@ -62,7 +62,7 @@ module.exports = require('../../../extension-support/desktop-gallery-extension')
           {
             opcode: "playNoteV2",
             blockType: Scratch.BlockType.COMMAND,
-            text: "play [WAVE] note [NOTE] for [DURATION] seconds with ID [ID]",
+            text: "play [WAVE] note [NOTE] for [DURATION] seconds as ID [ID]",
             arguments: {
               WAVE: {
                 type: Scratch.ArgumentType.STRING,
@@ -85,7 +85,7 @@ module.exports = require('../../../extension-support/desktop-gallery-extension')
           {
             opcode: "playNoteContinuouslyV2",
             blockType: Scratch.BlockType.COMMAND,
-            text: "play [WAVE] note [NOTE] continuously with ID [ID]",
+            text: "play [WAVE] note [NOTE] continuously as ID [ID]",
             arguments: {
               WAVE: {
                 type: Scratch.ArgumentType.STRING,
@@ -105,7 +105,7 @@ module.exports = require('../../../extension-support/desktop-gallery-extension')
           {
             opcode: "stopID",
             blockType: Scratch.BlockType.COMMAND,
-            text: "stop note with ID [ID]",
+            text: "stop note ID [ID]",
             arguments: {
               ID: {
                 type: Scratch.ArgumentType.STRING,
@@ -122,7 +122,7 @@ module.exports = require('../../../extension-support/desktop-gallery-extension')
           {
             opcode: "setVolume",
             blockType: Scratch.BlockType.COMMAND,
-            text: "set volume of note with ID [ID] to [VOLUME]%",
+            text: "set volume of note ID [ID] to [VOLUME]%",
             arguments: {
               ID: {
                 type: Scratch.ArgumentType.STRING,
@@ -137,7 +137,7 @@ module.exports = require('../../../extension-support/desktop-gallery-extension')
           {
             opcode: "getVol",
             blockType: Scratch.BlockType.REPORTER,
-            text: "volume of note with ID [ID]",
+            text: "volume of note ID [ID]",
             arguments: {
               ID: {
                 type: Scratch.ArgumentType.STRING,
@@ -148,7 +148,7 @@ module.exports = require('../../../extension-support/desktop-gallery-extension')
           {
             opcode: "setAllVolume",
             blockType: Scratch.BlockType.COMMAND,
-            text: "set volume for all IDs to [VOLUME]%",
+            text: "set volume of all notes to [VOLUME]%",
             arguments: {
               VOLUME: {
                 type: Scratch.ArgumentType.NUMBER,
@@ -160,7 +160,7 @@ module.exports = require('../../../extension-support/desktop-gallery-extension')
           {
             opcode: "setPitch",
             blockType: Scratch.BlockType.COMMAND,
-            text: "set pitch of note with ID [ID] to [PITCH]",
+            text: "set pitch of note ID [ID] to [PITCH]",
             arguments: {
               ID: {
                 type: Scratch.ArgumentType.STRING,
@@ -175,7 +175,7 @@ module.exports = require('../../../extension-support/desktop-gallery-extension')
           {
             opcode: "getPitch",
             blockType: Scratch.BlockType.REPORTER,
-            text: "pitch of note with ID [ID]",
+            text: "pitch of note ID [ID]",
             arguments: {
               ID: {
                 type: Scratch.ArgumentType.STRING,
@@ -186,7 +186,7 @@ module.exports = require('../../../extension-support/desktop-gallery-extension')
           {
             opcode: "setAllPitch",
             blockType: Scratch.BlockType.COMMAND,
-            text: "set pitch for all notes to [PITCH]",
+            text: "set pitch of all notes to [PITCH]",
             arguments: {
               PITCH: {
                 type: Scratch.ArgumentType.NUMBER,

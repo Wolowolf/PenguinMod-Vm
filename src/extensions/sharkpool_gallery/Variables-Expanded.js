@@ -118,7 +118,7 @@ module.exports = require('../../extension-support/desktop-gallery-extension')(fu
           {
             opcode: "makeVariable",
             blockType: Scratch.BlockType.COMMAND,
-            text: "create variable named [VARIABLE] [TYPE]",
+            text: "create variable [VARIABLE] [TYPE]",
             arguments: {
               VARIABLE: { type: Scratch.ArgumentType.STRING, defaultValue: "my variable 2" },
               TYPE: { type: Scratch.ArgumentType.STRING, menu: "variableTypeCreate" }
@@ -127,7 +127,7 @@ module.exports = require('../../extension-support/desktop-gallery-extension')(fu
           {
             opcode: "deleteVariable",
             blockType: Scratch.BlockType.COMMAND,
-            text: "delete variable named [VARIABLE]",
+            text: "delete variable [VARIABLE]",
             arguments: {
               VARIABLE: { type: Scratch.ArgumentType.STRING, defaultValue: "my variable 2" }
             },
@@ -137,7 +137,7 @@ module.exports = require('../../extension-support/desktop-gallery-extension')(fu
             opcode: "seriVarsToJson",
             blockShape: Scratch.BlockShape.SQUARE, // Desktop fork (section 321): type shapes, always a JSON object
             blockType: Scratch.BlockType.REPORTER,
-            text: "all variables starting with [START] as JSON",
+            text: "variables starting with [START] as JSON",
             arguments: {
               START: { type: Scratch.ArgumentType.STRING, defaultValue: "my " }
             },
@@ -232,7 +232,7 @@ module.exports = require('../../extension-support/desktop-gallery-extension')(fu
           {
             opcode: "getIndexesOfList",
             blockType: Scratch.BlockType.REPORTER,
-            text: "all indexes of [VALUE] in list [LIST]",
+            text: "indexes of [VALUE] in list [LIST]",
             arguments: {
               VALUE: { type: Scratch.ArgumentType.STRING, defaultValue: "thing" },
               LIST: { type: Scratch.ArgumentType.STRING, menu: "lists" }
@@ -241,7 +241,7 @@ module.exports = require('../../extension-support/desktop-gallery-extension')(fu
           {
             opcode: "timesItemAppears",
             blockType: Scratch.BlockType.REPORTER,
-            text: "# of times [ITEM] appears in list [LIST]",
+            text: "number of [ITEM] in list [LIST]",
             arguments: {
               ITEM: { type: Scratch.ArgumentType.STRING, defaultValue: "thing" },
               LIST: { type: Scratch.ArgumentType.STRING, menu: "lists" }
@@ -277,7 +277,7 @@ module.exports = require('../../extension-support/desktop-gallery-extension')(fu
             opcode: "seriListsToJson",
             blockShape: Scratch.BlockShape.SQUARE, // Desktop fork (section 321): type shapes, always a JSON object
             blockType: Scratch.BlockType.REPORTER,
-            text: "all lists starting with [START] as JSON",
+            text: "lists starting with [START] as JSON",
             arguments: {
               START: { type: Scratch.ArgumentType.STRING, defaultValue: "my " }
             },
@@ -350,7 +350,7 @@ module.exports = require('../../extension-support/desktop-gallery-extension')(fu
           {
             opcode: "setPosition",
             blockType: Scratch.BlockType.COMMAND,
-            text: "set position of [VARIABLE] monitor to x: [X] y: [Y]",
+            text: "set position of [VARIABLE] monitor to x [X] y [Y]",
             arguments: {
               X: { type: Scratch.ArgumentType.NUMBER, defaultValue: 0 },
               Y: { type: Scratch.ArgumentType.NUMBER, defaultValue: 0 },
@@ -419,7 +419,7 @@ module.exports = require('../../extension-support/desktop-gallery-extension')(fu
           {
             opcode: "isButtonPressed",
             blockType: Scratch.BlockType.BOOLEAN,
-            text: "is [VARIABLE] button [TYPE]",
+            text: "[VARIABLE] button [TYPE]",
             arguments: {
               VARIABLE: { type: Scratch.ArgumentType.STRING, menu: "variableMenu" },
               TYPE: { type: Scratch.ArgumentType.STRING, menu: "BUTTON_CLICK" }

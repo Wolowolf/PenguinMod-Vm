@@ -4582,7 +4582,7 @@ Enjoy!! :D
                     {
                         opcode: 'setAllTypingSpeeds',
                         blockType: Scratch.BlockType.COMMAND,
-                        text: 'set typing speed for all categories to [SECONDS] seconds',
+                        text: 'set typing speed for all characters to [SECONDS] seconds',
                         arguments: {
                             SECONDS: {
                                 type: Scratch.ArgumentType.NUMBER,
@@ -4611,7 +4611,7 @@ Enjoy!! :D
                         blockType: Scratch.BlockType.EVENT,
                         isEdgeActivated: false,
                         shouldRestartExistingThreads: false,
-                        text: 'on character type'
+                        text: 'when character typed'
                     },
                     {
                         opcode: 'onTypingFinished',
@@ -4672,7 +4672,7 @@ Enjoy!! :D
                     {
                         opcode: 'setTextShadowOffset',
                         blockType: Scratch.BlockType.COMMAND,
-                        text: 'set shadow offset x: [X] y: [Y]',
+                        text: 'set shadow offset x [X] y [Y]',
                         arguments: {
                             X: {
                                 type: Scratch.ArgumentType.NUMBER,
@@ -4882,7 +4882,7 @@ Enjoy!! :D
                     {
                         opcode: 'clearMaxDimensions',
                         blockType: Scratch.BlockType.COMMAND,
-                        text: 'remove max width and height bounds'
+                        text: 'remove max width and height'
                     },
                     {
                         opcode: 'setLetterSpacing',
@@ -4939,7 +4939,7 @@ Enjoy!! :D
                     {
                         opcode: 'repeatForTag',
                         blockType: Scratch.BlockType.LOOP,
-                        text: 'repeat for blocks in tag [TAG] [CHAR]',
+                        text: 'for each character in tag [TAG] [CHAR]',
                         branchCount: 1,
                         arguments: {
                             TAG: {
@@ -4955,7 +4955,7 @@ Enjoy!! :D
                     {
                         opcode: 'repeatForEachChar',
                         blockType: Scratch.BlockType.LOOP,
-                        text: 'repeat for each character [CHAR]',
+                        text: 'for each character [CHAR]',
                         branchCount: 1,
                         arguments: {
                             CHAR: {
@@ -4975,7 +4975,7 @@ Enjoy!! :D
                     {
                         opcode: 'repeatForCharInLine',
                         blockType: Scratch.BlockType.LOOP,
-                        text: 'repeat for each character in line [CHAR] [LINE]',
+                        text: 'for each character [CHAR] in line [LINE]',
                         branchCount: 1,
                         arguments: {
                             CHAR: {
@@ -4999,7 +4999,7 @@ Enjoy!! :D
                     {
                         opcode: 'repeatForEachWord',
                         blockType: Scratch.BlockType.LOOP,
-                        text: 'repeat for each word in text [WORD] [CHAR]',
+                        text: 'for each word in text [WORD] [CHAR]',
                         branchCount: 1,
                         arguments: {
                             WORD: {
@@ -5039,7 +5039,7 @@ Enjoy!! :D
                     {
                         opcode: 'setCharPos',
                         blockType: Scratch.BlockType.COMMAND,
-                        text: 'set character [INDEX] position to x: [X] y: [Y]',
+                        text: 'set character [INDEX] position to x [X] y [Y]',
                         arguments: {
                             INDEX: {
                                 type: Scratch.ArgumentType.NUMBER,
@@ -5058,7 +5058,7 @@ Enjoy!! :D
                     {
                         opcode: 'changeCharPos',
                         blockType: Scratch.BlockType.COMMAND,
-                        text: 'change character [INDEX] position by x: [X] y: [Y]',
+                        text: 'change character [INDEX] position by x [X] y [Y]',
                         arguments: {
                             INDEX: {
                                 type: Scratch.ArgumentType.NUMBER,
@@ -5238,7 +5238,7 @@ Enjoy!! :D
                         blockType: Scratch.BlockType.EVENT,
                         isEdgeActivated: false,
                         shouldRestartExistingThreads: false,
-                        text: 'when a character animation finishes'
+                        text: 'when character animation finishes'
                     },
                     '---',
                     {
@@ -5423,7 +5423,7 @@ Enjoy!! :D
                     {
                         opcode: 'setCharacterMaskPosition',
                         blockType: Scratch.BlockType.COMMAND,
-                        text: 'set character [START] to [END] mask position to x: [X] y: [Y]',
+                        text: 'set character [START] to [END] mask position to x [X] y [Y]',
                         arguments: {
                             START: {
                                 type: Scratch.ArgumentType.NUMBER,
@@ -5446,7 +5446,7 @@ Enjoy!! :D
                     {
                         opcode: 'changeCharacterMaskPosition',
                         blockType: Scratch.BlockType.COMMAND,
-                        text: 'change character [START] to [END] mask position by x: [X] y: [Y]',
+                        text: 'change character [START] to [END] mask position by x [X] y [Y]',
                         arguments: {
                             START: {
                                 type: Scratch.ArgumentType.NUMBER,
@@ -5528,7 +5528,7 @@ Enjoy!! :D
                     {
                         opcode: 'characterHasMask',
                         blockType: Scratch.BlockType.BOOLEAN,
-                        text: 'character [INDEX] has a mask',
+                        text: 'character [INDEX] has mask',
                         arguments: {
                             INDEX: {
                                 type: Scratch.ArgumentType.NUMBER,
@@ -5565,7 +5565,7 @@ Enjoy!! :D
                     {
                         opcode: 'getCharAt',
                         blockType: Scratch.BlockType.REPORTER,
-                        text: 'character [INDEX] of the text',
+                        text: 'character [INDEX] of text',
                         arguments: {
                             INDEX: {
                                 type: Scratch.ArgumentType.NUMBER,
@@ -5604,7 +5604,7 @@ Enjoy!! :D
                     {
                         opcode: 'getFinalText',
                         blockType: Scratch.BlockType.REPORTER,
-                        text: 'total final text (no markup)'
+                        text: 'final text (no markup)'
                     },
                     {
                         opcode: 'getExactTextWidth',
@@ -5665,7 +5665,7 @@ Enjoy!! :D
                         opcode: 'shadowMarkup',
                         blockShape: Scratch.BlockShape.SQUARE, // Desktop fork (section 322): type shapes, markup text starting with [
                         blockType: Scratch.BlockType.REPORTER,
-                        text: 'shadow [TEXT] with color [COLOR] ghost [OPACITY] % blur [BLUR] offset x: [OFFSET_X] y: [OFFSET_Y]',
+                        text: 'shadow [TEXT] with color [COLOR] ghost [OPACITY] % blur [BLUR] offset x [OFFSET_X] y [OFFSET_Y]',
                         arguments: {
                             TEXT: {
                                 type: Scratch.ArgumentType.STRING,

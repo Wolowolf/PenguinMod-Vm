@@ -207,7 +207,7 @@ class InputMap {
                     opcode: 'allActions',
                     blockType: BlockType.REPORTER,
                     blockShape: BlockShape.SQUARE, // always a JSON list
-                    text: 'all actions'
+                    text: 'actions'
                 },
                 {
                     opcode: 'lastInput',
@@ -243,7 +243,7 @@ class InputMap {
                 {
                     opcode: 'clickMouse',
                     blockType: BlockType.COMMAND,
-                    text: 'click [BUTTON] mouse button at x: [X] y: [Y] for [SECONDS] seconds and [AND_WAIT]',
+                    text: 'click [BUTTON] mouse button at x [X] y [Y] for [SECONDS] seconds and [AND_WAIT]',
                     arguments: {
                         BUTTON: {type: ArgumentType.STRING, menu: 'mouseButtons', defaultValue: '0'},
                         X: {type: ArgumentType.NUMBER, defaultValue: 0},
@@ -255,7 +255,7 @@ class InputMap {
                 {
                     opcode: 'moveMouse',
                     blockType: BlockType.COMMAND,
-                    text: 'move mouse to x: [X] y: [Y]',
+                    text: 'move mouse to x [X] y [Y]',
                     arguments: {
                         X: {type: ArgumentType.NUMBER, defaultValue: 0},
                         Y: {type: ArgumentType.NUMBER, defaultValue: 0}

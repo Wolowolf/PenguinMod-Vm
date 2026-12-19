@@ -581,7 +581,7 @@ class Scratch3PenBlocks {
                     blockType: BlockType.COMMAND,
                     text: formatMessage({
                         id: 'pen.drawRect',
-                        default: 'use [COLOR] to draw a square on x:[X] y:[Y] width:[WIDTH] height:[HEIGHT]',
+                        default: 'draw [COLOR] rectangle at x [X] y [Y] width [WIDTH] height [HEIGHT]',
                         description: 'draw a square'
                     }),
                     arguments: {
@@ -653,7 +653,7 @@ class Scratch3PenBlocks {
                     blockType: BlockType.COMMAND,
                     text: formatMessage({
                         id: 'pen.drawUriImage',
-                        default: 'draw image [URI] at x:[X] y:[Y]',
+                        default: 'draw image [URI] at x [X] y [Y]',
                         description: 'draw image'
                     }),
                     arguments: {
@@ -676,7 +676,7 @@ class Scratch3PenBlocks {
                     blockType: BlockType.COMMAND,
                     text: formatMessage({
                         id: 'pen.drawUriImageWHR',
-                        default: 'draw image [URI] at x:[X] y:[Y] width:[WIDTH] height:[HEIGHT] pointed at: [ROTATE]',
+                        default: 'draw image [URI] at x [X] y [Y] width [WIDTH] height [HEIGHT] pointed at [ROTATE]',
                         description: 'draw image width height rotation'
                     }),
                     arguments: {
@@ -709,7 +709,7 @@ class Scratch3PenBlocks {
                 {
                     opcode: 'drawUriImageWHCX1Y1X2Y2R',
                     blockType: BlockType.COMMAND,
-                    text: 'draw image [URI] at x:[X] y:[Y] width:[WIDTH] height:[HEIGHT] cropping from x:[CROPX] y:[CROPY] width:[CROPW] height:[CROPH] pointed at: [ROTATE]',
+                    text: 'draw image [URI] at x [X] y [Y] width [WIDTH] height [HEIGHT] cropping from x [CROPX] y [CROPY] width [CROPW] height [CROPH] pointed at [ROTATE]',
                     arguments: {
                         URI: {
                             type: ArgumentType.STRING,
@@ -759,7 +759,7 @@ class Scratch3PenBlocks {
                     blockType: BlockType.COMMAND,
                     text: formatMessage({
                         id: 'pen.printText',
-                        default: 'print [TEXT] on x:[X] y:[Y]',
+                        default: 'print [TEXT] on x [X] y [Y]',
                         description: 'print text'
                     }),
                     arguments: {

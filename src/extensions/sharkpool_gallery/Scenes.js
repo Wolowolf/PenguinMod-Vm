@@ -246,7 +246,7 @@ module.exports = require('../../extension-support/desktop-gallery-extension')(fu
           {
             opcode: "createScene",
             blockType: Scratch.BlockType.COMMAND,
-            text: "create scene named [NAME]",
+            text: "create scene [NAME]",
             arguments: {
               NAME: { type: Scratch.ArgumentType.STRING, defaultValue: "scene-1" }
             },
@@ -254,7 +254,7 @@ module.exports = require('../../extension-support/desktop-gallery-extension')(fu
           {
             opcode: "deleteScene",
             blockType: Scratch.BlockType.COMMAND,
-            text: "delete scene named [NAME]",
+            text: "delete scene [NAME]",
             arguments: {
               NAME: { type: Scratch.ArgumentType.STRING, defaultValue: "scene-1" }
             },
@@ -262,13 +262,13 @@ module.exports = require('../../extension-support/desktop-gallery-extension')(fu
           {
             opcode: "deleteAll",
             blockType: Scratch.BlockType.COMMAND,
-            text: "remove all scenes",
+            text: "delete all scenes",
           },
           {
             opcode: "allScenes",
             blockShape: Scratch.BlockShape.SQUARE, // Desktop fork (section 321): type shapes, always a JSON list
             blockType: Scratch.BlockType.REPORTER,
-            text: "all scenes"
+            text: "scenes"
           },
           "---",
           {

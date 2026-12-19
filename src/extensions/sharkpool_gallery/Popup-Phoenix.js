@@ -618,7 +618,7 @@ module.exports = require('../../extension-support/desktop-gallery-extension')(fu
           {
             opcode: "showPopup",
             blockType: Scratch.BlockType.COMMAND,
-            text: Scratch.translate("show popup with ID [ID] and [TYPE]"),
+            text: Scratch.translate("show popup [ID] and [TYPE]"),
             arguments: {
               ID: {
                 type: Scratch.ArgumentType.STRING,
@@ -630,7 +630,7 @@ module.exports = require('../../extension-support/desktop-gallery-extension')(fu
           {
             opcode: "showPopupReport",
             blockType: Scratch.BlockType.REPORTER,
-            text: Scratch.translate("show popup with ID [ID] and wait"),
+            text: Scratch.translate("show popup [ID] and wait"),
             arguments: {
               ID: {
                 type: Scratch.ArgumentType.STRING,
@@ -653,7 +653,7 @@ module.exports = require('../../extension-support/desktop-gallery-extension')(fu
           {
             opcode: "removePopup",
             blockType: Scratch.BlockType.COMMAND,
-            text: Scratch.translate("remove popup with ID [ID]"),
+            text: Scratch.translate("close popup [ID]"),
             arguments: {
               ID: {
                 type: Scratch.ArgumentType.STRING,
@@ -664,13 +664,13 @@ module.exports = require('../../extension-support/desktop-gallery-extension')(fu
           {
             opcode: "removeAllPopups",
             blockType: Scratch.BlockType.COMMAND,
-            text: Scratch.translate("remove all popups"),
+            text: Scratch.translate("close all popups"),
           },
           createBlockLabel("Popups"),
           {
             opcode: "createPopup",
             blockType: Scratch.BlockType.COMMAND,
-            text: Scratch.translate("create popup with ID [ID]"),
+            text: Scratch.translate("create popup [ID]"),
             arguments: {
               ID: {
                 type: Scratch.ArgumentType.STRING,
@@ -681,7 +681,7 @@ module.exports = require('../../extension-support/desktop-gallery-extension')(fu
           {
             opcode: "deletePopup",
             blockType: Scratch.BlockType.COMMAND,
-            text: Scratch.translate("delete popup with ID [ID]"),
+            text: Scratch.translate("delete popup [ID]"),
             arguments: {
               ID: {
                 type: Scratch.ArgumentType.STRING,
@@ -694,7 +694,7 @@ module.exports = require('../../extension-support/desktop-gallery-extension')(fu
             opcode: "append2Popup",
             blockType: Scratch.BlockType.COMMAND,
             text: Scratch.translate(
-              "append [TYPE] with ID [ELEMENT_ID] to popup [POP_ID]"
+              "add [TYPE] [ELEMENT_ID] to popup [POP_ID]"
             ),
             arguments: {
               TYPE: { type: Scratch.ArgumentType.STRING, menu: "UI_ELEMENTS" },
@@ -712,7 +712,7 @@ module.exports = require('../../extension-support/desktop-gallery-extension')(fu
             opcode: "removeFromPopup",
             blockType: Scratch.BlockType.COMMAND,
             text: Scratch.translate(
-              "remove [TYPE] with ID [ELEMENT_ID] from popup [POP_ID]"
+              "remove [TYPE] [ELEMENT_ID] from popup [POP_ID]"
             ),
             arguments: {
               TYPE: { type: Scratch.ArgumentType.STRING, menu: "UI_ELEMENTS" },
@@ -741,7 +741,7 @@ module.exports = require('../../extension-support/desktop-gallery-extension')(fu
           {
             opcode: "setPopupPos",
             blockType: Scratch.BlockType.COMMAND,
-            text: Scratch.translate("set position of [ID] to x: [X] y: [Y]"),
+            text: Scratch.translate("set position of [ID] to x [X] y [Y]"),
             arguments: {
               ID: {
                 type: Scratch.ArgumentType.STRING,
@@ -768,7 +768,7 @@ module.exports = require('../../extension-support/desktop-gallery-extension')(fu
             opcode: "createPopLabel",
             blockType: Scratch.BlockType.COMMAND,
             text: Scratch.translate(
-              "create new label with ID [ID] and text [TEXT]"
+              "create label [ID] with text [TEXT]"
             ),
             arguments: {
               ID: {
@@ -784,7 +784,7 @@ module.exports = require('../../extension-support/desktop-gallery-extension')(fu
           {
             opcode: "deletePopLabel",
             blockType: Scratch.BlockType.COMMAND,
-            text: Scratch.translate("delete label with ID [ID]"),
+            text: Scratch.translate("delete label [ID]"),
             arguments: {
               ID: {
                 type: Scratch.ArgumentType.STRING,
@@ -796,7 +796,7 @@ module.exports = require('../../extension-support/desktop-gallery-extension')(fu
           {
             opcode: "createPopInput",
             blockType: Scratch.BlockType.COMMAND,
-            text: Scratch.translate("create [TYPE] input with ID [ID]"),
+            text: Scratch.translate("create [TYPE] input [ID]"),
             arguments: {
               TYPE: { type: Scratch.ArgumentType.STRING, menu: "INPUTS" },
               ID: {
@@ -808,7 +808,7 @@ module.exports = require('../../extension-support/desktop-gallery-extension')(fu
           {
             opcode: "deletePopInput",
             blockType: Scratch.BlockType.COMMAND,
-            text: Scratch.translate("delete input with ID [ID]"),
+            text: Scratch.translate("delete input [ID]"),
             arguments: {
               ID: {
                 type: Scratch.ArgumentType.STRING,
@@ -888,7 +888,7 @@ module.exports = require('../../extension-support/desktop-gallery-extension')(fu
           {
             opcode: "createBtnRow",
             blockType: Scratch.BlockType.COMMAND,
-            text: Scratch.translate("create button row with ID [ID]"),
+            text: Scratch.translate("create button row [ID]"),
             arguments: {
               ID: {
                 type: Scratch.ArgumentType.STRING,
@@ -900,7 +900,7 @@ module.exports = require('../../extension-support/desktop-gallery-extension')(fu
             opcode: "createPopBtn",
             blockType: Scratch.BlockType.COMMAND,
             text: Scratch.translate(
-              "create new button with ID [ID] and text [TEXT]"
+              "create button [ID] with text [TEXT]"
             ),
             arguments: {
               ID: {
@@ -916,7 +916,7 @@ module.exports = require('../../extension-support/desktop-gallery-extension')(fu
           {
             opcode: "deleteBtnRow",
             blockType: Scratch.BlockType.COMMAND,
-            text: Scratch.translate("delete button row with ID [ID]"),
+            text: Scratch.translate("delete button row [ID]"),
             arguments: {
               ID: {
                 type: Scratch.ArgumentType.STRING,
@@ -927,7 +927,7 @@ module.exports = require('../../extension-support/desktop-gallery-extension')(fu
           {
             opcode: "deletePopBtn",
             blockType: Scratch.BlockType.COMMAND,
-            text: Scratch.translate("delete button with ID [ID]"),
+            text: Scratch.translate("delete button [ID]"),
             arguments: {
               ID: {
                 type: Scratch.ArgumentType.STRING,
@@ -939,7 +939,7 @@ module.exports = require('../../extension-support/desktop-gallery-extension')(fu
           {
             opcode: "append2Row",
             blockType: Scratch.BlockType.COMMAND,
-            text: Scratch.translate("append button [BTN_ID] to row [ROW_ID]"),
+            text: Scratch.translate("add button [BTN_ID] to row [ROW_ID]"),
             arguments: {
               BTN_ID: {
                 type: Scratch.ArgumentType.STRING,
@@ -982,7 +982,7 @@ module.exports = require('../../extension-support/desktop-gallery-extension')(fu
             opcode: "allElements",
             blockShape: Scratch.BlockShape.SQUARE, // Desktop fork (section 321): type shapes, always a JSON list
             blockType: Scratch.BlockType.REPORTER,
-            text: Scratch.translate("all [TYPE] IDs"),
+            text: Scratch.translate("[TYPE] IDs"),
             arguments: {
               TYPE: { type: Scratch.ArgumentType.STRING, menu: "UI_SELECT" },
             },
@@ -1012,7 +1012,7 @@ module.exports = require('../../extension-support/desktop-gallery-extension')(fu
           {
             opcode: "focusInput",
             blockType: Scratch.BlockType.COMMAND,
-            text: Scratch.translate("focus on input with ID [ID]"),
+            text: Scratch.translate("focus on input [ID]"),
             arguments: {
               ID: {
                 type: Scratch.ArgumentType.STRING,
@@ -1025,7 +1025,7 @@ module.exports = require('../../extension-support/desktop-gallery-extension')(fu
             opcode: "setPopupTarget",
             blockType: Scratch.BlockType.COMMAND,
             text: Scratch.translate(
-              "show next popup with ID [ID] on the [TYPE]"
+              "show next popup [ID] on [TYPE]"
             ),
             arguments: {
               ID: {
@@ -1174,7 +1174,7 @@ module.exports = require('../../extension-support/desktop-gallery-extension')(fu
             opcode: "setElementShadow",
             blockType: Scratch.BlockType.COMMAND,
             text: Scratch.translate(
-              "set shadow of [ELEMENT] [ID] to x: [X] y: [Y] color [COLOR] blur [AMT] strength [BLUR]"
+              "set shadow of [ELEMENT] [ID] to x [X] y [Y] color [COLOR] blur [AMT] strength [BLUR]"
             ),
             arguments: {
               ELEMENT: { type: Scratch.ArgumentType.STRING, menu: "UI_MAIN" },

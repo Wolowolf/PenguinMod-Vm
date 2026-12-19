@@ -378,7 +378,7 @@ class pmEventsExpansion {
                 },
                 {
                     opcode: 'recievedDataReporter',
-                    text: 'recieved data',
+                    text: 'received data',
                     blockType: BlockType.REPORTER,
                     allowDropAnywhere: true,
                     disableMonitor: true
@@ -432,7 +432,7 @@ class pmEventsExpansion {
                 },
                 {
                     opcode: 'broadcastThreadCount',
-                    text: 'broadcast [BROADCAST] and get # of blocks started',
+                    text: 'broadcast [BROADCAST] and get number of blocks started',
                     blockType: BlockType.REPORTER,
                     disableMonitor: true,
                     arguments: {
@@ -497,7 +497,7 @@ class pmEventsExpansion {
                 },
                 {
                     opcode: 'whenValueChanged',
-                    text: 'when [INPUT] is changed',
+                    text: 'when [INPUT] changed',
                     blockType: BlockType.HAT,
                     isEdgeActivated: false,
                     // Desktop fork (section 128): checked only when what its input reads changed
@@ -564,7 +564,7 @@ class pmEventsExpansion {
                 },
                 {
                     opcode: 'whenSpriteDragDrop',
-                    text: 'when [SPRITE] is [TYPE]',
+                    text: 'when [SPRITE] [TYPE]',
                     blockType: BlockType.EVENT,
                     isEdgeActivated: false,
                     arguments: {
@@ -583,7 +583,7 @@ class pmEventsExpansion {
                 },
                 {
                     opcode: 'whenSpriteListChange',
-                    text: 'when [TARGET_TYPE] is [TYPE]',
+                    text: 'when [TARGET_TYPE] [TYPE]',
                     blockType: BlockType.EVENT,
                     isEdgeActivated: false,
                     arguments: {
@@ -732,7 +732,7 @@ class pmEventsExpansion {
     }
     _targetsRound() {
         const menu = [
-            {text: 'this sprite', value: '_myself_'},
+            {text: 'myself', value: '_myself_'},
             {text: 'all sprites', value: '_all_'},
             {text: 'all clones', value: '_clone_'},
             {text: 'main sprites', value: '_main_'},

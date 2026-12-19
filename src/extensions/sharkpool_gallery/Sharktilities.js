@@ -65,7 +65,7 @@ module.exports = require('../../extension-support/desktop-gallery-extension')(fu
           {
             opcode: "setSpriteEffect",
             blockType: Scratch.BlockType.COMMAND,
-            text: "set [EFFECT] to [VALUE] of [SPRITE]",
+            text: "set [EFFECT] of [SPRITE] to [VALUE]",
             arguments: {
               EFFECT: { type: Scratch.ArgumentType.STRING, menu: "EFFECT_MENU" },
               VALUE: { type: Scratch.ArgumentType.NUMBER, defaultValue: 0 },
@@ -76,7 +76,7 @@ module.exports = require('../../extension-support/desktop-gallery-extension')(fu
             opcode: "genShape",
             blockShape: Scratch.BlockShape.SQUARE, // Desktop fork (section 321): type shapes, SVG text or a data URL
             blockType: Scratch.BlockType.REPORTER,
-            text: "make [TYPE] shape with points [POINTS] filled [COLOR] width [WIDTH] height [HEIGHT] x: [X] y: [Y] curve [LINE]",
+            text: "make [TYPE] shape with points [POINTS] filled [COLOR] width [WIDTH] height [HEIGHT] x [X] y [Y] curve [LINE]",
             arguments: {
               POINTS: { type: Scratch.ArgumentType.STRING, defaultValue: "0,0 200,0 100, 200" },
               COLOR: { type: Scratch.ArgumentType.COLOR },
@@ -103,7 +103,7 @@ module.exports = require('../../extension-support/desktop-gallery-extension')(fu
           {
             opcode: "randomSingleInteger",
             blockType: Scratch.BlockType.REPORTER,
-            text: "pick random single integer",
+            text: "random -1 or 1",
             disableMonitor: true
           },
           "---",

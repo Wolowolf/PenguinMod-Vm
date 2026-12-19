@@ -64,7 +64,7 @@ class JgPrismBlocks {
                     blockShape: BlockShape.SQUARE, // Desktop fork (section 318): type shapes, its answer is a data URL
                     text: formatMessage({
                         id: 'jgRuntime.blocks.screenshotStage',
-                        default: 'screenshot the stage',
+                        default: 'screenshot stage',
                         description: 'Block that screenshots the stage and returns a Data URI of it.'
                     }),
                     blockType: BlockType.REPORTER,
@@ -75,7 +75,7 @@ class JgPrismBlocks {
                     blockShape: BlockShape.SQUARE, // Desktop fork (section 318): type shapes, its answer is a data URL or empty
                     text: formatMessage({
                         id: 'jgRuntime.blocks.dataUriOfCostume',
-                        default: 'data url of costume #[INDEX]',
+                        default: 'data URL of costume #[INDEX]',
                         description: 'Block that returns a Data URI of the costume at the index.'
                     }),
                     blockType: BlockType.REPORTER,
@@ -94,7 +94,7 @@ class JgPrismBlocks {
                     blockShape: BlockShape.SQUARE, // Desktop fork (section 318): type shapes, its answer is a data URL or empty
                     text: formatMessage({
                         id: 'jgRuntime.blocks.dataUriFromImageUrl',
-                        default: 'data url of image at url: [URL]',
+                        default: 'data URL of image at URL [URL]',
                         description: 'Block that returns a Data URI of the content fetched from the URL.'
                     }),
                     blockType: BlockType.REPORTER,

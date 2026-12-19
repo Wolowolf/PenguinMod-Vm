@@ -864,7 +864,7 @@ module.exports = require('../../../extension-support/desktop-gallery-extension')
             opcode: "setPan3D",
             blockType: Scratch.BlockType.COMMAND,
             text: Scratch.translate(
-              "set pan 3D of sound [SOUND] to x: [X] y: [Y] z: [Z]"
+              "set pan 3D of sound [SOUND] to x [X] y [Y] z [Z]"
             ),
             arguments: {
               SOUND: { type: Scratch.ArgumentType.SOUND },

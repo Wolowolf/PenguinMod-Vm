@@ -46,7 +46,7 @@ module.exports = require('../../extension-support/desktop-gallery-extension')(fu
           {
             opcode: "createGif",
             blockType: Scratch.BlockType.COMMAND,
-            text: "create GIF named [NAME]",
+            text: "create GIF [NAME]",
             arguments: {
               NAME: { type: Scratch.ArgumentType.STRING, defaultValue: "my-gif-1" }
             },
@@ -54,7 +54,7 @@ module.exports = require('../../extension-support/desktop-gallery-extension')(fu
           {
             opcode: "deleteGif",
             blockType: Scratch.BlockType.COMMAND,
-            text: "delete GIF named [NAME]",
+            text: "delete GIF [NAME]",
             arguments: {
               NAME: { type: Scratch.ArgumentType.STRING, defaultValue: "my-gif-1" }
             },
@@ -116,7 +116,7 @@ module.exports = require('../../extension-support/desktop-gallery-extension')(fu
           {
             opcode: "frameCnt",
             blockType: Scratch.BlockType.REPORTER,
-            text: "# of frames in GIF [NAME]",
+            text: "number of frames in GIF [NAME]",
             arguments: {
               NAME: { type: Scratch.ArgumentType.STRING, defaultValue: "my-gif-1" }
             },
@@ -126,7 +126,7 @@ module.exports = require('../../extension-support/desktop-gallery-extension')(fu
             opcode: "exportGif",
             blockShape: Scratch.BlockShape.SQUARE, // Desktop fork (section 321): type shapes, a data URL or empty
             blockType: Scratch.BlockType.REPORTER,
-            text: "export GIF named [NAME]",
+            text: "export GIF [NAME]",
             arguments: {
               NAME: { type: Scratch.ArgumentType.STRING, defaultValue: "my-gif-1" }
             },

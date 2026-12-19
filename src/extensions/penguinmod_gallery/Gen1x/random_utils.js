@@ -139,7 +139,7 @@ class RandomUtils {
         {
           opcode: 'seedednumber',
           blockType: Scratch.BlockType.REPORTER,
-          text: 'seeded random number between [MIN] and [MAX]',
+          text: 'seeded random [MIN] to [MAX]',
           arguments: {
             MIN: {
               type: Scratch.ArgumentType.NUMBER,
@@ -220,7 +220,7 @@ class RandomUtils {
         {
           opcode: 'rndseed',
           blockType: Scratch.BlockType.COMMAND,
-          text: 'randomize seed (better way)',
+          text: 'randomize seed',
         },
         {
           blockType: Scratch.BlockType.LABEL,
@@ -240,7 +240,7 @@ class RandomUtils {
         {
           opcode: 'datasetdefault',
           blockType: Scratch.BlockType.COMMAND,
-          text: 'set dataset to default',
+          text: 'reset dataset',
         },
         {
           opcode: 'dataset',
@@ -266,7 +266,7 @@ class RandomUtils {
         {
           opcode: 'perlinNoise',
           blockType: Scratch.BlockType.REPORTER,
-          text: 'perlin noise with seed [SEED] and octaves [OCTAVE] at x: [X] y: [Y] z: [Z]',
+          text: 'perlin noise with seed [SEED] and octaves [OCTAVE] at x [X] y [Y] z [Z]',
           arguments: {
             SEED: { type: Scratch.ArgumentType.NUMBER, defaultValue: 123 },
             OCTAVE: { type: Scratch.ArgumentType.NUMBER, defaultValue: 4 },
@@ -278,7 +278,7 @@ class RandomUtils {
         {
           opcode: 'randomNoise',
           blockType: Scratch.BlockType.REPORTER,
-          text: 'random noise with seed [SEED] at x: [X] y: [Y] z: [Z]',
+          text: 'random noise with seed [SEED] at x [X] y [Y] z [Z]',
           arguments: {
             SEED: { type: Scratch.ArgumentType.NUMBER, defaultValue: 123 },
             X: { type: Scratch.ArgumentType.NUMBER, defaultValue: 0 },

@@ -215,7 +215,7 @@ module.exports = require('../../extension-support/desktop-gallery-extension')(fu
             opcode: "ifElseVal",
             extensions: ["colours_control"],
             blockType: Scratch.BlockType.BOOLEAN,
-            text: "is branch with ID [ID] true",
+            text: "branch ID [ID] true",
             arguments: {
               ID: { type: Scratch.ArgumentType.STRING, defaultValue: "my-block1" }
             }
@@ -287,7 +287,7 @@ module.exports = require('../../extension-support/desktop-gallery-extension')(fu
             opcode: "callFunc",
             extensions: ["colours_control"],
             blockType: Scratch.BlockType.COMMAND,
-            text: "run func [NAME] with data [ARG]",
+            text: "run function [NAME] with data [ARG]",
             arguments: {
               NAME: { type: Scratch.ArgumentType.STRING, defaultValue: "my-function" },
               ARG: { type: Scratch.ArgumentType.STRING, defaultValue: "{ data: 123 }" }
@@ -297,7 +297,7 @@ module.exports = require('../../extension-support/desktop-gallery-extension')(fu
             opcode: "reportFunc",
             extensions: ["colours_control"],
             blockType: Scratch.BlockType.REPORTER,
-            text: "run func [NAME] with data [ARG]",
+            text: "run function [NAME] with data [ARG]",
             allowDropAnywhere: true,
             arguments: {
               NAME: { type: Scratch.ArgumentType.STRING, defaultValue: "my-function" },

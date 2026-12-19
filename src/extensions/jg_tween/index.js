@@ -79,7 +79,7 @@ class Tween {
                 },
                 {
                     opcode: "tweenXY",
-                    text: "tween to x: [X] y: [Y] over [SEC] seconds using [MODE] ease [DIRECTION]",
+                    text: "tween to x [X] y [Y] over [SEC] seconds using [MODE] ease [DIRECTION]",
                     blockType: BlockType.COMMAND,
                     arguments: {
                         PROPERTY: {

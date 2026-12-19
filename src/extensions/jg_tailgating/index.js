@@ -138,7 +138,7 @@ class TailgatingExtension {
     const emptyMenu = [{ text: '', value: '' }];
     const sprites = [];
     if (this.runtime.vm.editingTarget && !this.runtime.vm.editingTarget.isStage) {
-      sprites.push({ text: 'this sprite', value: '_myself_' });
+      sprites.push({ text: 'myself', value: '_myself_' });
     }
     const editing = this.runtime.vm.editingTarget;
     const editingName = editing && !editing.isStage ? editing.getName() : null;

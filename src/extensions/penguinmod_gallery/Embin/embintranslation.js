@@ -44,27 +44,27 @@ module.exports = require('../../../extension-support/desktop-gallery-extension')
                     {
                         opcode: 'get_selected_language',
                         blockType: Scratch.BlockType.REPORTER,
-                        text: 'current selected language',
+                        text: 'selected language',
                         disableMonitor: false
                     },
                     '---',
                     {
                         opcode: 'get_translation_json',
                         blockType: Scratch.BlockType.REPORTER,
-                        text: 'current translation data as json',
+                        text: 'current translation data as JSON',
                         disableMonitor: true
                     },
                     {
                         opcode: 'get_all_translation_json',
                         blockShape: Scratch.BlockShape.SQUARE, // Desktop fork (section 322): type shapes, always a JSON object
                         blockType: Scratch.BlockType.REPORTER,
-                        text: 'all translation data as json',
+                        text: 'all translation data as JSON',
                         disableMonitor: true
                     },
                     {
                         opcode: 'set_translation_json',
                         blockType: Scratch.BlockType.COMMAND,
-                        text: 'set current translation data to json [json]',
+                        text: 'set current translation data to JSON [json]',
                         arguments: {
                             json: {
                                 type: Scratch.ArgumentType.STRING,
@@ -75,7 +75,7 @@ module.exports = require('../../../extension-support/desktop-gallery-extension')
                     {
                         opcode: 'set_lang_translation_json',
                         blockType: Scratch.BlockType.COMMAND,
-                        text: 'set translation data of language [lang] to json [json]',
+                        text: 'set translation data of language [lang] to JSON [json]',
                         arguments: {
                             lang: {
                                 type: Scratch.ArgumentType.STRING,
@@ -90,7 +90,7 @@ module.exports = require('../../../extension-support/desktop-gallery-extension')
                     {
                         opcode: 'set_current_language',
                         blockType: Scratch.BlockType.COMMAND,
-                        text: 'set current language to [lang]',
+                        text: 'set language to [lang]',
                         arguments: {
                             lang: {
                                 type: Scratch.ArgumentType.STRING,
@@ -141,7 +141,7 @@ module.exports = require('../../../extension-support/desktop-gallery-extension')
                     {
                         opcode: 'add_translation',
                         blockType: Scratch.BlockType.COMMAND,
-                        text: 'add translation key [key] with value [value] to current lang',
+                        text: 'add translation key [key] with value [value] to current language',
                         arguments: {
                             key: {
                                 type: Scratch.ArgumentType.STRING,
@@ -156,7 +156,7 @@ module.exports = require('../../../extension-support/desktop-gallery-extension')
                     {
                         opcode: 'remove_translation',
                         blockType: Scratch.BlockType.COMMAND,
-                        text: 'remove translation key [key] from current lang',
+                        text: 'remove translation key [key] from current language',
                         arguments: {
                             key: {
                                 type: Scratch.ArgumentType.STRING,
