@@ -40,13 +40,13 @@
           {
             opcode: "isAvailiable",
             blockType: Scratch.BlockType.BOOLEAN,
-            text: "user allows geolocation?",
+            text: "user allows geolocation",
             disableMonitor: true
           },
           {
             opcode: "getLocation",
             blockType: Scratch.BlockType.REPORTER,
-            text: "get [TYPE]",
+            text: "[TYPE]",
             arguments: {
               TYPE: { type: Scratch.ArgumentType.STRING, menu: "TYPES" }
             }
@@ -60,7 +60,7 @@
           {
             opcode: "getIPInfo",
             blockType: Scratch.BlockType.REPORTER,
-            text: "get [TYPE] from IP [IP]",
+            text: "[TYPE] from IP [IP]",
             arguments: {
               TYPE: { type: Scratch.ArgumentType.STRING, menu: "IP_MENU" },
               IP: {
@@ -72,7 +72,7 @@
           {
             opcode: "getCountryName",
             blockType: Scratch.BlockType.REPORTER,
-            text: "get country name from code [CODE]",
+            text: "country name from code [CODE]",
             arguments: {
               CODE: { type: Scratch.ArgumentType.STRING, defaultValue: "CA" }
             }
@@ -110,7 +110,7 @@
           {
             opcode: "isWatching",
             blockType: Scratch.BlockType.BOOLEAN,
-            text: "watching position?",
+            text: "watching position",
             disableMonitor: true
           },
           "---",
@@ -125,7 +125,7 @@
           {
             opcode: "getTimeout",
             blockType: Scratch.BlockType.REPORTER,
-            text: "get timeout",
+            text: "timeout",
             disableMonitor: true
           },
           {
@@ -139,14 +139,14 @@
           {
             opcode: "isHighAccuracy",
             blockType: Scratch.BlockType.BOOLEAN,
-            text: "is high accuracy?",
+            text: "is high accuracy",
             disableMonitor: true
           },
           { blockType: Scratch.BlockType.LABEL, text: "These are Unreliable" },
           {
             opcode: "getOthers",
             blockType: Scratch.BlockType.REPORTER,
-            text: "get [TYPE]",
+            text: "[TYPE]",
             arguments: {
               TYPE: { type: Scratch.ArgumentType.STRING,  menu: "TYPES2" }
             }

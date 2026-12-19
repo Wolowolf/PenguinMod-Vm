@@ -81,7 +81,7 @@
           {
             opcode: "isRecordingMic",
             blockType: Scratch.BlockType.BOOLEAN,
-            text: Scratch.translate("is recording?"),
+            text: Scratch.translate("recording"),
           },
           "---",
           {

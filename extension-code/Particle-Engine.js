@@ -702,7 +702,7 @@ void main() {
           {
             opcode: "engineAction",
             blockType: Scratch.BlockType.BOOLEAN,
-            text: Scratch.translate("is [TARGET] engine [TYPE]?"),
+            text: Scratch.translate("is [TARGET] engine [TYPE]"),
             arguments: {
               TARGET: { type: Scratch.ArgumentType.STRING, menu: "TARGETS" },
               TYPE: { type: Scratch.ArgumentType.STRING, menu: "ACTION" },
@@ -825,7 +825,7 @@ void main() {
           {
             opcode: "emitterExist",
             blockType: Scratch.BlockType.BOOLEAN,
-            text: Scratch.translate("emitter [NAME] in [TARGET] exists?"),
+            text: Scratch.translate("emitter [NAME] in [TARGET] exists"),
             arguments: {
               NAME: {
                 type: Scratch.ArgumentType.STRING,

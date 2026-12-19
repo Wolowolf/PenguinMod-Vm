@@ -288,7 +288,7 @@
           {
             opcode: "varExists",
             blockType: Scratch.BlockType.BOOLEAN,
-            text: "[TYPE] var [NAME] exists?",
+            text: "[TYPE] var [NAME] exists",
             arguments: {
               TYPE: { type: Scratch.ArgumentType.STRING, menu: "VAR_TYPES" },
               NAME: { type: Scratch.ArgumentType.STRING, defaultValue: "my variable" },
@@ -298,7 +298,7 @@
             opcode: "getVar",
             blockType: Scratch.BlockType.REPORTER,
             allowDropAnywhere: true,
-            text: "get [TYPE] var [NAME]",
+            text: "[TYPE] var [NAME]",
             arguments: {
               TYPE: { type: Scratch.ArgumentType.STRING, menu: "VAR_TYPES" },
               NAME: { type: Scratch.ArgumentType.STRING, defaultValue: "my variable" },

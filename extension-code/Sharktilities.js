@@ -36,7 +36,7 @@
           {
             opcode: "penLayer",
             blockType: Scratch.BlockType.REPORTER,
-            text: "get pen layer",
+            text: "pen layer",
             disableMonitor: true
           },
           {

@@ -69,7 +69,7 @@
           {
             opcode: "paperExists",
             blockType: Scratch.BlockType.BOOLEAN,
-            text: "paper [NAME] exists?",
+            text: "paper [NAME] exists",
             arguments: {
               NAME: { type: Scratch.ArgumentType.STRING, defaultValue: "my-paper" }
             },
@@ -114,7 +114,7 @@
           {
             opcode: "paperVisibe",
             blockType: Scratch.BlockType.BOOLEAN,
-            text: "is paper [NAME] showing?",
+            text: "paper [NAME] showing",
             arguments: {
               NAME: { type: Scratch.ArgumentType.STRING, menu: "PAPERS" }
             },
@@ -122,7 +122,7 @@
           {
             opcode: "touchingPaper",
             blockType: Scratch.BlockType.BOOLEAN,
-            text: "is [TARGET] touching paper [NAME] ?",
+            text: "[TARGET] touching paper [NAME]",
             arguments: {
               TARGET: { type: Scratch.ArgumentType.STRING, menu: "TARGETS" },
               NAME: { type: Scratch.ArgumentType.STRING, menu: "PAPERS" }
@@ -131,7 +131,7 @@
           {
             opcode: "touchingPaperPoint",
             blockType: Scratch.BlockType.BOOLEAN,
-            text: "is paper [NAME] touching x [X] y [Y] ?",
+            text: "paper [NAME] touching x [X] y [Y]",
             arguments: {
               NAME: { type: Scratch.ArgumentType.STRING, menu: "PAPERS" },
               X: { type: Scratch.ArgumentType.NUMBER },

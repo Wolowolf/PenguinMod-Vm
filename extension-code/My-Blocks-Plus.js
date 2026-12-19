@@ -1983,7 +1983,7 @@
           {
             opcode: "getParam",
             blockType: Scratch.BlockType.REPORTER,
-            text: "get [PARAM]",
+            text: "[PARAM]",
             extensions: ["SPmbpCST_defineColored"],
             allowDropAnywhere: true,
             hideFromPalette: extensionRemovable,

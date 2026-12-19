@@ -209,7 +209,7 @@
           {
             opcode: 'isMidiPlaying',
             blockType: Scratch.BlockType.BOOLEAN,
-            text: 'MIDI is playing?'
+            text: 'MIDI is playing'
           },
           {
             opcode: 'getCurrentTime',

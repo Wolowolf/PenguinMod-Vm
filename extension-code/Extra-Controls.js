@@ -415,7 +415,7 @@
             opcode: "ifElseVal",
             extensions: ["colours_control"],
             blockType: Scratch.BlockType.BOOLEAN,
-            text: "is branch with ID [ID] true?",
+            text: "is branch with ID [ID] true",
             arguments: {
               ID: { type: Scratch.ArgumentType.STRING, defaultValue: "my-block1" }
             }
@@ -460,7 +460,7 @@
             opcode: "getInSprite",
             extensions: ["colours_control"],
             blockType: Scratch.BlockType.REPORTER,
-            text: "get [THING] from [SPRITE]",
+            text: "[THING] from [SPRITE]",
             allowDropAnywhere: true,
             arguments: {
               SPRITE: { type: Scratch.ArgumentType.STRING, menu: "targets" },
@@ -471,7 +471,7 @@
             opcode: "getInClone",
             extensions: ["colours_control"],
             blockType: Scratch.BlockType.REPORTER,
-            text: "get [THING] from clone [ID] of [SPRITE] with [VAR] set to [VAL]",
+            text: "[THING] from clone [ID] of [SPRITE] with [VAR] set to [VAL]",
             allowDropAnywhere: true,
             arguments: {
               SPRITE: { type: Scratch.ArgumentType.STRING, menu: "targets2" },

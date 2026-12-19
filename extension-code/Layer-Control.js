@@ -34,12 +34,12 @@
           {
             opcode: "getAllID",
             blockType: Scratch.BlockType.REPORTER,
-            text: Scratch.translate("get all layer IDs")
+            text: Scratch.translate("all layer IDs")
           },
           {
             opcode: "getID",
             blockType: Scratch.BlockType.REPORTER,
-            text: Scratch.translate("get ID layer of [TARGET]"),
+            text: Scratch.translate("ID layer of [TARGET]"),
             arguments: {
               TARGET: { type: Scratch.ArgumentType.STRING, menu: "TARGETS" }
             }
@@ -47,7 +47,7 @@
           {
             opcode: "getOwner",
             blockType: Scratch.BlockType.REPORTER,
-            text: Scratch.translate("get owner of layer ID [ID]"),
+            text: Scratch.translate("owner of layer ID [ID]"),
             arguments: {
               ID: { type: Scratch.ArgumentType.NUMBER, defaultValue: 0 }
             }

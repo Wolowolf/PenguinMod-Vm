@@ -59,7 +59,7 @@
           {
             opcode: "exists",
             blockType: Scratch.BlockType.BOOLEAN,
-            text: "does [VARIABLE] exist?",
+            text: "[VARIABLE] exists",
             arguments: {
               VARIABLE: { type: Scratch.ArgumentType.STRING, defaultValue: "my variable" }
             },
@@ -67,7 +67,7 @@
           {
             opcode: "isShowing",
             blockType: Scratch.BlockType.BOOLEAN,
-            text: "is [VARIABLE] showing?",
+            text: "[VARIABLE] showing",
             arguments: {
               VARIABLE: { type: Scratch.ArgumentType.STRING, menu: "variableMenu" }
             },
@@ -207,7 +207,7 @@
           {
             opcode: "isButtonPressed",
             blockType: Scratch.BlockType.BOOLEAN,
-            text: "is [VARIABLE] button [TYPE]?",
+            text: "is [VARIABLE] button [TYPE]",
             arguments: {
               VARIABLE: { type: Scratch.ArgumentType.STRING, menu: "variableMenu" },
               TYPE: { type: Scratch.ArgumentType.STRING, menu: "BUTTON_CLICK" }

@@ -179,7 +179,7 @@
           {
             opcode: "isScrolled",
             blockType: Scratch.BlockType.BOOLEAN,
-            text: Scratch.translate("is scrolling [TYPE] ?"),
+            text: Scratch.translate("scrolling [TYPE]"),
             disableMonitor: true,
             arguments: {
               TYPE: { type: Scratch.ArgumentType.STRING, menu: "SCROLL_EVENTS" }
@@ -189,7 +189,7 @@
           {
             opcode: "mouseClick",
             blockType: Scratch.BlockType.BOOLEAN,
-            text: Scratch.translate("is mouse [BUTTON] down?"),
+            text: Scratch.translate("mouse [BUTTON] down"),
             arguments: {
               BUTTON: { type: Scratch.ArgumentType.STRING, menu: "MOUSE_BUTTONS" }
             }
@@ -224,7 +224,7 @@
           {
             opcode: "isKey",
             blockType: Scratch.BlockType.BOOLEAN,
-            text: Scratch.translate("key [KEY] [TYPE] ?"),
+            text: Scratch.translate("key [KEY] [TYPE]"),
             arguments: {
               KEY: { type: Scratch.ArgumentType.STRING, menu: "KEYS" },
               TYPE: { type: Scratch.ArgumentType.STRING, menu: "KEY_PRESS" }
@@ -270,7 +270,7 @@
           {
             opcode: "spritePointing",
             blockType: Scratch.BlockType.BOOLEAN,
-            text: Scratch.translate("is [SPRITE1] pointing towards [SPRITE2]?"),
+            text: Scratch.translate("[SPRITE1] pointing towards [SPRITE2]"),
             arguments: {
               SPRITE1: { type: Scratch.ArgumentType.STRING, menu: "ALL_TARGETS" },
               SPRITE2: { type: Scratch.ArgumentType.STRING, menu: "OBJECTS" }
@@ -279,7 +279,7 @@
           {
             opcode: "spriteTouchingSprite",
             blockType: Scratch.BlockType.BOOLEAN,
-            text: Scratch.translate("is [SPRITE1] touching [SPRITE2]?"),
+            text: Scratch.translate("[SPRITE1] touching [SPRITE2]"),
             arguments: {
               SPRITE1: { type: Scratch.ArgumentType.STRING, menu: "OBJECTS" },
               SPRITE2: { type: Scratch.ArgumentType.STRING, menu: "ALL_TARGETS" }
@@ -288,7 +288,7 @@
           {
             opcode: "spriteTouchingSpriteType",
             blockType: Scratch.BlockType.BOOLEAN,
-            text: Scratch.translate("is [SPRITE1] touching [TYPE] of [SPRITE2]?"),
+            text: Scratch.translate("[SPRITE1] touching [TYPE] of [SPRITE2]"),
             arguments: {
               SPRITE1: { type: Scratch.ArgumentType.STRING, menu: "ALL_OBJECTS" },
               TYPE: { type: Scratch.ArgumentType.STRING, menu: "TARGET_TYPE" },
@@ -336,7 +336,7 @@
           {
             opcode: "spriteDraggable",
             blockType: Scratch.BlockType.BOOLEAN,
-            text: Scratch.translate("is [SPRITE] [DRAG] ?"),
+            text: Scratch.translate("[SPRITE] [DRAG]"),
             arguments: {
               SPRITE: { type: Scratch.ArgumentType.STRING, menu: "ALL_TARGETS" },
               DRAG: { type: Scratch.ArgumentType.STRING, menu: "DRAG_TYPE" }
@@ -375,7 +375,7 @@
           {
             opcode: "isAsking",
             blockType: Scratch.BlockType.BOOLEAN,
-            text: Scratch.translate("is asking question?")
+            text: Scratch.translate("asking question")
           },
           "---",
           {
@@ -409,7 +409,7 @@
           {
             opcode: "isScreen",
             blockType: Scratch.BlockType.BOOLEAN,
-            text: Scratch.translate("is [SCREEN] ?"),
+            text: Scratch.translate("is [SCREEN]"),
             arguments: {
               SCREEN: { type: Scratch.ArgumentType.STRING, menu: "SCREENS" }
             }
@@ -442,7 +442,7 @@
           {
             opcode: "boolean",
             blockType: Scratch.BlockType.BOOLEAN,
-            text: Scratch.translate("is [STRING] real?"),
+            text: Scratch.translate("[STRING] real"),
             arguments: {
               STRING: { type: Scratch.ArgumentType.STRING, exemptFromNormalization: true }
             }
@@ -450,7 +450,7 @@
           {
             opcode: "getAllString",
             blockType: Scratch.BlockType.REPORTER,
-            text: Scratch.translate("get [TEXT] in [STRING]"),
+            text: Scratch.translate("[TEXT] in [STRING]"),
             arguments: {
               STRING: { type: Scratch.ArgumentType.STRING, defaultValue: Scratch.translate("rotating a 6 makes a 9!") },
               TEXT: { type: Scratch.ArgumentType.STRING, menu: "string_types" }

@@ -531,7 +531,7 @@
           {
             opcode: "modalOpen",
             blockType: Scratch.BlockType.BOOLEAN,
-            text: Scratch.translate("is modal open?"),
+            text: Scratch.translate("modal open"),
           },
           {
             opcode: "findFileSize",
@@ -552,7 +552,7 @@
           {
             opcode: "checkFileAPI",
             blockType: Scratch.BlockType.BOOLEAN,
-            text: Scratch.translate("is file writing supported?"),
+            text: Scratch.translate("file writing supported"),
           },
           {
             opcode: "allStored",

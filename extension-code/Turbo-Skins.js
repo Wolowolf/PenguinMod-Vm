@@ -137,7 +137,7 @@
           {
             opcode: "skinLoaded",
             blockType: Scratch.BlockType.BOOLEAN,
-            text: "is skin [NAME] loaded?",
+            text: "skin [NAME] loaded",
             arguments: {
               NAME: { type: Scratch.ArgumentType.STRING, defaultValue: "skin-1" },
             },

@@ -885,7 +885,7 @@
             opcode: "isDropOpen",
             blockType: Scratch.BlockType.BOOLEAN,
             text: Scratch.translate(
-              "is dropdown [DROP_ID] in popup [POP_ID] open?"
+              "dropdown [DROP_ID] in popup [POP_ID] open"
             ),
             arguments: {
               DROP_ID: {
@@ -1003,7 +1003,7 @@
           {
             opcode: "popupWaiting",
             blockType: Scratch.BlockType.BOOLEAN,
-            text: Scratch.translate("is popup [ID] waiting?"),
+            text: Scratch.translate("popup [ID] waiting"),
             arguments: {
               ID: {
                 type: Scratch.ArgumentType.STRING,
