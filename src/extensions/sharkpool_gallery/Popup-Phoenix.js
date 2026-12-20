@@ -1055,7 +1055,7 @@ module.exports = require('../../extension-support/desktop-gallery-extension')(fu
             opcode: "setForceClose",
             blockType: Scratch.BlockType.COMMAND,
             text: Scratch.translate(
-              "set auto-close action in popup [ID] to [KEY] key"
+              "set auto-close action in popup [ID] to [KEY]"
             ),
             arguments: {
               ID: {

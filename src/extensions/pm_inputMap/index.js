@@ -233,7 +233,7 @@ class InputMap {
                 {
                     opcode: 'pressKey',
                     blockType: BlockType.COMMAND,
-                    text: 'press key [KEY] for [SECONDS] seconds and [AND_WAIT]',
+                    text: 'press [KEY] for [SECONDS] seconds and [AND_WAIT]',
                     arguments: {
                         KEY: {type: ArgumentType.STRING, menu: 'keys', defaultValue: 'space'},
                         SECONDS: {type: ArgumentType.NUMBER, defaultValue: 0.1},
