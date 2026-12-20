@@ -1,5 +1,6 @@
 const BlockType = require('../../extension-support/block-type');
 const ArgumentType = require('../../extension-support/argument-type');
+const TargetType = require('../../extension-support/target-type');
 const BlockShape = require('../../extension-support/block-shape');
 const Cast = require('../../util/cast');
 
@@ -81,6 +82,7 @@ class TailgatingExtension {
         '---',
         {
           opcode: "followSprite",
+          filter: [TargetType.SPRITE],
           blockType: BlockType.COMMAND,
           text: "follow [INDEX] positions behind [NAME]",
           arguments: {

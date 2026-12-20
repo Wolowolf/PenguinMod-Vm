@@ -4,6 +4,7 @@
 // Replaces SharkPool's Sprite Parenting (families whose members a script had to "step" to copy the parent's values).
 const BlockType = require('../../extension-support/block-type');
 const ArgumentType = require('../../extension-support/argument-type');
+const TargetType = require('../../extension-support/target-type');
 const BlockShape = require('../../extension-support/block-shape');
 const Cast = require('../../util/cast');
 const SpriteTree = require('../../engine/sprite-tree');
@@ -33,23 +34,32 @@ class SpriteTreeBlocks {
             color3: '#34168F',
             blocks: [
                 {
+                    blockType: BlockType.LABEL,
+                    text: 'Stage selected: no blocks',
+                    filter: [TargetType.STAGE]
+                },
+                {
                     opcode: 'setParent',
+                    filter: [TargetType.SPRITE],
                     blockType: BlockType.COMMAND,
                     text: 'set parent to [PARENT]',
                     arguments: {PARENT: {type: ArgumentType.STRING, menu: 'sprites', defaultValue: firstSprite}}
                 },
                 {
                     opcode: 'removeParent',
+                    filter: [TargetType.SPRITE],
                     blockType: BlockType.COMMAND,
                     text: 'remove from parent'
                 },
                 {
                     opcode: 'parent',
+                    filter: [TargetType.SPRITE],
                     blockType: BlockType.REPORTER,
                     text: 'parent'
                 },
                 {
                     opcode: 'children',
+                    filter: [TargetType.SPRITE],
                     blockType: BlockType.REPORTER,
                     blockShape: BlockShape.SQUARE, // always a JSON list
                     text: 'children'
@@ -57,6 +67,7 @@ class SpriteTreeBlocks {
                 '---',
                 {
                     opcode: 'setLocal',
+                    filter: [TargetType.SPRITE],
                     blockType: BlockType.COMMAND,
                     text: 'set local [PART] to [VALUE]',
                     arguments: {
@@ -66,6 +77,7 @@ class SpriteTreeBlocks {
                 },
                 {
                     opcode: 'local',
+                    filter: [TargetType.SPRITE],
                     blockType: BlockType.REPORTER,
                     text: 'local [PART]',
                     arguments: {PART: {type: ArgumentType.STRING, menu: 'parts'}}

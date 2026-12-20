@@ -244,6 +244,7 @@ module.exports = require('../../extension-support/desktop-gallery-extension')(fu
           },
           {
             opcode: "asParent",
+            filter: [Scratch.TargetType.SPRITE],
             extensions: ["colours_control"],
             blockType: Scratch.BlockType.CONDITIONAL,
             text: "as clone parent"

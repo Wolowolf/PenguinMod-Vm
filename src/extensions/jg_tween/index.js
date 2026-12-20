@@ -1,6 +1,7 @@
 const formatMessage = require('format-message');
 const BlockType = require('../../extension-support/block-type');
 const ArgumentType = require('../../extension-support/argument-type');
+const TargetType = require('../../extension-support/target-type');
 const Cast = require('../../util/cast');
 
 const {interpolate, EasingMethods} = require('../../extension-support/easing'); // section 296: the shared easing table
@@ -79,6 +80,7 @@ class Tween {
                 },
                 {
                     opcode: "tweenXY",
+                    filter: [TargetType.SPRITE],
                     text: "tween to x [X] y [Y] over [SEC] seconds using [MODE] ease [DIRECTION]",
                     blockType: BlockType.COMMAND,
                     arguments: {
@@ -110,6 +112,7 @@ class Tween {
                 },
                 {
                     opcode: "tweenProperty",
+                    filter: [TargetType.SPRITE],
                     text: "tween [PROPERTY] to [VALUE] over [SEC] seconds using [MODE] ease [DIRECTION]",
                     blockType: BlockType.COMMAND,
                     arguments: {
@@ -149,6 +152,7 @@ class Tween {
                 },
                 {
                     opcode: "tweenPropertyCancel",
+                    filter: [TargetType.SPRITE],
                     text: "stop tween for [PROPERTY]",
                     blockType: BlockType.COMMAND,
                     arguments: {

@@ -488,6 +488,7 @@ const menuIconURI = 'data:image/svg+xml;base64,PD94bWwgdmVyc2lvbj0iMS4wIiBlbmNvZ
             : []),
           {
             opcode: "goToPart",
+            filter: [Scratch.TargetType.SPRITE],
             blockType: Scratch.BlockType.COMMAND,
             text: Scratch.translate("go to [PART]"),
             arguments: {
@@ -499,11 +500,13 @@ const menuIconURI = 'data:image/svg+xml;base64,PD94bWwgdmVyc2lvbj0iMS4wIiBlbmNvZ
           },
           {
             opcode: "pointInFaceTiltDirection",
+            filter: [Scratch.TargetType.SPRITE],
             blockType: Scratch.BlockType.COMMAND,
             text: Scratch.translate("point in direction of face tilt"),
           },
           {
             opcode: "setSizeToFaceSize",
+            filter: [Scratch.TargetType.SPRITE],
             blockType: Scratch.BlockType.COMMAND,
             text: Scratch.translate("set size to face size"),
           },
@@ -523,6 +526,7 @@ const menuIconURI = 'data:image/svg+xml;base64,PD94bWwgdmVyc2lvbj0iMS4wIiBlbmNvZ
           },
           {
             opcode: "whenSpriteTouchesPart",
+            filter: [Scratch.TargetType.SPRITE],
             blockType: Scratch.BlockType.HAT,
             isEdgeActivated: true,
             pmEdgeHat: { signals: ["videoSensingFace"] }, // Desktop fork (section 127)

@@ -1722,7 +1722,6 @@ module.exports = require('../../../extension-support/desktop-gallery-extension')
                 defaultValue: "Image",
               },
             },
-            filter: "sprite",
           },
           {
             disableMonitor: true,
@@ -1735,7 +1734,6 @@ module.exports = require('../../../extension-support/desktop-gallery-extension')
                 defaultValue: "Image",
               },
             },
-            filter: "sprite",
           },
           "---",
           {
@@ -1749,7 +1747,6 @@ module.exports = require('../../../extension-support/desktop-gallery-extension')
                 menu: "getCostumeDataURI_costume_Menu",
               },
             },
-            filter: "sprite",
           },
           {
             disableMonitor: true,
@@ -1768,7 +1765,6 @@ module.exports = require('../../../extension-support/desktop-gallery-extension')
                 menu: "penPlusCostumes",
               },
             },
-            filter: "sprite",
           },
           "---",
           {
@@ -2460,7 +2456,6 @@ module.exports = require('../../../extension-support/desktop-gallery-extension')
               },
               top: { type: Scratch.ArgumentType.STRING, menu: "costumeMenu" },
             },
-            filter: "sprite",
           },
           {
             disableMonitor: true,
@@ -2473,7 +2468,6 @@ module.exports = require('../../../extension-support/desktop-gallery-extension')
                 defaultValue: "Image",
               },
             },
-            filter: "sprite",
           },
           {
             disableMonitor: true,
@@ -2486,7 +2480,6 @@ module.exports = require('../../../extension-support/desktop-gallery-extension')
                 defaultValue: "Image",
               },
             },
-            filter: "sprite",
           },
 
           {
@@ -2500,7 +2493,6 @@ module.exports = require('../../../extension-support/desktop-gallery-extension')
             arguments: {
               list: { type: Scratch.ArgumentType.STRING, menu: "listMenu" },
             },
-            filter: "sprite",
           },
           {
             opcode: "renderTexturedTrisFromList",
@@ -2512,7 +2504,6 @@ module.exports = require('../../../extension-support/desktop-gallery-extension')
               list: { type: Scratch.ArgumentType.STRING, menu: "listMenu" },
               tex: { type: Scratch.ArgumentType.STRING, menu: "costumeMenu" },
             },
-            filter: "sprite",
           },
           {
             opcode: "renderShaderTrisFromList",
@@ -2527,7 +2518,6 @@ module.exports = require('../../../extension-support/desktop-gallery-extension')
                 menu: "penPlusShaders",
               },
             },
-            filter: "sprite",
           },
           "---",
           {
@@ -2548,7 +2538,6 @@ module.exports = require('../../../extension-support/desktop-gallery-extension')
               y3: { type: Scratch.ArgumentType.NUMBER, defaultValue: 0 },
               c3: { type: Scratch.ArgumentType.COLOR, defaultValue: "#0000ff" },
             },
-            filter: "sprite",
           },
           {
             opcode: "texTriDef",
@@ -2575,7 +2564,6 @@ module.exports = require('../../../extension-support/desktop-gallery-extension')
               u3: { type: Scratch.ArgumentType.NUMBER, defaultValue: 1 },
               v3: { type: Scratch.ArgumentType.NUMBER, defaultValue: 1 },
             },
-            filter: "sprite",
           },
           "---",
 
@@ -2602,7 +2590,6 @@ module.exports = require('../../../extension-support/desktop-gallery-extension')
                 defaultValue: "tri definition here",
               },
             },
-            filter: "sprite",
           },
 
           {
@@ -2735,7 +2722,6 @@ module.exports = require('../../../extension-support/desktop-gallery-extension')
                 menu: "filterType",
               },
             },
-            filter: "sprite",
           },
           "---",
           {
@@ -5568,7 +5554,7 @@ module.exports = require('../../../extension-support/desktop-gallery-extension')
       ];
 
       //? Bind texture
-      this.penPlusCubemap[name] = gl.createTexture();
+      const cubemap = (this.penPlusCubemap[name] = gl.createTexture());
       gl.bindTexture(gl.TEXTURE_CUBE_MAP, this.penPlusCubemap[name]);
 
       //Loop through faces in face array.
@@ -5623,6 +5609,8 @@ module.exports = require('../../../extension-support/desktop-gallery-extension')
             const image = new Image();
 
             image.onload = () => {
+              // Desktop fork (section 479): the cubemap was deleted or made again while its image was loading
+              if (this.penPlusCubemap[name] !== cubemap) return;
               const maxDimension = Math.max(image.width, image.height);
               if (image.width != image.height) {
                 // I don't know if there's a better way to do this.
