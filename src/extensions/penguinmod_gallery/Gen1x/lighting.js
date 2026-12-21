@@ -1471,10 +1471,12 @@ self.onmessage = ({ data: msg }) => {
                 const dy = sy - ly;
                 const dist = Math.sqrt(dx * dx + dy * dy);
                 if (dist >= li.radius * s) return false;
-                const angle = Math.atan2(dy, dx);
-                const dirRad = (90 - li.direction) * (Math.PI / 180);
-                const delta = Math.abs(((angle - dirRad + Math.PI) % (2 * Math.PI)) - Math.PI);
-                return delta <= li.arc * (Math.PI / 180);
+                // Desktop fork (section 482): the angle between the light's direction and the sprite, always 0-180°
+                // (the % wrap gave e.g. 270° for 90°), against half the cone, as the light is drawn (the whole
+                // angle made the detection cone twice as wide)
+                const turn = Math.atan2(dy, dx) - (90 - li.direction) * (Math.PI / 180);
+                const delta = Math.abs(Math.atan2(Math.sin(turn), Math.cos(turn)));
+                return delta <= Math.abs(li.arc) / 2 * (Math.PI / 180);
             }
             return false;
         }
@@ -1967,7 +1969,7 @@ self.onmessage = ({ data: msg }) => {
                     {
                         opcode: 'spriteTouchingLightSensitivity',
                         blockType: Scratch.BlockType.BOOLEAN,
-                        text: '[SPRITE] touching light [LIGHT] sensitivity [SENSITIVITY]%',
+                        text: 'center of [SPRITE] in light [LIGHT] sensitivity [SENSITIVITY]%', // section 482: only the center point counts
                         arguments: {
                             SPRITE: {
                                 type: Scratch.ArgumentType.STRING,

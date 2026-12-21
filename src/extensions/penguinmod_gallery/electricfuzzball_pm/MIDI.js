@@ -122,14 +122,13 @@ class MIDI {
 
                 { opcode: "anyNoteHeldTime", blockType: Scratch.BlockType.REPORTER, text: "time any note held" },
 
+                // Desktop fork (section 482): devices counted from 1 like every Scratch list; "MIDI device channels"
+                // deleted (MIDI devices do not report a channel count: it always answered 16)
                 { opcode: "deviceName", blockType: Scratch.BlockType.REPORTER, text: "MIDI device name [INDEX]",
-                  arguments: { INDEX: { type: Scratch.ArgumentType.NUMBER, defaultValue: 0 } } },
+                  arguments: { INDEX: { type: Scratch.ArgumentType.NUMBER, defaultValue: 1 } } },
 
                 { opcode: "deviceManufacturer", blockType: Scratch.BlockType.REPORTER, text: "MIDI device manufacturer [INDEX]",
-                  arguments: { INDEX: { type: Scratch.ArgumentType.NUMBER, defaultValue: 0 } } },
-
-                { opcode: "deviceChannels", blockType: Scratch.BlockType.REPORTER, text: "MIDI device channels [INDEX]",
-                  arguments: { INDEX: { type: Scratch.ArgumentType.NUMBER, defaultValue: 0 } } },
+                  arguments: { INDEX: { type: Scratch.ArgumentType.NUMBER, defaultValue: 1 } } },
 
                 { opcode: "whenSequencePlayed", blockType: Scratch.BlockType.HAT, text: "when sequence [SEQUENCE] played", pmEdgeHat: { signals: ["midi"] } /* Desktop fork (section 127) */,
                   arguments: { SEQUENCE: { type: Scratch.ArgumentType.STRING, defaultValue: "60 62 64" } } },
@@ -169,8 +168,6 @@ class MIDI {
         const [status, note, velocity] = event.data;
         const MIDI_NOTE_ON = 0x90;
         const MIDI_NOTE_OFF = 0x80;
-        const PAD_NOTE_MIN = 36;
-        const PAD_NOTE_MAX = 51;
         const CONTROL_CHANGE = 0xB0;
         const PROGRAM_CHANGE = 0xC0;
         const PITCH_BEND = 0xE0;
@@ -193,7 +190,9 @@ class MIDI {
             this.pitchBend = ((velocity << 7) | note) - 8192;
         }
 
-        const isPad = note >= PAD_NOTE_MIN && note <= PAD_NOTE_MAX;
+        // Desktop fork (section 482): a pad is a note on channel 10, the drum channel (as "is drum instrument");
+        // before, notes 36-51 on every channel, so those keyboard keys never showed in "note number"
+        const isPad = channel === 10;
         const isNoteOn = command === MIDI_NOTE_ON && velocity > 0;
         const isNoteOff = command === MIDI_NOTE_OFF || (command === MIDI_NOTE_ON && velocity === 0);
 
@@ -276,7 +275,8 @@ class MIDI {
         return false;
     }
 
-    lastNNotesPressed(args) { return toList(this.lastNNotes.slice(-args.N)); }
+    // Desktop fork (section 482): 0 or fewer gives none (slice(-0) gave every note)
+    lastNNotesPressed(args) { const n = Math.floor(args.N); return toList(n > 0 ? this.lastNNotes.slice(-n) : []); }
 
     noteHeldTime(args) {
         const n = args.NOTE;
@@ -288,9 +288,8 @@ class MIDI {
             ((Scratch.vm.runtime.pmDateNow() - this.notePressTimes.get(this.lastNotePressed))/1000).toFixed(2) : 0;
     }
 
-    deviceName(args) { return this.inputs[args.INDEX]?.name || ""; }
-    deviceManufacturer(args) { return this.inputs[args.INDEX]?.manufacturer || ""; }
-    deviceChannels(args) { return this.inputs[args.INDEX]?.channels || 16; }
+    deviceName(args) { return this.inputs[Math.floor(args.INDEX) - 1]?.name || ""; }
+    deviceManufacturer(args) { return this.inputs[Math.floor(args.INDEX) - 1]?.manufacturer || ""; }
 
     visualizerControl(args) {
         if (args.ACTION === "show") this.showVisualizer();
@@ -309,7 +308,9 @@ class MIDI {
     currentPadVelocity(){ return this.lastPadVelocity; }
 
     notesPressed(){ const arr=[]; for(const notes of this.activeNotes.values()) for(const note of notes.keys()) arr.push(note); for(const pads of this.activePads.values()) for(const pad of pads.keys()) arr.push(pad); return toList(arr); }
-    notesByChannel(){ const arr=[]; for(const [ch,notes] of this.activeNotes.entries()) for(const note of notes.keys()) arr.push(note); for(const [ch,pads] of this.activePads.entries()) for(const pad of pads.keys()) arr.push(pad); return toList(arr); }
+    // Desktop fork (section 482): each channel with its own notes, {"1":[60,64],"10":[36]} (before, the same flat
+    // list as "notes pressed")
+    notesByChannel(){ const byChannel={}; for(const map of [this.activeNotes, this.activePads]) for(const [ch,notes] of map.entries()) for(const note of notes.keys()) (byChannel[ch] ??= []).push(note); return toList(byChannel); }
     notesOnChannel(args){ const arr=[]; const channel=args.CHANNEL; if(this.activeNotes.has(channel)) arr.push(...this.activeNotes.get(channel).keys()); if(this.activePads.has(channel)) arr.push(...this.activePads.get(channel).keys()); return toList(arr); }
     noteNumberToName(args, util){ return pmSharedBlocks.midi_noteNumberToName(args, util); }
 

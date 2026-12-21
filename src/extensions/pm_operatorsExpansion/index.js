@@ -441,7 +441,7 @@ class pmOperatorsExpansion {
         {
           opcode: "true_math_op",
           blockType: BlockType.REPORTER,
-          text: "true [OPERATOR] [NUM]",
+          text: "[OPERATOR] [NUM] in radians",
           arguments: {
             OPERATOR: {
               type: ArgumentType.STRING,

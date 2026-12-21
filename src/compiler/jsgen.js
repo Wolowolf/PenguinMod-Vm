@@ -1304,7 +1304,8 @@ class JSGenerator {
         case 'list.indexOf':
             return new TypedInput(shared('data_itemnumoflist', {LIST: this.referenceVariable(node.list), ITEM: this.descendInput(node.item).asUnknown()}), TYPE_NUMBER);
         case 'list.amountOf':
-            return new TypedInput(`${this.listItems(node.list)}.filter((x) => x == ${this.descendInput(node.value).asUnknown()}).length`, TYPE_NUMBER);
+            // Desktop fork (section 482): Scratch's "=" like "item # of" and "contains" (before, == : case counted)
+            return new TypedInput(`${this.listItems(node.list)}.filter((x) => compareEqual(x, ${this.descendInput(node.value).asUnknown()})).length`, TYPE_NUMBER);
         case 'list.length':
             return this.numberInput(shared('data_lengthoflist', {ITEMS: this.listItems(node.list)}), TYPE_NUMBER, numberFacts.ZERO | numberFacts.PINT);
 

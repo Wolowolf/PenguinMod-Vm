@@ -10,7 +10,11 @@
 
 const helpers = {
     // "is number?": a number that does not end in "."
-    coreIsNumber: `value => (String(value).trim().endsWith('.') ? false : !isNaN(Number(value)))`,
+    // Desktop fork (section 482): empty or blank text is not a number ("is text" is its opposite)
+    coreIsNumber: `value => {
+    const text = String(value).trim();
+    return text !== '' && !text.endsWith('.') && !isNaN(Number(value));
+}`,
     // Desktop fork (section 481): "character [text] uppercase": the first character only, letters of any alphabet
     coreIsUpperCase: `value => {
     const first = Array.from(String(value))[0] || '';
@@ -89,7 +93,7 @@ const blocks = {
     sensing_answer: {js: 'runtime.ext_scratch3_sensing._answer'},
     sensing_thing_is_number: {inputs: 'TEXT1:r', js: 'coreIsNumber($TEXT1)'},
     sensing_thing_has_number: {inputs: 'TEXT1:s', js: '(/\\d/.test($TEXT1))'},
-    sensing_thing_is_text: {inputs: 'TEXT1:r', js: '(isNaN(Number($TEXT1)))'},
+    sensing_thing_is_text: {inputs: 'TEXT1:r', js: '!coreIsNumber($TEXT1)'}, // section 482: the opposite of "is number"
     // Desktop fork (section 481): whether the first character is an upper case letter (any alphabet)
     sensing_isUpperCase: {inputs: 'text:r', js: 'coreIsUpperCase($text)'},
     sensing_directionTo: {inputs: 'x2:r y2:r x1:r y1:r',

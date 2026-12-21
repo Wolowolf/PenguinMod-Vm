@@ -89,12 +89,11 @@ const helpers = {
     coreLerp: `(one, two, amount) => ((two - one) * amount) + one`,
     coreRoot: `(one, two, three) => one * Math.pow(three, 1 / two)`,
     coreLog: `(one, two, three) => one * Math.log(three) / Math.log(two)`,
-    coreIndexOf: `(find, text) => (text.includes(find) ? text.indexOf(find) + 1 : 0)`,
-    coreLastIndexOf: `(find, text) => (text.includes(find) ? text.lastIndexOf(find) + 1 : 0)`,
-    coreCountIn: `(find, text) => {
-    const parts = text.split(find);
-    return parts.length <= 1 ? 0 : parts.length - 1;
-}`,
+    // Desktop fork (section 482): upper/lower case ignored, as "contains"; empty text is found nowhere (counting ""
+    // gave the number of letters minus one, its index 1)
+    coreIndexOf: `(find, text) => (find === '' ? 0 : text.toLowerCase().indexOf(find.toLowerCase()) + 1)`,
+    coreLastIndexOf: `(find, text) => (find === '' ? 0 : text.toLowerCase().lastIndexOf(find.toLowerCase()) + 1)`,
+    coreCountIn: `(find, text) => (find === '' ? 0 : text.toLowerCase().split(find.toLowerCase()).length - 1)`,
     coreHasLetterFrom: `(text, letters) => {
     let includes = false;
     letters.split('').forEach(letter => {
