@@ -49,7 +49,8 @@ module.exports = {
     if (angle > 180) angle -= 360;
     return angle;
 }`,
-        pmiDistanceOfPoint: '(a1, a2, b1, b2) => ((a1 && a2 && b1 && b2) ? Math.sqrt(Math.pow(a1 - b1, 2) + Math.pow(a2 - b2, 2)) : 0)',
+        // Desktop fork (section 481): every point measured (before, any coordinate 0 or empty answered 0)
+        pmiDistanceOfPoint: '(a1, a2, b1, b2) => Math.sqrt(Math.pow(a1 - b1, 2) + Math.pow(a2 - b2, 2))',
         // Resolution's stage anchors
         // Operators Expansion "repeat" (from Text; a negative or endless count gives "")
         pmiRepeatText: `(string, count) => {

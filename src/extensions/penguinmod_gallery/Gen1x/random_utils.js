@@ -51,7 +51,7 @@ function seededRandom(seed, min, max) {
 
   const normalized = seed / m;
 
-  return Math.floor(min + normalized * (max - min + 1));
+  return [seed, Math.floor(min + normalized * (max - min + 1))];
 }
 
 // Desktop fork (extension merges): Perlin Noise's code (noise generation from p5.js). Its own seed and table, apart
@@ -306,7 +306,11 @@ class RandomUtils {
   }
 
   seedednumber(args) {
-    return seededRandom(seed, args.MIN, args.MAX);
+    // Desktop fork (section 481): the seed moves on, so each call gives the next number of the seed's sequence
+    // (before, the same number every time until the seed changed)
+    const [next, value] = seededRandom(seed, args.MIN, args.MAX);
+    seed = next;
+    return value;
   }
 
   rndchance(args, util) {

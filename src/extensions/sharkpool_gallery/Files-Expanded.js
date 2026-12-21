@@ -1221,7 +1221,22 @@ module.exports = require('../../extension-support/desktop-gallery-extension')(fu
 
     // Extra
     findFileSize(args) {
-      const size = Scratch.Cast.toString(args.FILE).length; // bytes
+      // Desktop fork (section 481): the size in bytes: a data URL's decoded content, other text as UTF-8;
+      // before, the number of characters of the text (a data URL's own length)
+      const text = Scratch.Cast.toString(args.FILE);
+      let size;
+      const dataURL = /^data:([^,]*),/i.exec(text);
+      if (dataURL && /;base64$/i.test(dataURL[1])) {
+        const payload = text.slice(dataURL[0].length).replace(/\s/g, "");
+        const padding = payload.endsWith("==") ? 2 : payload.endsWith("=") ? 1 : 0;
+        size = Math.max(0, Math.floor(payload.length * 3 / 4) - padding);
+      } else if (dataURL) {
+        let payload = text.slice(dataURL[0].length);
+        try { payload = decodeURIComponent(payload); } catch (e) { /* kept as written */ }
+        size = new TextEncoder().encode(payload).length;
+      } else {
+        size = new TextEncoder().encode(text).length;
+      }
       return args.TYPE === "formatted" ? formatFileSize(size) : size;
     }
 

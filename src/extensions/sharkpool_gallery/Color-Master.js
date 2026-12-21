@@ -289,7 +289,9 @@ module.exports = require('../../extension-support/desktop-gallery-extension')(fu
     mergeHex(args) {
       const rgb0 = this.hex2RGBA(args.COLOR);
       const rgb1 = this.hex2RGBA(args.COLOR2);
-      const off = [Math.abs(args.NUM / 100), 1 - Math.abs(args.NUM / 100)];
+      // Desktop fork (section 481): [NUM]% is how much of the second colour goes in (0% = the first colour);
+      // before, it was the share of the first colour
+      const off = [1 - Math.abs(args.NUM / 100), Math.abs(args.NUM / 100)];
       return this.RGBA2hex({
         r: (off[0] * rgb0.r) + (off[1] * rgb1.r),
         g: (off[0] * rgb0.g) + (off[1] * rgb1.g),
@@ -321,7 +323,9 @@ module.exports = require('../../extension-support/desktop-gallery-extension')(fu
     sameColor(args) {
       const srcRGB = this.hex2RGBA(args.COLOR);
       const matRGB = this.hex2RGBA(args.COLOR2);
-      const soft = Scratch.Cast.toNumber(args.NUM) * 10;
+      // Desktop fork (section 481): softness in % of a colour channel's range (100% matches every colour);
+      // before, [NUM] × 10 out of 255, so 26% already matched everything
+      const soft = Scratch.Cast.toNumber(args.NUM) / 100 * 255;
       const inRange = (val1, val2) => val1 >= val2 - soft && val1 <= val2 + soft;
       return inRange(srcRGB.r, matRGB.r) && inRange(srcRGB.g, matRGB.g) && inRange(srcRGB.b, matRGB.b)
     }

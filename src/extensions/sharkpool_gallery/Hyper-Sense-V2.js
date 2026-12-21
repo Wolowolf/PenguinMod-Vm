@@ -237,7 +237,7 @@ module.exports = require('../../extension-support/desktop-gallery-extension')(fu
           {
             opcode: "boolean",
             blockType: Scratch.BlockType.BOOLEAN,
-            text: Scratch.translate("[STRING] real"),
+            text: Scratch.translate("[STRING] is true"),
             arguments: {
               STRING: { type: Scratch.ArgumentType.STRING, exemptFromNormalization: true }
             }

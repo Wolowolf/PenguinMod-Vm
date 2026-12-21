@@ -219,22 +219,17 @@ class Scratch3MotionBlocks {
         // Keep within the stage.
         target.pmKeepOnScreen();
     }
-    ifOnXYBounce(args, util, _, __, ___, touchingCondition) {
+    ifOnXYBounce(args, util) {
         const x = Cast.toNumber(args.X);
         const y = Cast.toNumber(args.Y);
         const target = util.target;
-        const bounds = target.getBounds();
-        if (!bounds) {
-            return;
-        }
-        // Check to see if the point is inside the bounding box.
-        const xInBounds = (x >= bounds.left) && (x <= bounds.right);
-        const yInBounds = (y >= bounds.bottom) && (y <= bounds.top);
-        if (touchingCondition !== true) {
-            if (!(xInBounds && yInBounds)) {
-                return; // Not inside the bounding box.
-            }
-        }
+        const renderer = this.runtime.renderer;
+        if (!renderer || target.isStage) return;
+        // Desktop fork (section 481): touching the point by the hitbox (as "touching x y"), the nearest side from
+        // the hitbox's box; before, the box around the costume's visible pixels
+        if (!renderer.pmHitboxTouchingRect(target.drawableID, x, x, y, y)) return;
+        const bounds = renderer.pmHitboxBounds(target.drawableID);
+        if (!bounds) return;
         // Find the distance to the point for all sides.
         // We use this to figure out which side to bounce on.
         let nearestEdge = '';

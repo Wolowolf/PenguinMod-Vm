@@ -456,7 +456,7 @@ class pmOperatorsExpansion {
         {
           opcode: "is_safe_number_block",
           blockType: BlockType.BOOLEAN,
-          text: "[A] is safe number",
+          text: "[A] is safe integer",
           arguments: {
             A: {
               type: ArgumentType.NUMBER,

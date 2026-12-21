@@ -432,7 +432,7 @@ class pmEventsExpansion {
                 },
                 {
                     opcode: 'broadcastThreadCount',
-                    text: 'broadcast [BROADCAST] and get number of blocks started',
+                    text: 'broadcast [BROADCAST] and get number of scripts started',
                     blockType: BlockType.REPORTER,
                     disableMonitor: true,
                     arguments: {

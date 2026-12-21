@@ -222,7 +222,8 @@ module.exports = require('../../extension-support/desktop-gallery-extension')(fu
     }
 
     daysinmonth(args) {
-      const year = args.YEAR ? args.YEAR : null;
+      // Desktop fork (section 481): no year = this year (before, 1900, so February always had 28 days)
+      const year = args.YEAR ? args.YEAR : new Date(Scratch.vm.runtime.pmDateNow()).getFullYear();
       const monthIndex = this._getMonthIndex(Scratch.Cast.toString(args.MONTH));
       if (monthIndex === -1) return "Invalid month";
       const date = new Date(year, monthIndex + 1, 0);

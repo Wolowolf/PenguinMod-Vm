@@ -2511,11 +2511,15 @@ class JSGenerator {
             this.source += this.listSetItems(node.list, '[]');
             break;
         case 'list.shift': {
+            // Desktop fork (section 481): "delete first [N] items of [list]": nothing for 0, a negative number or
+            // NaN (before, a negative number kept only the last items: slice(-n))
             const list = this.referenceVariable(node.list);
-            const index = this.descendInput(node.index).asNumber();
-            if (index <= 0) break;
-            this.source += this.listSetItems(node.list, `${this.listItems(node.list)}.slice(${index})`);
+            const count = this.localVariables.next();
+            this.source += `var ${count} = ${this.descendInput(node.index).asNumber()};\n`;
+            this.source += `if (${count} > 0) {\n`;
+            this.source += this.listSetItems(node.list, `${this.listItems(node.list)}.slice(${count})`);
             this.source += `${list}._monitorUpToDate = false;\n`;
+            this.source += '}\n';
             break;
         }
         case 'list.hide':

@@ -102,6 +102,9 @@ const helpers = {
     });
     return includes;
 }`,
+    // Desktop fork (section 481): a function as the replacement, so "$" patterns in it are kept as written
+    coreReplaceAll: `(text, term, res) => text.replaceAll(term, () => res)`,
+    coreReplaceFirst: `(text, term, res) => text.replace(term, () => res)`,
     coreLetters: `(from, to, text) => text.substring((from ? from : 1) - 1, to ? to : 1)`,
     coreLine: `(line, text) => text.split('\\n')[(line ? line : 1) - 1] || ''`
 };
@@ -186,8 +189,9 @@ const blocks = {
     }},
     operator_countAppearTimes: {inputs: 'TEXT1:s TEXT2:s', js: 'coreCountIn($TEXT1, $TEXT2)'},
     operator_textIncludesLetterFrom: {inputs: 'TEXT1:s TEXT2:s', js: 'coreHasLetterFrom($TEXT1, $TEXT2)'},
-    operator_replaceAll: {inputs: 'text:s term:r res:r', js: '($text.replaceAll($term, $res))'},
-    operator_replaceFirst: {inputs: 'text:s term:r res:r', js: '($text.replace($term, $res))'},
+    // Desktop fork (section 481): the new text is put in as written ("$&" or "$1" are not codes)
+    operator_replaceAll: {inputs: 'text:s term:r res:r', js: 'coreReplaceAll($text, $term, $res)'},
+    operator_replaceFirst: {inputs: 'text:s term:r res:r', js: 'coreReplaceFirst($text, $term, $res)'},
     operator_getLettersFromIndexToIndexInTextFixed: {inputs: 'INDEX1:n INDEX2:n TEXT:s', js: 'coreLetters($INDEX1, $INDEX2, $TEXT)'},
     operator_readLineInMultilineText: {inputs: 'LINE:n TEXT:s', js: 'coreLine($LINE, $TEXT)'}
 };

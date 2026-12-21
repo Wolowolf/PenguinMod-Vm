@@ -176,16 +176,14 @@ class Scratch3SensingBlocks {
             }, {})
         }));
         // get the target with variable x set to y
-        let res = "No sprites found";
-        // Desktop fork (section 229): every target, the last one too (the loop stopped one early)
+        // Desktop fork (section 481): the value compared as text (a number reporter matches too), the answer as
+        // real JSON (a quote in a name no longer breaks it)
+        const name = Cast.toString(args.var);
+        const value = Cast.toString(args.val);
         for (const sprite of sprites) {
-            if (sprite.variables[args.var] === args.val) {
-                res = `{"id": "${sprite.id}", "name": "${sprite.name}"}`;
-                break;
-            }
+            if (sprite.variables[name] === value) return JSON.stringify({id: sprite.id, name: sprite.name});
         }
-
-        return res;
+        return "No sprites found";
     }
 
     // Desktop fork (section 270): "running on a phone?": a phone or tablet system (Android, iOS, iPadOS), not just a

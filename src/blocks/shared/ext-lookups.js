@@ -352,7 +352,7 @@ module.exports = {
         pmlDeleteAll: `(target, site, item, name) => {
     const list = site.get(target, name);
     if (!list) return;
-    const newList = list.pmGetValue().filter(model => model !== item);
+    const newList = list.pmGetValue().filter(model => globalState.Cast.compare(model, item) !== 0); // section 481
     list.pmSetValue(newList);
 }`,
         pmlReplaceAll: `(target, site, item1, item2, name) => {
@@ -361,7 +361,7 @@ module.exports = {
     const listLength = list.pmGetValue().length;
     const newList = [];
     for (let i = 0; i < listLength; i++) {
-        if (list.pmGetValue()[i] === item1) {
+        if (globalState.Cast.compare(list.pmGetValue()[i], item1) === 0) { // section 481: Scratch's "="
             newList.push(item2);
         } else {
             newList.push(list.pmGetValue()[i]);
@@ -387,14 +387,15 @@ module.exports = {
         pmlTimesAppears: `(target, site, item, name) => {
     const list = site.get(target, name);
     if (!list) return 0;
-    return list.pmGetValue().filter(model => model == item).length;
+    // Desktop fork (section 481): Scratch's "=" like the other list blocks (123 = "123", case ignored)
+    return list.pmGetValue().filter(model => globalState.Cast.compare(model, item) === 0).length;
 }`,
         pmlItemIndex: `(target, site, index, item, name) => {
     const list = site.get(target, name);
     if (!list) return 0;
     const indexes = [];
     for (let i = 0; i < list.pmGetValue().length; i++) {
-        if (list.pmGetValue()[i] === item) {
+        if (globalState.Cast.compare(list.pmGetValue()[i], item) === 0) { // section 481: Scratch's "="
             indexes.push(i);
         }
     }

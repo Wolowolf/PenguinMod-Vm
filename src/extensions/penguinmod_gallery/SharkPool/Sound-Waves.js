@@ -324,31 +324,27 @@ module.exports = require('../../../extension-support/desktop-gallery-extension')
       });
     }
 
+    // Desktop fork (section 481): pitch is a shift in semitones from the note that was played (0 = the note
+    // itself); before, it replaced the note with the one [PITCH] semitones from A (440 Hz)
+    _pmSetPitch(oscillator, pitch) {
+      oscillator.pmPitch = Number.isFinite(pitch) ? pitch : 0;
+      oscillator.frequency.setValueAtTime(oscillator.pmBaseFrequency * Math.pow(2, oscillator.pmPitch / 12),
+        this.audioContext.currentTime);
+    }
+
     setPitch({ ID, PITCH }) {
       const oscillator = this.oscillators.get(ID);
-      if (oscillator) {
-        const pitchFactor = Math.pow(2, PITCH / 12);
-        const newFrequency = 440 * pitchFactor;
-        oscillator.frequency.setValueAtTime(newFrequency, this.audioContext.currentTime);
-      }
+      if (oscillator) this._pmSetPitch(oscillator, Scratch.Cast.toNumber(PITCH));
     }
 
     setAllPitch({ PITCH }) {
-      const pitchFactor = Math.pow(2, PITCH / 12);
-      this.oscillators.forEach((oscillator, ID) => {
-        const newFrequency = 440 * pitchFactor;
-        oscillator.frequency.setValueAtTime(newFrequency, this.audioContext.currentTime);
-      });
+      const pitch = Scratch.Cast.toNumber(PITCH);
+      this.oscillators.forEach(oscillator => this._pmSetPitch(oscillator, pitch));
     }
 
     getPitch({ ID }) {
       const oscillator = this.oscillators.get(ID);
-      if (oscillator) {
-        const currentFrequency = oscillator.frequency.value;
-        const pitchFactor = currentFrequency / 440;
-        return Math.round(12 * Math.log2(pitchFactor));
-      }
-      return 0;
+      return oscillator ? oscillator.pmPitch : 0;
     }
 
     playSound(frequency, duration, waveform, ID, util) {
@@ -358,6 +354,8 @@ module.exports = require('../../../extension-support/desktop-gallery-extension')
       const gainNode = this.audioContext.createGain();
       oscillator.type = waveform;
       oscillator.frequency.setValueAtTime(frequency, this.audioContext.currentTime);
+      oscillator.pmBaseFrequency = frequency; // section 481: what "set pitch" shifts from
+      oscillator.pmPitch = 0;
       gainNode.gain.setValueAtTime(1.0, this.audioContext.currentTime);
 
       oscillator.connect(gainNode);
