@@ -2,9 +2,7 @@
 // - Every block of an inventoried extension is in the inventory, and nothing else is.
 // - Every block marked "pure" gives the same answer for the same inputs (many tricky inputs, in two different orders),
 //   touches neither `util` nor the runtime while it runs (both throw), and answers the recorded type.
-// Built-in extensions come from src/extensions; gallery extensions ("source" in the inventory) from the desktop local
-// test's galleries folder (or DESKTOP_GALLERIES), and are skipped when it is not there; gallery extensions moved into
-// the VM (step 3, "source" in src/) from their file in the VM, run the way the gallery runs them.
+// Extensions written against the Scratch object ("source" in the inventory) are run from that file with a stand-in for it.
 // Blocks marked "compiled" only have a stub for the interpreter; their compiler code is checked in step 4.
 // - src/extension-support/pure-blocks.json (step 4: the pure blocks the compiler calls directly) lists exactly the
 //   pure reporters and Booleans without compiler code, with their answer type.
@@ -116,7 +114,6 @@ const builtinPaths = {};
 for (const m of fs.readFileSync(managerFile, 'utf8').matchAll(/^\s*(\w+): \(\) => require\(["'](\.\.\/extensions\/[^"']+)["']\)/gm)) {
     builtinPaths[m[1]] = path.join(path.dirname(managerFile), m[2]);
 }
-const GALLERIES = process.env.DESKTOP_GALLERIES || path.join(__dirname, '../../../../../../galleries');
 
 // Stands in for the runtime (and page parts) while an extension is made: every property and call gives another stand-in.
 // (A plain function, not an arrow function: extensions also use `new` on page parts.)
@@ -161,7 +158,7 @@ const forbidden = name => new Proxy({}, {
     set: (t, key) => notWhilePure(`${name}.${String(key)} (changed)`),
     has: (t, key) => notWhilePure(`${name}.${String(key)}`)
 });
-// Gallery extensions get these stand-ins for the runtime and page parts: like anything(), but using one in a pure block throws.
+// Extensions with a "source" get these stand-ins for the runtime and page parts: like anything(), but using one in a pure block throws.
 // A stand-in is also a promise that settles with another stand-in (one that is not a promise, so awaiting it ends).
 // eslint-disable-next-line prefer-arrow-callback
 const guarded = (what, settled) => new Proxy(function () {}, {
@@ -195,7 +192,7 @@ const guarded = (what, settled) => new Proxy(function () {}, {
     // Not Function.prototype: libraries that patch "the prototype of a page object" would otherwise patch every object.
     getPrototypeOf: () => Object.create(Object.create(null))
 });
-// Names a gallery file finds outside itself: its own undeclared globals, the minimal window, Node's globals
+// Names an extension file finds outside itself: its own undeclared globals, the minimal window, Node's globals
 // (except the network), and stand-ins for page parts while it loads. A pure block gets an error for page parts, as in Node.
 const NOT_GIVEN = new Set(['fetch', 'XMLHttpRequest', 'WebSocket', 'navigator']);
 // Node stops the whole process when its createObjectURL gets a stand-in.
@@ -205,7 +202,7 @@ class TestURL extends URL {
     }
     static revokeObjectURL () {}
 }
-// fileRequire: the real require of a moved file's own lines above its wrapped gallery code (extension merges:
+// fileRequire: the real require of a file's own lines above its wrapped code (extension merges:
 // Encoding's libraries), which the build bundles like any VM module; inside the wrapped code require stays hidden.
 const makeScope = (scratch, fileRequire) => {
     const own = Object.create(null);
@@ -244,7 +241,7 @@ const makeScope = (scratch, fileRequire) => {
     });
 };
 const makeScratch = registered => new Proxy({
-    extensions: {unsandboxed: true, isPenguinMod: true, register: extension => registered.push(extension)},
+    extensions: {isPenguinMod: true, register: extension => registered.push(extension)},
     BlockType,
     ArgumentType,
     TargetType,
@@ -253,34 +250,32 @@ const makeScratch = registered => new Proxy({
     fetch: () => Promise.reject(new Error('no network in this test')),
     canFetch: () => Promise.resolve(false)
 }, {get: (t, key) => (key in t ? t[key] : guarded(`Scratch.${String(key)}`))});
-// One run per file, as the gallery loads it (a file may register more than one extension).
+// One run per file.
 // Files that load inside an async function report their errors only as unhandled rejections.
 let loadError = null;
 process.on('unhandledRejection', reason => {
     loadError = loadError || reason;
 });
-// A gallery extension moved into the VM ("source" starting with src/) wraps the gallery's code in
-// `module.exports = require(<helper>)(function (Scratch, <hidden names>) {…});`: that function is run the way the gallery
-// runs its file (with globalThis.Scratch set, as the helper does).
-const readGalleryCode = source => {
-    if (!source.startsWith('src/')) return fs.readFileSync(path.join(GALLERIES, source), 'utf8');
+// A "source" file wraps its code in `module.exports = require(<helper>)(function (Scratch, <hidden names>) {…});`:
+// that function is run (with globalThis.Scratch set).
+const readExtensionCode = source => {
     const text = fs.readFileSync(path.join(__dirname, '../..', source), 'utf8');
     const start = /^module\.exports = require\([^)]*\)\((function \(Scratch[\w, ]*\) \{)\r?$/m;
-    if (!start.test(text) || !/\}\);\s*$/.test(text)) throw new Error(`${source} is not a moved gallery extension`);
+    if (!start.test(text) || !/\}\);\s*$/.test(text)) throw new Error(`${source} is not wrapped by scratch-api-extension.js`);
     // Bundled libraries are not loaded: their import() gives a stand-in.
     return text.replace(start, '($1').replace(/\}\);\s*$/, '})(Scratch);\n')
         .replace(/\bimport\(\/\* webpackIgnore: true \*\/ /g, '__bundledLibraryImport(');
 };
-const galleryFiles = new Map();
-const loadGalleryFile = source => {
-    if (!galleryFiles.has(source)) {
-        galleryFiles.set(source, (async () => {
+const extensionFiles = new Map();
+const loadExtensionFile = source => {
+    if (!extensionFiles.has(source)) {
+        extensionFiles.set(source, (async () => {
             const registered = [];
-            const code = readGalleryCode(source);
+            const code = readExtensionCode(source);
             const scratch = makeScratch(registered);
             // eslint-disable-next-line no-new-func
             new Function('Scratch', '__scope', `with (__scope) {\n${code}\n}`)(scratch, makeScope(scratch,
-                source.startsWith('src/') && require('module').createRequire(path.join(__dirname, '../..', source))));
+                require('module').createRequire(path.join(__dirname, '../..', source))));
             loadError = null;
             for (let i = 0; i < 1000 && registered.length === 0 && !loadError; i++) {
                 await new Promise(resolve => realSetTimeout(resolve, 10));
@@ -289,7 +284,7 @@ const loadGalleryFile = source => {
             return registered;
         })());
     }
-    return galleryFiles.get(source);
+    return extensionFiles.get(source);
 };
 
 const NUMBERS = [0, -0, 1, -1, 0.5, -2.5, 2, 3, 7, 10, 12, 100, 255, 256, 1e21, -1e21, 1e-7, NaN, Infinity, -Infinity, 2 ** 31, 2 ** 53 + 2];
@@ -430,23 +425,16 @@ const cannotMake = (t, id, entry, message) => {
     else t.comment(`${id} needs the page to be made: block list not compared (${message})`);
 };
 
-const galleriesThere = fs.existsSync(GALLERIES);
-if (!galleriesThere) test('gallery extensions', t => {
-    t.comment(`skipped: no galleries folder at ${GALLERIES}`);
-    t.end();
-});
-
 // DESKTOP_ONLY=<regular expression>: check only the extensions whose ID matches.
 const only = process.env.DESKTOP_ONLY ? new RegExp(process.env.DESKTOP_ONLY) : null;
 for (const [id, entry] of Object.entries(inventory)) {
     if (only && !only.test(id)) continue;
     if (entry.source) {
-        if (!galleriesThere && !entry.source.startsWith('src/')) continue;
         test(id, async t => {
             let extension;
             let info;
             try {
-                const registered = await loadGalleryFile(entry.source);
+                const registered = await loadExtensionFile(entry.source);
                 extension = registered.find(e => e.getInfo().id === id);
                 if (!extension) throw new Error(`${entry.source} registered ${registered.length} other extension(s)`);
                 info = extension.getInfo();

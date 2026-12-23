@@ -62,15 +62,6 @@
     "P7BoxPhys": {
         "random": {
             "Math.random": 2
-        },
-        "page": {
-            "Image": 1,
-            "document.createElement": 1
-        },
-        "internals": {
-            "._allDrawables": 1,
-            "._convexHullPoints": 1,
-            "._getConvexHullPointsForDrawable": 1
         }
     },
     "SPASfontManager": {},
@@ -512,6 +503,9 @@
             "document.body": 1,
             "navigator": 1,
             "navigator.getGamepads": 2
+        },
+        "internals": {
+            "._nonMonitorThreadCount": 1
         }
     },
     "pmAnimation": {

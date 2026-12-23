@@ -76,7 +76,7 @@ const addPrivateNames = dir => {
 addPrivateNames(path.join(VM_ROOT, 'src'));
 addPrivateNames(path.join(path.dirname(require.resolve('scratch-render/package.json', {paths: [VM_ROOT]})), 'src'));
 
-// Each extension's main file: gallery ones from the inventory's "source", built-in ones from the extension manager.
+// Each extension's main file: from the inventory's "source", else from the extension manager.
 const managerFile = path.join(VM_ROOT, 'src/extension-support/extension-manager.js');
 const builtinPaths = {};
 const builtinRequire = /^\s*(\w+): \(\) => require\(["'](\.\.\/extensions\/[^"']+)["']\)/gm;

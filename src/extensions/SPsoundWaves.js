@@ -1,0 +1,420 @@
+/* eslint-disable */
+// Desktop fork (docs/EXTENSION-ROADMAP.md step 3): the PenguinMod gallery's SharkPool/Sound-Waves.js, moved into
+// the VM as a built-in extension. The code is the gallery file unchanged.
+// It runs inside a function that gives it a Scratch object (extension-support/scratch-api-extension.js)
+// and hides the names a bundler would act on (require, module, exports, define, global, process, Buffer, setImmediate, __dirname, __filename): they are undefined, as in a <script>.
+// Desktop fork (section 156): its timers and animation frames that change what blocks do go through
+// Scratch.vm.runtime.pmSetTimeout / pmClearTimeout / pmSetInterval / pmClearInterval / pmRequestAnimationFrame /
+// pmCancelAnimationFrame (marked by the name).
+// Desktop fork (section 159): its dialogs, localStorage and window / document event listeners go through
+// Scratch.vm.runtime.pmPage, the runtime's door to the page (marked by the name).
+module.exports = require('../extension-support/scratch-api-extension')(function (Scratch, require, module, exports, define, global, process, Buffer, setImmediate, __dirname, __filename) {
+// Name: Sound Waves
+// ID: SPsoundWaves
+// Description: Make sounds with oscillators!
+// By: SharkPool
+
+// Version V.2.1.1
+
+(function (Scratch) {
+  "use strict";
+
+  const menuIconURI =
+"data:image/svg+xml;base64,PHN2ZyB2ZXJzaW9uPSIxLjEiIHhtbG5zPSJodHRwOi8vd3d3LnczLm9yZy8yMDAwL3N2ZyIgeG1sbnM6eGxpbms9Imh0dHA6Ly93d3cudzMub3JnLzE5OTkveGxpbmsiIHdpZHRoPSIxMTAuODgxNzkiIGhlaWdodD0iMTEwLjg4MTc5IiB2aWV3Qm94PSIwLDAsMTEwLjg4MTc5LDExMC44ODE3OSI+PGcgdHJhbnNmb3JtPSJ0cmFuc2xhdGUoLTE4NC44OTc1NCwtMTI0Ljg5ODUzKSI+PGcgZGF0YS1wYXBlci1kYXRhPSJ7JnF1b3Q7aXNQYWludGluZ0xheWVyJnF1b3Q7OnRydWV9IiBmaWxsLXJ1bGU9Im5vbnplcm8iIHN0cm9rZS1saW5lam9pbj0ibWl0ZXIiIHN0cm9rZS1taXRlcmxpbWl0PSIxMCIgc3Ryb2tlLWRhc2hhcnJheT0iIiBzdHJva2UtZGFzaG9mZnNldD0iMCIgc3R5bGU9Im1peC1ibGVuZC1tb2RlOiBub3JtYWwiPjxwYXRoIGQ9Ik0xODQuODk3NTQsMTgwLjMzOTQzYzAsLTMwLjYxOTE2IDI0LjgyMTc0LC01NS40NDA4OSA1NS40NDA5LC01NS40NDA4OWMzMC42MTkxNiwwIDU1LjQ0MDksMjQuODIxNzQgNTUuNDQwOSw1NS40NDA5YzAsMzAuNjE5MTYgLTI0LjgyMTczLDU1LjQ0MDkgLTU1LjQ0MDksNTUuNDQwOWMtMzAuNjE5MTYsMCAtNTUuNDQwOSwtMjQuODIxNzQgLTU1LjQ0MDksLTU1LjQ0MDl6IiBmaWxsPSIjMmJiMzlhIiBzdHJva2U9Im5vbmUiIHN0cm9rZS13aWR0aD0iMCIgc3Ryb2tlLWxpbmVjYXA9ImJ1dHQiLz48cGF0aCBkPSJNMTk3Ljc1OTMyLDE4Ny40Mjg1NGw5LjAzMDc3LC0xNC41NjU3NWwxNS43MzEwMSwyNy45NjYyNGwxNy40Nzg5LC00MS42NTgwNWwxNy43NzAyMiw0MS4wNzU0MmwxMy42OTE4LC0yNy4wOTIzbDEwLjc3ODY2LDE0LjI3NDQ0IiBkYXRhLXBhcGVyLWRhdGE9InsmcXVvdDtpbmRleCZxdW90OzpudWxsfSIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjZmZmZmZmIiBzdHJva2Utd2lkdGg9IjcuNSIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIi8+PC9nPjwvZz48L3N2Zz4=";
+
+
+  const notes = [
+    "C", "C#", "D", "D#", "E", "F",
+    "F#", "G", "G#", "A", "A#", "B"
+  ];
+
+  class SPsoundWaves {
+    constructor() {
+      this.audioContext = Scratch.vm.runtime.audioEngine.audioContext;
+      this.audioNode = Scratch.vm.runtime.audioEngine.inputNode;
+      this.gainNode = this.audioContext.createGain();
+      this.gainNode.gain.value = 1;
+      this.gainNode.connect(this.audioNode);
+
+      this.currentNote = "C2";
+      this.keyPressed = false;
+      this.keyPressedTime = 0;
+      this.playingNote = false;
+      this.oscillators = new Map();
+      this.gainNodes = new Map();
+      this.playingStatus = new Map();
+      // Desktop fork (section 366): each note goes through the channel of the sprite that played it (mute, tile light)
+      this.pmEnds = new Map();
+      this.registerKeyEvents();
+      Scratch.vm.runtime.on("PROJECT_STOP_ALL", () => {
+        this._stopNote();
+      });
+    }
+    getInfo() {
+      return {
+        id: "SPsoundWaves",
+        name: "Sound Waves",
+        color1: "#2BB39A",
+        menuIconURI,
+        blocks: [
+          {
+            opcode: "playNoteV2",
+            blockType: Scratch.BlockType.COMMAND,
+            text: "play [WAVE] note [NOTE] for [DURATION] seconds as ID [ID]",
+            arguments: {
+              WAVE: {
+                type: Scratch.ArgumentType.STRING,
+                menu: "WAVES"
+              },
+              NOTE: {
+                type: Scratch.ArgumentType.NOTE,
+                defaultValue: 60
+              },
+              DURATION: {
+                type: Scratch.ArgumentType.NUMBER,
+                defaultValue: 0.5
+              },
+              ID: {
+                type: Scratch.ArgumentType.STRING,
+                defaultValue: 1
+              },
+            },
+          },
+          {
+            opcode: "playNoteContinuouslyV2",
+            blockType: Scratch.BlockType.COMMAND,
+            text: "play [WAVE] note [NOTE] continuously as ID [ID]",
+            arguments: {
+              WAVE: {
+                type: Scratch.ArgumentType.STRING,
+                menu: "WAVES"
+              },
+              NOTE: {
+                type: Scratch.ArgumentType.NOTE,
+                defaultValue: 60
+              },
+              ID: {
+                type: Scratch.ArgumentType.STRING,
+                defaultValue: 1
+              },
+            },
+          },
+          // These 2 are Legacy Blocks for Support
+          {
+            opcode: "stopID",
+            blockType: Scratch.BlockType.COMMAND,
+            text: "stop note ID [ID]",
+            arguments: {
+              ID: {
+                type: Scratch.ArgumentType.STRING,
+                defaultValue: 1
+              },
+            },
+          },
+          {
+            opcode: "stopNote",
+            blockType: Scratch.BlockType.COMMAND,
+            text: "stop all notes"
+          },
+          { blockType: Scratch.BlockType.LABEL, text: "Volume" },
+          {
+            opcode: "setVolume",
+            blockType: Scratch.BlockType.COMMAND,
+            text: "set volume of note ID [ID] to [VOLUME]%",
+            arguments: {
+              ID: {
+                type: Scratch.ArgumentType.STRING,
+                defaultValue: 1
+              },
+              VOLUME: {
+                type: Scratch.ArgumentType.NUMBER,
+                defaultValue: 100
+              },
+            },
+          },
+          {
+            opcode: "getVol",
+            blockType: Scratch.BlockType.REPORTER,
+            text: "volume of note ID [ID]",
+            arguments: {
+              ID: {
+                type: Scratch.ArgumentType.STRING,
+                defaultValue: 1
+              },
+            },
+          },
+          {
+            opcode: "setAllVolume",
+            blockType: Scratch.BlockType.COMMAND,
+            text: "set volume of all notes to [VOLUME]%",
+            arguments: {
+              VOLUME: {
+                type: Scratch.ArgumentType.NUMBER,
+                defaultValue: 100
+              },
+            },
+          },
+          { blockType: Scratch.BlockType.LABEL, text: "Pitch" },
+          {
+            opcode: "setPitch",
+            blockType: Scratch.BlockType.COMMAND,
+            text: "set pitch of note ID [ID] to [PITCH]",
+            arguments: {
+              ID: {
+                type: Scratch.ArgumentType.STRING,
+                defaultValue: 1
+              },
+              PITCH: {
+                type: Scratch.ArgumentType.NUMBER,
+                defaultValue: 0
+              },
+            },
+          },
+          {
+            opcode: "getPitch",
+            blockType: Scratch.BlockType.REPORTER,
+            text: "pitch of note ID [ID]",
+            arguments: {
+              ID: {
+                type: Scratch.ArgumentType.STRING,
+                defaultValue: 1
+              },
+            },
+          },
+          {
+            opcode: "setAllPitch",
+            blockType: Scratch.BlockType.COMMAND,
+            text: "set pitch of all notes to [PITCH]",
+            arguments: {
+              PITCH: {
+                type: Scratch.ArgumentType.NUMBER,
+                defaultValue: 0
+              },
+            },
+          },
+          { blockType: Scratch.BlockType.LABEL, text: "Operators" },
+          {
+            opcode: "isPlaying",
+            blockType: Scratch.BlockType.BOOLEAN,
+            text: "ID [ID] playing",
+            arguments: {
+              ID: {
+                type: Scratch.ArgumentType.STRING,
+                defaultValue: 1
+              },
+            },
+          },
+          {
+            opcode: "convertPressedKeyToNote",
+            blockType: Scratch.BlockType.REPORTER,
+            text: "pressed key to note"
+          },
+          {
+            opcode: "getKeyPressedDuration",
+            blockType: Scratch.BlockType.REPORTER,
+            text: "pressed key duration"
+          }
+        ],
+        menus: {
+          WAVES: {
+            acceptReporters: false /* Desktop fork (section 265): only its own items work */,
+            items: ["triangle", "sine", "square", "sawtooth"]
+          }
+        },
+      };
+    }
+
+    getVol({ ID }) {
+      const gainNode = this.gainNodes.get(ID);
+      if (gainNode) return gainNode.gain.value * 100;
+      return 100;
+    }
+
+    isPlaying({ ID }) { return this.playingStatus.get(ID) !== undefined && this.playingStatus.get(ID) }
+
+    convertScratchNoteToRealNote(scratchNote) {
+      const octave = Math.floor(scratchNote / 12) - 1;
+      const noteName = notes[scratchNote % 12];
+      return `${noteName}${octave}`;
+    }
+
+    playNoteV2(args, util) { this.playNote(args, util) }
+    playNote({ WAVE, NOTE, DURATION, ID }, util) {
+      this._stopID({ ID });
+      const realNote = this.convertScratchNoteToRealNote(Math.round(NOTE));
+      const frequency = this.noteToFrequency(realNote);
+      this.playSound(frequency, DURATION, WAVE, ID, util);
+    }
+
+    playNoteContinuouslyV2(args, util) { this.playNoteContinuously(args, util) }
+    playNoteContinuously({ WAVE, NOTE, ID }, util) {
+      this._stopID({ ID });
+      const realNote = this.convertScratchNoteToRealNote(Math.round(NOTE));
+      const frequency = this.noteToFrequency(realNote);
+      this.playingNote = true;
+      this.noteStopTime = Infinity;
+      this.playSound(frequency, this.noteStopTime, WAVE, ID, util);
+    }
+
+    // Desktop fork (section 366): the blocks stop inside forced() (their sprites' tiles flash), the stop sign does not
+    stopNote() {
+      Scratch.vm.runtime.pmSpriteSound.forced(() => this._stopNote());
+    }
+
+    stopID(args) {
+      Scratch.vm.runtime.pmSpriteSound.forced(() => this._stopID(args));
+    }
+
+    _endNote(ID) {
+      const end = this.pmEnds.get(ID);
+      if (end) end();
+      this.pmEnds.delete(ID);
+    }
+
+    _stopNote() {
+      this.oscillators.forEach((oscillator) => { oscillator.stop() });
+      this.oscillators.forEach((oscillator, ID) => this._endNote(ID));
+      this.oscillators.clear();
+      this.playingNote = false;
+      this.playingStatus.forEach((value, key) => {
+        this.playingStatus.set(key, false);
+      });
+    }
+
+    _stopID({ ID }) {
+      const oscillator = this.oscillators.get(ID);
+      if (oscillator) {
+        oscillator.stop();
+        this._endNote(ID);
+        this.oscillators.delete(ID);
+        this.playingStatus.set(ID, false);
+      }
+    }
+
+    noteToFrequency(note) {
+      return 440 * Math.pow(2, (this.noteToMIDI(note) - 69) / 12);
+    }
+
+    noteToMIDI(note) {
+      const noteName = note.substring(0, note.length - 1);
+      const octave = parseInt(note.charAt(note.length - 1));
+      return notes.indexOf(noteName) + (octave + 1) * 12;
+    }
+
+    setVolume({ ID, VOLUME }) {
+      const gainNode = this.gainNodes.get(ID);
+      if (gainNode) {
+        gainNode.gain.setValueAtTime(
+          VOLUME / 100, this.audioContext.currentTime
+        );
+      }
+    }
+
+    setAllVolume({ VOLUME }) {
+      let gainNode = "";
+      this.gainNodes.forEach((value, key) => {
+        gainNode = this.gainNodes.get(key);
+        if (gainNode) {
+          gainNode.gain.setValueAtTime(
+            VOLUME / 100, this.audioContext.currentTime
+          );
+        }
+      });
+    }
+
+    // Desktop fork (section 481): pitch is a shift in semitones from the note that was played (0 = the note
+    // itself); before, it replaced the note with the one [PITCH] semitones from A (440 Hz)
+    _pmSetPitch(oscillator, pitch) {
+      oscillator.pmPitch = Number.isFinite(pitch) ? pitch : 0;
+      oscillator.frequency.setValueAtTime(oscillator.pmBaseFrequency * Math.pow(2, oscillator.pmPitch / 12),
+        this.audioContext.currentTime);
+    }
+
+    setPitch({ ID, PITCH }) {
+      const oscillator = this.oscillators.get(ID);
+      if (oscillator) this._pmSetPitch(oscillator, Scratch.Cast.toNumber(PITCH));
+    }
+
+    setAllPitch({ PITCH }) {
+      const pitch = Scratch.Cast.toNumber(PITCH);
+      this.oscillators.forEach(oscillator => this._pmSetPitch(oscillator, pitch));
+    }
+
+    getPitch({ ID }) {
+      const oscillator = this.oscillators.get(ID);
+      return oscillator ? oscillator.pmPitch : 0;
+    }
+
+    playSound(frequency, duration, waveform, ID, util) {
+      const sprite = util && util.target ? util.target.sprite : null;
+      const spriteSound = Scratch.vm.runtime.pmSpriteSound;
+      const oscillator = this.audioContext.createOscillator();
+      const gainNode = this.audioContext.createGain();
+      oscillator.type = waveform;
+      oscillator.frequency.setValueAtTime(frequency, this.audioContext.currentTime);
+      oscillator.pmBaseFrequency = frequency; // section 481: what "set pitch" shifts from
+      oscillator.pmPitch = 0;
+      gainNode.gain.setValueAtTime(1.0, this.audioContext.currentTime);
+
+      oscillator.connect(gainNode);
+      gainNode.connect(sprite ? spriteSound.channel(sprite, this.gainNode) : this.gainNode);
+      oscillator.start();
+      if (sprite) this.pmEnds.set(ID, spriteSound.start(sprite));
+
+      this.oscillators.set(ID, oscillator);
+      this.gainNodes.set(ID, gainNode);
+      this.playingStatus.set(ID, true);
+      if (duration !== Infinity) {
+        Scratch.vm.runtime.pmSetTimeout(() => {
+          this._stopID({ ID });
+        }, duration * 1000);
+      }
+    }
+
+    removeOscillator(oscillator) {
+      const index = this.oscillators.indexOf(oscillator);
+      if (index !== -1) this.oscillators.splice(index, 1);
+    }
+
+    registerKeyEvents() {
+      Scratch.vm.runtime.pmPage.addEventListener("document", "keydown", (event) => {
+        if (!this.keyPressed) {
+          this.keyPressed = true;
+          this.keyPressedTime = this.audioContext.currentTime;
+          this.convertAndReportNoteFromKeyPressed(event.key);
+        }
+      });
+      Scratch.vm.runtime.pmPage.addEventListener("document", "keyup", () => {
+        this.keyPressed = false;
+        this.keyPressedTime = 0;
+      });
+    }
+
+    convertAndReportNoteFromKeyPressed(key) {
+      const keysToNotes = {
+        Z: 48, X: 50, C: 52, V: 53,
+        B: 55, N: 57, M: 59, ",": 60,
+        A: 49, S: 51, D: 53, F: 54,
+        G: 56, H: 58, J: 60, K: 62,
+        L: 64, Q: 60, W: 62, E: 64,
+        R: 65, T: 67, Y: 69, U: 71,
+        I: 72, P: 72, 1: 62, 2: 64,
+        3: 65, 4: 67, 5: 69, 6: 71,
+        7: 72, 8: 74, 9: 76, 0: this.currentNote,
+        O: this.currentNote
+      };
+      const note = keysToNotes[key.toUpperCase()] || 0;
+      this.currentNote = note;
+      return note;
+    }
+
+    convertPressedKeyToNote() { return this.keyPressed ? this.currentNote : 0; }
+
+    getKeyPressedDuration() {
+      return this.keyPressed ? this.audioContext.currentTime - this.keyPressedTime : 0;
+    }
+  }
+
+  Scratch.extensions.register(new SPsoundWaves());
+})(Scratch);
+});

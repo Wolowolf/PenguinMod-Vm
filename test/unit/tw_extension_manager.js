@@ -1,80 +1,63 @@
+const fs = require('fs');
+const path = require('path');
 const {test} = require('tap');
+// the extension manager needs the page's XML parser when it is loaded
+global.DOMParser = global.DOMParser || class {
+    parseFromString () {
+        return {};
+    }
+};
 const ExtensionManager = require('../../src/extension-support/extension-manager');
 const VM = require('../../src/virtual-machine');
 
+const extension = id => ({getInfo: () => ({id, name: id, blocks: []})});
+
 test('isBuiltinExtension', t => {
-    const fakeRuntime = {};
-    const manager = new ExtensionManager(fakeRuntime);
+    const manager = new ExtensionManager(new VM());
     t.equal(manager.isBuiltinExtension('pen'), true);
     t.equal(manager.isBuiltinExtension('lksdfjlskdf'), false);
     t.end();
 });
 
-test('_isValidExtensionURL', t => {
-    const fakeRuntime = {};
-    const manager = new ExtensionManager(fakeRuntime);
-    t.equal(manager._isValidExtensionURL('fetch'), false);
-    t.equal(manager._isValidExtensionURL(''), false);
-    t.equal(manager._isValidExtensionURL('extensions.turbowarp.org/fetch.js'), false);
-    t.equal(manager._isValidExtensionURL('https://extensions.turbowarp.org/fetch.js'), true);
-    t.equal(manager._isValidExtensionURL('http://extensions.turbowarp.org/fetch.js'), true);
-    t.equal(manager._isValidExtensionURL('http://localhost:8000'), true);
-    t.equal(manager._isValidExtensionURL('data:application/javascript;base64,YWxlcnQoMSk='), true);
-    t.equal(manager._isValidExtensionURL('file:///home/test/extension.js'), true);
+test('loadExtension: unknown IDs and addresses are refused', async t => {
+    const manager = new VM().extensionManager;
+    for (const id of ['', 'lksdfjlskdf', 'toString', 'https://example.com/a.js', 'data:application/javascript;,']) {
+        await t.rejects(manager.loadExtension(id), `refuses "${id}"`);
+    }
     t.end();
 });
 
-test('loadExtensionURL, getExtensionURLs, deduplication', async t => {
-    const vm = new VM();
-
-    let loadedExtensions = 0;
-    vm.extensionManager.securityManager.getSandboxMode = () => 'unsandboxed';
-    global.document = {
-        createElement: () => {
-            loadedExtensions++;
-            const element = {};
-            setTimeout(() => {
-                global.Scratch.extensions.register({
-                    getInfo: () => ({
-                        id: `extension${loadedExtensions}`
-                    })
-                });
-            });
-            return element;
-        },
-        body: {
-            appendChild: () => {}
-        }
+test('loadExtension: a chunk is fetched once, also for simultaneous calls, and again after a failure', async t => {
+    const manager = new VM().extensionManager;
+    let fetched = 0;
+    let fail = true;
+    manager.builtinExtensions.late = () => {
+        fetched++;
+        if (fail) return Promise.reject(new Error('no chunk'));
+        return Promise.resolve({start: () => ({registered: Promise.resolve(extension('late'))})});
     };
+    await t.rejects(manager.loadExtension('late'));
+    t.equal(manager.isExtensionLoaded('late'), false);
+    fail = false;
+    const both = await Promise.all([manager.loadExtension('late'), manager.loadExtension('late')]);
+    t.same(both, [['late'], ['late']]);
+    t.equal(manager.isExtensionLoaded('late'), true);
+    await manager.loadExtension('late');
+    t.equal(fetched, 2);
+    t.end();
+});
 
-    const url1 = 'https://turbowarp.org/1.js';
-    t.equal(vm.extensionManager.isExtensionURLLoaded(url1), false);
-    t.same(vm.extensionManager.getExtensionURLs(), {});
-    await vm.extensionManager.loadExtensionURL(url1);
-    t.equal(vm.extensionManager.isExtensionURLLoaded(url1), true);
-    t.equal(loadedExtensions, 1);
-    t.same(vm.extensionManager.getExtensionURLs(), {
-        extension1: url1
-    });
-
-    // Loading the extension again should do nothing.
-    await vm.extensionManager.loadExtensionURL(url1);
-    t.equal(vm.extensionManager.isExtensionURLLoaded(url1), true);
-    t.equal(loadedExtensions, 1);
-    t.same(vm.extensionManager.getExtensionURLs(), {
-        extension1: url1
-    });
-
-    // Loading another extension should work
-    const url2 = 'https://turbowarp.org/2.js';
-    t.equal(vm.extensionManager.isExtensionURLLoaded(url2), false);
-    await vm.extensionManager.loadExtensionURL(url2);
-    t.equal(vm.extensionManager.isExtensionURLLoaded(url2), true);
-    t.equal(loadedExtensions, 2);
-    t.same(vm.extensionManager.getExtensionURLs(), {
-        extension1: url1,
-        extension2: url2
-    });
-
+test('every file the list names exists, and a chunk is named after its extension', t => {
+    const file = path.join(__dirname, '../../src/extension-support/extension-manager.js');
+    const lines = fs.readFileSync(file, 'utf8').matchAll(
+        /^ {4}(\w+): \(\) => (?:require|import)\((?:\/\* webpackChunkName: "ext-(\w+)" \*\/ )?'(\.\.\/extensions\/[^']+)'\)/gm);
+    const manager = new ExtensionManager(new VM());
+    const ids = [];
+    for (const [, id, chunk, source] of lines) {
+        ids.push(id);
+        t.ok(require.resolve(path.join(path.dirname(file), source)), id);
+        if (chunk) t.equal(chunk, id);
+    }
+    t.same(ids, Object.keys(manager.getBuiltInExtensionsList()));
     t.end();
 });

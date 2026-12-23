@@ -7,187 +7,101 @@ const Cast = require('../util/cast');
 
 const AddonSwitches = require('./extension-addon-switchers');
 
-const normalizeExtensionURL = url => {
-    try {
-        return new URL(String(url).replace('penguinmod.site', 'penguinmod.com')).href;
-    } catch (e) {
-        return null;
-    }
-};
-// Desktop fork: only built-in extensions load; nothing loads from an address. The gallery extensions
-// were moved into the VM (ID => their old gallery address); their gallery tiles still ask for that
-// address, which loads the built-in extension instead.
-const movedGalleryExtensions = require('./moved-gallery-extensions.json');
 const getExtensionIdForOpcode = require('./extension-id-for-opcode'); // Desktop fork (section 306)
-const movedGalleryIDs = new Map(Object.entries(movedGalleryExtensions)
-    .map(([id, url]) => [normalizeExtensionURL(url), id]));
-const movedGalleryAddressOf = id => (Object.prototype.hasOwnProperty.call(movedGalleryExtensions, id) ?
-    movedGalleryExtensions[id] : undefined);
 
-// These extensions are currently built into the VM repository but should not be loaded at startup.
-// TODO: move these out into a separate repository?
-// TODO: change extension spec so that library info, including extension ID, can be collected through static methods
-
+// The one list of every extension the app has (Desktop fork: users cannot load others). To add one: its code in
+// src/extensions, a line here (its ID), and in the GUI an entry in src/lib/libraries/extensions/index.jsx with a
+// picture images/<ID>. Nothing here is loaded at startup.
 const defaultBuiltinExtensions = {
-    // This is an example that isn't loaded with the other core blocks,
-    // but serves as a reference for loading core blocks as extensions.
-    // These are the non-core built-in extensions.
+    // Written as a class (runtime => extension), part of the main build
     pen: () => require('../extensions/scratch3_pen'),
-
-    // garbomuffin: *silence*
-
-    // pm: category expansions & seperations go here
-    // pmMotionExpansion: extra motion blocks that were in the category & new ones that werent
-    pmMotionExpansion: () => require("../extensions/pm_motionExpansion"),
-    // pmOperatorsExpansion: extra operators that were in the category & new ones that werent
-    pmOperatorsExpansion: () => require("../extensions/pm_operatorsExpansion"),
-    // pmSensingExpansion: extra sensing blocks that were in the category & new ones that werent
-    pmSensingExpansion: () => require("../extensions/pm_sensingExpansion"),
-    // pmControlsExpansion: extra control blocks that were in the category & new ones that werent
-    pmControlsExpansion: () => require("../extensions/pm_controlsExpansion"),
-    // pmEventsExpansion: extra event blocks that were in the category & new ones that werent
-    pmEventsExpansion: () => require("../extensions/pm_eventsExpansion"),
-
-
-    // jg: jeremyes esxsitenisonsnsn
-    // jgJSONParsed: handle JSON objects BETTER
-    // jgJSONParsed: () => require("../extensions/jg_jsonParsed"),
-    // jgPrism: blocks for specific use cases or major convenience
-    jgPrism: () => require("../extensions/jg_prism"),
-    // jgTween: epic animation
-    jgTween: () => require("../extensions/jg_tween"),
-    // jgTailgating: follow sprites like in an RPG
-    jgTailgating: () => require("../extensions/jg_tailgating"),
-    // jgCostumeDrawing: draw on costumes
-    // hiding so fir doesnt touch
-    // jgCostumeDrawing: () => require("../extensions/jg_costumeDrawing"),
-
-    // jgAdvancedText: event extension requested by silvxrcat
-    // hiding so fir doesnt touch
-    // jgAdvancedText: () => require("../extensions/jg_advancedText"),
-
-
-    // jw: hello it is i jwklong
-    // jwProto: placeholders, labels, defenitons, we got em
-    jwProto: () => require("../extensions/jw_proto"),
-    // Blockly 2: a faithful recreation of the original blockly blocks
-    // omega num port for penguinmod
-    // date type
-    // integers
-
-    // jw: They'll think its made by jwklong >:)
-    // (but it's not (yet (maybe (probably not (but its made by ianyourgod)))))
-    // this is the real jwklong speaking, one word shall be said about this: A N G E R Y
-    // Structs: hehe structs for oop (look at c)
-
-    // theshovel: ...
-
-    // gsa: fill out your introduction stupet!!!
-    // no >:(
-    // the replacment for the above extension
-    // Camera: camera
+    pmMotionExpansion: () => require('../extensions/pm_motionExpansion'),
+    pmOperatorsExpansion: () => require('../extensions/pm_operatorsExpansion'),
+    pmSensingExpansion: () => require('../extensions/pm_sensingExpansion'),
+    pmControlsExpansion: () => require('../extensions/pm_controlsExpansion'),
+    pmEventsExpansion: () => require('../extensions/pm_eventsExpansion'),
+    jgPrism: () => require('../extensions/jg_prism'),
+    jgTween: () => require('../extensions/jg_tween'),
+    jgTailgating: () => require('../extensions/jg_tailgating'),
+    jwProto: () => require('../extensions/jw_proto'),
     pmCamera: () => require('../extensions/pm_camera'),
-    // Desktop fork (section 419): Tilemaps, drawn by the renderer in chunks
     pmTilemap: () => require('../extensions/pm_tilemap'),
-    // Desktop fork (section 420): Rays, cast by the renderer against hitboxes and tile maps
     pmRays: () => require('../extensions/pm_rays'),
-    // Desktop fork (section 462): actions bound to keys, mouse, gamepads and fingers
     pmInputMap: () => require('../extensions/pm_inputMap'),
-    // Desktop fork (section 463): named animations of costume frames, played like in game engines
     pmAnimation: () => require('../extensions/pm_animation'),
     pmSpriteTree: () => require('../extensions/pm_sprite_tree'),
-    // Desktop fork (section 421): Pathfinding, A* over a grid kept in typed arrays
     pmPathfinding: () => require('../extensions/pm_pathfinding'),
 
-
-    // silvxrcat: ...
-
-    // TW extensions
-
-    // lms: ...
-
-    // xeltalliv: ...
-
-    // DT: ...
-
-    // iyg: erm a crep, erm a werdohhhh
-    // fr: waw 3d physics!!
-
-    // Desktop fork (docs/EXTENSION-ROADMAP.md step 3): the extensions of the three galleries, moved into the VM
-    // (their gallery addresses: moved-gallery-extensions.json), each in its own chunk of the build, fetched
-    // only when the extension is loaded (see _loadMovedGalleryExtension)
-    // PenguinMod gallery
-    P7BoxPhys: () => import(/* webpackChunkName: "ext-P7BoxPhys" */ '../extensions/penguinmod_gallery/pooiod/Box2D'),
-    SPsoundWaves: () => import(/* webpackChunkName: "ext-SPsoundWaves" */ '../extensions/penguinmod_gallery/SharkPool/Sound-Waves'),
-    beatSync: () => import(/* webpackChunkName: "ext-beatSync" */ '../extensions/penguinmod_gallery/Gen1x/beat_sync'),
-    embintranslation: () => import(/* webpackChunkName: "ext-embintranslation" */ '../extensions/penguinmod_gallery/Embin/embintranslation'),
-    g1nxIrisText: () => import(/* webpackChunkName: "ext-g1nxIrisText" */ '../extensions/penguinmod_gallery/Gen1x/iris-text'),
-    g1nxLighting: () => import(/* webpackChunkName: "ext-g1nxLighting" */ '../extensions/penguinmod_gallery/Gen1x/lighting'),
-    gaimeriCryptoExtension: () => import(/* webpackChunkName: "ext-gaimeriCryptoExtension" */ '../extensions/penguinmod_gallery/gaimerI17/crypto'),
-    gaimeriDeviceMotionExtension: () => import(/* webpackChunkName: "ext-gaimeriDeviceMotionExtension" */ '../extensions/penguinmod_gallery/gaimerI17/DeviceMotion'),
-    googleAuth: () => import(/* webpackChunkName: "ext-googleAuth" */ '../extensions/penguinmod_gallery/Ikelene/googleAuthExtension'),
-    midi: () => import(/* webpackChunkName: "ext-midi" */ '../extensions/penguinmod_gallery/electricfuzzball_pm/MIDI'),
-    numberUtilities: () => import(/* webpackChunkName: "ext-numberUtilities" */ '../extensions/penguinmod_gallery/MubiLop/numutils'),
-    obviousAlexCMath3d: () => import(/* webpackChunkName: "ext-obviousAlexCMath3d" */ '../extensions/penguinmod_gallery/ObviousAlexC/3DMath'),
-    pmTextToSpeech: () => import(/* webpackChunkName: "ext-pmTextToSpeech" */ '../extensions/penguinmod_gallery/PuzzlingGGG/ttsrV2'),
-    pooiod7Dictation: () => import(/* webpackChunkName: "ext-pooiod7Dictation" */ '../extensions/penguinmod_gallery/pooiod/Dictation'),
-    qxsckbignumber: () => import(/* webpackChunkName: "ext-qxsckbignumber" */ '../extensions/penguinmod_gallery/qxsck/big-decimal'),
-    randomutils: () => import(/* webpackChunkName: "ext-randomutils" */ '../extensions/penguinmod_gallery/Gen1x/random_utils'),
-    steve0greatnesstimers: () => import(/* webpackChunkName: "ext-steve0greatnesstimers" */ '../extensions/penguinmod_gallery/steve0greatness/timers'),
-    toastnotifs: () => import(/* webpackChunkName: "ext-toastnotifs" */ '../extensions/penguinmod_gallery/MubiLop/toastnotifs'),
-    webrtc: () => import(/* webpackChunkName: "ext-webrtc" */ '../extensions/penguinmod_gallery/MikeDev101/webrtc'),
-    // TurboWarp gallery
-    Bitwise: () => import(/* webpackChunkName: "ext-Bitwise" */ '../extensions/turbowarp_gallery/bitwise'),
-    Encoding: () => import(/* webpackChunkName: "ext-Encoding" */ '../extensions/turbowarp_gallery/encoding'),
-    MouseCursor: () => import(/* webpackChunkName: "ext-MouseCursor" */ '../extensions/turbowarp_gallery/cursor'),
-    SPASfontManager: () => import(/* webpackChunkName: "ext-SPASfontManager" */ '../extensions/turbowarp_gallery/SharkPool/Font-Manager'),
-    ShovelUtils: () => import(/* webpackChunkName: "ext-ShovelUtils" */ '../extensions/turbowarp_gallery/TheShovel/ShovelUtils'),
-    clipboard: () => import(/* webpackChunkName: "ext-clipboard" */ '../extensions/turbowarp_gallery/clipboard'),
-    cloudlink: () => import(/* webpackChunkName: "ext-cloudlink" */ '../extensions/turbowarp_gallery/cloudlink'),
-    cst1229zip: () => import(/* webpackChunkName: "ext-cst1229zip" */ '../extensions/turbowarp_gallery/CST1229/zip'),
-    cubesterWindowControls: () => import(/* webpackChunkName: "ext-cubesterWindowControls" */ '../extensions/turbowarp_gallery/CubesterYT/WindowControls'),
-    // Desktop fork (extension merges): Video Sensing, Camera Sensing+ and Face Sensing as one camera extension, in Face Sensing's place
-    videoSensing: () => import(/* webpackChunkName: "ext-videoSensing" */ '../extensions/turbowarp_gallery/lab/face-sensing'),
-    gsaWebsocket: () => import(/* webpackChunkName: "ext-gsaWebsocket" */ '../extensions/turbowarp_gallery/godslayerakp/ws'),
-    lmsLooksPlus: () => import(/* webpackChunkName: "ext-lmsLooksPlus" */ '../extensions/turbowarp_gallery/Lily/LooksPlus'),
-    lmsSoundExpanded: () => import(/* webpackChunkName: "ext-lmsSoundExpanded" */ '../extensions/turbowarp_gallery/Lily/SoundExpanded'),
-    lmsVideo: () => import(/* webpackChunkName: "ext-lmsVideo" */ '../extensions/turbowarp_gallery/Lily/Video'),
-    lmsclonesplus: () => import(/* webpackChunkName: "ext-lmsclonesplus" */ '../extensions/turbowarp_gallery/Lily/ClonesPlus'),
-    localstorage: () => import(/* webpackChunkName: "ext-localstorage" */ '../extensions/turbowarp_gallery/local-storage'),
-    mobilekeyboard0419: () => import(/* webpackChunkName: "ext-mobilekeyboard0419" */ '../extensions/turbowarp_gallery/veggiecan/mobilekeyboard'),
-    navigatorinfo: () => import(/* webpackChunkName: "ext-navigatorinfo" */ '../extensions/turbowarp_gallery/navigator'),
-    nonameawagraph: () => import(/* webpackChunkName: "ext-nonameawagraph" */ '../extensions/turbowarp_gallery/NOname-awa/graphics2d'),
-    obviousalexsensing: () => import(/* webpackChunkName: "ext-obviousalexsensing" */ '../extensions/turbowarp_gallery/obviousAlexC/SensingPlus'),
-    penP: () => import(/* webpackChunkName: "ext-penP" */ '../extensions/turbowarp_gallery/obviousAlexC/penPlus'),
-    runtimeoptions: () => import(/* webpackChunkName: "ext-runtimeoptions" */ '../extensions/turbowarp_gallery/runtime-options'),
-    shovelColorPicker: () => import(/* webpackChunkName: "ext-shovelColorPicker" */ '../extensions/turbowarp_gallery/TheShovel/ColorPicker'),
-    steamworks: () => import(/* webpackChunkName: "ext-steamworks" */ '../extensions/turbowarp_gallery/steamworks'),
-    theshovelcanvaseffects: () => import(/* webpackChunkName: "ext-theshovelcanvaseffects" */ '../extensions/turbowarp_gallery/TheShovel/CanvasEffects'),
-    truefantomnetwork: () => import(/* webpackChunkName: "ext-truefantomnetwork" */ '../extensions/turbowarp_gallery/true-fantom/network'),
-    xeltallivSimple3D: () => import(/* webpackChunkName: "ext-xeltallivSimple3D" */ '../extensions/turbowarp_gallery/Xeltalliv/simple3D'),
-    xeltallivclipblend: () => import(/* webpackChunkName: "ext-xeltallivclipblend" */ '../extensions/turbowarp_gallery/Xeltalliv/clippingblending'),
-    // SharkPool gallery
-    DICandSPmonitorsPlus: () => import(/* webpackChunkName: "ext-DICandSPmonitorsPlus" */ '../extensions/sharkpool_gallery/Variables-Expanded'),
-    Gamepad: () => import(/* webpackChunkName: "ext-Gamepad" */ '../extensions/sharkpool_gallery/Gamepad-Expanded'),
-    HyperSense2SP: () => import(/* webpackChunkName: "ext-HyperSense2SP" */ '../extensions/sharkpool_gallery/Hyper-Sense-V2'),
-    ObscurasMIDITools: () => import(/* webpackChunkName: "ext-ObscurasMIDITools" */ '../extensions/sharkpool_gallery/MIDI-Tools'),
-    SPadvControl: () => import(/* webpackChunkName: "ext-SPadvControl" */ '../extensions/sharkpool_gallery/Extra-Controls'),
-    SPcolorMaster: () => import(/* webpackChunkName: "ext-SPcolorMaster" */ '../extensions/sharkpool_gallery/Color-Master'),
-    SPgeolocation: () => import(/* webpackChunkName: "ext-SPgeolocation" */ '../extensions/sharkpool_gallery/Geolocation'),
-    SPgifManager: () => import(/* webpackChunkName: "ext-SPgifManager" */ '../extensions/sharkpool_gallery/GIF-Manager'),
-    SPlayering: () => import(/* webpackChunkName: "ext-SPlayering" */ '../extensions/sharkpool_gallery/Layer-Control'),
-    SPmbpCST: () => import(/* webpackChunkName: "ext-SPmbpCST" */ '../extensions/sharkpool_gallery/My-Blocks-Plus'),
-    SPpartEngine: () => import(/* webpackChunkName: "ext-SPpartEngine" */ '../extensions/sharkpool_gallery/Particle-Engine'),
-    SPpenPapers: () => import(/* webpackChunkName: "ext-SPpenPapers" */ '../extensions/sharkpool_gallery/Pen-Papers'),
-    SPpopups: () => import(/* webpackChunkName: "ext-SPpopups" */ '../extensions/sharkpool_gallery/Popup-Phoenix'),
-    SPqrCodes: () => import(/* webpackChunkName: "ext-SPqrCodes" */ '../extensions/sharkpool_gallery/QR-Codes'),
-    SPrecording2: () => import(/* webpackChunkName: "ext-SPrecording2" */ '../extensions/sharkpool_gallery/Recording-V2'),
-    SPscenes: () => import(/* webpackChunkName: "ext-SPscenes" */ '../extensions/sharkpool_gallery/Scenes'),
-    SPtempVars: () => import(/* webpackChunkName: "ext-SPtempVars" */ '../extensions/sharkpool_gallery/Temporary-Variables'),
-    SPtimeCalc: () => import(/* webpackChunkName: "ext-SPtimeCalc" */ '../extensions/sharkpool_gallery/Time-Calculation'),
-    SPturboSkins: () => import(/* webpackChunkName: "ext-SPturboSkins" */ '../extensions/sharkpool_gallery/Turbo-Skins'),
-    SharkPoolSharktilities: () => import(/* webpackChunkName: "ext-SharkPoolSharktilities" */ '../extensions/sharkpool_gallery/Sharktilities'),
-    filesExpanded: () => import(/* webpackChunkName: "ext-filesExpanded" */ '../extensions/sharkpool_gallery/Files-Expanded'),
+    // Written against the Scratch object (extension-support/scratch-api-extension.js): each is a chunk of its own
+    // ("ext-<ID>", also what the packager puts into a game), fetched only when it is loaded (see _startExtension)
+    beatSync: () => import(/* webpackChunkName: "ext-beatSync" */ '../extensions/beatSync'),
+    Bitwise: () => import(/* webpackChunkName: "ext-Bitwise" */ '../extensions/Bitwise'),
+    clipboard: () => import(/* webpackChunkName: "ext-clipboard" */ '../extensions/clipboard'),
+    cloudlink: () => import(/* webpackChunkName: "ext-cloudlink" */ '../extensions/cloudlink'),
+    cst1229zip: () => import(/* webpackChunkName: "ext-cst1229zip" */ '../extensions/cst1229zip'),
+    cubesterWindowControls: () => import(/* webpackChunkName: "ext-cubesterWindowControls" */ '../extensions/cubesterWindowControls'),
+    DICandSPmonitorsPlus: () => import(/* webpackChunkName: "ext-DICandSPmonitorsPlus" */ '../extensions/DICandSPmonitorsPlus'),
+    embintranslation: () => import(/* webpackChunkName: "ext-embintranslation" */ '../extensions/embintranslation'),
+    Encoding: () => import(/* webpackChunkName: "ext-Encoding" */ '../extensions/Encoding'),
+    filesExpanded: () => import(/* webpackChunkName: "ext-filesExpanded" */ '../extensions/filesExpanded'),
+    g1nxIrisText: () => import(/* webpackChunkName: "ext-g1nxIrisText" */ '../extensions/g1nxIrisText'),
+    g1nxLighting: () => import(/* webpackChunkName: "ext-g1nxLighting" */ '../extensions/g1nxLighting'),
+    gaimeriCryptoExtension: () => import(/* webpackChunkName: "ext-gaimeriCryptoExtension" */ '../extensions/gaimeriCryptoExtension'),
+    gaimeriDeviceMotionExtension: () => import(/* webpackChunkName: "ext-gaimeriDeviceMotionExtension" */ '../extensions/gaimeriDeviceMotionExtension'),
+    Gamepad: () => import(/* webpackChunkName: "ext-Gamepad" */ '../extensions/Gamepad'),
+    googleAuth: () => import(/* webpackChunkName: "ext-googleAuth" */ '../extensions/googleAuth'),
+    gsaWebsocket: () => import(/* webpackChunkName: "ext-gsaWebsocket" */ '../extensions/gsaWebsocket'),
+    HyperSense2SP: () => import(/* webpackChunkName: "ext-HyperSense2SP" */ '../extensions/HyperSense2SP'),
+    lmsclonesplus: () => import(/* webpackChunkName: "ext-lmsclonesplus" */ '../extensions/lmsclonesplus'),
+    lmsLooksPlus: () => import(/* webpackChunkName: "ext-lmsLooksPlus" */ '../extensions/lmsLooksPlus'),
+    lmsSoundExpanded: () => import(/* webpackChunkName: "ext-lmsSoundExpanded" */ '../extensions/lmsSoundExpanded'),
+    lmsVideo: () => import(/* webpackChunkName: "ext-lmsVideo" */ '../extensions/lmsVideo'),
+    localstorage: () => import(/* webpackChunkName: "ext-localstorage" */ '../extensions/localstorage'),
+    midi: () => import(/* webpackChunkName: "ext-midi" */ '../extensions/midi'),
+    mobilekeyboard0419: () => import(/* webpackChunkName: "ext-mobilekeyboard0419" */ '../extensions/mobilekeyboard0419'),
+    MouseCursor: () => import(/* webpackChunkName: "ext-MouseCursor" */ '../extensions/MouseCursor'),
+    navigatorinfo: () => import(/* webpackChunkName: "ext-navigatorinfo" */ '../extensions/navigatorinfo'),
+    nonameawagraph: () => import(/* webpackChunkName: "ext-nonameawagraph" */ '../extensions/nonameawagraph'),
+    numberUtilities: () => import(/* webpackChunkName: "ext-numberUtilities" */ '../extensions/numberUtilities'),
+    ObscurasMIDITools: () => import(/* webpackChunkName: "ext-ObscurasMIDITools" */ '../extensions/ObscurasMIDITools'),
+    obviousAlexCMath3d: () => import(/* webpackChunkName: "ext-obviousAlexCMath3d" */ '../extensions/obviousAlexCMath3d'),
+    obviousalexsensing: () => import(/* webpackChunkName: "ext-obviousalexsensing" */ '../extensions/obviousalexsensing'),
+    P7BoxPhys: () => import(/* webpackChunkName: "ext-P7BoxPhys" */ '../extensions/P7BoxPhys'),
+    penP: () => import(/* webpackChunkName: "ext-penP" */ '../extensions/penP'),
+    pmTextToSpeech: () => import(/* webpackChunkName: "ext-pmTextToSpeech" */ '../extensions/pmTextToSpeech'),
+    pooiod7Dictation: () => import(/* webpackChunkName: "ext-pooiod7Dictation" */ '../extensions/pooiod7Dictation'),
+    qxsckbignumber: () => import(/* webpackChunkName: "ext-qxsckbignumber" */ '../extensions/qxsckbignumber'),
+    randomutils: () => import(/* webpackChunkName: "ext-randomutils" */ '../extensions/randomutils'),
+    runtimeoptions: () => import(/* webpackChunkName: "ext-runtimeoptions" */ '../extensions/runtimeoptions'),
+    SharkPoolSharktilities: () => import(/* webpackChunkName: "ext-SharkPoolSharktilities" */ '../extensions/SharkPoolSharktilities'),
+    shovelColorPicker: () => import(/* webpackChunkName: "ext-shovelColorPicker" */ '../extensions/shovelColorPicker'),
+    ShovelUtils: () => import(/* webpackChunkName: "ext-ShovelUtils" */ '../extensions/ShovelUtils'),
+    SPadvControl: () => import(/* webpackChunkName: "ext-SPadvControl" */ '../extensions/SPadvControl'),
+    SPASfontManager: () => import(/* webpackChunkName: "ext-SPASfontManager" */ '../extensions/SPASfontManager'),
+    SPcolorMaster: () => import(/* webpackChunkName: "ext-SPcolorMaster" */ '../extensions/SPcolorMaster'),
+    SPgeolocation: () => import(/* webpackChunkName: "ext-SPgeolocation" */ '../extensions/SPgeolocation'),
+    SPgifManager: () => import(/* webpackChunkName: "ext-SPgifManager" */ '../extensions/SPgifManager'),
+    SPlayering: () => import(/* webpackChunkName: "ext-SPlayering" */ '../extensions/SPlayering'),
+    SPmbpCST: () => import(/* webpackChunkName: "ext-SPmbpCST" */ '../extensions/SPmbpCST'),
+    SPpartEngine: () => import(/* webpackChunkName: "ext-SPpartEngine" */ '../extensions/SPpartEngine'),
+    SPpenPapers: () => import(/* webpackChunkName: "ext-SPpenPapers" */ '../extensions/SPpenPapers'),
+    SPpopups: () => import(/* webpackChunkName: "ext-SPpopups" */ '../extensions/SPpopups'),
+    SPqrCodes: () => import(/* webpackChunkName: "ext-SPqrCodes" */ '../extensions/SPqrCodes'),
+    SPrecording2: () => import(/* webpackChunkName: "ext-SPrecording2" */ '../extensions/SPrecording2'),
+    SPscenes: () => import(/* webpackChunkName: "ext-SPscenes" */ '../extensions/SPscenes'),
+    SPsoundWaves: () => import(/* webpackChunkName: "ext-SPsoundWaves" */ '../extensions/SPsoundWaves'),
+    SPtempVars: () => import(/* webpackChunkName: "ext-SPtempVars" */ '../extensions/SPtempVars'),
+    SPtimeCalc: () => import(/* webpackChunkName: "ext-SPtimeCalc" */ '../extensions/SPtimeCalc'),
+    SPturboSkins: () => import(/* webpackChunkName: "ext-SPturboSkins" */ '../extensions/SPturboSkins'),
+    steamworks: () => import(/* webpackChunkName: "ext-steamworks" */ '../extensions/steamworks'),
+    steve0greatnesstimers: () => import(/* webpackChunkName: "ext-steve0greatnesstimers" */ '../extensions/steve0greatnesstimers'),
+    theshovelcanvaseffects: () => import(/* webpackChunkName: "ext-theshovelcanvaseffects" */ '../extensions/theshovelcanvaseffects'),
+    toastnotifs: () => import(/* webpackChunkName: "ext-toastnotifs" */ '../extensions/toastnotifs'),
+    truefantomnetwork: () => import(/* webpackChunkName: "ext-truefantomnetwork" */ '../extensions/truefantomnetwork'),
+    videoSensing: () => import(/* webpackChunkName: "ext-videoSensing" */ '../extensions/videoSensing'),
+    webrtc: () => import(/* webpackChunkName: "ext-webrtc" */ '../extensions/webrtc'),
+    xeltallivclipblend: () => import(/* webpackChunkName: "ext-xeltallivclipblend" */ '../extensions/xeltallivclipblend'),
+    xeltallivSimple3D: () => import(/* webpackChunkName: "ext-xeltallivSimple3D" */ '../extensions/xeltallivSimple3D')
 };
 const coreExtensionList = Object.getOwnPropertyNames(defaultBuiltinExtensions);
 
@@ -221,8 +135,8 @@ const coreExtensionList = Object.getOwnPropertyNames(defaultBuiltinExtensions);
 class ExtensionManager {
     constructor(vm) {
         /**
-         * Set by the editor: (extension id, gallery address or undefined) => name to show instead of the
-         * extension's own name, or a falsy value to keep it.
+         * Set by the editor: extension id => name to show instead of the extension's own name, or a falsy
+         * value to keep it.
          * @type {?function}
          */
         this.categoryNameOf = null;
@@ -252,8 +166,8 @@ class ExtensionManager {
         this.runtime = vm.runtime;
 
         this.builtinExtensions = Object.assign({}, defaultBuiltinExtensions);
-        // Desktop fork: moved gallery extensions still waiting to register (ID => promise)
-        this._movedGalleryLoads = new Map();
+        // Desktop fork: extensions whose chunk or registration is still awaited (ID => promise)
+        this._extensionLoads = new Map();
     }
 
     getCoreExtensionList() {
@@ -270,7 +184,7 @@ class ExtensionManager {
     /**
      * Check whether an extension is registered or is in the process of loading. This is intended to control loading or
      * adding extensions so it may return `true` before the extension is ready to be used. Use the promise returned by
-     * `loadExtensionURL` if you need to wait until the extension is truly ready.
+     * `loadExtension` if you need to wait until the extension is truly ready.
      * @param {string} extensionID - the ID of the extension.
      * @returns {boolean} - true if loaded, false otherwise.
      */
@@ -306,15 +220,9 @@ class ExtensionManager {
             return;
         }
 
-        if (Object.prototype.hasOwnProperty.call(movedGalleryExtensions, extensionId)) {
-            // Desktop fork: added now, or when it registers (see _loadMovedGalleryExtension).
-            this._loadMovedGalleryExtension(extensionId).catch(e => log.error(`Failed to load ${extensionId}`, e));
-            return;
-        }
-
-        const extension = this.builtinExtensions[extensionId]();
-        const extensionInstance = new extension(this.runtime);
-        this._addBuiltinExtensionInstance(extensionId, extensionInstance);
+        // Desktop fork: added now, or when its chunk is there and it registers (see _startExtension)
+        const loading = this._startExtension(extensionId);
+        if (loading) loading.catch(e => log.error(`Failed to load ${extensionId}`, e));
     }
 
     _addBuiltinExtensionInstance(extensionId, extensionInstance) {
@@ -326,27 +234,31 @@ class ExtensionManager {
         this.runtime.compilerRegisterExtension(realId, extensionInstance);
     }
 
-    // Desktop fork: a gallery extension moved into the VM (desktop-gallery-extension.js). Its code is
-    // in its own chunk of the build ("ext-<ID>"), fetched the first time it is loaded (a packaged game
-    // holds the chunks of its project's extensions); it is added once it registers, which most do
-    // while their code runs and some only after loading their bundled libraries (TurboWarp's Box2D).
-    _loadMovedGalleryExtension(extensionId) {
-        if (this.isExtensionLoaded(extensionId)) return Promise.resolve();
-        if (!this._movedGalleryLoads.has(extensionId)) {
-            const loading = this.builtinExtensions[extensionId]()
-                .then(module => (module.default || module).start(this.runtime).registered)
-                .then(extensionObject => {
-                    this._movedGalleryLoads.delete(extensionId);
-                    if (!this.isExtensionLoaded(extensionId)) {
-                        this._addBuiltinExtensionInstance(extensionId, extensionObject);
-                    }
-                }, error => {
-                    this._movedGalleryLoads.delete(extensionId);
-                    throw error;
-                });
-            this._movedGalleryLoads.set(extensionId, loading);
+    // Desktop fork: starts an extension that is not loaded yet. One written as a class is added at once
+    // (nothing is returned). One in its own chunk of the build ("ext-<ID>", import() in the list above,
+    // made with scratch-api-extension.js) is fetched the first time it is loaded (a packaged game holds the
+    // chunks of its project's extensions) and added once it registers, which most do while their code runs
+    // and some only after loading their bundled libraries (Box2D): returns a promise for that.
+    _startExtension(extensionId) {
+        if (this._extensionLoads.has(extensionId)) return this._extensionLoads.get(extensionId);
+        const extension = this.builtinExtensions[extensionId]();
+        if (typeof extension.then !== 'function') {
+            this._addBuiltinExtensionInstance(extensionId, new extension(this.runtime));
+            return;
         }
-        return this._movedGalleryLoads.get(extensionId);
+        const loading = extension
+            .then(module => (module.default || module).start(this.runtime).registered)
+            .then(extensionObject => {
+                this._extensionLoads.delete(extensionId);
+                if (!this.isExtensionLoaded(extensionId)) {
+                    this._addBuiltinExtensionInstance(extensionId, extensionObject);
+                }
+            }, error => {
+                this._extensionLoads.delete(extensionId);
+                throw error;
+            });
+        this._extensionLoads.set(extensionId, loading);
+        return loading;
     }
 
     addBuiltinExtension (extensionId, extensionClass) {
@@ -354,23 +266,14 @@ class ExtensionManager {
     }
 
     /**
-     * Load an extension by internal extension ID, or by the old gallery address of a gallery
-     * extension moved into the VM (Desktop fork: nothing else loads from an address).
-     * @param {string} extensionURL - the ID of an internal extension, or a moved extension's gallery address
+     * Load an extension by its ID (Desktop fork: only the extensions in the list above exist).
+     * @param {string} extensionId - the ID of the extension
      * @returns {Promise} resolved once the extension is loaded and initialized or rejected on failure
      */
-    async loadExtensionURL(extensionURL) {
-        const movedID = movedGalleryIDs.get(normalizeExtensionURL(extensionURL));
-        if (movedID) extensionURL = movedID;
-        if (Object.prototype.hasOwnProperty.call(movedGalleryExtensions, extensionURL)) {
-            await this._loadMovedGalleryExtension(extensionURL);
-            return [extensionURL];
-        }
-        if (this.isBuiltinExtension(extensionURL)) {
-            this.loadExtensionIdSync(extensionURL);
-            return [extensionURL];
-        }
-        throw new Error(`Unknown extension: ${extensionURL}`);
+    async loadExtension(extensionId) {
+        if (!this.isBuiltinExtension(extensionId)) throw new Error(`Unknown extension: ${extensionId}`);
+        if (!this.isExtensionLoaded(extensionId)) await this._startExtension(extensionId);
+        return [extensionId];
     }
 
     /**
@@ -521,9 +424,9 @@ class ExtensionManager {
             throw new Error('Invalid extension id');
         }
         extensionInfo.name = extensionInfo.name || extensionInfo.id;
-        // a name given by the editor for this extension (its gallery address or built-in id) replaces its own
+        // a name given by the editor for this extension replaces its own
         if (this.categoryNameOf) {
-            const name = this.categoryNameOf(extensionInfo.id, movedGalleryAddressOf(extensionInfo.id));
+            const name = this.categoryNameOf(extensionInfo.id);
             if (name) extensionInfo.name = name;
         }
         extensionInfo.blocks = extensionInfo.blocks || [];
@@ -773,26 +676,6 @@ class ExtensionManager {
         }
 
         return blockInfo;
-    }
-
-    // Desktop fork: no extension loads from an address; these give the old gallery address of the
-    // loaded gallery extensions (moved into the VM), e.g. for the extension library's "used" marks.
-    extensionUrlFromId(extId) {
-        if (!this.isExtensionLoaded(extId)) return undefined;
-        return movedGalleryAddressOf(extId);
-    }
-    getExtensionURLs() {
-        const extensionURLs = {};
-        for (const extensionId of this._loadedExtensions.keys()) {
-            const extensionURL = movedGalleryAddressOf(extensionId);
-            if (extensionURL) extensionURLs[extensionId] = extensionURL;
-        }
-        return extensionURLs;
-    }
-
-    isExtensionURLLoaded (url) {
-        const movedID = movedGalleryIDs.get(normalizeExtensionURL(url));
-        return !!movedID && this.isExtensionLoaded(movedID);
     }
 }
 

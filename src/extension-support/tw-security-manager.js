@@ -1,10 +1,8 @@
 /* eslint-disable no-unused-vars */
 
 /**
- * Responsible for determining various policies related to custom extension security.
- * The default implementation prevents automatic extension loading, but grants any
- * loaded extensions the maximum possible capabilities so as to retain compatibility
- * with a vanilla scratch-vm. You may override properties of an instance of this class
+ * Responsible for determining what extensions may do (fetch, open windows, record, ...). The
+ * default implementation allows everything. You may override properties of an instance of this class
  * to customize the security policies as you see fit, for example:
  * ```js
  * vm.securityManager.canFetch = (url) => {
@@ -16,13 +14,9 @@
  * ```
  */
 class SecurityManager {
-    // Desktop fork: getSandboxMode, canLoadExtensionFromProject and rewriteExtensionURL are gone: no
-    // extension loads from an address (only built-ins, incl. the gallery extensions moved into the VM).
-
     /**
      * Determine whether an extension is allowed to fetch a remote resource URL.
-     * This only applies to unsandboxed extensions that use the appropriate Scratch.* APIs.
-     * Sandboxed extensions ignore this entirely as there is no way to force them to use our APIs.
+     * This only applies to extensions that use the appropriate Scratch.* APIs.
      * data: and blob: URLs are always allowed (this method is never called).
      * @param {string} resourceURL The URL to check
      * @returns {Promise<boolean>|boolean} -
@@ -34,7 +28,6 @@ class SecurityManager {
 
     /**
      * Determine whether an extension is allowed to open a new window or tab to a given URL.
-     * This only applies to unsandboxed extensions. Sandboxed extensions are unable to open windows.
      * javascript: URLs are always rejected (this method is never called).
      * @param {string} websiteURL The URL to check
      * @returns {Promise<boolean>|boolean} -
@@ -98,14 +91,6 @@ class SecurityManager {
      */
     canEmbed (documentURL) {
         return Promise.resolve(true);
-    }
-
-    /**
-     * pm: Used to prompt the user if they would like to unsandbox a feature in the extension.
-     * @returns {Promise<boolean>|boolean} -
-     */
-    canUnsandbox() {
-        return Promise.resolve(false);
     }
 
     /**

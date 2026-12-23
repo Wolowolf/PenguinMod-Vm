@@ -91,7 +91,7 @@ module.exports = [
         target: 'web',
         entry: {
             'benchmark': './src/playground/benchmark',
-            'video-sensing-extension-debug': './src/extensions/scratch3_video_sensing/debug'
+            'video-sensing-extension-debug': './src/extensions/videoSensing/debug'
         },
         output: {
             path: path.resolve(__dirname, 'playground'),
@@ -104,7 +104,7 @@ module.exports = [
                     loader: 'expose-loader?VirtualMachine'
                 },
                 {
-                    test: require.resolve('./src/extensions/scratch3_video_sensing/debug.js'),
+                    test: require.resolve('./src/extensions/videoSensing/debug.js'),
                     loader: 'expose-loader?Scratch3VideoSensingDebug'
                 },
                 {

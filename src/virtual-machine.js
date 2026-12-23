@@ -823,17 +823,13 @@ class VirtualMachine extends EventEmitter {
      * @param {string[]} extensionIDs The IDs of the extensions
      */
     async _loadExtensions (extensionIDs) {
-        // Desktop fork: a project names its extensions by ID only; addresses stored in a project
-        // are ignored. Only built-in extensions exist (the gallery extensions were moved into the
-        // VM); an ID that is not built in stops the project from loading.
+        // Desktop fork: a project names its extensions by ID; one the app does not have stops the project from loading.
         const extensionPromises = [];
         for (const extensionID of extensionIDs) {
             if (this.extensionManager.isExtensionLoaded(extensionID)) {
                 // Already loaded
             } else if (this.extensionManager.isBuiltinExtension(extensionID)) {
-                // Builtin extension (Desktop fork: through loadExtensionURL, which waits for a moved
-                // gallery extension's chunk and registration; other built-ins still load at once)
-                extensionPromises.push(this.extensionManager.loadExtensionURL(extensionID));
+                extensionPromises.push(this.extensionManager.loadExtension(extensionID));
             } else {
                 throw new Error(`Unknown extension: ${extensionID}`);
             }

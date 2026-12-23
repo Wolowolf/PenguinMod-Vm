@@ -40,7 +40,6 @@
   "SPtimeCalc_calculatetimedurationfromstamp": "any",
   "SPtimeCalc_evaluateTime": "string",
   "SPtimeCalc_converttotime": "string",
-  "SPtimeCalc_daysinmonth": "any",
   "SharkPoolSharktilities_smoothing2": "number",
   "ShovelUtils_brightnessByColor": "number",
   "cst1229zip_normalizePath": "string",

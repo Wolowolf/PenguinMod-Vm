@@ -1,0 +1,146 @@
+/* eslint-disable */
+// Desktop fork (docs/EXTENSION-ROADMAP.md step 3): the TurboWarp gallery's TheShovel/ShovelUtils.js as its build makes it, moved into
+// the VM as a built-in extension. The code is the gallery file, except: section 259 removed its list and fps blocks (built-in list
+// blocks and Delta Time do the same; Delta Time now counts frames the way its fps block did), and with them sections 119 and 125's changes.
+// It runs inside a function that gives it a Scratch object (extension-support/scratch-api-extension.js)
+// and hides the names a bundler would act on (require, module, exports, define, global, process, Buffer, setImmediate, __dirname, __filename): they are undefined, as in a <script>.
+// Desktop fork (section 154): random numbers and the clock come from the runtime: Math.random, Date.now,
+// performance.now and new Date() are Scratch.vm.runtime.pmRandom / pmDateNow / pmPerfNow (new Date(pmDateNow())).
+// Desktop fork (section 159): its dialogs, localStorage and window / document event listeners go through
+// Scratch.vm.runtime.pmPage, the runtime's door to the page (marked by the name).
+const exampleFile = require('../util/example-file');
+module.exports = require('../extension-support/scratch-api-extension')(function (Scratch, require, module, exports, define, global, process, Buffer, setImmediate, __dirname, __filename) {
+// Name: ShovelUtils
+// ID: ShovelUtils
+// Description: A bunch of miscellaneous blocks.
+// By: TheShovel
+// By: Mio <https://scratch.mit.edu/users/0znzw/>
+// License: MIT
+
+/* generated l10n code */Scratch.translate.setup({"de":{"_ShovelUtils":"SchaufelUtils"},"fi":{"_Link or data URI here":"Linkki tai data URI tähän","_ShovelUtils":"Lapiotyökalut","_sprites":"kaikki hahmot","_brightness of [color]":"värin [color] kirkkaus","_delete costume [COSNAME] in [SPRITE]":"poista hahmon [SPRITE] asuste [COSNAME]","_delete sprite [SPRITE]":"poista hahmo [SPRITE]","_import image from [TEXT] name [NAME]":"tuo kuva osoitteesta [TEXT] nimellä [NAME]","_import project from [TEXT]":"tuo projekti osoitteesta [TEXT]","_import sound from [TEXT] name [NAME]":"tuo ääni osoitteesta [TEXT] nimellä [NAME]","_import sprite from [TEXT]":"tuo hahmo osoitteesta [TEXT]","_set editing target to [NAME]":"aseta muokkauksen kohteeksi [NAME]"},"it":{"_Link or data URI here":"Link o dara URI","_ShovelUtils":"Utilità Varie","_sprites":"tutti gli sprite","_brightness of [color]":"luminosità di [color]","_delete costume [COSNAME] in [SPRITE]":"rimuovi costume [COSNAME] di [SPRITE]","_delete sprite [SPRITE]":"rimuovi sprite [SPRITE]","_import image from [TEXT] name [NAME]":"importa immagine da [TEXT] come [NAME]","_import project from [TEXT]":"importa progetto da [TEXT]","_import sound from [TEXT] name [NAME]":"importa suono da [TEXT] come [NAME]","_import sprite from [TEXT]":"importa sprite da [TEXT]","_set editing target to [NAME]":"seleziona [NAME]"},"ja":{"_Link or data URI here":"リンクまたはURL","_ShovelUtils":"ショベルユーティリティ","_sprites":"すべてのスプライト","_brightness of [color]":"[color]の明るさ","_delete costume [COSNAME] in [SPRITE]":"[SPRITE]内のコスチューム[COSNAME]を削除する","_delete sprite [SPRITE]":"スプライト[SPRITE]を削除する","_import image from [TEXT] name [NAME]":"画像を[TEXT]から名前[NAME]としてインポートする","_import project from [TEXT]":"プロジェクトを[TEXT]からインポートする","_import sound from [TEXT] name [NAME]":"音を[TEXT]から名前[NAME]としてインポートする","_import sprite from [TEXT]":"スプライトを[TEXT]からインポートする","_set editing target to [NAME]":"編集ターゲットを[NAME]にする"},"ko":{"_Link or data URI here":"링크 또는 dataURI 입력","_ShovelUtils":"Shovel유틸","_sprites":"모든 스프라이트 목록","_brightness of [color]":"[color]의 밝기","_delete costume [COSNAME] in [SPRITE]":"[SPRITE]의 모양 [COSNAME]을(를) 삭제하기","_delete sprite [SPRITE]":"스프라이트 [SPRITE]을(를) 삭제하기","_import image from [TEXT] name [NAME]":"모양 [NAME]을(를) [TEXT]에서 불러오기","_import project from [TEXT]":"프로젝트를 [TEXT]에서 불러오기","_import sound from [TEXT] name [NAME]":"소리 [NAME]을(를) [TEXT]에서 불러오기 ","_import sprite from [TEXT]":"스프라이트를 [TEXT]에서 불러오기","_set editing target to [NAME]":"편집기 대상을 [NAME](으)로 정하기"},"nl":{"_sprites":"alle sprites"},"pl":{"_sprites":"wszystkie duszki"},"ru":{"_Link or data URI here":"Ссылка или URI данные здесь","_ShovelUtils":"УтилитыЛопатки","_sprites":"все спрайты","_brightness of [color]":"яркость [color]","_delete costume [COSNAME] in [SPRITE]":"удалить костюм [COSNAME] в [SPRITE]","_delete sprite [SPRITE]":"удалить спрайт [SPRITE]","_import image from [TEXT] name [NAME]":"импортировать изображение из [TEXT] имя [NAME]","_import project from [TEXT]":"импортировать проект из [TEXT]","_import sound from [TEXT] name [NAME]":"импортировать звук из [TEXT] имя [NAME]","_import sprite from [TEXT]":"импортировать спрайт из [TEXT]","_set editing target to [NAME]":"задать редактирущую цель на [NAME]"},"zh-cn":{"_Link or data URI here":"输入链接或dataURI","_sprites":"所有角色","_brightness of [color]":"[color]的亮度","_delete costume [COSNAME] in [SPRITE]":"删除角色[SPRITE]的造型[COSNAME]","_delete sprite [SPRITE]":"删除角色[SPRITE]","_import image from [TEXT] name [NAME]":"从[TEXT]导入图片并命名为[NAME]","_import project from [TEXT]":"从[TEXT]导入项目","_import sound from [TEXT] name [NAME]":"从[TEXT]导入音频并命名为[NAME]","_import sprite from [TEXT]":"从[TEXT]导入角色","_set editing target to [NAME]":"将当前编辑角色设为[NAME]"}});/* end generated l10n code */(function (Scratch) {
+  "use strict";
+  console.log("ShovelUtils v1.4");
+  const vm = Scratch.vm;
+
+  class ShovelUtils {
+    getInfo() {
+      return {
+        id: "ShovelUtils",
+        name: Scratch.translate("ShovelUtils"),
+        color1: "#f54242",
+        color2: "#f54242",
+        color3: "#f54242",
+        blocks: [
+          {
+            opcode: "importImage",
+            blockType: Scratch.BlockType.COMMAND,
+            text: Scratch.translate("import image from [TEXT] name [NAME]"),
+            arguments: {
+              TEXT: {
+                type: Scratch.ArgumentType.STRING,
+                defaultValue: exampleFile("picture.png"),
+              },
+              NAME: {
+                type: Scratch.ArgumentType.STRING,
+                defaultValue: "picture",
+              },
+            },
+          },
+          {
+            opcode: "importSound",
+            blockType: Scratch.BlockType.COMMAND,
+            text: Scratch.translate("import sound from [TEXT] name [NAME]"),
+            arguments: {
+              TEXT: {
+                type: Scratch.ArgumentType.STRING,
+                defaultValue: exampleFile("sound.mp3"),
+              },
+              NAME: {
+                type: Scratch.ArgumentType.STRING,
+                defaultValue: "sound",
+              },
+            },
+          },
+
+          {
+            opcode: "brightnessByColor",
+            blockType: Scratch.BlockType.REPORTER,
+            text: Scratch.translate("brightness of [color]"),
+            arguments: {
+              color: {
+                type: Scratch.ArgumentType.STRING,
+                defaultValue: "#ffffff",
+              },
+            },
+          },
+
+          {
+            opcode: "getAllSprites",
+            blockShape: Scratch.BlockShape.SQUARE, // Desktop fork (section 319): type shapes, always a JSON list
+            blockType: Scratch.BlockType.REPORTER,
+            text: Scratch.translate("sprites"),
+          },
+        ],
+      };
+    }
+
+    importImage({ TEXT, NAME }) {
+      Scratch.fetch(TEXT)
+        .then((r) => r.arrayBuffer())
+        .then((arrayBuffer) => {
+          const storage = vm.runtime.storage;
+          vm.addCostume(NAME + ".PNG", {
+            name: NAME + "",
+            asset: new storage.Asset(
+              storage.AssetType.ImageBitmap,
+              null, // asset id, doesn't need to be set here because of `true` at the end will make Scratch generate it for you
+              storage.DataFormat.PNG,
+              new Uint8Array(arrayBuffer),
+              true
+            ),
+          });
+        });
+    }
+
+    importSound({ TEXT, NAME }) {
+      Scratch.fetch(TEXT)
+        .then((r) => r.arrayBuffer())
+        .then((arrayBuffer) => {
+          const storage = vm.runtime.storage;
+          const asset = new storage.Asset(
+            storage.AssetType.Sound,
+            null,
+            storage.DataFormat.MP3,
+            new Uint8Array(arrayBuffer),
+            true
+          );
+          vm.addSound({
+            md5: asset.assetId + "." + asset.dataFormat,
+            asset: asset,
+            name: NAME + "",
+          });
+        });
+    }
+
+
+
+    /**
+     * Calculate brightness value by RGB or HEX color.
+     * @param color (String) The color value in RGB or HEX (for example: #000000 || #000 || rgb(0,0,0) || rgba(0,0,0,0))
+     * @returns (Number) The brightness value (dark) 0 ... 255 (light)
+     */
+    brightnessByColor({ color }) {
+      // https://www.w3.org/TR/AERT/#color-contrast
+      const { r, g, b } = Scratch.Cast.toRgbColorObject(color);
+      return (r * 299 + g * 587 + b * 114) / 1000;
+    }
+
+    getAllSprites() {
+      // 0znzw, since shovel did not add it yet.
+      return JSON.stringify(vm.runtime.getSpriteNames(true));
+    }
+  }
+  Scratch.extensions.register(new ShovelUtils());
+  // @ts-ignore
+})(Scratch);
+});

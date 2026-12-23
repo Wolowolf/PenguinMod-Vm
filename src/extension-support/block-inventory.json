@@ -1,6 +1,6 @@
 {
   "Bitwise": {
-    "source": "src/extensions/turbowarp_gallery/bitwise.js",
+    "source": "src/extensions/Bitwise.js",
     "replaces": [],
     "note": "inputs not cast",
     "blocks": {
@@ -17,7 +17,7 @@
     }
   },
   "DICandSPmonitorsPlus": {
-    "source": "src/extensions/sharkpool_gallery/Variables-Expanded.js",
+    "source": "src/extensions/DICandSPmonitorsPlus.js",
     "replaces": [],
     "note": "edits monitor elements in the page directly; own button state from page events; lists through Variable.pmGetValue / pmSetValue / pmItemsChanged / pmIndexOf (section 125), so they keep section 62's table",
     "state": {"varUpdateListener":"shared","monitorButtons":"outside"},
@@ -68,7 +68,7 @@
     }
   },
   "Encoding": {
-    "source": "src/extensions/turbowarp_gallery/encoding.js",
+    "source": "src/extensions/Encoding/index.js",
     "replaces": [],
     "blocks": {
       "encode": {"type":"reporter","pure":true,"reads":[],"writes":[],"time":false,"random":false,"waits":false,"hiddenState":false,"page":false,"answer":"string","compiled":false},
@@ -82,7 +82,7 @@
     }
   },
   "Gamepad": {
-    "source": "src/extensions/sharkpool_gallery/Gamepad-Expanded.js",
+    "source": "src/extensions/Gamepad.js",
     "replaces": [],
     "state": {"AXIS_DEADZONE":"setting","BUTTON_DEADZONE":"setting"},
     "blocks": {
@@ -101,7 +101,7 @@
     }
   },
   "HyperSense2SP": {
-    "source": "src/extensions/sharkpool_gallery/Hyper-Sense-V2.js",
+    "source": "src/extensions/HyperSense2SP.js",
     "replaces": [],
     "note": "own window listeners (wheel, mouse, keys, can block default key behaviour); edits the ask box in the page",
     "state": {"mouseData":"shared","askBoxSettings":"setting"},
@@ -127,7 +127,7 @@
     }
   },
   "MouseCursor": {
-    "source": "src/extensions/turbowarp_gallery/cursor.js",
+    "source": "src/extensions/MouseCursor.js",
     "replaces": [],
     "note": "sets the stage canvas's CSS cursor; own page listeners for pointer lock (pointerlockchange, mousemove)",
     "state": {"nativeCursor":"shared","customCursorImageName":"shared","currentCanvasCursor":"shared","rect":"cache","isPointerLockEnabled":"setting","isLocked":"outside"},
@@ -142,7 +142,7 @@
     }
   },
   "ObscurasMIDITools": {
-    "source": "src/extensions/sharkpool_gallery/MIDI-Tools.js",
+    "source": "src/extensions/ObscurasMIDITools.js",
     "replaces": [],
     "note": "plays no sound: setTimeout timers mark notes as playing and start its hats",
     "state": {"this.midiData":"shared","this.fileInput":"cache","this._isPlaying":"shared","this._isPaused":"shared","this._startTime":"shared","this._elapsedBeforePause":"shared","this._triggeredNotes":"shared","this._timers":"shared","this._justPaused":"shared","this._playbackEndTimer":"shared","this._justResumed":"shared","this._justEnded":"shared","this._playbackRate":"setting","this._transposeSemintones":"setting","this.activeTrackIndex":"setting","this._mutedTracks":"setting"},
@@ -184,7 +184,7 @@
     }
   },
   "P7BoxPhys": {
-    "source": "src/extensions/penguinmod_gallery/pooiod/Box2D.js",
+    "source": "src/extensions/P7BoxPhys.js",
     "replaces": [],
     "note": "the physics world, bodies and joints live inside the extension; inputs are not cast",
     "state": {"b2Dworld":"shared","b2Dzoom":"setting","fixDef":"shared","bodyDef":"shared","bodies":"shared","joints":"shared","uid_seq":"shared","ujid_seq":"shared","categorySeq":"shared","bodyCategoryBits":"shared","noCollideSeq":"shared","this.impacts":"shared","this.scraping":"shared","this.lastimpacts":"shared","selectedBody":"cache","mousePVec":"cache","defSpring":"shared","prb2djaxisX":"shared","prb2djaxisY":"shared","prb2dju":"shared","prb2djl":"shared","simspeed":"setting","positerations":"setting","veliterations":"setting","attachedSprites":"sprite"},
@@ -236,7 +236,7 @@
     }
   },
   "SPASfontManager": {
-    "source": "src/extensions/turbowarp_gallery/SharkPool/Font-Manager.js",
+    "source": "src/extensions/SPASfontManager.js",
     "replaces": [],
     "state": {"this.removedFonts":"outside","this.addedFonts":"outside","this.oldFonts":"outside"},
     "blocks": {
@@ -252,7 +252,7 @@
     }
   },
   "SPadvControl": {
-    "source": "src/extensions/sharkpool_gallery/Extra-Controls.js",
+    "source": "src/extensions/SPadvControl.js",
     "replaces": [],
     "hooks": ["ScratchBlocks canDragDuplicate block option (editor)","runtime.registerCompiledExtensionBlocks (breakLoop, continueLoop)","runtime.pmVisualReportCaptureHooks","runtime.pmForeignBlockHooks (blocks of other sprites)","runtime BLOCK_STACK_ERROR event (try/catch)"],
     "note": "some blocks run branches in Thread objects it makes itself (interpreter only); key listeners in the page post bound keys",
@@ -285,7 +285,7 @@
     }
   },
   "SPcolorMaster": {
-    "source": "src/extensions/sharkpool_gallery/Color-Master.js",
+    "source": "src/extensions/SPcolorMaster.js",
     "replaces": [],
     "hooks": ["ScratchBlocks.BlockSvg.pmGradients (its block gradient, editor)"],
     "blocks": {
@@ -304,7 +304,7 @@
     }
   },
   "SPgeolocation": {
-    "source": "src/extensions/sharkpool_gallery/Geolocation.js",
+    "source": "src/extensions/SPgeolocation.js",
     "replaces": [],
     "note": "navigator.geolocation answers \"not available\" in Electron; IP blocks use api.ipify.org, free.freeipapi.com and api.first.org (through a proxy)",
     "state": {"lastLatitude":"outside","lastLongitude":"outside","watcherID":"outside","options":"setting"},
@@ -325,7 +325,7 @@
     }
   },
   "SPgifManager": {
-    "source": "src/extensions/sharkpool_gallery/GIF-Manager.js",
+    "source": "src/extensions/SPgifManager.js",
     "replaces": [],
     "state": {"gifMakers":"shared"},
     "blocks": {
@@ -342,7 +342,7 @@
     }
   },
   "SPlayering": {
-    "source": "src/extensions/sharkpool_gallery/Layer-Control.js",
+    "source": "src/extensions/SPlayering.js",
     "replaces": [],
     "note": "reorders renderer._drawList directly (incl. pen, video and custom layers), then the execution order (section 460)",
     "blocks": {
@@ -355,7 +355,7 @@
     }
   },
   "SPmbpCST": {
-    "source": "src/extensions/sharkpool_gallery/My-Blocks-Plus.js",
+    "source": "src/extensions/SPmbpCST.js",
     "replaces": [],
     "hooks": ["runtime.registerCompiledExtensionBlocks (setParam, currentValue)","runtime.pmProcedureCallIrHooks and pmProcedureCallJsHooks (custom branch inputs, inputs for \"current value of\")","runtime.pmForeignBlockHooks and pmForeignProcedureHooks (global custom blocks)","runtime.pmBlockInputsHooks","runtime.pmResetCacheHooks","vm.pmSpriteDuplicatedHooks","vm.pmExportBlocksHooks","vm.pmShareBlocksHooks","vm.pmAddSpriteHooks","vm SERIALIZE event","ScratchBlocks Xml.pmBlockDom, Toolbox.pmScrollHooks, Gesture.pmDuplicateHooks and pmStartDragHooks, Procedures.pmDialogHooks, pmEditHooks and pmFlyoutHooks (editor)","ScratchBlocks per-block-type methods and Extensions.register (procedures_call, prototype, declaration, argument reporters)"],
     "blocks": {
@@ -365,7 +365,7 @@
     }
   },
   "SPpartEngine": {
-    "source": "src/extensions/sharkpool_gallery/Particle-Engine.js",
+    "source": "src/extensions/SPpartEngine.js",
     "replaces": [],
     "hooks": ["ScratchBlocks.BlockSvg.pmGradients (its block gradient, editor)","renderer.updateDrawableBlendMode (its engines' blend modes)","renderer.createCustomSkin"],
     "note": "own drawables and textures (renderer directly); particles move on animation frames or BEFORE_EXECUTE",
@@ -397,7 +397,7 @@
     }
   },
   "SPpenPapers": {
-    "source": "src/extensions/sharkpool_gallery/Pen-Papers.js",
+    "source": "src/extensions/SPpenPapers.js",
     "replaces": [],
     "note": "switchPaper sets the pen extension's _penSkinId, so all later pen drawing goes to that layer",
     "state": {"papers":"shared"},
@@ -414,7 +414,7 @@
     }
   },
   "SPpopups": {
-    "source": "src/extensions/sharkpool_gallery/Popup-Phoenix.js",
+    "source": "src/extensions/SPpopups.js",
     "replaces": [],
     "note": "builds popups as page elements (on the stage or as a window); listens to KEY_PRESSED while open",
     "state": {"styleStorage":"setting","elementStorage":"shared"},
@@ -467,7 +467,7 @@
     }
   },
   "SPqrCodes": {
-    "source": "src/extensions/sharkpool_gallery/QR-Codes.js",
+    "source": "src/extensions/SPqrCodes.js",
     "replaces": [],
     "hooks": ["ScratchBlocks.BlockSvg.pmGradients (its block gradient, editor)"],
     "state": {"qrColors":"setting","globalCanvas":"cache","globalCtx":"cache"},
@@ -478,7 +478,7 @@
     }
   },
   "SPrecording2": {
-    "source": "src/extensions/sharkpool_gallery/Recording-V2.js",
+    "source": "src/extensions/SPrecording2.js",
     "replaces": [],
     "note": "MediaRecorder on the microphone; asks Scratch.canRecordAudio",
     "state": {"this.mediaStream":"outside","this.audioRecorder":"outside","this.audioChunks":"outside","this.recordCache_":"outside","this.recording":"outside","this.isRecording":"outside"},
@@ -493,7 +493,7 @@
     }
   },
   "SPscenes": {
-    "source": "src/extensions/sharkpool_gallery/Scenes.js",
+    "source": "src/extensions/SPscenes.js",
     "replaces": [],
     "hooks": ["Drawable.setEffectUniforms (restores the pen layer's effects)"],
     "note": "a switch restores position, costume, effects, variables, extensionStorage and clones of every sprite, and the pen image",
@@ -510,7 +510,7 @@
     }
   },
   "SPsoundWaves": {
-    "source": "src/extensions/penguinmod_gallery/SharkPool/Sound-Waves.js",
+    "source": "src/extensions/SPsoundWaves.js",
     "replaces": [],
     "note": "oscillators on the engine's audio context and input node; own key listeners for the key-to-note blocks",
     "state": {"this.playingNote":"shared","this.noteStopTime":"shared","this.oscillators":"shared","this.playingStatus":"shared","this.gainNodes":"shared","this.keyPressed":"outside","this.keyPressedTime":"outside","this.currentNote":"outside"},
@@ -531,7 +531,7 @@
     }
   },
   "SPtempVars": {
-    "source": "src/extensions/sharkpool_gallery/Temporary-Variables.js",
+    "source": "src/extensions/SPtempVars.js",
     "replaces": [],
     "hooks": ["runtime.registerCompiledExtensionBlocks (all its blocks)"],
     "note": "compiler patches for its blocks",
@@ -550,7 +550,7 @@
     }
   },
   "SPtimeCalc": {
-    "source": "src/extensions/sharkpool_gallery/Time-Calculation.js",
+    "source": "src/extensions/SPtimeCalc.js",
     "replaces": [],
     "blocks": {
       "calculatetimedurationfromdate": {"type":"reporter","pure":false,"reads":[],"writes":[],"time":true,"random":false,"waits":false,"hiddenState":false,"page":false,"answer":"any","compiled":false,"direct":true},
@@ -559,13 +559,13 @@
       "calculatetimedifference": {"type":"reporter","pure":false,"reads":[],"writes":[],"time":true,"random":false,"waits":false,"hiddenState":false,"page":false,"answer":"any","compiled":false,"note":"uses today's date","direct":true},
       "evaluateTime": {"type":"reporter","pure":true,"reads":[],"writes":[],"time":false,"random":false,"waits":false,"hiddenState":false,"page":false,"answer":"string","compiled":false,"note":"uses the computer's time zone"},
       "converttotime": {"type":"reporter","pure":true,"reads":[],"writes":[],"time":false,"random":false,"waits":false,"hiddenState":false,"page":false,"answer":"string","compiled":false},
-      "daysinmonth": {"type":"reporter","pure":true,"reads":[],"writes":[],"time":false,"random":false,"waits":false,"hiddenState":false,"page":false,"answer":"any","compiled":false},
+      "daysinmonth": {"type":"reporter","pure":false,"reads":[],"writes":[],"time":true,"random":false,"waits":false,"hiddenState":false,"page":false,"answer":"any","compiled":false},
       "countdownReport": {"type":"reporter","pure":false,"reads":[],"writes":[],"time":true,"random":false,"waits":false,"hiddenState":false,"page":false,"answer":"any","compiled":false,"direct":true},
       "countdownBoolean": {"type":"Boolean","pure":false,"reads":[],"writes":[],"time":true,"random":false,"waits":false,"hiddenState":false,"page":false,"answer":"boolean","compiled":false,"direct":true}
     }
   },
   "SPturboSkins": {
-    "source": "src/extensions/sharkpool_gallery/Turbo-Skins.js",
+    "source": "src/extensions/SPturboSkins.js",
     "replaces": [],
     "hooks": ["renderer.createCustomSkin"],
     "note": "creates renderer skins (renderer.createCustomSkin) and sets drawables' skin IDs directly; any costume change restores the normal skin",
@@ -587,10 +587,9 @@
     }
   },
   "SharkPoolSharktilities": {
-    "source": "src/extensions/sharkpool_gallery/Sharktilities.js",
+    "source": "src/extensions/SharkPoolSharktilities.js",
     "replaces": [],
     "hooks": [],
-    "state": {},
     "blocks": {
       "penLayer": {"type":"reporter","pure":false,"reads":["renderer"],"writes":[],"time":false,"random":false,"waits":false,"hiddenState":false,"page":true,"answer":"string","compiled":false,"direct":true},
       "setTargetCostume": {"type":"command","pure":false,"reads":["sprites"],"writes":["sprite","sprites"],"time":false,"random":false,"waits":false,"hiddenState":false,"page":false,"answer":null,"compiled":false},
@@ -605,7 +604,7 @@
     }
   },
   "ShovelUtils": {
-    "source": "src/extensions/turbowarp_gallery/TheShovel/ShovelUtils.js",
+    "source": "src/extensions/ShovelUtils.js",
     "replaces": [],
     "hooks": ["runtime RUNTIME_STEP_END event (counts frames per second)"],
     "blocks": {
@@ -616,7 +615,7 @@
     }
   },
   "beatSync": {
-    "source": "src/extensions/penguinmod_gallery/Gen1x/beat_sync.js",
+    "source": "src/extensions/beatSync.js",
     "replaces": [],
     "note": "its beat clock follows the engine's AudioContext time (own context if there is none)",
     "state": {"this._bgTickHandle":"cache","this.autoStart":"setting","this.audioCtx":"cache","this.totalBeats":"shared","this.beatPosition":"shared","this.vmEventBound":"cache","this._pmWasRunning":"shared","this.pausedElapsed":"shared","this.startAudioTime":"shared","this.bpm":"setting","this.beatsPerMeasure":"setting","this._wasRunning":"shared","this.isRunning":"shared","this._wasStopped":"shared"},
@@ -648,7 +647,7 @@
     }
   },
   "clipboard": {
-    "source": "src/extensions/turbowarp_gallery/clipboard.js",
+    "source": "src/extensions/clipboard.js",
     "replaces": [],
     "note": "own copy / paste listeners on the page",
     "state": {"lastPastedText":"outside"},
@@ -659,7 +658,7 @@
     }
   },
   "cloudlink": {
-    "source": "src/extensions/turbowarp_gallery/cloudlink.js",
+    "source": "src/extensions/cloudlink.js",
     "replaces": [],
     "note": "WebSocket client (needs a CloudLink server); messages start its hats",
     "state": {"clVars":"outside","pmWasConnected":"outside"},
@@ -716,7 +715,7 @@
     }
   },
   "cst1229zip": {
-    "source": "src/extensions/turbowarp_gallery/CST1229/zip.js",
+    "source": "src/extensions/cst1229zip.js",
     "replaces": [],
     "state": {"this.zipError":"shared","this.zipPaths":"shared","this.zip":"shared","this.zips":"shared"},
     "blocks": {
@@ -749,7 +748,7 @@
     }
   },
   "cubesterWindowControls": {
-    "source": "src/extensions/turbowarp_gallery/CubesterYT/WindowControls.js",
+    "source": "src/extensions/cubesterWindowControls.js",
     "replaces": [],
     "blocks": {
       "moveTo": {"type":"command","pure":false,"reads":[],"writes":["renderer"],"time":false,"random":false,"waits":false,"hiddenState":false,"page":true,"answer":null,"compiled":false,"note":"moves or resizes the window, then requests a redraw","direct":true},
@@ -782,7 +781,7 @@
     }
   },
   "embintranslation": {
-    "source": "src/extensions/penguinmod_gallery/Embin/embintranslation.js",
+    "source": "src/extensions/embintranslation.js",
     "replaces": [],
     "state": {"languages":"shared","current_lang_data":"shared","selected_lang":"setting"},
     "blocks": {
@@ -802,7 +801,7 @@
     }
   },
   "filesExpanded": {
-    "source": "src/extensions/sharkpool_gallery/Files-Expanded.js",
+    "source": "src/extensions/filesExpanded.js",
     "replaces": [],
     "note": "file picker overlay on the stage, File System Access API, downloads",
     "state": {"lastData":"outside","openModals":"outside","FileName":"outside","FileSize":"outside","RawFileSize":"outside","fileDate":"outside","openFileSelectorMode":"setting","enableVis":"setting","storedFiles":"shared","selectorOptions":"setting"},
@@ -833,7 +832,7 @@
     }
   },
   "g1nxIrisText": {
-    "source": "src/extensions/penguinmod_gallery/Gen1x/iris-text.js",
+    "source": "src/extensions/g1nxIrisText.js",
     "replaces": [],
     "hooks": ["renderer.createCustomSkin"],
     "note": "makes its own renderer skins (renderer.createCustomSkin, BitmapSkin) and sets useNearest on them; own requestAnimationFrame loops for painting and character animations; compiler code for 3 loops and 3 reporters",
@@ -947,7 +946,7 @@
     }
   },
   "g1nxLighting": {
-    "source": "src/extensions/penguinmod_gallery/Gen1x/lighting.js",
+    "source": "src/extensions/g1nxLighting.js",
     "replaces": [],
     "note": "draws its own overlay canvas on the page after every frame (WebGL2, optionally in a Worker), reading sprites with renderer.extractDrawableScreenSpace and the camera with runtime.getCamera; render settings saved in runtime.extensionStorage",
     "state": {"this._excludedTargetIds":"setting","this._includedTargetIds":"setting","this._excludedNames":"setting","this.shadowOpacity":"setting","this.ambient":"setting","this._ambientRGB":"setting","this.bgOpacity":"setting","this.bloomAmount":"setting","this.bloomRadius":"setting","this.bloomThreshold":"setting","this.pixelated":"setting","this.pixelSize":"setting","this.contrast":"setting","this.colorTemp":"setting","this.resetLightsOnStart":"setting","this.cameraFollow":"setting","this.cameraFollowName":"setting","this.inclusionMode":"setting","this._inclusionList":"setting","this.renderThread":"setting","this.visible":"setting","this.lights":"shared","this._loadingOverlay":"cache","this._loadingFill":"cache","this._loadingStatus":"cache","this._loadingSteps":"cache","this._loadingTotalSteps":"cache","this._syncLoadingOverlay":"cache","this._docObserver":"cache","this._attachedParent":"cache","this._worker":"cache","this._displayCtx":"cache","this._mode":"cache","this._workerReady":"cache","this._workerBusy":"cache","this._pendingRender":"cache","this._lastGLBitmap":"cache","this._lastBitmapPw":"cache","this._lastBitmapPh":"cache","this.canvas":"cache","this._nextRender":"cache","this._glOffscreen":"cache","this._gl":"cache","this._glState":"cache","this._resizeObserver":"cache","this._syncRetryPending":"cache","this._cachedNativeDpr":"cache","this._cachedPw":"cache","this._cachedPh":"cache","this._uboData":"cache","this._dirty":"cache"},
@@ -993,7 +992,7 @@
     }
   },
   "gaimeriCryptoExtension": {
-    "source": "src/extensions/penguinmod_gallery/gaimerI17/crypto.js",
+    "source": "src/extensions/gaimeriCryptoExtension.js",
     "replaces": [],
     "note": "Web Crypto (crypto.subtle), no server",
     "blocks": {
@@ -1016,7 +1015,7 @@
     }
   },
   "gaimeriDeviceMotionExtension": {
-    "source": "src/extensions/penguinmod_gallery/gaimerI17/DeviceMotion.js",
+    "source": "src/extensions/gaimeriDeviceMotionExtension.js",
     "replaces": [],
     "note": "own window event listeners (devicemotion, deviceorientation)",
     "state": {"deviceMotionAccelX":"outside","deviceMotionAccelY":"outside","deviceMotionAccelZ":"outside","deviceMotionAccelMagnitudeWithGravity":"outside","deviceMotionAccelMagnitude":"outside","deviceMotionAccelGravity":"outside","deviceMotionIsShaken":"outside","deviceRotationRateA":"outside","deviceRotationRateB":"outside","deviceRotationRateC":"outside","deviceMotionInterval":"outside","deviceShakingTime":"outside","deviceOrientationAlpha":"outside","deviceOrientationBeta":"outside","deviceOrientationGamma":"outside","deviceOrientationAbs":"outside","deviceShakeThreshold":"setting","deviceTiltThreshold":"setting","baseAlpha":"setting","baseBeta":"setting","baseGamma":"setting"},
@@ -1040,7 +1039,7 @@
     }
   },
   "googleAuth": {
-    "source": "src/extensions/penguinmod_gallery/Ikelene/googleAuthExtension.js",
+    "source": "src/extensions/googleAuth.js",
     "replaces": [],
     "note": "needs Google's or Discord's servers (login, user info, revoke)",
     "state": {"this.settings":"setting","this.privacyUrl":"setting","this.askEmail":"setting","this.busy":"outside","this.error":"outside","this.service":"outside","this.token":"outside","this.user":"outside"},
@@ -1058,7 +1057,7 @@
     }
   },
   "gsaWebsocket": {
-    "source": "src/extensions/turbowarp_gallery/godslayerakp/ws.js",
+    "source": "src/extensions/gsaWebsocket.js",
     "replaces": [],
     "note": "one WebSocket per sprite; messages start its hats (BEFORE_EXECUTE listener while connected)",
     "state": {"this.instances":"outside"},
@@ -1126,7 +1125,7 @@
     }
   },
   "lmsLooksPlus": {
-    "source": "src/extensions/turbowarp_gallery/Lily/LooksPlus.js",
+    "source": "src/extensions/lmsLooksPlus.js",
     "replaces": [],
     "blocks": {
       "effectValue": {"type":"reporter","pure":false,"reads":["sprite","sprites"],"writes":[],"time":false,"random":false,"waits":false,"hiddenState":false,"page":false,"answer":"number","compiled":false,"direct":true},
@@ -1134,7 +1133,7 @@
     }
   },
   "lmsSoundExpanded": {
-    "source": "src/extensions/turbowarp_gallery/Lily/SoundExpanded.js",
+    "source": "src/extensions/lmsSoundExpanded.js",
     "replaces": [],
     "note": "sets the engine's master volume (audioEngine.inputNode.gain) directly; section 372: patches the audio engine's SoundPlayer (source routing through per-sound settings, start time, overlap, attack, per-sound rate) and follows every sound bank's players for its \"when sound\" hat",
     "state": {"pmSoundFx":"sprite","reversedBuffers":"cache","_bpms":"cache","_atTimeCache":"cache","_followed":"cache"},
@@ -1174,7 +1173,7 @@
     }
   },
   "lmsVideo": {
-    "source": "src/extensions/turbowarp_gallery/Lily/Video.js",
+    "source": "src/extensions/lmsVideo.js",
     "replaces": [],
     "note": "own VideoSkin class; makes skins directly (renderer._allSkins, _nextSkinId); follows the engine's volume; redraws playing videos every frame",
     "state": {"this.videos":"shared"},
@@ -1198,7 +1197,7 @@
     }
   },
   "lmsclonesplus": {
-    "source": "src/extensions/turbowarp_gallery/Lily/ClonesPlus.js",
+    "source": "src/extensions/lmsclonesplus.js",
     "replaces": [],
     "note": "writes clone variables through variable.value (no setter)",
     "blocks": {
@@ -1225,7 +1224,7 @@
     }
   },
   "localstorage": {
-    "source": "src/extensions/turbowarp_gallery/local-storage.js",
+    "source": "src/extensions/localstorage.js",
     "replaces": [],
     "note": "browser localStorage; own \"storage\" event listener; namespace in runtime.extensionStorage",
     "state": {"namespaceValues":"outside","lastNamespaceWarning":"cache"},
@@ -1239,7 +1238,7 @@
     }
   },
   "midi": {
-    "source": "src/extensions/penguinmod_gallery/electricfuzzball_pm/MIDI.js",
+    "source": "src/extensions/midi.js",
     "replaces": [],
     "note": "Web MIDI (navigator.requestMIDIAccess) with its own message handlers; optional page visualizer",
     "state": {"this.midiAccess":"outside","this.inputs":"outside","this.activeNotes":"outside","this.activePads":"outside","this.lastNote":"outside","this.lastVelocity":"outside","this.lastChannel":"outside","this.lastPad":"outside","this.lastPadVelocity":"outside","this.joystickX":"outside","this.joystickY":"outside","this.modWheel":"outside","this.lastProgram":"outside","this.channelPrograms":"outside","this.pitchBend":"outside","this.lastNotePressed":"outside","this.notePressedFlag":"outside","this.specificNotePressedFlags":"outside","this.notePressTimes":"outside","this.lastNNotes":"outside","this.sequenceQueue":"outside","this.lastNoteReleased":"outside","this.noteReleasedFlag":"outside","this.visualizerEl":"cache"},
@@ -1269,13 +1268,12 @@
       "anyNoteHeldTime": {"type":"reporter","pure":false,"reads":["input"],"writes":[],"time":true,"random":false,"waits":false,"hiddenState":true,"stateReads":["outside"],"stateWrites":[],"page":false,"answer":"any","compiled":false,"direct":true},
       "deviceName": {"type":"reporter","pure":false,"reads":[],"writes":[],"time":false,"random":false,"waits":false,"hiddenState":true,"stateReads":["outside"],"stateWrites":[],"page":true,"answer":"any","compiled":false,"direct":true},
       "deviceManufacturer": {"type":"reporter","pure":false,"reads":[],"writes":[],"time":false,"random":false,"waits":false,"hiddenState":true,"stateReads":["outside"],"stateWrites":[],"page":true,"answer":"any","compiled":false,"direct":true},
-      "deviceChannels": {"type":"reporter","pure":false,"reads":[],"writes":[],"time":false,"random":false,"waits":false,"hiddenState":true,"stateReads":["outside"],"stateWrites":[],"page":true,"answer":"any","compiled":false,"direct":true},
       "whenSequencePlayed": {"type":"hat","pure":false,"reads":["input"],"writes":[],"time":false,"random":false,"waits":false,"hiddenState":true,"stateReads":["outside"],"stateWrites":[],"page":false,"answer":null,"compiled":false,"note":"last values from MIDI messages"},
       "visualizerControl": {"type":"command","pure":false,"reads":[],"writes":[],"time":false,"random":false,"waits":false,"hiddenState":true,"stateReads":["outside"],"stateWrites":["cache"],"page":true,"answer":null,"compiled":false,"direct":true}
     }
   },
   "mobilekeyboard0419": {
-    "source": "src/extensions/turbowarp_gallery/veggiecan/mobilekeyboard.js",
+    "source": "src/extensions/mobilekeyboard0419.js",
     "replaces": [],
     "note": "creates a page <input> to open the on-screen keyboard",
     "state": {"this.typedText":"outside","this.keyboardOpen":"outside","this.inputElement":"outside","this.waitCallbacks":"outside","this.defaultValue":"setting"},
@@ -1295,7 +1293,7 @@
     }
   },
   "navigatorinfo": {
-    "source": "src/extensions/turbowarp_gallery/navigator.js",
+    "source": "src/extensions/navigatorinfo.js",
     "replaces": [],
     "note": "battery events start its hats",
     "state": {"getBatteryPromise":"outside","cachedBattery":"outside","batteryError":"outside","latestEnabled":"setting","promise":"outside","wakeLock":"outside"},
@@ -1318,7 +1316,7 @@
     }
   },
   "nonameawagraph": {
-    "source": "src/extensions/turbowarp_gallery/NOname-awa/graphics2d.js",
+    "source": "src/extensions/nonameawagraph.js",
     "replaces": [],
     "note": "inputs not cast",
     "blocks": {
@@ -1335,7 +1333,7 @@
     }
   },
   "numberUtilities": {
-    "source": "src/extensions/penguinmod_gallery/MubiLop/numutils.js",
+    "source": "src/extensions/numberUtilities.js",
     "replaces": [],
     "blocks": {
       "toLocaleString": {"type":"reporter","pure":false,"reads":[],"writes":[],"time":false,"random":false,"waits":false,"hiddenState":false,"page":true,"answer":"string","compiled":false,"note":"the \"system\" locale comes from the page","direct":true},
@@ -1350,7 +1348,7 @@
     }
   },
   "obviousAlexCMath3d": {
-    "source": "src/extensions/penguinmod_gallery/ObviousAlexC/3DMath.js",
+    "source": "src/extensions/obviousAlexCMath3d.js",
     "replaces": [],
     "hooks": ["runtime.pmVisualReportHooks (objects and arrays shown as JSON)"],
     "note": "wraps runtime.visualReport to show array answers",
@@ -1410,7 +1408,7 @@
     }
   },
   "obviousalexsensing": {
-    "source": "src/extensions/turbowarp_gallery/obviousAlexC/SensingPlus.js",
+    "source": "src/extensions/obviousalexsensing.js",
     "replaces": [],
     "note": "finger blocks read the engine's touch device; speech blocks use webkitSpeechRecognition (online in Chrome, missing in Electron)",
     "state": {"sensorStatus":"outside","initializingSensorsPromise":"outside","askedForSensorPermission":"outside","physicalDeviceState":"outside","fingersMenu":"cache"},
@@ -1457,7 +1455,7 @@
     }
   },
   "penP": {
-    "source": "src/extensions/turbowarp_gallery/obviousAlexC/penPlus.js",
+    "source": "src/extensions/penP.js",
     "replaces": [],
     "hooks": ["renderer.pmPenClearHooks (clears its triangle layer with the pen)"],
     "note": "own WebGL programs, framebuffers (render textures), textures and shaders entered through renderer.enterDrawRegion; loads the built-in pen",
@@ -1840,7 +1838,7 @@
     }
   },
   "pmTextToSpeech": {
-    "source": "src/extensions/penguinmod_gallery/PuzzlingGGG/ttsrV2.js",
+    "source": "src/extensions/pmTextToSpeech.js",
     "replaces": [],
     "note": "speech made in a Worker from the app's offline models (fetch to /__speech__/, the app itself); settings in the sprite's custom state",
     "blocks": {
@@ -1855,7 +1853,7 @@
     }
   },
   "pooiod7Dictation": {
-    "source": "src/extensions/penguinmod_gallery/pooiod/Dictation.js",
+    "source": "src/extensions/pooiod7Dictation.js",
     "replaces": [],
     "note": "offline speech recognition since sections 111 and 113 (Silero VAD, Moonshine for English, Whisper for other languages) in its own worker from the microphone; asks with window.confirm in the editor; language is a setting of the extension; live text and the When I hear hat since section 114; accuracy (Parakeet) since section 115",
     "state": {"worker":"cache","language":"setting","accuracy":"setting","heard":"outside","nextId":"outside","listening":"outside","fired":"outside","allowed":"outside","creditTimer":"cache","lastUsed":"cache","this.recognizedSpeech":"outside","packRequests":"cache","handlers":"outside"},
@@ -1871,7 +1869,7 @@
     }
   },
   "qxsckbignumber": {
-    "source": "src/extensions/penguinmod_gallery/qxsck/big-decimal.js",
+    "source": "src/extensions/qxsckbignumber.js",
     "replaces": [],
     "note": "inputs are not cast",
     "state": {"this.maxPrecision":"setting"},
@@ -1901,7 +1899,7 @@
     }
   },
   "randomutils": {
-    "source": "src/extensions/penguinmod_gallery/Gen1x/random_utils.js",
+    "source": "src/extensions/randomutils.js",
     "replaces": [],
     "state": {"seed":"shared","characters":"setting"},
     "blocks": {
@@ -1923,7 +1921,7 @@
     }
   },
   "runtimeoptions": {
-    "source": "src/extensions/turbowarp_gallery/runtime-options.js",
+    "source": "src/extensions/runtimeoptions.js",
     "replaces": [],
     "note": "listens to runtime option, framerate, stage size, turbo and interpolation events and its own window resize listener for its \"when changed\" hat",
     "blocks": {
@@ -1939,7 +1937,7 @@
     }
   },
   "shovelColorPicker": {
-    "source": "src/extensions/turbowarp_gallery/TheShovel/ColorPicker.js",
+    "source": "src/extensions/shovelColorPicker.js",
     "replaces": [],
     "state": {"input":"outside","wasMovedThisTick":"cache","x":"setting","y":"setting"},
     "blocks": {
@@ -1952,7 +1950,7 @@
     }
   },
   "steamworks": {
-    "source": "src/extensions/turbowarp_gallery/steamworks.js",
+    "source": "src/extensions/steamworks.js",
     "replaces": [],
     "note": "needs the Steamworks object of a packaged Steam app; otherwise answers \"unavailable\"",
     "blocks": {
@@ -1965,7 +1963,7 @@
     }
   },
   "steve0greatnesstimers": {
-    "source": "src/extensions/penguinmod_gallery/steve0greatness/timers.js",
+    "source": "src/extensions/steve0greatnesstimers.js",
     "replaces": [],
     "note": "timers are variables of its own type (registered serializer)",
     "blocks": {
@@ -1982,7 +1980,7 @@
     }
   },
   "theshovelcanvaseffects": {
-    "source": "src/extensions/turbowarp_gallery/TheShovel/CanvasEffects.js",
+    "source": "src/extensions/theshovelcanvaseffects.js",
     "replaces": [],
     "state": {"borderRadius":"shared","rotation":"shared","offsetY":"shared","offsetX":"shared","skewY":"shared","skewX":"shared","scaleX":"shared","scaleY":"shared","transparency":"shared","sepia":"shared","blur":"shared","contrast":"shared","saturation":"shared","color":"shared","brightness":"shared","invert":"shared","resizeMode":"shared","borderStyle":"shared","borderWidth":"shared","borderColor":"shared","backgroundColor":"shared"},
     "blocks": {
@@ -1996,7 +1994,7 @@
     }
   },
   "toastnotifs": {
-    "source": "src/extensions/penguinmod_gallery/MubiLop/toastnotifs.js",
+    "source": "src/extensions/toastnotifs.js",
     "replaces": [],
     "state": {"styleConfig":"setting","toastConfig":"setting"},
     "blocks": {
@@ -2013,7 +2011,7 @@
     }
   },
   "truefantomnetwork": {
-    "source": "src/extensions/turbowarp_gallery/true-fantom/network.js",
+    "source": "src/extensions/truefantomnetwork.js",
     "replaces": [],
     "state": {"this.requestHeaders":"setting","this.formFields":"setting","this.responseHeaders":"outside"},
     "blocks": {
@@ -2038,7 +2036,7 @@
     }
   },
   "videoSensing": {
-    "source": "src/extensions/turbowarp_gallery/lab/face-sensing.js",
+    "source": "src/extensions/videoSensing/index.js",
     "replaces": [],
     "note": "one camera (the Scratch video device); detects faces in the video frames on its own loop, only with face blocks in the project and the camera on; TensorFlow / MediaPipe files bundled (face-detector.js, offline)",
     "state": {"this.motion":"outside","this.firstInstall":"cache","this._frameSize":"setting","this._spriteSkins":"shared","frameCanvas":"cache","lastFace":"outside","isFaceCurrentlyDetected":"outside","detector":"cache","detectorLoading":"cache","detectorFailed":"cache","faceBlocksUsed":"setting","pmWasDetected":"outside"},
@@ -2066,7 +2064,7 @@
     }
   },
   "webrtc": {
-    "source": "src/extensions/penguinmod_gallery/MikeDev101/webrtc.js",
+    "source": "src/extensions/webrtc.js",
     "replaces": [],
     "note": "RTCPeerConnection data channels; connecting needs STUN/TURN servers and the peers online",
     "state": {"this.webrtc":"outside","this.iceComplete":"outside","this.ice":"outside","this.offers":"outside","this.answers":"outside"},
@@ -2096,7 +2094,7 @@
     }
   },
   "xeltallivSimple3D": {
-    "source": "src/extensions/turbowarp_gallery/Xeltalliv/simple3D.js",
+    "source": "src/extensions/xeltallivSimple3D.js",
     "replaces": [],
     "hooks": ["renderer.pmBeforeDrawHooks (uploads its canvas before a frame)","renderer RenderQualityUpdated event (stage resized)","renderer.createCustomSkin"],
     "note": "own WebGL2 context, canvas skin and drawable (renderer.createCustomSkin, its own layer group in renderer._groupOrdering / _layerGroups); block functions are inline \"def\" functions in its definitions list",
@@ -2197,7 +2195,7 @@
     }
   },
   "xeltallivclipblend": {
-    "source": "src/extensions/turbowarp_gallery/Xeltalliv/clippingblending.js",
+    "source": "src/extensions/xeltallivclipblend.js",
     "replaces": [],
     "hooks": ["renderer.updateDrawableClipBox / updateDrawableBlendMode (built in since section 120; the pen uses target.clipbox / target.blendMode)","runtime PROJECT_STOP_ALL event (resets them)","runtime.pmCloneCreatedHooks (clones copy them)"],
     "blocks": {

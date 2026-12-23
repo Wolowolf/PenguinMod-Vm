@@ -40,7 +40,7 @@ const broadcastIds = blocks => {
 };
 
 /**
- * Section 405: the camera's face blocks (turbowarp_gallery/lab/face-sensing.js loads its face detector only for a
+ * Section 405: the camera's face blocks (extensions/videoSensing/index.js loads its face detector only for a
  * project that has one of them).
  */
 const FACE_OPCODES = new Set([

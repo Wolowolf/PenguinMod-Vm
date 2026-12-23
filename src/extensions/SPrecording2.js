@@ -1,0 +1,261 @@
+/* eslint-disable */
+// Desktop fork (docs/EXTENSION-ROADMAP.md step 3): the SharkPool gallery's Recording-V2.js, moved into
+// the VM as a built-in extension. The code is the gallery file unchanged except where marked "Desktop fork".
+// It runs inside a function that gives it a Scratch object (extension-support/scratch-api-extension.js)
+// and hides the names a bundler would act on (require, module, exports, define, global, process, Buffer, setImmediate, __dirname, __filename): they are undefined, as in a <script>.
+// Desktop fork (section 156): its timers and animation frames that change what blocks do go through
+// Scratch.vm.runtime.pmSetTimeout / pmClearTimeout / pmSetInterval / pmClearInterval / pmRequestAnimationFrame /
+// pmCancelAnimationFrame (marked by the name).
+// Desktop fork (section 459): "average volume heard" is removed with the analyser and sound-engine link only it used
+// (the built-in "loudness" measures the microphone).
+const pmImage = require('../util/image-util'); // Desktop fork (section 298): the shared picture helpers
+module.exports = require('../extension-support/scratch-api-extension')(function (Scratch, require, module, exports, define, global, process, Buffer, setImmediate, __dirname, __filename) {
+// Name: Recording V2
+// ID: SPrecording2
+// Description: Record audio from the user's microphone.
+// By: SharkPool
+// License: MIT
+
+// Version 1.0.01
+
+(function (Scratch) {
+  "use strict";
+  const vm = Scratch.vm;
+  const runtime = vm.runtime;
+
+  const menuIconURI =
+    "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIxMTIuMDA1IiBoZWlnaHQ9IjExMi4wMDUiIHZpZXdCb3g9IjAgMCAxMTIuMDA1IDExMi4wMDUiPjxwYXRoIGQ9Ik0wIDU2LjAwM0MwIDI1LjA3MyAyNS4wNzQgMCA1Ni4wMDMgMGMzMC45MyAwIDU2LjAwMyAyNS4wNzQgNTYuMDAzIDU2LjAwMyAwIDMwLjkzLTI1LjA3NCA1Ni4wMDMtNTYuMDAzIDU2LjAwM0MyNS4wNzMgMTEyLjAwNiAwIDg2LjkzMiAwIDU2LjAwMyIgZmlsbD0iIzU3NjczMyIvPjxwYXRoIGQ9Ik02LjgzIDU2LjAwM0M2LjgzIDI4Ljg0NSAyOC44NDUgNi44MyA1Ni4wMDMgNi44M3M0OS4xNzMgMjIuMDE1IDQ5LjE3MyA0OS4xNzMtMjIuMDE1IDQ5LjE3My00OS4xNzMgNDkuMTczUzYuODMgODMuMTYxIDYuODMgNTYuMDAzIiBmaWxsPSIjN2I5MTQ5Ii8+PHBhdGggZD0iTTU1LjU0OCA3OC4xNTZjLTExLjM4MyAwLTIwLjg3NC03LjYzNS0yMy4wMy0xNy43NzJoNi40ODVjMi4wMjYgNi44MiA4LjY2NiAxMS44MjIgMTYuNTQ1IDExLjgyMiA3Ljg3OCAwIDE0LjUxOC01LjAwMiAxNi41NDQtMTEuODIyaDYuNDg1Yy0yLjE1NiAxMC4xMzctMTEuNjQ3IDE3Ljc3Mi0yMy4wMyAxNy43NzJ6IiBmaWxsPSIjZmZmIiBzdHJva2U9IiNmZmYiIHN0cm9rZS13aWR0aD0iMS41Ii8+PHBhdGggZD0iTTU2LjAwMyA2Ni4zMTJjLTYuNDY1IDAtMTEuNzA1LTUuNzAzLTExLjcwNS0xMi43MzdWMzQuMTA5YzAtNy4wMzQgNS4yNC0xMi43MzcgMTEuNzA1LTEyLjczN3MxMS43MDUgNS43MDMgMTEuNzA1IDEyLjczN3YxOS40NjZjMCA3LjAzNC01LjI0IDEyLjczNy0xMS43MDUgMTIuNzM3IiBmaWxsPSIjZmZmIi8+PHBhdGggZD0iTTUzLjYxNCA5MC42MzNjLTIuMzE3IDAtNC4xOTUtMS40MTYtNC4xOTUtMy4xNjN2LTguMjc1YzAtMS43NDcgMS44NzgtMy4xNjQgNC4xOTUtMy4xNjRoNC43NzhjMi4zMTcgMCA0LjE5NSAxLjQxNyA0LjE5NSAzLjE2NHY4LjI3NWMwIDEuNzQ3LTEuODc4IDMuMTY0LTQuMTk1IDMuMTY0eiIgZmlsbD0iI2ZmZiIgc3Ryb2tlPSIjZmZmIi8+PC9zdmc+";
+
+  class SPrecording2 {
+    constructor() {
+      this.isRecording = false;
+      this.recording = "";
+      this.recordCache_ = null;
+      this.mediaStream = null;
+      this.audioRecorder = null;
+      this.audioChunks = [];
+    }
+
+    getInfo() {
+      return {
+        id: "SPrecording2",
+        name: Scratch.translate("Recording V2"),
+        color1: "#7B9149",
+        color2: "#64753C",
+        color3: "#505E30",
+        menuIconURI,
+        blocks: [
+          {
+            opcode: "recordingSet",
+            blockType: Scratch.BlockType.COMMAND,
+            text: Scratch.translate("[MODE] recording"),
+            arguments: {
+              MODE: { type: Scratch.ArgumentType.STRING, menu: "MODE" },
+            },
+          },
+          {
+            opcode: "recordForX",
+            blockType: Scratch.BlockType.COMMAND,
+            text: Scratch.translate("record for [TIME] seconds"),
+            arguments: {
+              TIME: { type: Scratch.ArgumentType.NUMBER, defaultValue: 1 },
+            },
+          },
+          {
+            opcode: "clearRecording2",
+            blockType: Scratch.BlockType.COMMAND,
+            text: Scratch.translate("clear recording"),
+          },
+          "---",
+          {
+            opcode: "whenMic",
+            blockType: Scratch.BlockType.EVENT,
+            text: Scratch.translate("when mic turns [ON_OFF]"),
+            isEdgeActivated: false,
+            arguments: {
+              ON_OFF: { type: Scratch.ArgumentType.STRING, menu: "ACTIVE" },
+            },
+          },
+          {
+            opcode: "isRecordingMic",
+            blockType: Scratch.BlockType.BOOLEAN,
+            text: Scratch.translate("recording"),
+          },
+          "---",
+          {
+            opcode: "recordedAudio",
+            blockShape: Scratch.BlockShape.SQUARE, // Desktop fork (section 321): type shapes, a data URL or empty
+            blockType: Scratch.BlockType.REPORTER,
+            disableMonitor: true,
+            text: Scratch.translate("recorded audio data URL"),
+          },
+          {
+            opcode: "saveRecording",
+            blockType: Scratch.BlockType.COMMAND,
+            text: Scratch.translate("save recording to [SPRITE] named [NAME]"),
+            arguments: {
+              SPRITE: { type: Scratch.ArgumentType.STRING, menu: "TARGETS" },
+              NAME: {
+                type: Scratch.ArgumentType.STRING,
+                defaultValue: "Recording-1",
+              },
+            },
+          },
+        ],
+        menus: {
+          TARGETS: { acceptReporters: true, items: "_getTargets" },
+          MODE: {
+            acceptReporters: false /* Desktop fork (section 265): only its own items work */,
+            items: [
+              { text: Scratch.translate("start"), value: "start" },
+              { text: Scratch.translate("stop"), value: "stop" },
+            ],
+          },
+          ACTIVE: {
+            acceptReporters: false,
+            items: [
+              { text: Scratch.translate("on"), value: "on" },
+              { text: Scratch.translate("off"), value: "off" },
+            ],
+          },
+        },
+      };
+    }
+
+    // Helper Funcs
+    _getTargets() {
+      const spriteNames = runtime.getSpriteNames(true);
+      return spriteNames.length > 0 ? spriteNames : [""];
+    }
+
+    blob2Base64(blob) {
+      return pmImage.blobToDataURL(blob).then((result) => {
+        const base64 = result.split(",")[1];
+        return `data:audio/wav;base64,${base64}`;
+      }, () => "");
+    }
+
+    startRecording() {
+      if (!this.isRecording) {
+        runtime.startHats("SPrecording2_whenMic", { ON_OFF: "on" });
+        navigator.mediaDevices
+          .getUserMedia({ audio: true })
+          .then((stream) => {
+            this.mediaStream = stream;
+            this.audioRecorder = new MediaRecorder(stream);
+            this.audioRecorder.ondataavailable = (e) => {
+              if (e.data.size > 0) this.audioChunks.push(e.data);
+            };
+            this.audioRecorder.onstop = () => {
+              this.recordCache_ = null;
+              this.recording = new Blob(this.audioChunks, {
+                type: "audio/wav",
+              });
+            };
+            this.audioRecorder.start();
+            this.isRecording = true;
+          })
+          .catch((e) => {
+            console.warn("Error accessing microphone:", e);
+          });
+      }
+    }
+
+    stopRecording() {
+      if (this.isRecording) {
+        this.audioRecorder.stop();
+        this.mediaStream.getTracks().forEach((track) => track.stop());
+        this.isRecording = false;
+        runtime.startHats("SPrecording2_whenMic", { ON_OFF: "off" });
+      }
+    }
+
+    // Block Funcs
+    async recordingSet(args, util) {
+      if (util.stackFrame.microphoneExecuted) return;
+
+      const canRecord = await Scratch.canRecordAudio();
+      if (canRecord) {
+        if (args.MODE === "stop") this.stopRecording();
+        else if (args.MODE === "start") this.startRecording();
+
+        // delay a frame to handle start/stop delay
+        util.stackFrame.microphoneExecuted = true;
+        util.yield();
+      }
+    }
+
+    async recordForX(args, util) {
+      const canRecord = await Scratch.canRecordAudio();
+      if (!canRecord) return;
+      this.startRecording();
+
+      // redraw to Allow Time to Setup Mic/Save Recording Data/etc
+      runtime.requestRedraw();
+      return new Promise((resolve) => {
+        runtime.pmSetTimeout(() => {
+          runtime.pmSetTimeout(
+            () => {
+              this.stopRecording();
+              resolve();
+            },
+            Math.max(0, Scratch.Cast.toNumber(args.TIME) * 1000)
+          );
+        }, 150); // Short time to set up mic
+      });
+    }
+
+    isRecordingMic() {
+      return this.isRecording;
+    }
+
+    clearRecording2() {
+      this.recording = "";
+      this.recordCache_ = null;
+      this.audioChunks = [];
+    }
+
+    recordedAudio(args) {
+      if (this.recordCache_) return this.recordCache_;
+      else if (this.recording) {
+        this.recordCache_ = this.blob2Base64(this.recording);
+        return this.recordCache_;
+      } else {
+        return "";
+      }
+    }
+
+    async saveRecording(args) {
+      if (this.recording) {
+        let target = Scratch.Cast.toString(args.SPRITE);
+        if (target === "Stage") target = runtime.getTargetForStage().id;
+        else target = runtime.getSpriteTargetByName(target).id;
+        if (!target) return;
+
+        const arrayBuffer = await this.recording.arrayBuffer();
+
+        const storage = runtime.storage;
+        const asset = new storage.Asset(
+          storage.AssetType.Sound,
+          null,
+          storage.DataFormat.WAV,
+          new Uint8Array(arrayBuffer),
+          true
+        );
+
+        await vm.addSound(
+          {
+            md5: `${asset.assetId}.${asset.dataFormat}`,
+            asset: asset,
+            name: Scratch.Cast.toString(args.NAME),
+          },
+          target
+        );
+      }
+    }
+
+  }
+
+  Scratch.extensions.register(new SPrecording2());
+})(Scratch);
+});

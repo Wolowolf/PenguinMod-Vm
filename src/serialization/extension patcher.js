@@ -6,17 +6,6 @@ class extensionsPatch {
     constructor (runtime) {
         this.runtime = runtime;
         this.extensions = {};
-        this.loaded = [];
-    }
-
-    /**
-     * replaces a core extension with a external extension for the loader
-     * @param {string} id extension id
-     * @param {string} url new extension url
-     * @param {object} extensions sb3 loader extension object
-     */
-    basicPatch (id, url, extensions) {
-        extensions.extensionURLs.set(id, url);
     }
 
     /**
@@ -26,17 +15,7 @@ class extensionsPatch {
      * @param {Blocks} object all of the blocks
      */
     runExtensionPatch (id, extensions, object) {
-        const patch = this.extensions[id];
-        if (typeof patch === 'object') {
-            if (!this.loaded.includes(id)) {
-                // patch to fix added urls not loading
-                this.runtime.extensionManager.loadExtensionURL(patch.url);
-                this.loaded.push(id);
-            }
-            this.basicPatch(patch.id, patch.url, extensions);
-            return;
-        }
-        patch(extensions, object, this.runtime);
+        this.extensions[id](extensions, object, this.runtime);
     }
 
     /**

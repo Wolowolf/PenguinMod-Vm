@@ -38,7 +38,6 @@ const hasOwnProperty = Object.prototype.hasOwnProperty;
 /**
  * @typedef {object} ImportedExtensionsInfo
  * @property {Set.<string>} extensionIDs - the ID of each extension actually in use by blocks in this project.
- * @property {Map.<string, string>} extensionURLs - map of ID => URL from project metadata. May not match extensionIDs.
  */
 
 // Constants used during serialization and deserialization
@@ -111,7 +110,6 @@ const uniteReplacments = {
 
 // extensions to be patched by the extension patcher
 const ExtensionPatches = {
-    // "cloudlink": {id: 'cloudlink', url: 'https://extensions.turbowarp.org/cloudlink.js'},
     // maybe this patch should be moved outside of something called **Extension**Patches but i dont know
     "operators": (_, object) => { // fix expandable join using the wrong prefix
         let blocks = object.blocks;
@@ -132,7 +130,6 @@ const ExtensionPatches = {
         extensions.extensionIDs.delete("jwUnite");
         let blocks = object.blocks;
         const blockIDs = Object.keys(blocks);
-        const patcher = extensions.patcher;
 
         for (let block, idx = 0; idx < blockIDs.length; idx++) {
             block = blocks[blockIDs[idx]];
@@ -145,33 +142,6 @@ const ExtensionPatches = {
         }
         object.blocks = blocks;
     },
-    // eslint-disable-next-line no-unused-vars
-    // 'text': (extensions, object, runtime) => {
-    //     const blocks = object.blocks;
-    //     const patcher = extensions.patcher;
-    //     if (!patcher.loaded.includes('text')) {
-    //         runtime.extensionManager.loadExtensionURL('text');
-    //         patcher.loaded.push('text');
-    //     }
-    //     for (const id in blocks) {
-    //         const block = blocks[id];
-    //         const oldFont = block.fields?.FONT ?? block.fields?.font;
-    //         if (!oldFont) continue;
-    //         block.inputs.FONT = [
-    //             INPUT_SAME_BLOCK_SHADOW,
-    //             [
-    //                 LONE_FIELD,
-    //                 'text_menu_FONT',
-    //                 'FONT',
-    //                 {
-    //                     name: 'FONT',
-    //                     value: oldFont[0],
-    //                     id: oldFont[1]
-    //                 }
-    //             ]
-    //         ];
-    //     }
-    // }
 };
 
 /**
@@ -437,12 +407,6 @@ const serializeBlocks = function (blocks) {
 const deserializeStandaloneBlocks = blocks => {
     // deep clone to ensure it's safe to modify later
     blocks = JSON.parse(JSON.stringify(blocks));
-
-    // Desktop fork: blocks copied with extension addresses ({blocks, extensionURLs}); the
-    // addresses are ignored, extensions load by ID only.
-    if (blocks.extensionURLs) {
-        return {blocks: blocks.blocks};
-    }
 
     // Vanilla Scratch format is just a list of block objects
     return {blocks};
@@ -1281,7 +1245,6 @@ const readFolderColors = function (colors) {
  */
 const takeBetterCommentsStyles = function (extensions) {
     extensions.extensionIDs.delete('SPcomments');
-    extensions.extensionURLs.delete('SPcomments');
     const data = extensions.extensionData.SPcomments;
     delete extensions.extensionData.SPcomments;
     return (data && data.storage && typeof data.storage === 'object') ? data.storage : {};
@@ -1658,7 +1621,6 @@ const deserialize = function (json, runtime, zip, isSingleSprite) {
     extensionPatcher.registerExtensions(ExtensionPatches);
     const extensions = {
         extensionIDs: new Set(json.extensions),
-        extensionURLs: new Map(),
         extensionData: {},
         patcher: extensionPatcher
     };

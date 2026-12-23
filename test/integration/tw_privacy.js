@@ -88,29 +88,3 @@ test('cloud variables', t => {
 
     t.end();
 });
-
-test('custom extensions', async t => {
-    const vm = new VM();
-    vm.attachRenderer(mockRenderer());
-
-    vm.extensionManager.securityManager.getSandboxMode = () => 'unsandboxed';
-    global.document = {
-        createElement: () => {
-            const element = {};
-            setTimeout(() => {
-                global.Scratch.extensions.register({
-                    getInfo: () => ({})
-                });
-            });
-            return element;
-        },
-        body: {
-            appendChild: () => {}
-        }
-    };
-
-    t.equal(vm.renderer.privateSkinAccess, true);
-    await vm.extensionManager.loadExtensionURL('data:application/javascript;,');
-    t.equal(vm.renderer.privateSkinAccess, false);
-    t.end();
-});
