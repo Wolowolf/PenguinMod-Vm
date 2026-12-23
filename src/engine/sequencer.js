@@ -59,11 +59,13 @@ class Sequencer {
     }
 
     /**
-     * Most ticks stepThreads runs between two reads of the clock (section 251).
+     * Most ticks stepThreads runs between two reads of the clock (sections 251 and 491), only in turbo mode: outside it
+     * a frame is one tick. When the work turns heavy in the middle of a frame, up to this many heavy ticks run before
+     * the frame ends: 8 keeps most of the speed of 64 (docs/BENCH-BASELINE.md "Scheduler clock limit").
      * @type {number}
      */
     static get MAX_ITERATIONS_PER_TIME_CHECK () {
-        return 64;
+        return 8;
     }
 
     /**
@@ -197,7 +199,7 @@ class Sequencer {
             }
 
             // Read the clock only every few ticks: as many as fit in a quarter of the remaining
-            // work time at the measured time per tick, at most 64.
+            // work time at the measured time per tick, at most MAX_ITERATIONS_PER_TIME_CHECK.
             iterationsSinceTimeCheck++;
             if (--iterationsUntilTimeCheck > 0) continue;
             const elapsed = this.timer.timeElapsed();
