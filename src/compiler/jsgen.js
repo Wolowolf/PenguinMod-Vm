@@ -497,16 +497,13 @@ const LOOP_TYPES_KINDS = new Set([
  * by this file (not by code an extension registered for that kind).
  * @param {*} value A node, a list of nodes, or anything found inside a node.
  * @param {boolean} ownCalls False when an extension may write custom block calls itself (section 121).
- * @param {boolean} [keepsTypes] Section 247: also allow extension blocks that keep the variable types (irgen.js
- * `keepsTypes`): they change no variable and never pause. Not for section 245's loop locals (such a block may read
- * the variables' objects).
  * @returns {boolean} True if so.
  */
-const hasOnlyLoopTypesKinds = (value, ownCalls, keepsTypes) => {
+const hasOnlyLoopTypesKinds = (value, ownCalls) => {
     if (value === null || typeof value !== 'object') return true;
     if (Array.isArray(value)) {
         for (let i = 0; i < value.length; i++) {
-            if (!hasOnlyLoopTypesKinds(value[i], ownCalls, keepsTypes)) return false;
+            if (!hasOnlyLoopTypesKinds(value[i], ownCalls)) return false;
         }
         return true;
     }
@@ -514,7 +511,7 @@ const hasOnlyLoopTypesKinds = (value, ownCalls, keepsTypes) => {
     if (proto !== Object.prototype && proto !== null) return true;
     const kind = value.kind;
     if (typeof kind === 'string') {
-        if (!LOOP_TYPES_KINDS.has(kind) && !(keepsTypes && kind === 'compat' && value.keepsTypes)) return false;
+        if (!LOOP_TYPES_KINDS.has(kind)) return false;
         if (kind === 'procedures.call' && !ownCalls) return false;
         const dot = kind.indexOf('.');
         const extensionId = dot === -1 ? kind : kind.slice(0, dot);
@@ -524,7 +521,7 @@ const hasOnlyLoopTypesKinds = (value, ownCalls, keepsTypes) => {
             JSGenerator.getExtensionJs(extensionId)[kind.replace(`${extensionId}.`, '')]) return false;
     }
     for (const key of Object.keys(value)) {
-        if (!hasOnlyLoopTypesKinds(value[key], ownCalls, keepsTypes)) return false;
+        if (!hasOnlyLoopTypesKinds(value[key], ownCalls)) return false;
     }
     return true;
 };
@@ -948,13 +945,6 @@ class JSGenerator {
         this.loopTypesTrials = 0;
 
         /**
-         * Desktop fork (section 244): in a custom block, what is known about the variables at every place it can
-         * end, joined (recordProcedureExit). Null until the first such place is written.
-         * @type {?object}
-         */
-        this.exitKnown = null;
-
-        /**
          * Desktop fork (section 245): while a loop is written whose variables are kept in JavaScript locals
          * (descendLoopWithLocals): variable ID -> the local's name. Null outside such a loop.
          * @type {?Map<string, string>}
@@ -1250,7 +1240,7 @@ class JSGenerator {
             // definition (checked before any input is worked out). Switch (tests only): runtime.pmNoPlainInline.
             if (node.direct && node.plain && !this.target.runtime.pmNoPlainInline && this.plainInlineFits(node)) {
                 const inline = this.descendPureExtensionBlock(node, true);
-                if (!node.keepsTypes) this.resetVariableInputs();
+                this.resetVariableInputs();
                 return inline;
             }
             // Desktop fork (section 130); visualReport changes nothing for extension blocks (the wrapper ignores it)
@@ -1259,8 +1249,8 @@ class JSGenerator {
             const call = node.direct ?
                 this.generateDirectExtensionCall(node, false) :
                 this.generateCompatibilityLayerCall(node, false, null, visualReport);
-            // Desktop fork (section 151): the block may have set any variable (section 247: unless it keeps the types)
-            if (!node.keepsTypes) this.resetVariableInputs();
+            // Desktop fork (section 151): the block may have set any variable
+            this.resetVariableInputs();
             // Desktop fork: the true/false test of a plain call's answer. Switch (tests only): runtime.pmNoPlainAnswerTest.
             if (node.plain && !this.target.runtime.pmNoPlainAnswerTest) {
                 this.usesPlainAnswer = true;
@@ -1935,9 +1925,7 @@ class JSGenerator {
             }
             source += `))`;
             // Variable input types may have changes after a procedure call
-            // (section 244: only those the custom block can set, when it cannot pause).
-            if (yieldForHat) this.resetVariableInputs();
-            else this.keepTypesAfterCall(node, procedureData);
+            this.resetVariableInputs();
             return new TypedInput(source, TYPE_UNKNOWN);
         }
 
@@ -2055,8 +2043,8 @@ class JSGenerator {
             if (isLastInLoop && !node.plain) {
                 this.source += 'if (hasResumedFromPromise) {hasResumedFromPromise = false;continue;}\n';
             }
-            // Desktop fork (section 151): the block may have set any variable (section 247: unless it keeps the types)
-            if (!node.keepsTypes) this.resetVariableInputs();
+            // Desktop fork (section 151): the block may have set any variable
+            this.resetVariableInputs();
             break;
         }
         case 'procedures.set':
@@ -2287,7 +2275,6 @@ class JSGenerator {
             this.source += this.loopLocalsStore;
             if (this.isProcedure) {
                 this.source += 'return;\n';
-                this.recordProcedureExit();
             } else {
                 this.retire();
             }
@@ -2860,7 +2847,6 @@ class JSGenerator {
             this.source += this.loopLocalsStore;
             if (node.isDefineClicked) this.retire();
             else this.source += `return ${this.descendInput(node.return).asUnknown()};\n`;
-            this.recordProcedureExit();
             break;
         case 'procedures.call': {
             // PMDESKTOP_HOOKS (section 121): an extension may write the call itself
@@ -2915,10 +2901,7 @@ class JSGenerator {
                 throw new Error('Custom hat blocks are not supported');
             }
             // Variable input types may have changes after a procedure call
-            // (section 244: only those the custom block can set, when it cannot pause).
-            this.keepTypesAfterCall(node, procedureData);
-            // (section 244) the "return" written above ends this custom block here
-            this.recordProcedureExit();
+            this.resetVariableInputs();
             break;
         }
 
@@ -3118,7 +3101,7 @@ class JSGenerator {
             const runtime = this.target.runtime;
             info = {
                 allowed: !runtime.pmNoLoopTypes && !this.warpTimer && !node.warpTimer &&
-                    hasOnlyLoopTypesKinds(node, !runtime.pmProcedureCallJsHooks.length, true),
+                    hasOnlyLoopTypesKinds(node, !runtime.pmProcedureCallJsHooks.length),
                 results: new Map()
             };
             this.loopTypes.set(node, info);
@@ -3170,127 +3153,6 @@ class JSGenerator {
         }
         result.exit = writeRound(result.head).exit;
         this.restoreKnownVariables(result.exit);
-    }
-
-    /**
-     * Desktop fork (section 244): this place ends the custom block being written: what is known about the variables
-     * here is joined into exitKnown. Trial writes of a loop round start from states that may not hold, and every
-     * block is written at least once outside a trial, so trials are left out.
-     */
-    recordProcedureExit () {
-        if (!this.isProcedure || this.loopTypesTrials) return;
-        const known = this.knownVariables();
-        this.exitKnown = this.exitKnown ? joinKnownVariables(this.exitKnown, known) : known;
-    }
-
-    /**
-     * Desktop fork (section 244): the variables this part of a custom block can set, the custom blocks it calls
-     * included. Among the block kinds of LOOP_TYPES_KINDS a variable is only set by a block that names it
-     * ("set variable", "for each"); every block naming a variable counts, except reading it.
-     * @param {*} value A node, a list of nodes, or anything found inside a node.
-     * @param {Set<string>} sets The variables' IDs are added here.
-     * @returns {boolean} False if it cannot be told (a call that takes blocks, recursion, a called custom block
-     * callTypes() knows nothing about).
-     */
-    collectSetVariables (value, sets) {
-        if (value === null || typeof value !== 'object') return true;
-        if (Array.isArray(value)) {
-            for (let i = 0; i < value.length; i++) {
-                if (!this.collectSetVariables(value[i], sets)) return false;
-            }
-            return true;
-        }
-        const proto = Object.getPrototypeOf(value);
-        if (proto !== Object.prototype && proto !== null) return true;
-        if (value.kind === 'procedures.call') {
-            const callee = this.ir.procedures[value.variant];
-            if (!callee) return false;
-            if (Array.isArray(value.arguments) && value.arguments.some(argument => Array.isArray(argument))) {
-                return false;
-            }
-            // an empty custom block: the call writes no code
-            if (callee.stack !== null) {
-                const types = this.callTypes(callee);
-                if (!types) return false;
-                for (const id of types.sets) sets.add(id);
-            }
-        } else if (typeof value.kind === 'string' && value.kind !== 'var.get' &&
-            value.variable && typeof value.variable === 'object') {
-            if (typeof value.variable.id !== 'string') return false;
-            sets.add(value.variable.id);
-        }
-        for (const key of Object.keys(value)) {
-            if (!this.collectSetVariables(value[key], sets)) return false;
-        }
-        return true;
-    }
-
-    /**
-     * Desktop fork (section 244): what a call to this custom block does to the remembered variable types, or null
-     * when all of them must be forgotten as before. It is known for a custom block that cannot pause, does not
-     * reach itself (recursion, directly or through others) and contains only block kinds of LOOP_TYPES_KINDS,
-     * down through every custom block it calls. The custom block is compiled now if it was not yet (compile.js
-     * finds the result later), because what is known where it ends comes from writing it.
-     * Remembered on the custom block's data, which lives as long as its compiled code.
-     * @param {object} procedureData The custom block (ir.procedures[variant]), not an empty one.
-     * @returns {?{sets: Set<string>, exit: object}} The IDs of the variables it can set, and what is known about
-     * those when it ends (knownVariables).
-     */
-    callTypes (procedureData) {
-        if (procedureData.pmCallTypes !== undefined) return procedureData.pmCallTypes;
-        // it is being written right now: the asking custom block is part of a recursion
-        if (procedureData.pmCompiling) return null;
-        // while this is worked out, and for every "return null" below: a custom block that reaches itself finds null
-        procedureData.pmCallTypes = null;
-        if (procedureData.yields || !hasOnlyLoopTypesKinds(procedureData.stack, true, true)) return null;
-        if (!procedureData.cachedCompileResult) {
-            // eslint-disable-next-line no-use-before-define
-            procedureData.cachedCompileResult = new JSGenerator(procedureData, this.ir, this.target).compile();
-        }
-        const exitKnown = procedureData.pmExitKnown;
-        if (!exitKnown) return null;
-        const sets = new Set();
-        if (!this.collectSetVariables(procedureData.stack, sets)) return null;
-        const exit = {};
-        for (const id of Object.keys(exitKnown)) {
-            if (sets.has(id)) exit[id] = exitKnown[id];
-        }
-        procedureData.pmCallTypes = {sets, exit};
-        return procedureData.pmCallTypes;
-    }
-
-    /**
-     * Desktop fork (section 244): the remembered variable types after a call to a custom block. When callTypes()
-     * knows the custom block, the variables it can set take the types it leaves them with and the others keep
-     * theirs; otherwise everything is forgotten, as before (also when an extension may write calls itself,
-     * section 121, and when the call hands blocks to the custom block: those run in between).
-     * runtime.pmNoCallTypes = true switches it off (tests only): everything is forgotten after every call.
-     * @param {object} node The call.
-     * @param {object} procedureData The called custom block.
-     */
-    keepTypesAfterCall (node, procedureData) {
-        const runtime = this.target.runtime;
-        let types = null;
-        if (!runtime.pmNoCallTypes && !runtime.pmProcedureCallJsHooks.length &&
-            !(Array.isArray(node.arguments) && node.arguments.some(argument => Array.isArray(argument)))) {
-            types = this.callTypes(procedureData);
-        }
-        if (!types) {
-            this.resetVariableInputs();
-            return;
-        }
-        const next = {};
-        for (const id of Object.keys(this.variableInputs)) {
-            if (!types.sets.has(id)) next[id] = this.variableInputs[id];
-        }
-        this.variableInputs = next;
-        for (const id of Object.keys(types.exit)) {
-            const known = types.exit[id];
-            const input = new VariableInput(this.variableSource(known.variable));
-            input.variable = known.variable;
-            input.setInput(new KnownTypeInput(known));
-            this.variableInputs[id] = input;
-        }
     }
 
     /**
@@ -4339,20 +4201,7 @@ class JSGenerator {
      */
     compile () {
         if (this.script.stack) {
-            // (section 244) a custom block notes what is known about the variables where it ends, for its callers
-            // (callTypes); pmCompiling tells a custom block called from in here that this one is not finished.
-            this.script.pmCompiling = true;
-            try {
-                if (this.isProcedure) {
-                    // {}: nothing is known at the start, as without it; it makes descendStack return the end state
-                    const end = this.descendStack(this.script.stack, new Frame(false), {});
-                    this.script.pmExitKnown = this.exitKnown ? joinKnownVariables(this.exitKnown, end) : end;
-                } else {
-                    this.descendStack(this.script.stack, new Frame(false));
-                }
-            } finally {
-                this.script.pmCompiling = false;
-            }
+            this.descendStack(this.script.stack, new Frame(false));
         }
 
         // Desktop fork (section 253): a top-level script is a generator when the IR generator saw a block that pauses

@@ -755,7 +755,6 @@ module.exports = require('../extension-support/scratch-api-extension')(function 
       const thisProcedureData = compiler.ir.procedures[compiler.script.procedureVariant];
       if (thisProcedureData && !thisProcedureData.returns) compiler.source += `if (${out}) { return ${out}; };\n`;
       compiler.resetVariableInputs();
-      if (typeof compiler.recordProcedureExit === "function") compiler.recordProcedureExit();
       return true;
     });
     runtime.registerCompiledExtensionBlocks("SPmbpCST", {
