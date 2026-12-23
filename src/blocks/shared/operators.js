@@ -159,7 +159,7 @@ const blocks = {
     operator_join: {inputs: 'STRING1:s STRING2:s', js: '($STRING1 + $STRING2)'},
     operator_length: {inputs: 'STRING:s', js: '$STRING.length'},
     // (letter positions are cut to whole numbers, past either end gives "")
-    operator_letter_of: {inputs: 'LETTER:n STRING:s', js: '(($STRING)[($LETTER | 0) - 1] || "")'},
+    operator_letter_of: {inputs: 'LETTER:n STRING:s', js: '$STRING.charAt(($LETTER | 0) - 1)'},
     operator_contains: {inputs: 'STRING1:s STRING2:s', js: '($STRING1.toLowerCase().indexOf($STRING2.toLowerCase()) !== -1)'},
     operator_trueBoolean: {js: '(true)'},
     operator_falseBoolean: {js: '(false)'},
