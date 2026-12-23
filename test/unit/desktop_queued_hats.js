@@ -1,4 +1,5 @@
 // Section 486: hats queued between two frames start at the beginning of the next one, in the run order.
+// Section 498: edge-activated hats of different types that start in the same frame, in the run order too.
 const test = require('tap').test;
 const Runtime = require('../../src/engine/runtime');
 const Blocks = require('../../src/engine/blocks');
@@ -82,5 +83,52 @@ test('an exported game without blocks: the order of its compiled table', t => {
     a.blocks._pmTable = {hats: [{id: 'z'}, {id: 'm'}]};
     t.equal(a.blocks.getScriptPlace('m'), 1);
     t.equal(rt.targets[1].blocks.getScriptPlace('b2'), 1);
+    t.end();
+});
+
+// edge-activated hats: `no` lists the scripts whose check answers no (their thread has ended when startHats returns)
+const setupEdge = no => {
+    const rt = new Runtime();
+    rt._hats = {timer: {edgeActivated: true}, other: {}, anything: {edgeActivated: true}, plugin: {edgeActivated: true}};
+    rt.sequencer.stepThreads = () => [];
+    rt._pushMonitors = () => {};
+    const startHats = rt.startHats;
+    rt.startHats = function (...args) {
+        const threads = startHats.apply(this, args);
+        for (const thread of threads || []) if (no.includes(thread.topBlock)) thread.status = Thread.STATUS_DONE;
+        return threads;
+    };
+    makeTarget(rt, 'A', [
+        hat('a1', 'plugin', 0, 0), hat('a2', 'anything', 100, 0), hat('a3', 'timer', 200, 0), hat('a4', 'anything', 900, -1)
+    ]);
+    makeTarget(rt, 'B', [hat('b1', 'timer', 50, 0), hat('b2', 'plugin', 0, 0)]);
+    return {rt, order: () => rt.threads.filter(x => x.status !== Thread.STATUS_DONE).map(x => x.topBlock).join(' ')};
+};
+
+test('edge-activated hats of different types start in the run order', t => {
+    for (const [no, expected] of [
+        [[], 'a4 a1 a2 a3 b2 b1'],
+        [['a1', 'b1'], 'a4 a2 a3 b2'],
+        [['a2', 'a4', 'a3', 'b1'], 'a1 b2'],
+        [['a1', 'a2', 'a3', 'a4', 'b1', 'b2'], '']
+    ]) {
+        const {rt, order} = setupEdge(no);
+        rt._step();
+        t.equal(order(), expected);
+        t.equal(rt.threads.length, 6);
+        t.equal(new Set(rt.threads).size, 6);
+    }
+    t.end();
+});
+
+test('scripts that already run keep their place before new edge-activated ones', t => {
+    const {rt, order} = setupEdge(['a1', 'a2', 'a4', 'b2', 'b1']);
+    rt._step();
+    t.equal(order(), 'a3');
+    const running = rt.threads.find(x => x.topBlock === 'a3');
+    rt.startHats = Runtime.prototype.startHats;
+    rt._step();
+    t.equal(order(), 'a3 a4 a1 a2 b2 b1');
+    t.equal(rt.threads[0], running);
     t.end();
 });

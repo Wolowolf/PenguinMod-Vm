@@ -3133,9 +3133,8 @@ class Runtime extends EventEmitter {
     }
 
     /**
-     * Desktop fork (section 486): start the queued hats (called by _step). However the requests arrived, their new
-     * scripts run in the order of the sprites (section 485), then of the scripts in the sprite (section 468), also
-     * across different hat blocks. A script that was still running restarts at its old place, as with any hat.
+     * Desktop fork (section 486): start the queued hats (called by _step), in the run order however the requests
+     * arrived. A script that was still running restarts at its old place, as with any hat.
      */
     _pmStartQueuedHats () {
         const queue = this._pmQueuedHats;
@@ -3147,17 +3146,52 @@ class Runtime extends EventEmitter {
             if (target && !this.executableTargets.includes(target)) continue;
             this.startHats(opcode, matchFields, target);
         }
-        if (this.threads.length - from < 2) return;
+        this._pmSortStarted(from);
+    }
+
+    /**
+     * Desktop fork (section 498): start the edge-activated hats whose answer became true (called by _step). Scripts of
+     * different hat blocks that start in the same frame run in the run order, not hat block after hat block.
+     */
+    _pmStartEdgeHats () {
+        const threads = this.threads;
+        const from = threads.length;
+        let types = 0;
+        for (const hatType in this._hats) {
+            if (!this._hats.hasOwnProperty(hatType) || !this._hats[hatType].edgeActivated) continue;
+            let i = threads.length;
+            this.startHats(hatType);
+            // a hat that answered no has already ended
+            while (i < threads.length && threads[i].status === Thread.STATUS_DONE) i++;
+            if (i < threads.length) types++;
+        }
+        // the scripts of one hat block already are in the run order
+        if (types > 1) this._pmSortStarted(from);
+    }
+
+    /**
+     * Desktop fork (sections 486, 498): put the scripts started since `from` into the run order: the order of the
+     * sprites (section 485), then of the scripts in the sprite (section 468), also across different hat blocks.
+     * @param {number} from length of `threads` before they were started
+     */
+    _pmSortStarted (from) {
+        const threads = this.threads;
+        const started = [];
+        for (let i = from; i < threads.length; i++) {
+            const thread = threads[i];
+            if (thread.status !== Thread.STATUS_DONE) started.push({thread, index: i, target: 0, script: 0});
+        }
+        if (started.length < 2) return;
+        const slots = started.map(entry => entry.index);
         const places = new Map();
         const targets = this.executableTargets;
         for (let i = 0; i < targets.length; i++) places.set(targets[i], targets.length - i);
-        const started = this.threads.slice(from).map(thread => ({
-            thread,
-            target: places.get(thread.target),
-            script: thread.blockContainer.getScriptPlace(thread.topBlock)
-        }));
+        for (const entry of started) {
+            entry.target = places.get(entry.thread.target) || 0;
+            entry.script = entry.thread.blockContainer.getScriptPlace(entry.thread.topBlock);
+        }
         started.sort((a, b) => (a.target - b.target) || (a.script - b.script));
-        for (let i = 0; i < started.length; i++) this.threads[from + i] = started[i].thread;
+        for (let i = 0; i < started.length; i++) threads[slots[i]] = started[i].thread;
     }
 
     /**
@@ -3506,13 +3540,7 @@ class Runtime extends EventEmitter {
 
         // Find all edge-activated hats, and add them to threads to be evaluated.
         this._skippedEdgeHatChecks = 0;
-        for (const hatType in this._hats) {
-            if (!this._hats.hasOwnProperty(hatType)) continue;
-            const hat = this._hats[hatType];
-            if (hat.edgeActivated) {
-                this.startHats(hatType);
-            }
-        }
+        this._pmStartEdgeHats();
         this.redrawRequested = false;
         this._pushMonitors();
         if (this.profiler !== null) {
