@@ -30,7 +30,8 @@ class MouseWheel {
             return;
         }
 
-        this.runtime.startHats('event_whenmousescrolled', scrollFields);
+        // Desktop fork (section 486): started at the beginning of the next frame
+        this.runtime.queueHats('event_whenmousescrolled', scrollFields);
     }
 
     // pm: expose scroll delta for sensing block

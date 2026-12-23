@@ -840,12 +840,16 @@ class VirtualMachine extends EventEmitter {
      */
     async _loadExtensions (extensionIDs) {
         // Desktop fork: a project names its extensions by ID; one the app does not have stops the project from loading.
+        // Section 486: they start one after another in the project's order, not in the order their files arrive, so
+        // the hats and listeners they add are in the same order on every run.
         const extensionPromises = [];
+        let last;
         for (const extensionID of extensionIDs) {
             if (this.extensionManager.isExtensionLoaded(extensionID)) {
                 // Already loaded
             } else if (this.extensionManager.isBuiltinExtension(extensionID)) {
-                extensionPromises.push(this.extensionManager.loadExtension(extensionID));
+                last = this.extensionManager.loadExtension(extensionID, last);
+                extensionPromises.push(last);
             } else {
                 throw new Error(`Unknown extension: ${extensionID}`);
             }

@@ -239,15 +239,16 @@ class ExtensionManager {
     // made with scratch-api-extension.js) is fetched the first time it is loaded (a packaged game holds the
     // chunks of its project's extensions) and added once it registers, which most do while their code runs
     // and some only after loading their bundled libraries (Box2D): returns a promise for that.
-    _startExtension(extensionId) {
+    // `after` (section 486): a promise to wait for before its code runs; the chunk is fetched meanwhile.
+    _startExtension(extensionId, after) {
         if (this._extensionLoads.has(extensionId)) return this._extensionLoads.get(extensionId);
         const extension = this.builtinExtensions[extensionId]();
         if (typeof extension.then !== 'function') {
             this._addBuiltinExtensionInstance(extensionId, new extension(this.runtime));
             return;
         }
-        const loading = extension
-            .then(module => (module.default || module).start(this.runtime).registered)
+        const loading = Promise.all([extension, after && after.catch(() => {})])
+            .then(([module]) => (module.default || module).start(this.runtime).registered)
             .then(extensionObject => {
                 this._extensionLoads.delete(extensionId);
                 if (!this.isExtensionLoaded(extensionId)) {
@@ -268,11 +269,12 @@ class ExtensionManager {
     /**
      * Load an extension by its ID (Desktop fork: only the extensions in the list above exist).
      * @param {string} extensionId - the ID of the extension
+     * @param {Promise=} after - start it only once this promise has settled (section 486)
      * @returns {Promise} resolved once the extension is loaded and initialized or rejected on failure
      */
-    async loadExtension(extensionId) {
+    async loadExtension(extensionId, after) {
         if (!this.isBuiltinExtension(extensionId)) throw new Error(`Unknown extension: ${extensionId}`);
-        if (!this.isExtensionLoaded(extensionId)) await this._startExtension(extensionId);
+        if (!this.isExtensionLoaded(extensionId)) await this._startExtension(extensionId, after);
         return [extensionId];
     }
 

@@ -255,6 +255,18 @@ class Blocks {
     }
 
     /**
+     * Desktop fork (section 486): where a script stands in the run order; in an exported game without blocks
+     * (section 404) from the compiled table, which lists its hats in that order.
+     * @param {string} topBlockId The script's top block.
+     * @return {number} Its place (lower runs first), -1 if unknown.
+     */
+    getScriptPlace (topBlockId) {
+        const table = this._pmTable;
+        if (table) return table.hats.findIndex(hat => hat.id === topBlockId);
+        return this.getScripts().indexOf(topBlockId);
+    }
+
+    /**
      * Desktop fork (section 468): the top blocks sorted by (1) priority of the hat (lower first, default 0),
      * (2) y (top first), (3) x (left first), (4) block id. y and x
      * are compared in hundredths (section 472), so a rounding error of 1e-14 in a moved script never decides.

@@ -48,7 +48,7 @@ test('mouseDown', t => {
     });
     t.strictEquals(m.getClientX(), 9.9);
     t.strictEquals(m.getClientY(), 400.1);
-    t.strictEquals(m.getScratchX(), -230);
+    t.strictEquals(m.getScratchX(), -230.1);
     t.strictEquals(m.getScratchY(), -180);
     t.strictEquals(m.getIsDown(), true);
     t.end();

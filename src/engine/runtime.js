@@ -296,6 +296,8 @@ class Runtime extends EventEmitter {
         this._pmThreadMapSize = 0;
         // Desktop fork (section 181): where _restartThread last found its thread
         this._pmRestartIndex = -1;
+        // Desktop fork (section 486): hats asked for between two frames (queueHats), started by the next _step
+        this._pmQueuedHats = [];
         // PMDESKTOP (section 168): what updateThreadMap last read from each thread (null ids = not in the map)
         this._pmMapThreads = [];
         this._pmMapTargetIds = [];
@@ -3114,6 +3116,51 @@ class Runtime extends EventEmitter {
 
 
     /**
+     * Desktop fork (section 486): start hats at the beginning of the next frame, just before the edge-activated hats
+     * are checked. For input that arrives at any moment between two frames (clicks, scrolling): its scripts always
+     * start in the same phase of the frame. The same request twice before that frame starts its scripts once.
+     * @param {!string} opcode Opcode of the hats to start.
+     * @param {object=} matchFields Optionally, fields to match on the hat.
+     * @param {Target=} target Optionally, a target to restrict to.
+     */
+    queueHats (opcode, matchFields, target) {
+        const key = matchFields ? JSON.stringify(matchFields) : '';
+        const queue = this._pmQueuedHats;
+        for (let i = 0; i < queue.length; i++) {
+            if (queue[i].opcode === opcode && queue[i].target === target && queue[i].key === key) return;
+        }
+        queue.push({opcode, matchFields, target, key});
+    }
+
+    /**
+     * Desktop fork (section 486): start the queued hats (called by _step). However the requests arrived, their new
+     * scripts run in the order of the sprites (section 485), then of the scripts in the sprite (section 468), also
+     * across different hat blocks. A script that was still running restarts at its old place, as with any hat.
+     */
+    _pmStartQueuedHats () {
+        const queue = this._pmQueuedHats;
+        this._pmQueuedHats = [];
+        const from = this.threads.length;
+        for (let i = 0; i < queue.length; i++) {
+            const {opcode, matchFields, target} = queue[i];
+            // deleted since then
+            if (target && !this.executableTargets.includes(target)) continue;
+            this.startHats(opcode, matchFields, target);
+        }
+        if (this.threads.length - from < 2) return;
+        const places = new Map();
+        const targets = this.executableTargets;
+        for (let i = 0; i < targets.length; i++) places.set(targets[i], targets.length - i);
+        const started = this.threads.slice(from).map(thread => ({
+            thread,
+            target: places.get(thread.target),
+            script: thread.blockContainer.getScriptPlace(thread.topBlock)
+        }));
+        started.sort((a, b) => (a.target - b.target) || (a.script - b.script));
+        for (let i = 0; i < started.length; i++) this.threads[from + i] = started[i].thread;
+    }
+
+    /**
      * Dispose all targets. Return to clean state.
      */
     dispose () {
@@ -3366,6 +3413,7 @@ class Runtime extends EventEmitter {
             v.pmLeaveTarget();
         });
         this.threads = [];
+        this._pmQueuedHats = []; // section 486
         this.threadMap.clear();
         this._pmThreadMapChanged = true;
     }
@@ -3452,6 +3500,9 @@ class Runtime extends EventEmitter {
 
         // Clean up threads that were told to stop during or since the last step
         this._pmCleanThreads();
+
+        // Desktop fork (section 486): scripts of clicks and scrolling since the last frame
+        if (this._pmQueuedHats.length > 0) this._pmStartQueuedHats();
 
         // Find all edge-activated hats, and add them to threads to be evaluated.
         this._skippedEdgeHatChecks = 0;

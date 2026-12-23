@@ -43,7 +43,7 @@ class Mouse {
     }
 
     /**
-     * Activate "event_whenthisspriteclicked" hats.
+     * Activate "event_whenthisspriteclicked" hats, at the beginning of the next frame (section 486).
      * @param  {Target} target to trigger hats on.
      * @private
      */
@@ -52,14 +52,14 @@ class Mouse {
         // They were separated into two opcodes for labeling,
         // but should act the same way.
         // Intentionally not checking isStage to make it work when sharing blocks.
-        this.runtime.startHats('event_whenthisspriteclicked', null, target);
-        this.runtime.startHats('event_whenstageclicked', null, target);
+        this.runtime.queueHats('event_whenthisspriteclicked', null, target);
+        this.runtime.queueHats('event_whenstageclicked', null, target);
         if (target.isStage) {
-            this.runtime.startHats('pmEventsExpansion_whenSpriteClicked', { SPRITE: '_stage_' });
+            this.runtime.queueHats('pmEventsExpansion_whenSpriteClicked', { SPRITE: '_stage_' });
             return;
         }
         if (target.sprite) {
-            this.runtime.startHats('pmEventsExpansion_whenSpriteClicked', { SPRITE: target.sprite.name });
+            this.runtime.queueHats('pmEventsExpansion_whenSpriteClicked', { SPRITE: target.sprite.name });
         }
     }
 

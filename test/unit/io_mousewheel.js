@@ -12,34 +12,34 @@ test('spec', t => {
 });
 
 test('blocks activated by scrolling', t => {
-    let _startHatsArgs;
+    let _queueHatsArgs;
     const rt = {
         on: () => {},
-        startHats: (...args) => {
-            _startHatsArgs = args;
+        queueHats: (...args) => {
+            _queueHatsArgs = args;
         }
     };
     const mw = new MouseWheel(rt);
 
-    _startHatsArgs = null;
+    _queueHatsArgs = null;
     mw.postData({
         deltaY: -1
     });
-    t.strictEquals(_startHatsArgs[0], 'event_whenmousescrolled');
-    t.strictEquals(_startHatsArgs[1].KEY_OPTION, 'up');
+    t.strictEquals(_queueHatsArgs[0], 'event_whenmousescrolled');
+    t.strictEquals(_queueHatsArgs[1].KEY_OPTION, 'up');
 
-    _startHatsArgs = null;
+    _queueHatsArgs = null;
     mw.postData({
         deltaY: +1
     });
-    t.strictEquals(_startHatsArgs[0], 'event_whenmousescrolled');
-    t.strictEquals(_startHatsArgs[1].KEY_OPTION, 'down');
+    t.strictEquals(_queueHatsArgs[0], 'event_whenmousescrolled');
+    t.strictEquals(_queueHatsArgs[1].KEY_OPTION, 'down');
 
-    _startHatsArgs = null;
+    _queueHatsArgs = null;
     mw.postData({
         deltaY: 0
     });
-    t.strictEquals(_startHatsArgs, null);
+    t.strictEquals(_queueHatsArgs, null);
 
     t.end();
 });
