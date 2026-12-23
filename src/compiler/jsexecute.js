@@ -25,7 +25,6 @@ const globalState = {
 };
 
 let baseRuntime = '';
-const listLookupMinLength = require('../engine/list-lookup').MIN_LENGTH;
 // Desktop fork (section 291)
 const SharedBlocks = require('../blocks/shared');
 const runtimeFunctions = {};
@@ -647,23 +646,6 @@ runtimeFunctions.timer = `const timer = () => {
  * @returns {*} The list item, otherwise empty string if it does not exist.
  */
 
-/**
- * pm: Returns whether a list contains a value, using Array.some
- * @param {!Variable} list The list.
- * @param {*} item The value to search for.
- * @returns {boolean} True if the list contains the item
- */
-runtimeFunctions.listContainsFastest = `const listContainsFastest = (list, item) => {
-    const items = listItems(list);
-    if (items.length < ${listLookupMinLength}) return items.some(litem => compareEqual(litem, item));
-    const found = listLookup.lookup(list, items, item);
-    if (found !== -1) return found !== 0;
-    let compared = 0;
-    const result = items.some(litem => (compared++, compareEqual(litem, item)));
-    listLookup.searched(list, items, compared);
-    return result;
-}`;
-
 runtimeFunctions.resolveImageURL = `const resolveImageURL = imgURL => 
     typeof imgURL === 'object' && imgURL.type === 'canvas'
         ? Promise.resolve(imgURL.canvas)
@@ -754,6 +736,8 @@ const insertRuntime = source => {
     for (const functionName of Object.keys(runtimeFunctions)) {
         // Desktop fork (section 130): guarded extension calls use the compatibility layer's helpers
         if (source.includes(functionName) ||
+            // (section 495: both list searches use it)
+            (functionName === 'listScan' && (source.includes('listIndexOf') || source.includes('listContains'))) ||
             (functionName === 'executeInCompatibilityLayer' && source.includes('guardedExtensionCall')) ||
             // (section 152: inline branch code after which the loop checks hasResumedFromPromise)
             (functionName === 'executeInCompatibilityLayer' && source.includes('hasResumedFromPromise'))) {

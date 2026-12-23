@@ -95,6 +95,42 @@ const helpers = {
     if (list._lookup) list._lookup = null;
     list._monitorUpToDate = false;
 }`,
+    // Desktop fork (section 495): item-by-item search for "item # of" and "list contains": 1-based position of the first
+    // item equal to `item` by Scratch's "=" (compareEqual), 0 when there is none. What depends only on `item` is
+    // worked out once instead of once per list item: a number matches by value, a text that is no number matches
+    // texts (and the numbers NaN and Infinity) ignoring case. Only an infinity, a Boolean or an object can match both
+    // ways: those compare item by item. (engine/list-lookup.js relies on the same rules.)
+    listScan: {extra: {listScanText: `(items, item) => {
+    const n = +item;
+    if (n !== n || (n === 0 && isNotActuallyZero(item))) {
+        const text = item.toLowerCase();
+        for (let i = 0; i < items.length; i++) {
+            const value = items[i];
+            if (typeof value === 'string') {
+                // (lower-casing never makes a text shorter)
+                if (value === item || (value.length <= text.length && value.toLowerCase() === text)) return i + 1;
+            } else if (typeof value !== 'number' || value - value !== 0) {
+                if (compareEqual(value, item)) return i + 1;
+            }
+        }
+        return 0;
+    }
+    for (let i = 0; i < items.length; i++) {
+        const value = items[i];
+        if (typeof value === 'number' && n - n === 0) {
+            if (value === n) return i + 1;
+        } else if (compareEqual(value, item)) return i + 1;
+    }
+    return 0;
+}`}, js: `(items, item) => {
+    if (items.length === 0) return 0;
+    if (items[0] === item) return 1;
+    if (typeof item === 'string') return listScanText(items, item);
+    for (let i = 0; i < items.length; i++) {
+        if (compareEqual(items[i], item)) return i + 1;
+    }
+    return 0;
+}`},
     // Scratch's "=" (compareEqual): 123 and "123" are the same item
     listContains: `(list, item) => {
     const items = listItems(list);
@@ -102,19 +138,14 @@ const helpers = {
         const found = listLookup.lookup(list, items, item);
         if (found !== -1) return found !== 0;
     }
-    const strictIndex = items.indexOf(item);
+    const strictIndex = typeof item === 'string' ? items.indexOf(item) : -1;
     if (strictIndex !== -1) {
         listLookup.searched(list, items, strictIndex + 1);
         return true;
     }
-    for (let i = 0; i < items.length; i++) {
-        if (compareEqual(items[i], item)) {
-            listLookup.searched(list, items, i + 1);
-            return true;
-        }
-    }
-    listLookup.searched(list, items, items.length);
-    return false;
+    const index = listScan(items, item);
+    listLookup.searched(list, items, index || items.length);
+    return index !== 0;
 }`,
     listIndexOf: `(list, item) => {
     const items = listItems(list);
@@ -122,14 +153,9 @@ const helpers = {
         const found = listLookup.lookup(list, items, item);
         if (found !== -1) return found;
     }
-    for (let i = 0; i < items.length; i++) {
-        if (compareEqual(items[i], item)) {
-            listLookup.searched(list, items, i + 1);
-            return i + 1;
-        }
-    }
-    listLookup.searched(list, items, items.length);
-    return 0;
+    const index = listScan(items, item);
+    listLookup.searched(list, items, index || items.length);
+    return index;
 }`,
     // Whether listIndex finds an item, including its random number for "random"
     coreItemExists: `(index, length) => {

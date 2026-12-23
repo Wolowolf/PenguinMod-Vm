@@ -1284,10 +1284,6 @@ class JSGenerator {
             return new TypedInput(shared('sensing_keypressed', {KEY_OPTION: this.descendInput(node.key).asSafe()}), TYPE_BOOLEAN);
 
         case 'list.contains':
-            if (this.isOptimized) {
-                // pm: we can use a better function here
-                return new TypedInput(`listContainsFastest(${this.referenceVariable(node.list)}, ${this.descendInput(node.item).asUnknown()})`, TYPE_BOOLEAN);
-            }
             return new TypedInput(shared('data_listcontainsitem', {LIST: this.referenceVariable(node.list), ITEM: this.descendInput(node.item).asUnknown()}), TYPE_BOOLEAN);
         case 'list.contents':
             // Desktop fork (section 187): as the block's function, single letters join without spaces
