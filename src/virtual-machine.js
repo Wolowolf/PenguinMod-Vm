@@ -18,6 +18,7 @@ const Runtime = require('./engine/runtime');
 const StringUtil = require('./util/string-util');
 const RenderedTarget = require('./sprites/rendered-target');
 const StageLayering = require('./engine/stage-layering');
+const ProjectLoad = require('./engine/project-load');
 const Sprite = require('./sprites/sprite');
 const Blocks = require('./engine/blocks');
 const Comment = require('./engine/comment.js');
@@ -506,69 +507,123 @@ class VirtualMachine extends EventEmitter {
     /**
      * Load a Scratch 3 project from a .sb3 / .pmp file or json string.
      * Desktop fork (section 143): Scratch 1.4 (.sb) and 2.0 (.sb2) projects are not supported.
+     * Desktop fork (section 488): the newest load wins. A load first only reads its file; then it cancels the load
+     * that still runs, clears the project and adds its own sprites. So a load that hangs never blocks a later one, two
+     * loads never mix (section 227), and a file that can't be read leaves the project, or the load that runs, alone.
      * @param {string | object} input A json string, object, or ArrayBuffer representing the project to load.
-     * @return {!Promise} Promise that resolves after targets are installed.
+     * @param {number=} turn from takeProjectLoadTurn, when the load was asked for earlier than now
+     * @return {!Promise<boolean>} Resolves with true after targets are installed; with false when a newer load replaced
+     * this one, once that one has ended (loaded or failed).
      */
-    loadProject (input) {
-        // Desktop fork (section 227): one load at a time. A load clears the project when it starts and adds its
-        // sprites only at its end, so two loads that overlapped (a file opened while the editor still loaded its start
-        // project) left both projects' sprites mixed, or the earlier one on top. A later load now waits until the
-        // earlier one has ended (loaded or failed), then replaces it.
-        const start = () => this._pmLoadProjectNow(input);
-        const load = this._pmProjectLoad.then(start, start);
-        this._pmProjectLoad = load.then(() => {}, () => {});
-        return load;
+    async loadProject (input, turn = this.takeProjectLoadTurn()) {
+        this.emit('DESERIALIZE', 'project');
+        const load = new ProjectLoad(this.runtime, turn);
+        const isOutdated = () => load.cancelled || turn < this._pmNewestTurn;
+        try {
+            if (isOutdated()) return this._pmNewerLoadEnded();
+            const {json, zip} = await this._pmReadProject(input);
+            if (isOutdated()) return this._pmNewerLoadEnded();
+            this._pmReplaceLoad(load);
+            this._projectZip = zip || new JSZip();
+            const loaded = this.deserializeProject(json, zip, load).then(() => {
+                load.check();
+                this.runtime.emitProjectLoaded();
+            });
+            await Promise.race([loaded, load.whenCancelled]);
+        } catch (error) {
+            if (isOutdated()) return this._pmNewerLoadEnded();
+            console.error(error);
+            load.cancel(); // throws away what it made so far
+            this._pmLoadEnded(load);
+            // Intentionally throwing here (want errors to be handled by caller)
+            throw error;
+        }
+        if (isOutdated()) return this._pmNewerLoadEnded();
+        this._pmLoadEnded(load);
+        return true;
     }
 
-    _pmProjectLoad = Promise.resolve();
+    /**
+     * Desktop fork (section 488): for a caller that needs time before it can call loadProject (it still reads the file):
+     * the load counts as asked for now, so one asked for or cancelled in between wins.
+     * @returns {number} the turn to give loadProject
+     */
+    takeProjectLoadTurn () {
+        return ++this._pmLastTurn;
+    }
 
-    _pmLoadProjectNow (input) {
-        this.emit('DESERIALIZE', 'project');
-        return new Promise(async (resolve, reject) => {
-            try {
-                const arr = new Uint8Array(input);
-                const tag = [...arr.slice(0, 2)]
-                    .map(char => String.fromCharCode(char))
-                    .join('');
+    /** Desktop fork (section 488): stop every load asked for so far. Call it only right before starting another one. */
+    cancelProjectLoad () {
+        this._pmReplaceLoad(null);
+        this._pmNewestTurn = this.takeProjectLoadTurn();
+    }
 
-                if (typeof input === 'string') input = JSON.parse(input);
-                // generic objects return [object Object] on stringify
-                if (input.toString() === '[object Object]') {
-                    return resolve([input, null]);
-                }
-                if (tag !== 'PK') {
-                    // if it isnt a zip, maby its the project.json in ArrayBuffer form
-                    const decoder = new TextDecoder('UTF-8');
-                    input = decoder.decode(input);
+    _pmLastTurn = 0; // the last turn given out
+    _pmNewestTurn = 0; // the newest load that has read its file (or a cancel): older ones no longer count
+    _pmLoad = null; // the load that is adding its project now
+    _pmReplacedLoads = []; // the replaced loads' callers, answered when the newest load has ended
 
-                    if (typeof input === 'string') input = JSON.parse(input);
-                    // generic objects return [object Object] on stringify
-                    if (input.toString() === '[object Object]') {
-                        return resolve([input, null]);
-                    }
-                }
+    _pmReplaceLoad (load) {
+        const older = this._pmLoad;
+        this._pmLoad = load;
+        if (load) this._pmNewestTurn = load.turn;
+        if (older) older.cancel();
+    }
 
-                const zip = await JSZip.loadAsync(input);
-                const proj = zip.file('project.json');
-                if (!proj) return reject('No project.json file inside the given project');
-                const json = JSON.parse(await proj.async('string'));
+    _pmLoadEnded (load) {
+        if (load.turn < this._pmNewestTurn) return;
+        // one that failed while it read its file: an older load may still run
+        if (this._pmLoad && this._pmLoad !== load) return;
+        this._pmLoad = null;
+        this._pmEndedTurn = load.turn;
+        const replaced = this._pmReplacedLoads;
+        this._pmReplacedLoads = [];
+        // after this load's own caller
+        setTimeout(() => replaced.forEach(answer => answer(false)));
+    }
 
-                this._projectZip = zip
-                return resolve([json, zip]);
-            } catch (err) {
-                reject(err.toString());
+    _pmEndedTurn = 0; // the last load that ended as the newest
+
+    _pmNewerLoadEnded () {
+        if (this._pmEndedTurn >= this._pmNewestTurn) return Promise.resolve(false);
+        return new Promise(resolve => this._pmReplacedLoads.push(resolve));
+    }
+
+    /**
+     * Read a project's file without touching the project that is open.
+     * @param {string | object} input see loadProject
+     * @returns {Promise<{json: object, zip: ?JSZip}>} its project.json and its zip (null when it has none)
+     */
+    async _pmReadProject (input) {
+        let json;
+        let zip = null;
+        try {
+            const arr = new Uint8Array(input);
+            const tag = [...arr.slice(0, 2)]
+                .map(char => String.fromCharCode(char))
+                .join('');
+
+            if (typeof input === 'string') input = JSON.parse(input);
+            // if it isn't a zip, maybe it's the project.json in ArrayBuffer form
+            else if (tag !== 'PK' && input.toString() !== '[object Object]') {
+                input = JSON.parse(new TextDecoder('UTF-8').decode(input));
             }
-        })
-            .then(validatedInput => this.deserializeProject(validatedInput[0], validatedInput[1]))
-            .then(() => this.runtime.emitProjectLoaded())
-            .catch(error => {
-                console.error(error);
-                // Intentionally rejecting here (want errors to be handled by caller)
-                if (error.hasOwnProperty('validationError')) {
-                    return Promise.reject(JSON.stringify(error, null, 4));
-                }
-                return Promise.reject(error);
-            });
+
+            // generic objects return [object Object] on stringify
+            if (input.toString() === '[object Object]') {
+                json = input;
+            } else {
+                zip = await JSZip.loadAsync(input);
+                const proj = zip.file('project.json');
+                if (proj) json = JSON.parse(await proj.async('string'));
+            }
+        } catch (err) {
+            throw err.toString();
+        }
+        if (!json) throw 'No project.json file inside the given project';
+        // Desktop fork (section 143): only Scratch 3 projects (an sb3 project.json has "targets")
+        if (!Array.isArray(json.targets)) throw 'Not a Scratch 3 project.';
+        return {json, zip};
     }
 
     /**
@@ -790,9 +845,10 @@ class VirtualMachine extends EventEmitter {
      * Load a project from a Scratch JSON representation.
      * @param {string} projectJSON JSON string representing a project.
      * @param {?JSZip} zip Optional zipped project containing assets to be loaded.
+     * @param {ProjectLoad} load the load it belongs to (section 488)
      * @returns {Promise} Promise that resolves after the project has loaded
      */
-    deserializeProject (projectJSON, zip) {
+    deserializeProject (projectJSON, zip, load) {
         // Clear the current runtime
         this.clear();
         // PMDESKTOP_STAGE_PATCH (section 21): a new project (pmNewProject, set by project-fetcher-hoc) starts at
@@ -806,17 +862,8 @@ class VirtualMachine extends EventEmitter {
         if (typeof performance !== 'undefined') {
             performance.mark('scratch-vm-deserialize-start');
         }
-        const runtime = this.runtime;
-        const deserializePromise = function () {
-            // Desktop fork (section 143): only Scratch 3 projects (an sb3 project.json has "targets")
-            if (!projectJSON || !Array.isArray(projectJSON.targets)) {
-                return Promise.reject('Not a Scratch 3 project.');
-            }
-            const sb3 = require('./serialization/sb3');
-            // eslint-disable-next-line no-invalid-this
-            return sb3.deserialize(projectJSON, runtime, zip, false, this);
-        };
-        return deserializePromise()
+        const sb3 = require('./serialization/sb3');
+        return sb3.deserialize(projectJSON, this.runtime, zip, false, load)
             .then(({targets, extensions, runOrder}) => {
                 if (typeof performance !== 'undefined') {
                     performance.mark('scratch-vm-deserialize-end');
@@ -831,14 +878,15 @@ class VirtualMachine extends EventEmitter {
                         log.error(e);
                     }
                 }
-                return this.installTargets(targets, extensions, true, runOrder);
+                return this.installTargets(targets, extensions, true, runOrder, load);
             });
     }
 
     /**
      * @param {string[]} extensionIDs The IDs of the extensions
+     * @param {ProjectLoad=} load the project load that needs them (section 488)
      */
-    async _loadExtensions (extensionIDs) {
+    async _loadExtensions (extensionIDs, load) {
         // Desktop fork: a project names its extensions by ID; one the app does not have stops the project from loading.
         // Section 486: they start one after another in the project's order, not in the order their files arrive, so
         // the hats and listeners they add are in the same order on every run.
@@ -848,7 +896,7 @@ class VirtualMachine extends EventEmitter {
             if (this.extensionManager.isExtensionLoaded(extensionID)) {
                 // Already loaded
             } else if (this.extensionManager.isBuiltinExtension(extensionID)) {
-                last = this.extensionManager.loadExtension(extensionID, last);
+                last = this.extensionManager.loadExtension(extensionID, last, load);
                 extensionPromises.push(last);
             } else {
                 throw new Error(`Unknown extension: ${extensionID}`);
@@ -863,18 +911,25 @@ class VirtualMachine extends EventEmitter {
      * @param {ImportedExtensionsInfo} extensions - metadata about extensions used by these targets
      * @param {boolean} wholeProject - set to true if installing a whole project, as opposed to a single sprite.
      * @param {Array.<Target>} [runOrder] - whole project: the targets in the order they run (section 485)
+     * @param {ProjectLoad=} load - whole project: its load, which stops here once a newer one replaced it (section 488)
      * @returns {Promise} resolved once targets have been installed
      */
-    async installTargets (targets, extensions, wholeProject, runOrder) {
+    async installTargets (targets, extensions, wholeProject, runOrder, load) {
 
         targets = targets.filter(target => !!target);
 
-        return this._loadExtensions(extensions.extensionIDs)
+        const check = () => load && load.check();
+        check();
+        return this._loadExtensions(extensions.extensionIDs, load)
+            .then(check)
             // Desktop fork (section 162): an extension that reads decoded sounds gets them all decoded
             .then(() => this.runtime.pmSounds.eager && this.runtime.pmSounds.prepareAll(targets))
+            .then(check)
             // Desktop fork (section 164): the costumes shown at the start are ready when the project starts
             .then(() => this.runtime.pmCostumes.prepareForStart(targets))
             .then(() => {
+            check();
+            if (load) load.handOver(); // from here on they are the runtime's
             const deprecated_extensionStorage = {};
             for (const extension of extensions.extensionIDs) {
                 if (!extensions.extensionData[extension]) continue;

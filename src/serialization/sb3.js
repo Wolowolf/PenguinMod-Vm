@@ -1056,11 +1056,12 @@ const deserializeBlocks = function (blocks) {
  * @param {!object} object From-JSON "Scratch object:" sprite, stage, watcher.
  * @param {!Runtime} runtime Runtime object to load all structures into.
  * @param {JSZip} zip Sb3 file describing this project (to load assets from)
+ * @param {ProjectLoad=} load the project load it belongs to (section 488)
  * @return {?{costumePromises:Array.<Promise>,soundPromises:Array.<Promise>,soundBank:SoundBank}}
  * Object of arrays of promises for asset objects used in Sprites. As well as a
  * SoundBank for the sound assets. null for unsupported objects.
  */
-const parseScratchAssets = function (object, runtime, zip) {
+const parseScratchAssets = function (object, runtime, zip, load) {
     if (!object.hasOwnProperty('name')) {
         // Watcher/monitor - skip this object until those are implemented in VM.
         // @todo
@@ -1072,6 +1073,8 @@ const parseScratchAssets = function (object, runtime, zip) {
         soundPromises: null,
         soundBank: runtime.audioEngine && runtime.audioEngine.createBank()
     };
+    if (load) load.addSoundBank(assets.soundBank);
+    const cancelled = () => Boolean(load && load.cancelled);
 
     // Costumes from JSON.
     assets.costumePromises = (object.costumes || []).map(costumeSource => {
@@ -1110,7 +1113,8 @@ const parseScratchAssets = function (object, runtime, zip) {
         // any translation that needs to happen will happen in the process
         // of building up the costume object into an sb3 format
         return deserializeCostume(costume, runtime, zip)
-            .then(() => loadCostume(costumeMd5Ext, costume, runtime));
+            .then(() => (cancelled() ? costume : loadCostume(costumeMd5Ext, costume, runtime)))
+            .then(loaded => (load ? load.addCostume(loaded) : loaded));
         // Only attempt to load the costume after the deserialization
         // process has been completed
     });
@@ -1136,7 +1140,7 @@ const parseScratchAssets = function (object, runtime, zip) {
         // any translation that needs to happen will happen in the process
         // of building up the costume object into an sb3 format
         return deserializeSound(sound, runtime, zip)
-            .then(() => loadSound(sound, runtime, assets.soundBank));
+            .then(() => (cancelled() ? sound : loadSound(sound, runtime, assets.soundBank)));
         // Only attempt to load the sound after the deserialization
         // process has been completed.
     });
@@ -1204,6 +1208,7 @@ const convertProcedureCompat = function (blockJSON, blocks) {
  * @param {object} assets - Promises for assets of this scratch object grouped
  *   into costumes and sounds
  * @param {boolean} fromSingleSprite - If true import certain data and merge to existing runtime.
+ * @param {ProjectLoad=} load - the project load it belongs to (section 488)
  * @return {!Promise.<Target>} Promise for the target created (stage or sprite), or null for unsupported objects.
  */
 /**
@@ -1260,7 +1265,7 @@ const takeBetterCommentsStyles = function (extensions) {
     return (data && data.storage && typeof data.storage === 'object') ? data.storage : {};
 };
 
-const parseScratchObject = function (object, runtime, extensions, zip, assets, fromSingleSprite) {
+const parseScratchObject = function (object, runtime, extensions, zip, assets, fromSingleSprite, load) {
     if (!object.hasOwnProperty('name')) {
         // Watcher/monitor - skip this object until those are implemented in VM.
         // @todo
@@ -1329,6 +1334,7 @@ const parseScratchObject = function (object, runtime, extensions, zip, assets, f
     const {soundBank, soundPromises} = assets;
     // Create the first clone, and load its run-state from JSON.
     const target = sprite.createClone(object.isStage ? StageLayering.BACKGROUND_LAYER : StageLayering.SPRITE_LAYER);
+    if (load) load.addTarget(target);
     // Load target properties from JSON.
     if (object.hasOwnProperty('volume')) {
         target.volume = object.volume;
@@ -1624,9 +1630,11 @@ const replaceUnsafeCharsInVariableIds = function (targets) {
  * @param  {Runtime} runtime - Runtime instance
  * @param {JSZip} zip - Sb3 file describing this project (to load assets from)
  * @param {boolean} isSingleSprite - If true treat as single sprite, else treat as whole project
+ * @param {ProjectLoad=} load - whole project: its load. After every wait it is checked before anything is written to the
+ * runtime: a newer load may have replaced it (section 488)
  * @returns {Promise.<ImportedProject>} Promise that resolves to the list of targets after the project is deserialized
  */
-const deserialize = function (json, runtime, zip, isSingleSprite) {
+const deserialize = function (json, runtime, zip, isSingleSprite, load) {
     const extensionPatcher = new OldExtensions(runtime);
     extensionPatcher.registerExtensions(ExtensionPatches);
     const extensions = {
@@ -1657,7 +1665,7 @@ const deserialize = function (json, runtime, zip, isSingleSprite) {
     // Extract any custom fonts before loading costumes.
     let fontPromise;
     if (json.customFonts) {
-        fontPromise = runtime.fontManager.deserialize(json.customFonts, zip, isSingleSprite);
+        fontPromise = runtime.fontManager.deserialize(json.customFonts, zip, isSingleSprite, load);
     } else {
         fontPromise = Promise.resolve();
     }
@@ -1680,13 +1688,20 @@ const deserialize = function (json, runtime, zip, isSingleSprite) {
     // id is taken), which keys its part of a compiled table
     const jsonIds = new Map();
 
-    return fontPromise.then(() => targetObjects.map(target => parseScratchAssets(target, runtime, zip)))
+    const check = value => {
+        if (load) load.check();
+        return value;
+    };
+
+    return fontPromise.then(check)
+        .then(() => targetObjects.map(target => parseScratchAssets(target, runtime, zip, load)))
         // Force this promise to wait for the next loop in the js tick. Let
         // storage have some time to send off asset requests.
         .then(assets => Promise.resolve(assets))
+        .then(check)
         .then(assets => Promise.all(targetObjects.map((target, index) =>
             parseScratchObject(
-                target, runtime, extensions, zip, assets[index], isSingleSprite
+                target, runtime, extensions, zip, assets[index], isSingleSprite, load
             ))
         ))
         .then(targets => targets // Re-sort targets back into original sprite-pane ordering
@@ -1719,6 +1734,7 @@ const deserialize = function (json, runtime, zip, isSingleSprite) {
             return targets;
         })
         .then(targets => {
+            check();
             // all blocks have been created, its safe to reset the origin from Turbowarp
             if (runtime.origin === 'TurboWarp') runtime.origin = null;
 

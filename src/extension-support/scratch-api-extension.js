@@ -156,7 +156,7 @@ const scratchApiExtension = code => {
     };
     Extension.start = runtime => {
         const started = {extensionObject: null};
-        started.registered = new Promise(resolve => {
+        started.registered = new Promise((resolve, reject) => {
             const Scratch = createExtensionAPI(runtime.vm, object => {
                 if (started.extensionObject) {
                     throw new Error('An extension file may register only one extension');
@@ -167,7 +167,8 @@ const scratchApiExtension = code => {
                 };
                 resolve(object);
             });
-            code(Scratch);
+            // section 488: one that registers later and fails before that is a failure, not a wait without end
+            Promise.resolve(code(Scratch)).catch(reject);
         });
         return started;
     };

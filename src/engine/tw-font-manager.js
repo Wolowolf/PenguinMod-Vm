@@ -191,9 +191,10 @@ class FontManager extends EventEmitter {
      * @param {Array<{ system: string, family: string, fallback: string, md5ext: string? }>} json The output of serializeJSON
      * @param {JSZip} [zip] The zip that contains the project.json file, if missing then none-system fonts will not load
      * @param {boolean} [keepExisting=false] If the current fonts should remain installed
+     * @param {ProjectLoad=} load the project load they belong to; stops once a newer one replaced it (section 488)
      * @returns {Promise<void>} Resolves once all fonts are loaded
      */
-    async deserialize(json, zip, keepExisting) {
+    async deserialize(json, zip, keepExisting, load) {
         if (!keepExisting) {
             this.clear();
         }
@@ -234,6 +235,7 @@ class FontManager extends EventEmitter {
                         this.runtime.storage.AssetType.Font,
                         md5ext
                     );
+                    if (load && load.cancelled) return;
                     this.addCustomFont(family, fallback, asset);
                 }
             } catch (e) {

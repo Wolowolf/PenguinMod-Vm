@@ -240,25 +240,40 @@ class ExtensionManager {
     // chunks of its project's extensions) and added once it registers, which most do while their code runs
     // and some only after loading their bundled libraries (Box2D): returns a promise for that.
     // `after` (section 486): a promise to wait for before its code runs; the chunk is fetched meanwhile.
-    _startExtension(extensionId, after) {
+    // `load` (section 488): the project load that needs it: once a newer load replaced that one, an extension whose code
+    // has not run yet is given up, so the newer project never waits behind another project's extension that hangs.
+    _startExtension(extensionId, after, load) {
         if (this._extensionLoads.has(extensionId)) return this._extensionLoads.get(extensionId);
         const extension = this.builtinExtensions[extensionId]();
         if (typeof extension.then !== 'function') {
             this._addBuiltinExtensionInstance(extensionId, new extension(this.runtime));
             return;
         }
+        let started = false;
+        let givenUp = false;
         const loading = Promise.all([extension, after && after.catch(() => {})])
-            .then(([module]) => (module.default || module).start(this.runtime).registered)
+            .then(([module]) => {
+                if (givenUp) throw new Error(`${extensionId} is no longer needed`);
+                started = true;
+                return (module.default || module).start(this.runtime).registered;
+            })
             .then(extensionObject => {
                 this._extensionLoads.delete(extensionId);
                 if (!this.isExtensionLoaded(extensionId)) {
                     this._addBuiltinExtensionInstance(extensionId, extensionObject);
                 }
             }, error => {
-                this._extensionLoads.delete(extensionId);
+                if (!givenUp) this._extensionLoads.delete(extensionId);
                 throw error;
             });
         this._extensionLoads.set(extensionId, loading);
+        if (load) {
+            load.onCancel(() => {
+                if (started || this._extensionLoads.get(extensionId) !== loading) return;
+                givenUp = true;
+                this._extensionLoads.delete(extensionId);
+            });
+        }
         return loading;
     }
 
@@ -270,11 +285,12 @@ class ExtensionManager {
      * Load an extension by its ID (Desktop fork: only the extensions in the list above exist).
      * @param {string} extensionId - the ID of the extension
      * @param {Promise=} after - start it only once this promise has settled (section 486)
+     * @param {ProjectLoad=} load - the project load that needs it (section 488)
      * @returns {Promise} resolved once the extension is loaded and initialized or rejected on failure
      */
-    async loadExtension(extensionId, after) {
+    async loadExtension(extensionId, after, load) {
         if (!this.isBuiltinExtension(extensionId)) throw new Error(`Unknown extension: ${extensionId}`);
-        if (!this.isExtensionLoaded(extensionId)) await this._startExtension(extensionId, after);
+        if (!this.isExtensionLoaded(extensionId)) await this._startExtension(extensionId, after, load);
         return [extensionId];
     }
 
