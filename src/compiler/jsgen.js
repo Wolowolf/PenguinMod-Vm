@@ -2226,7 +2226,12 @@ class JSGenerator {
         }
         case 'control.repeat': {
             const i = this.localVariables.next();
-            this.source += `for (var ${i} = ${this.descendInput(node.times).asNumber()}; ${i} >= 0.5; ${i}--) {\n`;
+            const times = this.descendInput(node.times);
+            // Desktop fork (section 492): a count that cannot have a fraction is above 0 exactly while it is at least
+            // 0.5, and the JS engine compares whole numbers faster than fractions. Other counts keep "at least 0.5"
+            // (2.5 runs 3 times, 2.4 twice).
+            const least = numberKinds(times) & numberFacts.FRACT ? '>= 0.5' : '> 0';
+            this.source += `for (var ${i} = ${times.asNumber()}; ${i} ${least}; ${i}--) {\n`;
             // (section 242: descendLoopWithTypes; without "head" as before)
             this.descendLoopWithTypes(node, head => {
                 const end = this.descendStack(node.do, new Frame(true, 'control.repeat'), head);
