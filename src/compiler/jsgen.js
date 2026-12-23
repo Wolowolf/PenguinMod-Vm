@@ -6,7 +6,8 @@ const VariablePool = require('./variable-pool');
 const jsexecute = require('./jsexecute');
 const environment = require('./environment');
 const numberFacts = require('./number-facts');
-const {LOOP_KINDS, STUCK_LIMIT, FIRST_LIMIT, isPlainObject, numberPauses} = require('./loop-pauses');
+const {LOOP_KINDS, STUCK_LIMIT, FIRST_LIMIT, isPlainObject, numberPauses, shortLoopCost} = require('./loop-pauses');
+const {findQuickCalls} = require('./quick-calls');
 // Desktop fork (section 291): what the Operators, Variables and Lists blocks do (src/blocks/shared)
 const SharedBlocks = require('../blocks/shared');
 const shared = SharedBlocks.inline;
@@ -88,10 +89,21 @@ const countedText = source => {
     return `countText(${source})`;
 };
 
+// Desktop fork (section 499): in the quick form of such a loop, the JS that ends the work until the next look at the
+// clock early. A value that turns out to be a very long text when it is made a number runs it: that takes long, and
+// the work was measured by quick blocks. (An argument stays as
+// it is: it was looked at before the loop. The check is written out and only touches variables of the function: as a call
+// it would make every loop that reads lists slower.) Null otherwise.
+let longTextFound = null;
+const checkedText = source => {
+    if (longTextFound === null || /^p\d+$/.test(source)) return source;
+    return `(pmText = ${source}, typeof pmText === "string" && pmText.length > 1000 && (${longTextFound}), pmText)`;
+};
+
 // Desktop fork (section 238): a value as a number, NaN as 0. Upstream wrote `(+x || 0)`, which also turns -0 into 0
 // (the interpreter's Cast.toNumber keeps -0, and 1 / -0 is -Infinity). pmNum is a local of the generated function
 // (createScriptFactory); it is read at once after being set, so nested conversions can share it.
-const pmNumberOf = source => `((pmNum = +${source}) === pmNum ? pmNum : 0)`;
+const pmNumberOf = source => `((pmNum = +${checkedText(source)}) === pmNum ? pmNum : 0)`;
 const pmNumberOfNaN = source => `((pmNum = ${source}) === pmNum ? pmNum : 0)`;
 
 // Desktop fork (section 246): what a number-typed input can be (number-facts.js), from its type when nothing finer
@@ -119,7 +131,7 @@ class TypedInput {
 
     asNumberOrNaN () {
         if (this.type === TYPE_NUMBER || this.type === TYPE_NUMBER_NAN) return this.source;
-        return `(+${this.source})`;
+        return `(+${checkedText(this.source)})`;
     }
 
     asString () {
@@ -321,7 +333,7 @@ class VariableInput {
 
     asNumberOrNaN () {
         if (this.type === TYPE_NUMBER || this.type === TYPE_NUMBER_NAN) return this.source;
-        return `(+${this.source})`;
+        return `(+${checkedText(this.source)})`;
     }
 
     asString () {
@@ -957,6 +969,17 @@ const lowerCased = input => (input instanceof ConstantInput ?
     `"${sanitize(('' + input.constantValue).toLowerCase())}"` :
     `${countedText(input.asString())}.toLowerCase()`);
 
+/**
+ * @param {*} value A node, a list of nodes, or anything found inside a node.
+ * @returns {boolean} Desktop fork (section 499): whether "return" or "stop this script" is in it.
+ */
+const hasReturn = value => {
+    if (value === null || typeof value !== 'object') return false;
+    if (Array.isArray(value)) return value.some(hasReturn);
+    return isPlainObject(value) && (value.kind === 'procedures.return' || value.kind === 'control.stopScript' ||
+        Object.values(value).some(hasReturn));
+};
+
 class JSGenerator {
     /**
      * @param {IntermediateScript} script The generated IR script
@@ -1039,6 +1062,18 @@ class JSGenerator {
         this.pauseNest = null;
         // The generators that finish a round of such loops after a pause in it (writeFinishRound).
         this.finishRounds = [];
+
+        /**
+         * Desktop fork (section 499): while a custom block of quickCalls is written (writeResumable): "places" (see
+         * quick-calls.js), "rest" whether it is the generator that goes on after a pause (otherwise the plain function),
+         * "inputs" the slots' names, "nests" what the plain function's loops of descendPausingLoop were written with. Null outside such a custom block.
+         * @type {?object}
+         */
+        this.resumable = null;
+        // What is known about the value in each slot while one is written.
+        this.slotInputs = [];
+        // The plain function's code; empty when there is none.
+        this.quickSource = '';
 
         this.debug = this.target.runtime.debug;
     }
@@ -1364,14 +1399,14 @@ class JSGenerator {
             const index = this.descendInput(node.index);
             if (environment.supportsNullishCoalescing) {
                 if (index.isAlwaysNumberOrNaN()) {
-                    return new TypedInput(`(${this.listItems(node.list)}[(${index.asNumber()} | 0) - 1] ?? "")`, TYPE_UNKNOWN);
+                    return new TypedInput(`(${this.listItemsOf(node)}[(${index.asNumber()} | 0) - 1] ?? "")`, TYPE_UNKNOWN);
                 }
                 if (index instanceof ConstantInput && index.constantValue === 'last') {
                     return new TypedInput(`(${this.listItems(node.list)}[${this.listItems(node.list)}.length - 1] ?? "")`, TYPE_UNKNOWN);
                 }
             }
             // Desktop fork (section 187): no shortcut here, it gave "" for 1.5, "random" and "any"
-            return new TypedInput(shared('data_itemoflist', {ITEMS: this.listItems(node.list), INDEX: index.asUnknown()}), TYPE_UNKNOWN);
+            return new TypedInput(shared('data_itemoflist', {ITEMS: this.listItemsOf(node), INDEX: index.asUnknown()}), TYPE_UNKNOWN);
         }
         case 'list.indexOf':
             return new TypedInput(shared('data_itemnumoflist', {LIST: this.referenceVariable(node.list), ITEM: this.descendInput(node.item).asUnknown()}), TYPE_NUMBER);
@@ -1828,7 +1863,6 @@ class JSGenerator {
             // "r < 0 &&" (r > 0 for a negative modulus) only skips the division in the common case: r / m < 0 implies it.
             const m = right instanceof ConstantInput ? Number(right.asNumber()) : NaN;
             if (Number.isFinite(m) && m !== 0) {
-                this.usesModTemp = true;
                 const ms = `(${m})`;
                 return new TypedInput(`((modTemp = (${left}) % ${ms}) ${m > 0 ? '<' : '>'} 0 && modTemp / ${ms} < 0 ? modTemp + ${ms} : modTemp)`, TYPE_NUMBER_NAN);
             }
@@ -1979,12 +2013,7 @@ class JSGenerator {
                 // Direct recursion yields.
                 this.yieldNotWarp();
             }
-            if (procedureData.yields) {
-                source += 'yield* ';
-                this.pmMarkYields('Script uses yielding procedure but is not marked as yielding.');
-            }
-            source += `${this.procedureCallee(procedureVariant)}(`;
-            source += `${this.procedureArguments(node, procedureData, true)}))`;
+            source += `${this.procedureCall(node, procedureData, true)})`;
             // (section 489) see procedureArguments: a branch may have ended the custom block
             if (this.isProcedure && this.hasBranches(node)) source = `branchValue${source}`;
             // Variable input types may have changes after a procedure call
@@ -1995,6 +2024,10 @@ class JSGenerator {
         case 'noop':
             console.warn('unexpected noop');
             return new TypedInput('""', TYPE_UNKNOWN);
+
+        // Desktop fork (section 499): what was worked out before (quick-calls.js)
+        case 'slot.get':
+            return this.slotInputs[node.slot];
 
         case 'control.fromToIndex':
             return new TypedInput('(typeof _pmControlFromToIndex !== "undefined" ? _pmControlFromToIndex : 0)', TYPE_NUMBER)
@@ -2021,6 +2054,8 @@ class JSGenerator {
                 return;
             }
         }
+        // Desktop fork (section 499)
+        if (this.resumable !== null && this.pauseNest === null && this.writeResumable(node)) return;
         // Desktop fork (section 245): a loop that cannot pause keeps its variables in JavaScript locals
         if (this.loopLocals === null && LOOP_KINDS.has(node.kind)) {
             const variables = this.findLoopLocals(node);
@@ -2271,7 +2306,11 @@ class JSGenerator {
             const condition = this.descendInput(node.condition).asBoolean();
             // Desktop fork (section 496): finishing a round after a pause in one of the branches goes on in that branch
             const place = this.pauseNest !== null && this.pauseNest.running === null ? this.pauseNest.places.get(node) : null;
-            this.source += place ?
+            // (section 499) and so does a custom block
+            const entered = this.pauseNest === null && this.resumable !== null && this.resumable.rest ?
+                this.resumable.places.get(node) : null;
+            if (entered) this.source += `if (enter === 0 ? ${condition} : enter <= ${entered.trueLast}) {\n`;
+            else this.source += place ?
                 `if (resume === 0 ? ${condition} : resume <= ${place.trueLast}) {\n` : `if (${condition}) {\n`;
             // Desktop fork (section 241): each branch starts with what is known about the variables after the
             // condition, and after the "if" what both branches agree on is kept (no "else": the branch and the
@@ -2561,7 +2600,7 @@ class JSGenerator {
         }
         case 'list.add': {
             const list = this.referenceVariable(node.list);
-            this.source += shared('data_addtolist', {ITEMS: this.listItems(node.list), ITEM: this.descendInput(node.item).asSafe(), LIST: list});
+            this.source += shared('data_addtolist', {ITEMS: this.listItemsOf(node), ITEM: this.descendInput(node.item).asSafe(), LIST: list});
             break;
         }
         case 'list.delete': {
@@ -2608,7 +2647,7 @@ class JSGenerator {
             const index = this.descendInput(node.index);
             const item = this.descendInput(node.item);
             if (index instanceof ConstantInput && +index.constantValue === 1) {
-                this.source += `${this.listItems(node.list)}.unshift(${item.asSafe()});\n`;
+                this.source += `${this.listItemsOf(node)}.unshift(${item.asSafe()});\n`;
                 this.source += this.listChanged(node.list);
                 this.source += `${list}._monitorUpToDate = false;\n`;
                 break;
@@ -2966,12 +3005,7 @@ class JSGenerator {
             const leavesFromBranch = this.isProcedure && this.hasBranches(node);
             const outputVariable = leavesFromBranch ? this.localVariables.next() : null;
             if (leavesFromBranch) this.source += `let ${outputVariable} = `;
-            if (procedureData.yields) {
-                this.source += 'yield* ';
-                this.pmMarkYields('Script uses yielding procedure but is not marked as yielding.');
-            }
-            this.source += `${this.procedureCallee(procedureVariant)}(`;
-            this.source += `${this.procedureArguments(node, procedureData, false)});\n`;
+            this.source += `${this.procedureCall(node, procedureData, false)};\n`;
             if (leavesFromBranch) {
                 // Desktop fork (section 489): only a "return" or "stop this script" in one of the branches ends this
                 // custom block too (it was any answer of the called block except 0, "" and false)
@@ -3372,10 +3406,18 @@ class JSGenerator {
             this.resetVariableInputs();
             return;
         }
+        const cost = shortLoopCost(node, {limit: this.target.runtime.pmStuckLimit || STUCK_LIMIT});
+        // (1: it has no rounds)
+        if (cost !== null && cost > 1 && !hasReturn(node)) {
+            this.writeShortLoop(node, cost);
+            return;
+        }
         const known = this.knownVariables();
         const {source} = this;
         const generators = this.finishRounds.length;
-        let texts = false;
+        // (section 499: the generator of a custom block writes the loops its plain function has already)
+        const earlier = this.resumable === null || !this.resumable.rest ? null : this.resumable.nests.get(node);
+        let texts = earlier ? earlier.texts : false;
         const write = () => {
             this.source = source;
             this.finishRounds.length = generators;
@@ -3386,14 +3428,45 @@ class JSGenerator {
         try {
             write();
             // texts are compared: long ones have to count
-            if (countedTexts) {
+            if (countedTexts && !texts) {
                 texts = true;
                 write();
             }
         } finally {
             this.pauseNest = null;
             countedTexts = null;
+            longTextFound = null;
         }
+    }
+
+    /**
+     * Desktop fork (section 499): write a loop that is sure to be over soon (shortLoopCost) as with the warp timer off.
+     * Its work is counted, and the pause, when it is time for one, is after its last round.
+     * @param {object} node The loop.
+     * @param {number} cost What it counts.
+     */
+    writeShortLoop (node, cost) {
+        const limit = this.target.runtime.pmStuckLimit || STUCK_LIMIT;
+        const place = this.resumable === null ? null : this.resumable.places.get(node);
+        const slow = `slow${this.finishRounds.length}`;
+        this.finishRounds.push(`let ${slow} = true;\n`);
+        if (place && this.resumable.rest) this.source += `if (enter === ${place.point}) {\nenter = 0;\nyield;\n} else {\n`;
+        const texts = this.mayBeTexts(node, numericVariables(this.knownVariables())).map(value => `isLongText(${value})`);
+        this.pauseNest = {limit, places: new Map(), running: node, known: new Map(), short: true};
+        countedTexts = false;
+        try {
+            this.descendStackedBlock(node);
+        } finally {
+            this.pauseNest = null;
+            countedTexts = null;
+        }
+        // (as in writePausingLoop, the clock is read after less work at first and while the work takes long)
+        this.source += `if ((stuckCounter += ${[slow, ...texts].join(' || ')} ? ${cost * (STUCK_LIMIT / FIRST_LIMIT)} : ${cost}) >= ${limit}) {\n`;
+        this.source += `stuckCounter = 0;\n${slow} = isSlow(${slow});\nif (stuckRead > 500) `;
+        this.source += place && !this.resumable.rest ? `return pauseHere(${this.restCall(place.point)});\n}\n` : 'yield;\n}\n';
+        if (place && this.resumable.rest) this.source += '}\n';
+        this.resetVariableInputs();
+        this.plainSetupKept = false;
     }
 
     /**
@@ -3402,7 +3475,8 @@ class JSGenerator {
      * @param {boolean} texts Whether texts are compared in it, which count by their length (countText).
      */
     writePauseNest (node, texts) {
-        const nest = this.pauseNest = {
+        const earlier = this.resumable === null || !this.resumable.rest ? null : this.resumable.nests.get(node);
+        const nest = this.pauseNest = earlier ? Object.assign({}, earlier) : {
             // (runtime.pmStuckLimit: tests only)
             limit: this.target.runtime.pmStuckLimit || STUCK_LIMIT,
             // see numberPauses
@@ -3414,10 +3488,15 @@ class JSGenerator {
             texts,
             // the loop whose quick form is being written; null while the rest of a round is
             running: null,
+            // whether the generator that finishes a round is being written (writeFinishRound)
+            finishing: false,
             // per loop: what its quick form takes for granted about variables where a round starts
-            known: new Map()
+            known: new Map(),
+            // (section 499) the quick form of the outermost loop, and what it takes for granted
+            loop: null,
+            assumed: null
         };
-        numberPauses(node, nest, true);
+        if (!earlier) numberPauses(node, nest, true);
         // (other nests read the clock in the loop)
         if (nest.quick) {
             nest.slow = `slow${this.finishRounds.length}`;
@@ -3426,10 +3505,14 @@ class JSGenerator {
         let counters = '';
         for (const [loop, place] of nest.places) {
             if (loop.kind !== 'control.repeat' && loop.kind !== 'control.for') continue;
-            place.counter = this.localVariables.next();
+            if (!earlier) place.counter = this.localVariables.next();
             counters += `, ${place.counter} = 0`;
         }
-        this.source += `{\nlet resume = 0, resumed = false${counters};\n`;
+        // (section 499) the plain function of a custom block hands a pause over to its generator, which goes on here
+        nest.place = this.resumable === null ? null : this.resumable.places.get(node);
+        nest.plain = nest.place !== null && !this.resumable.rest;
+        if (nest.plain) this.resumable.nests.set(node, nest);
+        this.source += `{\nlet resume = 0${nest.plain ? '' : nest.place ? ', entered = false' : ', resumed = false'}${counters};\n`;
         // only what is known about variables of this loop: a pause may change any other
         const variables = new Set();
         const search = value => {
@@ -3438,10 +3521,14 @@ class JSGenerator {
             if (Array.isArray(value) || isPlainObject(value)) Object.values(value).forEach(search);
         };
         search(node);
-        const known = this.knownVariables();
+        let known = this.knownVariables();
         for (const id of Object.keys(known)) {
             if (!variables.has(id)) delete known[id];
         }
+        nest.knownBefore = known;
+        // (section 499) the generator knows less here, as it can start anywhere: it takes for granted what holds in the
+        // plain function, and asks whether it is so
+        if (earlier && !nest.plain) known = nest.assumed;
         this.writePausingLoop(node, known, true);
         this.source += '}\n';
     }
@@ -3469,7 +3556,7 @@ class JSGenerator {
 
         let start = '';
         // what is known before the outermost loop holds for its number of rounds
-        if (outermost) this.restoreKnownVariables(assumed);
+        if (outermost) this.restoreKnownVariables(nest.knownBefore);
         else this.resetVariableInputs();
         if (isRepeat) {
             const times = this.descendInput(node.times);
@@ -3485,16 +3572,25 @@ class JSGenerator {
         let known = numericVariables(assumed);
         const quickForm = () => take(() => {
             nest.running = node;
+            // (up to the end of the round; the tests with small limits compare every pause with other code)
+            if (nest.quick && nest.limit > 200) longTextFound = `rounds = ${nest.limit - 1}`;
             this.restoreKnownVariables(known);
             this.descendStackedBlock(node);
+            longTextFound = null;
             nest.running = null;
         });
-        let loop = quickForm();
-        const head = numericVariables(nest.known.get(node) || {});
-        if (knownVariablesKey(head) !== knownVariablesKey(known)) {
-            known = head;
+        let loop = '';
+        if (outermost && nest.loop !== null) {
+            loop = nest.loop;
+        } else {
             loop = quickForm();
+            const head = numericVariables(nest.known.get(node) || {});
+            if (knownVariablesKey(head) !== knownVariablesKey(known)) {
+                known = head;
+                loop = quickForm();
+            }
         }
+        if (outermost && nest.plain) Object.assign(nest, {loop, assumed: known});
         // whether the quick form can go on: another script may have changed a variable
         const checks = Object.values(known)
             .map(({variable, kinds}) => `isKind(${this.referenceVariable(variable)}.value, ${kinds})`)
@@ -3506,21 +3602,45 @@ class JSGenerator {
             .join(' || ');
 
         let code = '';
-        if (outermost) code += start;
+        const {place: outerPlace, plain} = nest;
+        // everything that says where the nest is: it is handed over at a pause (section 499)
+        const state = outermost && outerPlace ? `[${['resume',
+            ...[...nest.places.values()].map(other => other.counter).filter(Boolean)].join(', ')}]` : '';
+        if (outermost && outerPlace && !plain) {
+            code += `if (enter === ${outerPlace.point}) {\nenter = 0;\nentered = true;\n${state} = nest;\n}`;
+            code += start ? ` else {\n${start}}\n` : '\n';
+        } else if (outermost) code += start;
         else code += `${start && `if (resume === 0) {\n${start}} else `}if (resume === ${point}) {\nresume = 0;\n${next}}\n`;
         code += `loop${point}: while (true) {\n`;
         if (place.inner && !outermost) code += 'if (resume === 0) {\n';
-        if (checks) code += `if (${outermost ? '!resumed || (' : ''}${checks}${outermost ? ')' : ''}) {\n`;
+        const enters = outermost && outerPlace && !plain;
+        if (checks && !plain) code += `if (${outermost ? `${enters ? 'entered' : '!resumed'} || (` : ''}${checks}${outermost ? ')' : ''}) {\n`;
+        if (enters) code += 'if (entered) entered = false;\nelse {\n';
         // not much work until the first reads of the clock, and as long as it turns out to take long
         const careful = [nest.slow, texts].filter(Boolean).join(' || ');
         if (careful && nest.limit > FIRST_LIMIT) {
             const start = nest.limit - FIRST_LIMIT;
             code += `if (stuckCounter < ${start} && (${careful})) stuckCounter = ${start};\n`;
         }
-        code += `round${point}: {\nlet rounds = ${nest.texts ? '0' : 'stuckCounter | 0'};\n`;
+        // (section 499: long texts compared before can have counted more than the limit)
+        code += `round${point}: {\nlet rounds = ${nest.texts ? '0' : `Math.min(stuckCounter, ${nest.limit - 1})`};\n`;
         code += `${loop}${this.stuckCounterStore()}break loop${point};\n}\n`;
-        code += nest.quick ? `${nest.slow} = isSlow(${nest.slow});\nif (stuckRead > 500) yield;\n` : 'yield;\n';
-        if (outermost && checks) code += 'resumed = true;\n';
+        const look = nest.quick ? `${nest.slow} = isSlow(${nest.slow});\n` : '';
+        if (plain) {
+            // (without a pause it goes on here when that is at the end of a round of this loop)
+            const leave = `return pauseHere(${this.restCall(outerPlace.point, state)});\n`;
+            if (nest.quick) {
+                code += `${look}if (stuckRead > 500${place.inner ? ` || resume !== ${point}` : ''}) ${leave}resume = 0;\n${next}`;
+            } else code += leave;
+            this.source = `${source}${code}}\n`;
+            this.resetVariableInputs();
+            this.plainSetupKept = false;
+            return;
+        }
+        code += look;
+        if (enters) code += '}\n';
+        code += nest.quick ? 'if (stuckRead > 500) yield;\n' : 'yield;\n';
+        if (outermost && checks && !enters) code += 'resumed = true;\n';
         const hasRest = place.inner || checks !== '';
         const goOn = `resume = 0;\n${next}${hasRest ? 'continue;\n' : ''}`;
         code += place.inner ? `if (resume === ${point}) {\n${goOn}}\n` : goOn;
@@ -3549,6 +3669,173 @@ class JSGenerator {
         this.source = source + code;
         this.resetVariableInputs();
         this.plainSetupKept = false;
+    }
+
+    /**
+     * Desktop fork (section 499): the custom blocks of this script that are written as a plain function and a generator
+     * that goes on after a pause (quick-calls.js): the warp timer is on, and everything in them is of LOOP_TYPES_KINDS.
+     * A call of the plain function costs far less than one of a generator. When it has to pause, it answers
+     * "unfinished", and so does every such custom block that called it, each after making its generator, which is told
+     * where to go on and with which values. The script's generator runs all these (finishCalls), the last called first.
+     * runtime.pmNoQuickCalls = true switches it off (tests only).
+     * @returns {Map<string, object>} See findQuickCalls.
+     */
+    quickCalls () {
+        if (!this.ir.pmQuickCalls) {
+            const runtime = this.target.runtime;
+            const ownCalls = !runtime.pmProcedureCallJsHooks.length;
+            this.ir.pmQuickCalls = runtime.pmNoQuickCalls || runtime.pmNoPauseOutside ? new Map() :
+                findQuickCalls(this.ir.procedures, script => hasOnlyLoopTypesKinds(script.stack, ownCalls) &&
+                    !this.hasBranchesInside(script.stack));
+        }
+        return this.ir.pmQuickCalls;
+    }
+
+    /**
+     * @param {*} value Anything found inside a node.
+     * @returns {boolean} true if a custom block call in it hands over a branch.
+     */
+    hasBranchesInside (value) {
+        if (value === null || typeof value !== 'object') return false;
+        if (Array.isArray(value)) return value.some(item => this.hasBranchesInside(item));
+        if (!isPlainObject(value)) return false;
+        if (value.kind === 'procedures.call' && this.hasBranches(value)) return true;
+        return Object.values(value).some(item => this.hasBranchesInside(item));
+    }
+
+    /**
+     * Desktop fork (section 499): the call that makes the generator that goes on after a pause.
+     * @param {number} point Where.
+     * @param {string} [state] For a loop written by descendPausingLoop: where it is.
+     * @returns {string} The JavaScript.
+     */
+    restCall (point, state) {
+        const values = ['target', point, ...this.script.arguments.map((name, i) => `p${i}`), ...this.resumable.inputs];
+        if (state) values.push(state);
+        return `rest(${values.join(', ')})`;
+    }
+
+    /**
+     * Desktop fork (section 499): write a statement of a custom block that is written as a plain function and as the
+     * generator that goes on after a pause in it (quickCalls). "enter" is where the generator has to go on (0 when it is
+     * there): everything before is skipped.
+     * @param {object} node The statement.
+     * @returns {boolean} false when it is written as in any other script.
+     */
+    writeResumable (node) {
+        const {places, rest, inputs} = this.resumable;
+        const place = places.get(node);
+        const slot = typeof node.slot === 'number' ? inputs[node.slot] : null;
+        switch (node.kind) {
+        case 'slot.set': {
+            let input;
+            let value;
+            if (node.as === 'items') {
+                value = this.listItems(node.value);
+                input = new TypedInput(slot, TYPE_UNKNOWN);
+            } else {
+                const from = this.descendInput(node.value);
+                input = new VariableInput(slot);
+                if (node.as === 'n') {
+                    value = from.asNumber();
+                    input = new TypedInput(slot, TYPE_NUMBER, numberKinds(from) & numberFacts.NOT_NAN);
+                } else if (node.as === 's') {
+                    value = from.asString();
+                    input = new TypedInput(slot, TYPE_STRING);
+                } else if (node.as === 'b') {
+                    value = from.asBoolean();
+                    input = new TypedInput(slot, TYPE_BOOLEAN);
+                } else {
+                    value = from.asUnknown();
+                    input.setInput(new KnownTypeInput({
+                        type: from.type,
+                        kinds: kindsOf(from),
+                        alwaysNumber: from.isAlwaysNumber(),
+                        alwaysNumberOrNaN: from.isAlwaysNumberOrNaN(),
+                        neverNumber: from.isNeverNumber()
+                    }));
+                }
+            }
+            this.source += `${slot} = ${value};\n`;
+            this.slotInputs[node.slot] = input;
+            return true;
+        }
+        case 'slot.if':
+            this.source += `if (${rest ? 'enter !== 0 || ' : ''}${node.not ? '!' : ''}${slot}) {\n`;
+            this.descendStack(node.do, new Frame(false));
+            this.source += '}\n';
+            return true;
+        case 'slot.call': {
+            const call = this.quickCall(node.call, this.ir.procedures[node.call.variant], false);
+            const unfinished = slot ? `(${slot} = ${call}) === unfinished` : `${call} === unfinished`;
+            const answer = slot ? `${slot} = ` : '';
+            if (rest) {
+                this.source += `if (enter === ${place.point}) {\nenter = 0;\n${slot ? `${answer}answer;\n` : ''}`;
+                this.source += `} else if (${unfinished}) ${answer}yield unfinished;\n`;
+            } else {
+                this.source += `if (${unfinished}) return pauseMore(${this.restCall(place.point)});\n`;
+            }
+            if (slot) this.slotInputs[node.slot] = new TypedInput(slot, TYPE_UNKNOWN);
+            this.resetVariableInputs();
+            return true;
+        }
+        }
+        if (!place || place.nest || !LOOP_KINDS.has(node.kind)) return false;
+
+        // a loop with a call in it that can pause
+        const isRepeat = node.kind === 'control.repeat';
+        const pause = rest ? 'yield;\n' : `return pauseHere(${this.restCall(place.point)});\n`;
+        // a few rounds are counted together after the last one (the calls in them can pause by themselves)
+        const times = isRepeat && node.times.kind === 'constant' ? Math.max(0, Math.round(Number(node.times.value)) || 0) : Infinity;
+        const few = times <= (this.target.runtime.pmStuckLimit || STUCK_LIMIT) / 1000 && !hasReturn(node.do);
+        let start = '';
+        let least = '';
+        if (isRepeat) {
+            const count = this.descendInput(node.times);
+            least = leastRounds(count);
+            start = `${slot} = ${count.asNumber()};\n`;
+        } else if (slot) start = `${slot} = 0;\n`;
+        if (rest) {
+            if (start) this.source += `if (enter === 0) {\n${start}} else `;
+            this.source += `if (enter === ${place.point}) {\nyield;\nenter = 0;\n${isRepeat ? `${slot}--;\n` : ''}}\n`;
+        } else this.source += start;
+        this.resetVariableInputs();
+        if (isRepeat) {
+            this.source += `for (; ${slot} ${least}; ${slot}--) {\n`;
+        } else {
+            const isWhile = node.kind === 'control.while';
+            this.source += 'while (true) {\n';
+            if (rest) this.source += `if (enter <= ${place.headLast}) {\n`;
+            this.descendStack(node.before, new Frame(false));
+            this.source += `if (!${isWhile ? this.descendInput(node.condition).asBoolean() :
+                `(${slot} < ${this.descendInput(node.count).asNumber()})`}) break;\n`;
+            if (!isWhile) this.source += `${slot}++;\n${this.referenceVariable(node.variable)}.value = ${slot};\n`;
+            if (rest) this.source += '}\n';
+        }
+        this.descendStack(node.do, new Frame(true, node.kind));
+        this.source += few ? `}\nif (isStuckAfter(${times})) ${pause}` : `if (isStuck()) ${pause}}\n`;
+        this.resetVariableInputs();
+        return true;
+    }
+
+    /**
+     * Desktop fork (section 499): in the generator that goes on after a pause, write what skips the statements before
+     * the one to go on in. Statements in a row in which no pause can happen are skipped together.
+     * @param {object[]} nodes The statements one after another.
+     * @param {number} i The one that is written next.
+     * @param {number} last The last one a pause can happen in.
+     */
+    skipBeforeEnter (nodes, i, last) {
+        const {places} = this.resumable;
+        const place = places.get(nodes[i]);
+        const inRow = i > 0 && !places.has(nodes[i - 1]);
+        if (place && inRow) this.source += '}\n';
+        if (!place && inRow) return;
+        // what a skipped block found out does not hold
+        this.resetVariableInputs();
+        this.plainSetupKept = false;
+        if (!place) this.source += 'if (enter === 0) {\n';
+        else if (i < last) this.source += `if (enter <= ${place.last}) {\n`;
     }
 
     /**
@@ -3581,18 +3868,19 @@ class JSGenerator {
      */
     writeFinishRound (node, place, take) {
         const index = this.finishRounds.push('') - 1;
+        const {finishing} = this.pauseNest;
+        this.pauseNest.finishing = true;
         const round = take(() => this.descendStack(node.do, new Frame(true, node.kind)));
+        this.pauseNest.finishing = finishing;
         const inputs = ['target', 'resume'];
         for (const other of this.pauseNest.places.values()) {
             if (other.counter && other.point > place.point && other.point <= place.last) inputs.push(other.counter);
         }
         for (let i = 0; i < this.script.arguments.length; i++) inputs.push(`p${i}`);
         const call = `finishRound${index}(${inputs.join(', ')})`;
-        let code = `const finishRound${index} = function* (${inputs.join(', ')}) {\n`;
+        const code = `const finishRound${index} = function* (${inputs.join(', ')}) {\n`;
         // (as in createScriptFactory)
-        if (round.includes('modTemp')) code += 'let modTemp;\n';
-        if (round.includes('(pmNum = ')) code += 'let pmNum;\n';
-        this.finishRounds[index] = `${code}${round}};\n`;
+        this.finishRounds[index] = `${code}${this.functionStart(round)}${round}};\n`;
         return `yield* ${call}`;
     }
 
@@ -3634,7 +3922,15 @@ class JSGenerator {
 
     // Before a quick form is left by "return" or "stop this script" (section 496).
     storeStuckCounter () {
-        if (this.pauseNest !== null && this.pauseNest.running !== null) this.source += this.stuckCounterStore();
+        const nest = this.pauseNest;
+        if (nest === null || nest.running === null || nest.short) return;
+        if (nest.batch) {
+            // (section 499) the rounds of writeBatches that ran since the last count: a custom block that always ends in
+            // the middle of them (a search) has to come to a pause too
+            const {batch, cost} = nest.batch;
+            this.source += `rounds = rounds + (${batch} - round) * ${cost} | 0;\n`;
+        }
+        this.source += this.stuckCounterStore();
     }
 
     /**
@@ -3682,10 +3978,15 @@ class JSGenerator {
         if (start) this.source += `${start};\n`;
         this.source += `while (${counter} ${least}) {\n`;
         // (comparing long texts counts too, which is only looked at after the batch)
-        this.source += `const ${batch} = ${texts ? `Math.max(1, Math.min(100, ${most}))` : most};\n`;
+        this.source += `let ${batch} = ${texts ? `Math.max(1, Math.min(100, ${most}))` : most};\n`;
         this.source += `for (let round = ${batch}; round > 0; round--) {\n`;
         this.descendLoopWithTypes(node, head => {
+            this.pauseNest.batch = {batch, cost};
+            const outside = longTextFound;
+            if (outside) longTextFound = `${batch} -= round - 1, round = 1, ${outside}`;
             const end = this.descendStack(node.do, new Frame(true, node.kind), head);
+            longTextFound = outside;
+            this.pauseNest.batch = null;
             this.source += `}\n${counter} -= ${batch};\n`;
             this.leaveWhenLate(place, batch);
             this.source += '}\n';
@@ -3757,6 +4058,14 @@ class JSGenerator {
         this.plainSetupInherit = false;
         if (!inherit) this.plainSetupKept = false;
 
+        // (section 499) the last statement in which a custom block can go on after a pause
+        let lastEnter = -1;
+        if (this.resumable !== null && this.resumable.rest && this.pauseNest === null) {
+            nodes.forEach((node, i) => {
+                if (this.resumable.places.has(node)) lastEnter = i;
+            });
+        }
+
         for (let i = 0; i < nodes.length; i++) {
             frame.isLastBlock = i === nodes.length - 1;
             const keeps = keepsPlainSetup(nodes[i], !this.target.runtime.pmNoSetupKinds);
@@ -3765,8 +4074,9 @@ class JSGenerator {
             this.plainSetupStatementKeeps = keeps;
             // (section 496) finishing a round after a pause
             const skippable = this.pauseNest !== null && this.pauseNest.running === null && this.skipBeforeResume(nodes, i);
+            if (i <= lastEnter) this.skipBeforeEnter(nodes, i, lastEnter);
             this.descendStackedBlock(nodes[i]);
-            if (skippable) this.source += '}\n';
+            if (skippable || (i < lastEnter && this.resumable.places.has(nodes[i]))) this.source += '}\n';
             this.plainSetupKept = keeps && (this.plainSetupKept || this.plainSetupDone);
         }
 
@@ -3806,6 +4116,11 @@ class JSGenerator {
         return `${this.referenceVariable(list)}.${list.isList ? '_value' : 'value'}`;
     }
 
+    // (section 499: the array as it was before a call in the block's inputs)
+    listItemsOf (node) {
+        return node.items ? this.descendInput(node.items).asUnknown() : this.listItems(node.list);
+    }
+
     // After changing a list's array in place in any way other than adding at the end.
     listChanged (list) {
         return list.isList ? `${this.referenceVariable(list)}._lookup = null;\n` : '';
@@ -3840,7 +4155,7 @@ class JSGenerator {
         // (section 496: and a return in the generator that finishes a round only that generator)
         if (this.isProcedure && this.script.yields && this.target.runtime.pmNoPlainScripts) {
             this.source += 'retire(); yield;\n';
-        } else if (this.isProcedure || this.inBranchFunction || (this.pauseNest !== null && this.pauseNest.running === null)) {
+        } else if (this.isProcedure || this.inBranchFunction || (this.pauseNest !== null && this.pauseNest.finishing)) {
             this.source += 'retire(); throw globalState.pmRetired;\n';
         } else {
             this.source += 'retire(); return;\n';
@@ -3859,12 +4174,44 @@ class JSGenerator {
         } else if (this.inCallBranch) {
             this.usesBranchReturn = true;
             this.source += `return (branchReturn = new globalState.PmBranchReturn(${value}));\n`;
-        } else if (this.pauseNest !== null && this.pauseNest.running === null) {
+        } else if (this.pauseNest !== null && this.pauseNest.finishing) {
             // (section 496) in the generator that finishes a round: its caller ends the script
+            // (section 499: also from the quick form of a loop in it)
             this.source += `return [${value}];\n`;
         } else {
             this.source += `return ${value};\n`;
         }
+    }
+
+    /**
+     * The JS of a custom block call, shared by the stacked call and the reporter.
+     * @param {object} node The call.
+     * @param {object} procedureData The called custom block.
+     * @param {boolean} isReporter Whether the call is a reporter.
+     * @returns {string} The call.
+     */
+    procedureCall (node, procedureData, isReporter) {
+        const {variant} = node;
+        if (!procedureData.yields) {
+            return `${this.procedureCallee(variant)}(${this.procedureArguments(node, procedureData, isReporter)})`;
+        }
+        this.pmMarkYields('Script uses yielding procedure but is not marked as yielding.');
+        // Desktop fork (section 499): a plain function that says when it has to pause
+        if (this.quickCalls().has(variant)) {
+            const call = this.quickCall(node, procedureData, isReporter);
+            if (!isReporter) return `if (${call} === unfinished) yield* finishCalls()`;
+            this.usesCallAnswer = true;
+            return `(callAnswer = ${call}) === unfinished ? yield* finishCalls() : callAnswer`;
+        }
+        return `yield* ${this.procedureCallee(variant)}(${this.procedureArguments(node, procedureData, isReporter)})`;
+    }
+
+    // The call of a custom block's plain function (section 499).
+    quickCall (node, procedureData, isReporter) {
+        const {variant} = node;
+        const callee = this.resumable !== null && variant === this.script.procedureVariant ?
+            this.ownScriptName() : `thread.procedures["quick ${sanitize(variant)}"]`;
+        return `${callee}(${this.procedureArguments(node, procedureData, isReporter)})`;
     }
 
     /**
@@ -4610,7 +4957,7 @@ class JSGenerator {
      * @returns {string} The name.
      */
     ownScriptName () {
-        if (!this._ownScriptName) this._ownScriptName = this.getScriptName(this.script.yields);
+        if (!this._ownScriptName) this._ownScriptName = this.getScriptName(this.script.yields && !this.quickSource);
         return this._ownScriptName;
     }
 
@@ -4648,6 +4995,8 @@ class JSGenerator {
 
         script += this.finishRounds.join('');
 
+        if (this.quickSource) return `${script}${this.writeQuickCall()}}; })`;
+
         // Generated script
         script += 'return ';
         if (this.script.yields) {
@@ -4672,14 +5021,12 @@ class JSGenerator {
 
         // create new var with target so we can define target as the current one
         script += `let target = __target;\n`;
+        script += this.functionStart(this.source);
+        if (this.usesCallAnswer) script += 'let callAnswer;\n';
         // Desktop fork (section 160): a plain extension call's arguments object, held in this function
         if (this.usesExtensionInputs) script += 'let extensionInputs;\n';
         if (this.usesExtensionFrame) script += 'let extensionFrame;\n';
         if (this.usesPlainAnswer) script += 'let plainAnswer;\n';
-        // (section 234) the remainder of an in-place "mod" with a fixed modulus
-        if (this.usesModTemp) script += 'let modTemp;\n';
-        // (section 238) the number conversion's local
-        if (this.source.includes('(pmNum = ')) script += 'let pmNum;\n';
         if (this.usesBranchReturn) script += 'let branchReturn;\n';
         script += `if (thread.spoofing) {\n`;
         script += `target = thread.spoofTarget;\n`;
@@ -4713,11 +5060,60 @@ class JSGenerator {
     }
 
     /**
+     * @param {string} source A function's body.
+     * @returns {string} The locals its calculations need.
+     */
+    functionStart (source) {
+        let result = '';
+        // (section 234) the remainder of an in-place "mod" with a fixed modulus
+        if (source.includes('modTemp')) result += 'let modTemp;\n';
+        // (section 238) the number conversion's local
+        if (source.includes('(pmNum = ')) result += 'let pmNum;\n';
+        // (section 499) checkedText's local
+        if (source.includes('(pmText = ')) result += 'let pmText;\n';
+        return result;
+    }
+
+    /**
+     * Desktop fork (section 499): the functions of a custom block of quickCalls, in its factory: the plain one, the
+     * generator that goes on after a pause, and one for code that can only call a generator (extensions).
+     * @returns {string} The JavaScript, without the end of the last function.
+     */
+    writeQuickCall () {
+        const args = this.script.arguments.map((name, i) => `p${i}`);
+        const {inputs} = this.resumable;
+        const name = this.ownScriptName();
+        let script = `const rest = function* (${['target', 'enter', ...args, ...inputs, 'nest'].join(', ')}) {\n`;
+        if (this.source.includes('= answer;')) script += 'const answer = globalState.callAnswer;\n';
+        script += `${this.functionStart(this.source)}${this.source}};\n`;
+        script += `const ${name} = function (${args.join(', ')}) {\nlet target = __target;\n`;
+        script += this.functionStart(this.quickSource);
+        if (inputs.length) script += `let ${inputs.join(', ')};\n`;
+        script += `if (thread.spoofing) target = thread.spoofTarget;\n${this.quickSource}};\n`;
+        script += `thread.procedures["quick ${sanitize(this.script.procedureVariant)}"] = ${name};\n`;
+        script += `return function* ${this.getScriptName(true)} (${args.join(', ')}) {\n`;
+        script += `const answer = ${name}(${args.join(', ')});\nreturn answer === unfinished ? yield* finishCalls() : answer;\n`;
+        return script;
+    }
+
+    /**
      * Compile this script.
      * @returns {Function} The factory function for the script.
      */
     compile () {
-        if (this.script.stack) {
+        const quickCall = this.isProcedure && this.script.yields && this.quickCalls().get(this.script.procedureVariant);
+        if (quickCall) {
+            // Desktop fork (section 499): a plain function, and the generator that goes on after a pause in it
+            const inputs = [];
+            for (let i = 0; i < quickCall.slots; i++) inputs.push(`s${i}`);
+            this.resumable = {places: quickCall.places, rest: false, inputs, nests: new Map()};
+            this.quickSource = ' ';
+            this.descendStack(quickCall.stack, new Frame(false));
+            this.quickSource = `${this.source}return "";\n`;
+            this.source = '';
+            this.resumable.rest = true;
+            this.descendStack(quickCall.stack, new Frame(false));
+        } else if (this.script.stack) {
             this.descendStack(this.script.stack, new Frame(false));
         }
         // Desktop fork (section 489): a custom block that ends without "return" answers empty text, not undefined

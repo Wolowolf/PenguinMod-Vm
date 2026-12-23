@@ -25,7 +25,35 @@ const globalState = {
         constructor (value) {
             this.value = value;
         }
+    },
+    // Desktop fork (section 499): what a custom block's plain function answers when it has to pause, the generators that
+    // go on with it and with its callers (the last called first), and the answer of the one that ended last
+    unfinished: Object.freeze({toString: () => 'custom block paused'}),
+    unfinishedCalls: null,
+    callAnswer: null
+};
+// More unfinished calls than this are an endless recursion. (Paused calls are not on the JavaScript engine's stack.)
+const MAX_UNFINISHED_CALLS = 100000;
+globalState.finishCalls = function* () {
+    const {unfinished} = globalState;
+    const calls = globalState.unfinishedCalls.reverse();
+    let answer;
+    while (calls.length > 0) {
+        // (a generator that starts now reads it there, one that waits for it gets it here)
+        globalState.callAnswer = answer;
+        const step = calls[calls.length - 1].next(answer);
+        answer = void 0;
+        if (step.done) {
+            calls.pop();
+            answer = step.value;
+        } else if (step.value === unfinished) {
+            for (let i = globalState.unfinishedCalls.length - 1; i >= 0; i--) calls.push(globalState.unfinishedCalls[i]);
+            if (calls.length > MAX_UNFINISHED_CALLS) throw new RangeError('Maximum call stack size exceeded');
+        } else {
+            yield;
+        }
     }
+    return answer;
 };
 
 let baseRuntime = '';
@@ -58,6 +86,15 @@ const isStuck = () => {
     }
     return false;
 };
+// (section 499) the same for a loop's rounds together, after the last one
+const isStuckAfter = rounds => {
+    stuckCounter += rounds * ${STUCK_LIMIT / SLOW_ROUNDS};
+    if (stuckCounter >= ${STUCK_LIMIT}) {
+        stuckCounter = 0;
+        return isLate();
+    }
+    return false;
+};
 // (section 496) a text that is about to be compared: a long one counts by its length
 const countText = value => {
     if (typeof value === 'string' && value.length > 100) stuckCounter += value.length;
@@ -75,6 +112,17 @@ const isLongText = value => typeof value === 'string' && value.length > 1000;`;
  */
 runtimeFunctions.isKind = `const isKind = (value, kinds) =>
     typeof value === 'number' && (globalState.kindOf(value) & kinds) !== 0;`;
+
+// Desktop fork (section 499): custom blocks that are plain functions and pause (JSGenerator.quickCalls)
+runtimeFunctions.unfinished = `const {unfinished, finishCalls} = globalState;
+const pauseHere = call => {
+    globalState.unfinishedCalls = [call];
+    return unfinished;
+};
+const pauseMore = call => {
+    globalState.unfinishedCalls.push(call);
+    return unfinished;
+};`;
 
 /**
  * Alternative for nullish Coalescing
@@ -764,6 +812,9 @@ const restoreGlobalState = () => {
 
 const insertRuntime = source => {
     let result = baseRuntime;
+    // (section 499: every name in it once, which is far shorter)
+    const code = source;
+    source = [...new Set(source.match(/[\w$]+/g))].join(' ');
     for (const functionName of Object.keys(runtimeFunctions)) {
         // Desktop fork (section 130): guarded extension calls use the compatibility layer's helpers
         if (source.includes(functionName) ||
@@ -781,7 +832,7 @@ const insertRuntime = source => {
     if (result.includes('_resolveKeyPath') && !result.includes('const _resolveKeyPath')) {
         result = runtimeFunctions._resolveKeyPath + ';' + result;
     }
-    result += `return ${source}`;
+    result += `return ${code}`;
     return result;
 };
 

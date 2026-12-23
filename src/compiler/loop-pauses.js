@@ -133,5 +133,6 @@ module.exports = {
     FIRST_LIMIT,
     SLOW_ROUNDS,
     isPlainObject,
+    shortLoopCost,
     numberPauses
 };
