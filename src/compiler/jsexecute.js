@@ -4,6 +4,8 @@
 /* eslint-disable valid-jsdoc */
 /* eslint-disable max-len */
 
+const {STUCK_LIMIT, SLOW_ROUNDS} = require('./loop-pauses');
+
 const globalState = {
     Timer: require('../util/timer'),
     Cast: require('../util/cast'),
@@ -11,6 +13,8 @@ const globalState = {
     blockUtility: require('./compat-block-utility'),
     // PMDESKTOP_LISTLOOKUP (section 62)
     listLookup: require('../engine/list-lookup'),
+    // Desktop fork (section 496): which kind of number a value is (isKind)
+    kindOf: require('./number-facts').kindOf,
     thread: null,
     // Desktop fork (section 253): what a custom block throws after it ended the script ("delete this clone",
     // "stop all"); the top-level script's catch takes it (JSGenerator.retire, createScriptFactory).
@@ -35,15 +39,42 @@ const runtimeFunctions = {};
  * @returns {boolean} true if the current tick is likely stuck.
  */
 baseRuntime += `let stuckCounter = 0;
+const isLate = () => globalState.thread.target.runtime.sequencer.timer.timeElapsed() > 500;
+// (section 496) reads the clock (stuckRead) after some work in a loop: whether that took much longer than it should
+let stuckRead = 0;
+const isSlow = wasSlow => {
+    const last = stuckRead;
+    stuckRead = globalState.thread.target.runtime.sequencer.timer.timeElapsed();
+    // (after a short piece of work: 1 ms for 1000 blocks; below 0: another frame)
+    return stuckRead < last || stuckRead - last > (wasSlow ? 1 : 20);
+};
 const isStuck = () => {
     // The real time is not checked on every call for performance.
-    stuckCounter++;
-    if (stuckCounter === 100) {
+    // Desktop fork (section 496): a call counts as a round that can take long (loop-pauses.js)
+    stuckCounter += ${STUCK_LIMIT / SLOW_ROUNDS};
+    if (stuckCounter >= ${STUCK_LIMIT}) {
         stuckCounter = 0;
-        return globalState.thread.target.runtime.sequencer.timer.timeElapsed() > 500;
+        return isLate();
     }
     return false;
-};`;
+};
+// (section 496) a text that is about to be compared: a long one counts by its length
+const countText = value => {
+    if (typeof value === 'string' && value.length > 100) stuckCounter += value.length;
+    return value;
+};
+// (section 496) before a loop: with a text this long in it, converting or joining takes long
+const isLongText = value => typeof value === 'string' && value.length > 1000;`;
+
+/**
+ * Desktop fork (section 496): whether a value is a number of one of these kinds (number-facts.js): a loop written for
+ * such a number asks it when it goes on after a pause.
+ * @param {*} value The value.
+ * @param {number} kinds The kinds.
+ * @returns {boolean} True if so.
+ */
+runtimeFunctions.isKind = `const isKind = (value, kinds) =>
+    typeof value === 'number' && (globalState.kindOf(value) & kinds) !== 0;`;
 
 /**
  * Alternative for nullish Coalescing

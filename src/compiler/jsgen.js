@@ -6,6 +6,7 @@ const VariablePool = require('./variable-pool');
 const jsexecute = require('./jsexecute');
 const environment = require('./environment');
 const numberFacts = require('./number-facts');
+const {LOOP_KINDS, STUCK_LIMIT, FIRST_LIMIT, isPlainObject, numberPauses} = require('./loop-pauses');
 // Desktop fork (section 291): what the Operators, Variables and Lists blocks do (src/blocks/shared)
 const SharedBlocks = require('../blocks/shared');
 const shared = SharedBlocks.inline;
@@ -77,6 +78,16 @@ const generatorNameVariablePool = new VariablePool('gen');
 /**
  * @implements {Input}
  */
+// Desktop fork (section 496): while a loop is written whose pauses are outside of its rounds
+// (JSGenerator.descendPausingLoop), whether a comparison of texts was written, which counts as work by their length.
+// Null otherwise.
+let countedTexts = null;
+const countedText = source => {
+    if (countedTexts === null) return source;
+    countedTexts = true;
+    return `countText(${source})`;
+};
+
 // Desktop fork (section 238): a value as a number, NaN as 0. Upstream wrote `(+x || 0)`, which also turns -0 into 0
 // (the interpreter's Cast.toNumber keeps -0, and 1 / -0 is -Infinity). pmNum is a local of the generated function
 // (createScriptFactory); it is read at once after being set, so nested conversions can share it.
@@ -529,7 +540,6 @@ const hasOnlyLoopTypesKinds = (value, ownCalls) => {
 // Desktop fork (section 245): the loops whose variables can be kept in JavaScript locals (JSGenerator.findLoopLocals),
 // and the block kinds of LOOP_TYPES_KINDS such a loop must not contain: a custom block call runs code that reads the
 // variables' objects, and "(variable) of (sprite)" can name one of this sprite's or the stage's variables.
-const LOOP_LOCALS_LOOPS = new Set(['control.repeat', 'control.while', 'control.for']);
 const LOOP_LOCALS_NOT = new Set(['procedures.call', 'sensing.of']);
 // A variable the loop sets to the result of one of these stays in its object. Such a value is a whole number. The
 // JavaScript engine notes per variable object that it only ever held small whole numbers and then computes with it
@@ -537,6 +547,18 @@ const LOOP_LOCALS_NOT = new Set(['procedures.call', 'sensing.of']);
 // fraction number, and converts it on every use. Measured on ScratchBench's app_raycast (the ray's map square,
 // floor of the position, then stepped by 1): everything in locals 7% slower than no locals, with this rule 32% faster.
 const LOOP_LOCALS_WHOLE = new Set(['op.floor', 'op.ceiling', 'op.round']);
+
+/**
+ * Desktop fork (section 496): whether a loop in this part of a script pauses although the warp timer is off ("repeat
+ * until" with a condition that reads the timer): other scripts then run in it, which need the variables' objects.
+ * @param {*} value A node, a list of nodes, or anything found inside a node.
+ * @returns {boolean} True if so.
+ */
+const hasOwnPause = value => {
+    if (value === null || typeof value !== 'object') return false;
+    if (Array.isArray(value)) return value.some(hasOwnPause);
+    return isPlainObject(value) && (value.warpTimer === true || Object.values(value).some(hasOwnPause));
+};
 
 /**
  * Desktop fork (section 245): the variables read or set in this part of a script, and the lists it names.
@@ -580,6 +602,47 @@ const collectLoopLocals = (value, variables, lists) => {
         if (!collectLoopLocals(value[key], variables, lists)) return false;
     }
     return true;
+};
+
+/**
+ * Desktop fork (section 492): what the counter of "repeat" must be for another round. A count that cannot have a fraction
+ * is above 0 exactly while it is at least 0.5, and the JS engine compares whole numbers faster than fractions. Other
+ * counts keep "at least 0.5" (2.5 runs 3 times, 2.4 twice).
+ * @param {Input} times The number of rounds.
+ * @returns {string} The end of a JS comparison.
+ */
+const leastRounds = times => {
+    const mayHaveFraction = numberKinds(times) & numberFacts.FRACT;
+    return mayHaveFraction ? '>= 0.5' : '> 0';
+};
+
+/**
+ * Desktop fork (section 496): of what is known about variables, that they are numbers and which kinds of numbers.
+ * @param {object} known What is known (JSGenerator.knownVariables).
+ * @returns {object} The same for the variables that are numbers.
+ */
+const numericVariables = known => {
+    const result = {};
+    for (const id of Object.keys(known)) {
+        const {variable, type, kinds} = known[id];
+        if ((type !== TYPE_NUMBER && type !== TYPE_NUMBER_NAN) || variable.isList) continue;
+        const all = typeof kinds === 'number' ? kinds : defaultKinds(type);
+        result[id] = {
+            variable,
+            type,
+            kinds: type === TYPE_NUMBER ? all & numberFacts.NOT_NAN : all,
+            alwaysNumber: type === TYPE_NUMBER,
+            alwaysNumberOrNaN: true,
+            neverNumber: false
+        };
+    }
+    return result;
+};
+
+// Desktop fork (section 496): JS for an input of a comparison that converts texts to numbers and lower case.
+const comparedText = input => {
+    const source = input.asUnknown();
+    return input instanceof ConstantInput || input.isAlwaysNumberOrNaN() ? source : countedText(source);
 };
 
 const getNamesOfCostumesAndSounds = runtime => {
@@ -892,7 +955,7 @@ const keepsPlainSetup = (node, more) => {
  */
 const lowerCased = input => (input instanceof ConstantInput ?
     `"${sanitize(('' + input.constantValue).toLowerCase())}"` :
-    `${input.asString()}.toLowerCase()`);
+    `${countedText(input.asString())}.toLowerCase()`);
 
 class JSGenerator {
     /**
@@ -967,6 +1030,15 @@ class JSGenerator {
         // The outermost such loop, and the code that writes the variables it sets back into their objects.
         this.loopLocalsLoop = null;
         this.loopLocalsStore = '';
+
+        /**
+         * Desktop fork (section 496): while a loop is written whose pauses are outside of its rounds
+         * (descendPausingLoop). Null outside such a loop.
+         * @type {?object}
+         */
+        this.pauseNest = null;
+        // The generators that finish a round of such loops after a pause in it (writeFinishRound).
+        this.finishRounds = [];
 
         this.debug = this.target.runtime.debug;
     }
@@ -1690,7 +1762,7 @@ class JSGenerator {
                 return new TypedInput(`(${left.asNumber()} === ${right.asNumber()})`, TYPE_BOOLEAN);
             }
             // No compile-time optimizations possible - use fallback method.
-            return new TypedInput(shared('operator_equals', {OPERAND1: left.asUnknown(), OPERAND2: right.asUnknown()}), TYPE_BOOLEAN);
+            return new TypedInput(shared('operator_equals', {OPERAND1: comparedText(left), OPERAND2: comparedText(right)}), TYPE_BOOLEAN);
         }
         case 'op.e^':
             return new TypedInput(this.mathop('e ^', this.descendInput(node.value).asNumber()), TYPE_NUMBER);
@@ -1712,7 +1784,7 @@ class JSGenerator {
                 return new TypedInput(`(${lowerCased(left)} > ${lowerCased(right)})`, TYPE_BOOLEAN);
             }
             // No compile-time optimizations possible - use fallback method.
-            return new TypedInput(shared('operator_gt', {OPERAND1: left.asUnknown(), OPERAND2: right.asUnknown()}), TYPE_BOOLEAN);
+            return new TypedInput(shared('operator_gt', {OPERAND1: comparedText(left), OPERAND2: comparedText(right)}), TYPE_BOOLEAN);
         }
         case 'op.join':
             return new TypedInput(shared('operator_join', {STRING1: this.descendInput(node.left).asString(), STRING2: this.descendInput(node.right).asString()}), TYPE_STRING);
@@ -1734,7 +1806,7 @@ class JSGenerator {
                 return new TypedInput(`(${lowerCased(left)} < ${lowerCased(right)})`, TYPE_BOOLEAN);
             }
             // No compile-time optimizations possible - use fallback method.
-            return new TypedInput(shared('operator_lt', {OPERAND1: left.asUnknown(), OPERAND2: right.asUnknown()}), TYPE_BOOLEAN);
+            return new TypedInput(shared('operator_lt', {OPERAND1: comparedText(left), OPERAND2: comparedText(right)}), TYPE_BOOLEAN);
         }
         case 'op.letterOf':
             return new TypedInput(shared('operator_letter_of', {STRING: this.descendInput(node.string).asString(), LETTER: this.descendInput(node.letter).asNumber()}), TYPE_STRING);
@@ -1937,8 +2009,20 @@ class JSGenerator {
      * @param {*} node Stacked node to compile.
      */
     descendStackedBlock (node) {
+        // Desktop fork (section 496): a loop that can pause gets its pauses outside of its rounds
+        if (LOOP_KINDS.has(node.kind)) {
+            if (this.pauseNest === null) {
+                if (this.canPauseOutside(node)) {
+                    this.descendPausingLoop(node);
+                    return;
+                }
+            } else if (this.pauseNest.running === null && this.pauseNest.places.has(node)) {
+                this.writePausingLoop(node, this.pauseNest.known.get(node) || {}, false);
+                return;
+            }
+        }
         // Desktop fork (section 245): a loop that cannot pause keeps its variables in JavaScript locals
-        if (this.loopLocals === null && LOOP_LOCALS_LOOPS.has(node.kind)) {
+        if (this.loopLocals === null && LOOP_KINDS.has(node.kind)) {
             const variables = this.findLoopLocals(node);
             if (variables) {
                 this.descendLoopWithLocals(node, variables);
@@ -2054,8 +2138,11 @@ class JSGenerator {
             this.source += '}\n';
             break;
         case 'control.for': {
-            const index = this.localVariables.next();
-            this.source += `var ${index} = 0; `;
+            const place = this.pausePlace(node);
+            const index = place ? place.counter : this.localVariables.next();
+            // (section 496: the outermost loop goes on where it was)
+            if (!place) this.source += `var ${index} = 0; `;
+            else if (this.pauseNest.running !== node) this.source += `${index} = 0; `;
             // (section 242: descendLoopWithTypes; without "head" as before)
             this.descendLoopWithTypes(node, head => {
                 if (head) this.restoreKnownVariables(head);
@@ -2073,7 +2160,7 @@ class JSGenerator {
                 }
                 const end = this.descendStack(node.do, new Frame(true, 'control.for'), start);
                 this.storeLoopLocals(node);
-                this.yieldLoop();
+                this.endLoopRound(place);
                 this.source += '}\n';
                 return {end, exit};
             });
@@ -2181,7 +2268,11 @@ class JSGenerator {
         }
         case 'control.if': {
             const keeps = this.plainSetupStatementKeeps;
-            this.source += `if (${this.descendInput(node.condition).asBoolean()}) {\n`;
+            const condition = this.descendInput(node.condition).asBoolean();
+            // Desktop fork (section 496): finishing a round after a pause in one of the branches goes on in that branch
+            const place = this.pauseNest !== null && this.pauseNest.running === null ? this.pauseNest.places.get(node) : null;
+            this.source += place ?
+                `if (resume === 0 ? ${condition} : resume <= ${place.trueLast}) {\n` : `if (${condition}) {\n`;
             // Desktop fork (section 241): each branch starts with what is known about the variables after the
             // condition, and after the "if" what both branches agree on is kept (no "else": the branch and the
             // state after the condition). Anything in a branch that makes the types unknown (a pause, a loop, a
@@ -2230,18 +2321,24 @@ class JSGenerator {
             break;
         }
         case 'control.repeat': {
-            const i = this.localVariables.next();
+            const place = this.pausePlace(node);
+            const i = place ? place.counter : this.localVariables.next();
             const times = this.descendInput(node.times);
-            // Desktop fork (section 492): a count that cannot have a fraction is above 0 exactly while it is at least
-            // 0.5, and the JS engine compares whole numbers faster than fractions. Other counts keep "at least 0.5"
-            // (2.5 runs 3 times, 2.4 twice).
-            const least = numberKinds(times) & numberFacts.FRACT ? '>= 0.5' : '> 0';
-            this.source += `for (var ${i} = ${times.asNumber()}; ${i} ${least}; ${i}--) {\n`;
+            // (section 496: the outermost loop's number of rounds was worked out before this)
+            const least = place && this.pauseNest.running === node ? place.least : leastRounds(times);
+            // (section 496: the outermost loop goes on where it was)
+            const start = place && this.pauseNest.running === node ? '' :
+                `${place ? '' : 'var '}${i} = ${times.asNumber()}`;
+            if (place && !place.inner) {
+                this.writeBatches(node, place, start, least);
+                break;
+            }
+            this.source += `for (${start}; ${i} ${least}; ${i}--) {\n`;
             // (section 242: descendLoopWithTypes; without "head" as before)
             this.descendLoopWithTypes(node, head => {
                 const end = this.descendStack(node.do, new Frame(true, 'control.repeat'), head);
                 this.storeLoopLocals(node);
-                this.yieldLoop();
+                this.endLoopRound(place);
                 this.source += `}\n`;
                 return {end, exit: head};
             });
@@ -2269,6 +2366,7 @@ class JSGenerator {
         case 'control.stopScript':
             // (section 245) the variables kept in locals go back first
             this.source += this.loopLocalsStore;
+            this.storeStuckCounter();
             this.leaveScript('""');
             break;
         case 'control.wait': {
@@ -2331,10 +2429,10 @@ class JSGenerator {
                 loopFrame.pmStuckCheck = !!node.warpTimer;
                 const end = this.descendStack(node.do, loopFrame, exit);
                 this.storeLoopLocals(node);
-                if (node.warpTimer) {
+                if (node.warpTimer && this.pauseNest === null) {
                     this.yieldStuckOrNotWarp();
                 } else {
-                    this.yieldLoop();
+                    this.endLoopRound(this.pausePlace(node));
                 }
                 this.source += `}\n`;
                 return {end, exit};
@@ -2837,6 +2935,7 @@ class JSGenerator {
         case 'procedures.return':
             // (section 245) the variables kept in locals go back first (working out the value changes none)
             this.source += this.loopLocalsStore;
+            this.storeStuckCounter();
             // Desktop fork (section 489): outside a custom block nothing uses the value, "return" is "stop this script"
             // (the script was left without its end, so it counted as running forever)
             if (this.isProcedure) {
@@ -3084,7 +3183,8 @@ class JSGenerator {
         if (!info) {
             const runtime = this.target.runtime;
             info = {
-                allowed: !runtime.pmNoLoopTypes && !this.warpTimer && !node.warpTimer &&
+                // (section 496: also a loop whose pauses are outside of its rounds)
+                allowed: !runtime.pmNoLoopTypes && (this.pauseNest !== null || (!this.warpTimer && !node.warpTimer)) &&
                     hasOnlyLoopTypesKinds(node, !runtime.pmProcedureCallJsHooks.length),
                 results: new Map()
             };
@@ -3135,6 +3235,8 @@ class JSGenerator {
             this.restoreKnownVariables(result.exit);
             return;
         }
+        // (section 496: what must hold when this loop goes on after a pause)
+        if (this.pausePlace(node)) this.pauseNest.known.set(node, result.head);
         result.exit = writeRound(result.head).exit;
         this.restoreKnownVariables(result.exit);
     }
@@ -3154,8 +3256,9 @@ class JSGenerator {
      * Desktop fork (section 245): the variables a loop can keep in JavaScript locals, or null when it cannot. A
      * variable is an object, so compiled code reads and writes a property on every use; a local can stay in a
      * processor register. Nothing may be able to see the variable while its newest value is only in the local, so
-     * the loop must be one that cannot pause (the same test as descendLoopWithTypes: inside "run without screen
-     * refresh", warp timer off, only block kinds of LOOP_TYPES_KINDS, none written by an extension) and must not
+     * the loop must be one that cannot pause in a round (the same test as descendLoopWithTypes: inside "run without
+     * screen refresh", warp timer off or the pauses outside of the rounds (section 496), only block kinds of
+     * LOOP_TYPES_KINDS, none written by an extension) and must not
      * contain LOOP_LOCALS_NOT. Staying in their objects: cloud variables (setting one tells the server), a variable
      * that a list block in the loop names as its list (broken projects), and a variable the loop sets to the result
      * of LOOP_LOCALS_WHOLE (see there).
@@ -3166,7 +3269,8 @@ class JSGenerator {
      */
     findLoopLocals (node) {
         const runtime = this.target.runtime;
-        if (runtime.pmNoLoopLocals || !this.isWarp || this.warpTimer || node.warpTimer) return null;
+        if (runtime.pmNoLoopLocals || !this.isWarp) return null;
+        if (this.pauseNest === null && (this.warpTimer || hasOwnPause(node))) return null;
         if (!hasOnlyLoopTypesKinds(node, false)) return null;
         const variables = new Map();
         const lists = new Set();
@@ -3197,13 +3301,17 @@ class JSGenerator {
             const reference = this.referenceVariable(info.variable);
             const local = this.localVariables.next();
             this.loopLocals.set(id, local);
-            this.source += `let ${local} = ${reference}.value;\n`;
+            // (section 496: "+" tells the JavaScript engine that a number stays one, also after a pause)
+            const number = this.pauseNest !== null && known[id] &&
+                (known[id].type === TYPE_NUMBER || known[id].type === TYPE_NUMBER_NAN);
+            this.source += `let ${local} = ${number ? '+' : ''}${reference}.value;\n`;
             if (info.written) this.loopLocalsStore += `${reference}.value = ${local};\n`;
         }
         try {
             // what is known about the variables stays; their values are now read from the locals
             this.restoreKnownVariables(known);
             this.descendStackedBlock(node);
+            if (this.pausePlace(node)) this.source += this.loopLocalsStore;
         } finally {
             const after = this.knownVariables();
             this.loopLocals = null;
@@ -3220,7 +3328,369 @@ class JSGenerator {
      * @param {object} node The loop whose round ends here.
      */
     storeLoopLocals (node) {
-        if (node === this.loopLocalsLoop) this.source += this.loopLocalsStore;
+        // (section 496: a loop with its pauses outside does it before a pause and after the loop)
+        if (node === this.loopLocalsLoop && !this.pausePlace(node)) this.source += this.loopLocalsStore;
+    }
+
+    /**
+     * Desktop fork (section 496): whether this loop's pauses can be written outside of its rounds
+     * (descendPausingLoop): the warp timer is on, everything in the loop is of LOOP_TYPES_KINDS, and the custom blocks
+     * it calls never pause. runtime.pmNoPauseOutside = true switches it off (tests only).
+     * @param {object} node The loop's node.
+     * @returns {boolean} True if so.
+     */
+    canPauseOutside (node) {
+        const runtime = this.target.runtime;
+        if (!this.isWarp || !this.warpTimer || this.inBranchFunction || runtime.pmNoPauseOutside ||
+            !hasOnlyLoopTypesKinds(node, !runtime.pmProcedureCallJsHooks.length)) return false;
+        const search = value => {
+            if (value === null || typeof value !== 'object') return true;
+            if (Array.isArray(value)) return value.every(search);
+            if (!isPlainObject(value)) return true;
+            if (value.kind === 'procedures.call' &&
+                (this.hasBranches(value) || this.ir.procedures[value.variant].yields)) return false;
+            return Object.keys(value).every(key => search(value[key]));
+        };
+        return search(node);
+    }
+
+    /**
+     * Desktop fork (section 496): write a loop, and the loops in it, with the pauses of the warp timer outside of their
+     * rounds. A "yield" in a loop costs far more than the pause itself: the JavaScript engine then cannot keep
+     * variables in registers from one round to the next. So the loops are written as with the warp timer off (types
+     * flow through, variables in locals), and only count their rounds. When enough work ran, all of them are left: the
+     * variables are stored, "resume" says which loop it was, and the clock is read. After a pause, or when it is not
+     * time for one yet, a generator of its own (writeFinishRound) finishes the outermost loop's round from there, and
+     * the quick form goes on with the next round. A loop in that generator is written the same way, so a long inner
+     * loop is quick again too.
+     * @param {object} node The outermost loop.
+     */
+    descendPausingLoop (node) {
+        this.pmMarkYields('Script yielded but is not marked as yielding.');
+        if (this.loopTypesTrials) {
+            // in a trial of a loop around it only what is known after it matters: nothing
+            this.resetVariableInputs();
+            return;
+        }
+        const known = this.knownVariables();
+        const {source} = this;
+        const generators = this.finishRounds.length;
+        let texts = false;
+        const write = () => {
+            this.source = source;
+            this.finishRounds.length = generators;
+            this.restoreKnownVariables(known);
+            countedTexts = false;
+            this.writePauseNest(node, texts);
+        };
+        try {
+            write();
+            // texts are compared: long ones have to count
+            if (countedTexts) {
+                texts = true;
+                write();
+            }
+        } finally {
+            this.pauseNest = null;
+            countedTexts = null;
+        }
+    }
+
+    /**
+     * Desktop fork (section 496): see descendPausingLoop.
+     * @param {object} node The outermost loop.
+     * @param {boolean} texts Whether texts are compared in it, which count by their length (countText).
+     */
+    writePauseNest (node, texts) {
+        const nest = this.pauseNest = {
+            // (runtime.pmStuckLimit: tests only)
+            limit: this.target.runtime.pmStuckLimit || STUCK_LIMIT,
+            // see numberPauses
+            last: 0,
+            places: new Map(),
+            quick: true,
+            // the name of the variable that says whether work in it turned out to take long
+            slow: '',
+            texts,
+            // the loop whose quick form is being written; null while the rest of a round is
+            running: null,
+            // per loop: what its quick form takes for granted about variables where a round starts
+            known: new Map()
+        };
+        numberPauses(node, nest, true);
+        // (other nests read the clock in the loop)
+        if (nest.quick) {
+            nest.slow = `slow${this.finishRounds.length}`;
+            this.finishRounds.push(`let ${nest.slow} = true;\n`);
+        }
+        let counters = '';
+        for (const [loop, place] of nest.places) {
+            if (loop.kind !== 'control.repeat' && loop.kind !== 'control.for') continue;
+            place.counter = this.localVariables.next();
+            counters += `, ${place.counter} = 0`;
+        }
+        this.source += `{\nlet resume = 0, resumed = false${counters};\n`;
+        // only what is known about variables of this loop: a pause may change any other
+        const variables = new Set();
+        const search = value => {
+            if (value === null || typeof value !== 'object') return;
+            if (value.variable && typeof value.variable.id === 'string') variables.add(value.variable.id);
+            if (Array.isArray(value) || isPlainObject(value)) Object.values(value).forEach(search);
+        };
+        search(node);
+        const known = this.knownVariables();
+        for (const id of Object.keys(known)) {
+            if (!variables.has(id)) delete known[id];
+        }
+        this.writePausingLoop(node, known, true);
+        this.source += '}\n';
+    }
+
+    /**
+     * Desktop fork (section 496): write one loop of such a nest, see descendPausingLoop.
+     * @param {object} node The loop's node.
+     * @param {object} assumed What is known about variables where it starts (knownVariables). For an inner loop, what
+     * its quick form in the loop around it took for granted: here the code asks whether it is so.
+     * @param {boolean} outermost Whether it is the outermost loop.
+     */
+    writePausingLoop (node, assumed, outermost) {
+        const nest = this.pauseNest;
+        const place = nest.places.get(node);
+        const {counter, point} = place;
+        const isRepeat = node.kind === 'control.repeat';
+        const {source} = this;
+        const take = write => {
+            this.source = '';
+            this.resetVariableInputs();
+            this.plainSetupKept = false;
+            write();
+            return this.source;
+        };
+
+        let start = '';
+        // what is known before the outermost loop holds for its number of rounds
+        if (outermost) this.restoreKnownVariables(assumed);
+        else this.resetVariableInputs();
+        if (isRepeat) {
+            const times = this.descendInput(node.times);
+            place.least = leastRounds(times);
+            start = `${counter} = ${times.asNumber()};\n`;
+        } else if (node.kind === 'control.for') {
+            start = `${counter} = 0;\n`;
+        }
+        // after a pause at the end of a round (writeBatches has counted the round already)
+        const next = isRepeat && place.inner ? `${counter}--;\n` : '';
+
+        // the quick form; again when less than assumed holds in every round
+        let known = numericVariables(assumed);
+        const quickForm = () => take(() => {
+            nest.running = node;
+            this.restoreKnownVariables(known);
+            this.descendStackedBlock(node);
+            nest.running = null;
+        });
+        let loop = quickForm();
+        const head = numericVariables(nest.known.get(node) || {});
+        if (knownVariablesKey(head) !== knownVariablesKey(known)) {
+            known = head;
+            loop = quickForm();
+        }
+        // whether the quick form can go on: another script may have changed a variable
+        const checks = Object.values(known)
+            .map(({variable, kinds}) => `isKind(${this.referenceVariable(variable)}.value, ${kinds})`)
+            .join(' && ');
+
+        // with a long text in a variable or argument, the clock is read about as often as when every round took long
+        const texts = this.mayBeTexts(node, known)
+            .map(value => `isLongText(${value})`)
+            .join(' || ');
+
+        let code = '';
+        if (outermost) code += start;
+        else code += `${start && `if (resume === 0) {\n${start}} else `}if (resume === ${point}) {\nresume = 0;\n${next}}\n`;
+        code += `loop${point}: while (true) {\n`;
+        if (place.inner && !outermost) code += 'if (resume === 0) {\n';
+        if (checks) code += `if (${outermost ? '!resumed || (' : ''}${checks}${outermost ? ')' : ''}) {\n`;
+        // not much work until the first reads of the clock, and as long as it turns out to take long
+        const careful = [nest.slow, texts].filter(Boolean).join(' || ');
+        if (careful && nest.limit > FIRST_LIMIT) {
+            const start = nest.limit - FIRST_LIMIT;
+            code += `if (stuckCounter < ${start} && (${careful})) stuckCounter = ${start};\n`;
+        }
+        code += `round${point}: {\nlet rounds = ${nest.texts ? '0' : 'stuckCounter | 0'};\n`;
+        code += `${loop}${this.stuckCounterStore()}break loop${point};\n}\n`;
+        code += nest.quick ? `${nest.slow} = isSlow(${nest.slow});\nif (stuckRead > 500) yield;\n` : 'yield;\n';
+        if (outermost && checks) code += 'resumed = true;\n';
+        const hasRest = place.inner || checks !== '';
+        const goOn = `resume = 0;\n${next}${hasRest ? 'continue;\n' : ''}`;
+        code += place.inner ? `if (resume === ${point}) {\n${goOn}}\n` : goOn;
+        if (checks) {
+            // a round without the quick form
+            code += `} else {\n${take(() => {
+                if (isRepeat) {
+                    this.source += `if (!(${counter} ${place.least})) break;\n`;
+                } else if (node.kind === 'control.while') {
+                    this.source += `if (!${this.descendInput(node.condition).asBoolean()}) break;\n`;
+                } else {
+                    this.source += `if (!(${counter} < ${this.descendInput(node.count).asNumber()})) break;\n${counter}++;\n`;
+                    this.source += `${this.referenceVariable(node.variable)}.value = ${counter};\n`;
+                }
+            })}}\n`;
+        }
+        if (place.inner && !outermost) code += '}\n';
+        if (hasRest) {
+            const call = this.writeFinishRound(node, place, take);
+            // (it answers something only when "return" or "stop this script" ended the script)
+            code += `const ended = ${call};\nif (ended !== undefined) return ended${outermost ? '[0]' : ''};\nresume = 0;\n`;
+            code += `if ((stuckCounter += ${place.cost}) >= ${nest.limit}) {\nstuckCounter = 0;\nif (isLate()) yield;\n}\n`;
+            if (isRepeat) code += `${counter}--;\n`;
+        }
+        code += '}\n';
+        this.source = source + code;
+        this.resetVariableInputs();
+        this.plainSetupKept = false;
+    }
+
+    /**
+     * Desktop fork (section 496): the variables and arguments a loop reads that are not known to be numbers.
+     * @param {object} node The loop's node.
+     * @param {object} known What is known about variables (knownVariables).
+     * @returns {string[]} Their JavaScript.
+     */
+    mayBeTexts (node, known) {
+        const result = new Set();
+        const search = value => {
+            if (value === null || typeof value !== 'object') return;
+            if (value.kind === 'args.stringNumber') result.add(`p${value.index}`);
+            if (value.kind === 'var.get' && !value.variable.isList && !known[value.variable.id]) {
+                result.add(`${this.referenceVariable(value.variable)}.value`);
+            }
+            if (Array.isArray(value) || isPlainObject(value)) Object.values(value).forEach(search);
+        };
+        search(node);
+        return [...result];
+    }
+
+    /**
+     * Desktop fork (section 496): write the generator that runs one round of a loop, from the loop in it whose number
+     * is "resume" on (0: the whole round), pausing where needed.
+     * @param {object} node The loop's node.
+     * @param {object} place Its entry in pauseNest.places.
+     * @param {function(function()): string} take Answers what a function writes.
+     * @returns {string} The JavaScript of the call.
+     */
+    writeFinishRound (node, place, take) {
+        const index = this.finishRounds.push('') - 1;
+        const round = take(() => this.descendStack(node.do, new Frame(true, node.kind)));
+        const inputs = ['target', 'resume'];
+        for (const other of this.pauseNest.places.values()) {
+            if (other.counter && other.point > place.point && other.point <= place.last) inputs.push(other.counter);
+        }
+        for (let i = 0; i < this.script.arguments.length; i++) inputs.push(`p${i}`);
+        const call = `finishRound${index}(${inputs.join(', ')})`;
+        let code = `const finishRound${index} = function* (${inputs.join(', ')}) {\n`;
+        // (as in createScriptFactory)
+        if (round.includes('modTemp')) code += 'let modTemp;\n';
+        if (round.includes('(pmNum = ')) code += 'let pmNum;\n';
+        this.finishRounds[index] = `${code}${round}};\n`;
+        return `yield* ${call}`;
+    }
+
+    /**
+     * Desktop fork (section 496): in writeFinishRound, skip what ran before the pause: a block before the loop to go on
+     * in (its number is "resume"), or a loop or "if" that is over.
+     * @param {object[]} nodes The blocks one after another.
+     * @param {number} i The block that is written next.
+     * @returns {boolean} True if a "}" must follow it.
+     */
+    skipBeforeResume (nodes, i) {
+        const {places} = this.pauseNest;
+        const place = places.get(nodes[i]);
+        const later = nodes.some((node, j) => j > i && places.has(node));
+        // what a skipped block found out does not hold
+        this.resetVariableInputs();
+        this.plainSetupKept = false;
+        if (later) this.source += place ? `if (resume <= ${place.last}) {\n` : 'if (resume === 0) {\n';
+        return later;
+    }
+
+    /**
+     * @param {object} node A loop's node.
+     * @returns {?object} Desktop fork (section 496): its entry in pauseNest.places while a quick form is written, null
+     * when there is none.
+     */
+    pausePlace (node) {
+        if (this.pauseNest === null || this.pauseNest.running === null) return null;
+        return this.pauseNest.places.get(node) || null;
+    }
+
+    /**
+     * @returns {string} Desktop fork (section 496): JS that puts the work a quick form counted back into the script's
+     * counter. When texts are compared, countText adds to that one in the meantime.
+     */
+    stuckCounterStore () {
+        return this.pauseNest.texts ? 'stuckCounter = stuckCounter + rounds | 0;\n' : 'stuckCounter = rounds;\n';
+    }
+
+    // Before a quick form is left by "return" or "stop this script" (section 496).
+    storeStuckCounter () {
+        if (this.pauseNest !== null && this.pauseNest.running !== null) this.source += this.stuckCounterStore();
+    }
+
+    /**
+     * Desktop fork (section 496): the end of a loop's round.
+     * @param {?object} place See pausePlace.
+     */
+    endLoopRound (place) {
+        if (place) this.leaveWhenLate(place, null);
+        // (any other loop in such a nest is over soon, shortLoopCost)
+        else if (this.pauseNest === null) this.yieldLoop();
+    }
+
+    /**
+     * Desktop fork (section 496): in a quick form, count one or more rounds, and leave it when enough work ran. The
+     * clock is not read here: a call in a loop makes everything around it slower. Only when a round can take long it
+     * is: there the clock is read too often for finishing the round in writeFinishRound's generator each time.
+     * @param {object} place The loop's entry in pauseNest.places.
+     * @param {?string} count The variable with the number of rounds; null for one round.
+     */
+    leaveWhenLate (place, count) {
+        const {quick, texts, limit, running, places} = this.pauseNest;
+        const cost = count ? `${count} * ${place.cost}` : place.cost;
+        this.source += `if ((rounds = rounds + ${cost} | 0)${texts ? ' + stuckCounter' : ''} >= ${limit}) {\n`;
+        if (!quick) this.source += `rounds = 0;\n${texts ? 'stuckCounter = 0;\n' : ''}if (isLate()) {\n`;
+        this.source += `${this.loopLocalsStore}stuckCounter = 0;\nresume = ${place.point};\nbreak round${places.get(running).point};\n}\n`;
+        if (!quick) this.source += '}\n';
+    }
+
+    /**
+     * Desktop fork (section 496): write a "repeat" with no other pausing loop in it: as many rounds at once as may run
+     * until the clock is due, so its rounds do not count themselves.
+     * @param {object} node The loop's node.
+     * @param {object} place Its entry in pauseNest.places.
+     * @param {string} start JS that sets its counter; empty when it goes on where it was.
+     * @param {string} least What the counter must be for another round.
+     */
+    writeBatches (node, place, start, least) {
+        const {limit, texts} = this.pauseNest;
+        const {counter, cost} = place;
+        const batch = this.localVariables.next();
+        // (a count with a fraction runs its last round at 0.5 or more)
+        const left = least === '> 0' ? counter : `Math.floor(${counter} + 0.5)`;
+        const budget = `${limit} - rounds${texts ? ' - stuckCounter' : ''}`;
+        const most = `${left} * ${cost} < ${budget} ? ${left} : Math.ceil((${budget}) / ${cost})`;
+        if (start) this.source += `${start};\n`;
+        this.source += `while (${counter} ${least}) {\n`;
+        // (comparing long texts counts too, which is only looked at after the batch)
+        this.source += `const ${batch} = ${texts ? `Math.max(1, Math.min(100, ${most}))` : most};\n`;
+        this.source += `for (let round = ${batch}; round > 0; round--) {\n`;
+        this.descendLoopWithTypes(node, head => {
+            const end = this.descendStack(node.do, new Frame(true, node.kind), head);
+            this.source += `}\n${counter} -= ${batch};\n`;
+            this.leaveWhenLate(place, batch);
+            this.source += '}\n';
+            return {end, exit: head};
+        });
     }
 
     /**
@@ -3293,7 +3763,10 @@ class JSGenerator {
             if (!keeps) this.plainSetupKept = false;
             this.plainSetupDone = false;
             this.plainSetupStatementKeeps = keeps;
+            // (section 496) finishing a round after a pause
+            const skippable = this.pauseNest !== null && this.pauseNest.running === null && this.skipBeforeResume(nodes, i);
             this.descendStackedBlock(nodes[i]);
+            if (skippable) this.source += '}\n';
             this.plainSetupKept = keeps && (this.plainSetupKept || this.plainSetupDone);
         }
 
@@ -3364,9 +3837,10 @@ class JSGenerator {
         // runtime.pmNoPlainScripts = true switches section 253 off (tests only): the pause as before, and every
         // top-level script a generator (compile).
         // (section 489) so does a branch handed to a custom block: a return there only leaves the branch's function
+        // (section 496: and a return in the generator that finishes a round only that generator)
         if (this.isProcedure && this.script.yields && this.target.runtime.pmNoPlainScripts) {
             this.source += 'retire(); yield;\n';
-        } else if (this.isProcedure || this.inBranchFunction) {
+        } else if (this.isProcedure || this.inBranchFunction || (this.pauseNest !== null && this.pauseNest.running === null)) {
             this.source += 'retire(); throw globalState.pmRetired;\n';
         } else {
             this.source += 'retire(); return;\n';
@@ -3385,6 +3859,9 @@ class JSGenerator {
         } else if (this.inCallBranch) {
             this.usesBranchReturn = true;
             this.source += `return (branchReturn = new globalState.PmBranchReturn(${value}));\n`;
+        } else if (this.pauseNest !== null && this.pauseNest.running === null) {
+            // (section 496) in the generator that finishes a round: its caller ends the script
+            this.source += `return [${value}];\n`;
         } else {
             this.source += `return ${value};\n`;
         }
@@ -4168,6 +4645,8 @@ class JSGenerator {
             const varName = this._setupVariables[varValue];
             script += `const ${varName} = ${varValue};\n`;
         }
+
+        script += this.finishRounds.join('');
 
         // Generated script
         script += 'return ';
