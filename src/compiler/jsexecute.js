@@ -14,7 +14,14 @@ const globalState = {
     thread: null,
     // Desktop fork (section 253): what a custom block throws after it ended the script ("delete this clone",
     // "stop all"); the top-level script's catch takes it (JSGenerator.retire, createScriptFactory).
-    pmRetired: Object.freeze({toString: () => 'script ended inside a custom block'})
+    pmRetired: Object.freeze({toString: () => 'script ended inside a custom block'}),
+    // Desktop fork (section 489): what a branch handed to a custom block answers when "return" or "stop this script" in
+    // it ends the script the branch belongs to (JSGenerator.leaveScript); the called custom block passes it on
+    PmBranchReturn: class {
+        constructor (value) {
+            this.value = value;
+        }
+    }
 };
 
 let baseRuntime = '';
@@ -527,6 +534,13 @@ runtimeFunctions.createBranchInfo = `const createBranchInfo = (isLoop) => ({
     stackFrame: {},
     onEnd: [],
 });`;
+
+/**
+ * Desktop fork (section 489): the answer of a custom block called as a reporter, also when a branch ended it.
+ */
+runtimeFunctions.branchValue = `const branchValue = value => (
+    value instanceof globalState.PmBranchReturn ? value.value : value
+)`;
 
 /**
  * End the current script.

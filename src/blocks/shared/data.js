@@ -147,11 +147,12 @@ const helpers = {
     index = Math.floor(globalState.Cast.toNumber(index));
     return !(index < 1 || index > length);
 }`,
-    // The list as text: single letters joined without spaces, anything else with spaces
+    // The list as text: single characters joined without spaces, anything else with spaces. A digit counts whether it
+    // is held as text or as a number (section 489): the compiler turns a typed "3" into the number 3, so telling them
+    // apart gave "3 2 8 4" for typed digits and "3284" for the same digits cut out of a text.
     coreListContents: `items => {
     for (let i = 0; i < items.length; i++) {
-        const item = items[i];
-        if (!(typeof item === 'string' && item.length === 1)) return items.join(' ');
+        if (('' + items[i]).length !== 1) return items.join(' ');
     }
     return items.join('');
 }`

@@ -1626,14 +1626,11 @@ class ScriptTreeGenerator {
             return {
                 kind: 'pen.stamp'
             };
-        case 'procedures_return': {
-            const topBlock = this.getBlockById(this.thread.topBlock);
+        case 'procedures_return':
             return {
                 kind: 'procedures.return',
-                return: this.descendInputOfBlock(block, 'return'),
-                isDefineClicked: topBlock && this.thread.topBlock === this.script.topBlockId && (topBlock.opcode === "procedures_return" || topBlock.opcode.startsWith("procedures_definition"))
+                return: this.descendInputOfBlock(block, 'return')
             };
-        }
         case 'procedures_set': 
             return {
                 kind: 'procedures.set',

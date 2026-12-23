@@ -688,53 +688,10 @@ module.exports = require('../extension-support/scratch-api-extension')(function 
       generator.thread[targetProcData][proc].appenders = appenders;
       const node = generator.descendDefaultProcedureCall(tempBlock);
       for (let i = 0; i < appenders.length; i++) {
-        node.arguments[appenders[i][0]] = { kind: "constant", mbpKey: true, value: generator.walkStack(appenders[i][1]) };
+        // Desktop fork (section 489): handed over like the branches of the usual custom blocks, whose call code is used
+        node.arguments[appenders[i][0]] = generator.walkStack(appenders[i][1]);
       }
       return node;
-    });
-    runtime.pmProcedureCallJsHooks.push((compiler, node) => {
-      // This also gets Global Procedures to work for some reason
-      const argIndexes = [];
-      let forceYield = false;
-      const ogSource = compiler.source;
-      for (let i = 0; i < node.arguments.length; i++) {
-        const arg = node.arguments[i];
-        if (!arg.value || !arg.mbpKey) continue;
-        compiler.source = "";
-        compiler.currentFrame.mbpRunningBranch = true;
-        compiler.descendStack(arg.value, new exp.Frame(false, "control.if", true)); // 3rd param used by PM
-        if (compiler.script.yields) {
-          arg.value = `function* () { ${compiler.source} }`;
-          forceYield = true;
-        } else arg.value = `() => { ${compiler.source} }`;
-        argIndexes.push(i);
-      }
-      compiler.source = ogSource;
-      if (!argIndexes.length) return false; // the usual call
-
-      // transform the branch string to a function
-      // modified from https://github.com/TurboWarp/scratch-vm/blob/develop/src/compiler/jsgen.js
-      const procedureCode = node.code;
-      const procedureVariant = node.variant;
-      const procedureData = compiler.ir.procedures[procedureVariant];
-      if (procedureData.stack === null) return true;
-
-      const yieldForRecursion = !compiler.isWarp && procedureCode === compiler.script.procedureCode;
-      if (yieldForRecursion) compiler.yieldNotWarp();
-      if (procedureData.yields || forceYield) compiler.source += "yield* ";
-
-      compiler.source += `thread.procedures["${sanitize(procedureVariant)}"](`;
-      const args = [];
-      for (let i = 0; i < node.arguments.length; i++) {
-        const input = node.arguments[i];
-        if (argIndexes.indexOf(i) > -1) args.push(input.value);
-        else args.push(compiler.descendInput(input).asSafe());
-      }
-      compiler.source += args.join(",") + ");\n";
-      compiler.resetVariableInputs();
-
-      if (forceYield) compiler.ir.procedures[procedureVariant].yields = true;
-      return true;
     });
     // Desktop fork (section 270): a call of a custom block that uses "current value of" hands over one function per
     // input that works the input out again where the call is (its variables and parameters), on thread.mbpCur while
@@ -749,11 +706,8 @@ module.exports = require('../extension-support/scratch-api-extension')(function 
         return /\byield\b/.test(source) ? "null" : `() => (${source})`;
       });
       if (!compiler.isWarp && node.code === compiler.script.procedureCode) compiler.yieldNotWarp();
-      const out = compiler.localVariables.next();
       compiler.source += `(thread.mbpCur || (thread.mbpCur = [])).push({ v: "${sanitize(node.variant)}", t: [${thunks.join(",")}] });\n`;
-      compiler.source += `let ${out};\ntry { ${out} = ${procedureData.yields ? "yield* " : ""}${compiler.procedureCallee(node.variant)}(${args.join(",")}); } finally { thread.mbpCur.pop(); }\n`;
-      const thisProcedureData = compiler.ir.procedures[compiler.script.procedureVariant];
-      if (thisProcedureData && !thisProcedureData.returns) compiler.source += `if (${out}) { return ${out}; };\n`;
+      compiler.source += `try { ${procedureData.yields ? "yield* " : ""}${compiler.procedureCallee(node.variant)}(${args.join(",")}); } finally { thread.mbpCur.pop(); }\n`;
       compiler.resetVariableInputs();
       return true;
     });

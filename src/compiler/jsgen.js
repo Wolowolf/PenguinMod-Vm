@@ -906,6 +906,11 @@ class JSGenerator {
         this.isOptimized = script.isOptimized;
         this.optimizationUtil = script.optimizationUtil;
         this.isProcedure = script.isProcedure;
+        // Desktop fork (section 489): whether the code being written is in a branch handed to a custom block, and in
+        // one of a stacked call (procedureArguments); whether the script's function needs the "branchReturn" variable
+        this.inBranchFunction = false;
+        this.inCallBranch = false;
+        this.usesBranchReturn = false;
         this.warpTimer = script.warpTimer;
 
         /**
@@ -1902,28 +1907,9 @@ class JSGenerator {
                 this.pmMarkYields('Script uses yielding procedure but is not marked as yielding.');
             }
             source += `${this.procedureCallee(procedureVariant)}(`;
-            // Only include arguments if the procedure accepts any.
-            if (procedureData.arguments.length) {
-                const args = [];
-                for (const input of node.arguments) {
-                    if (input instanceof Array) {
-                        //is a stack input
-                        const temp = this.source;
-                        this.source = "function*(thread, target, runtime, stage) {"
-                        const temp2 = this.isWarp;
-                        this.isWarp = procedureData.isWarp;
-                        this.descendStack(input, new Frame(false, undefined, true));
-                        this.isWarp = temp2;
-                        this.source += "}";
-                        args.push(this.source);
-                        this.source = temp;
-                    } else {
-                        args.push(this.descendInput(input).asSafe());
-                    }
-                }
-                source += args.join(',');
-            }
-            source += `))`;
+            source += `${this.procedureArguments(node, procedureData, true)}))`;
+            // (section 489) see procedureArguments: a branch may have ended the custom block
+            if (this.isProcedure && this.hasBranches(node)) source = `branchValue${source}`;
             // Variable input types may have changes after a procedure call
             this.resetVariableInputs();
             return new TypedInput(source, TYPE_UNKNOWN);
@@ -2273,11 +2259,7 @@ class JSGenerator {
         case 'control.stopScript':
             // (section 245) the variables kept in locals go back first
             this.source += this.loopLocalsStore;
-            if (this.isProcedure) {
-                this.source += 'return;\n';
-            } else {
-                this.retire();
-            }
+            this.leaveScript('""');
             break;
         case 'control.wait': {
             const duration = this.localVariables.next();
@@ -2845,8 +2827,17 @@ class JSGenerator {
         case 'procedures.return':
             // (section 245) the variables kept in locals go back first (working out the value changes none)
             this.source += this.loopLocalsStore;
-            if (node.isDefineClicked) this.retire();
-            else this.source += `return ${this.descendInput(node.return).asUnknown()};\n`;
+            // Desktop fork (section 489): outside a custom block nothing uses the value, "return" is "stop this script"
+            // (the script was left without its end, so it counted as running forever)
+            if (this.isProcedure) {
+                // a recursive reporter in the value does not pause (its pause would be written before this block)
+                const source = this.source;
+                const value = this.descendInput(node.return).asUnknown();
+                this.source = source;
+                this.leaveScript(value);
+            } else {
+                this.leaveScript(null);
+            }
             break;
         case 'procedures.call': {
             // PMDESKTOP_HOOKS (section 121): an extension may write the call itself
@@ -2863,38 +2854,21 @@ class JSGenerator {
                 // Direct recursion yields.
                 this.yieldNotWarp();
             }
-            let outputVariable = this.localVariables.next();
-            this.source += `let ${outputVariable} = `;
+            const leavesFromBranch = this.isProcedure && this.hasBranches(node);
+            const outputVariable = leavesFromBranch ? this.localVariables.next() : null;
+            if (leavesFromBranch) this.source += `let ${outputVariable} = `;
             if (procedureData.yields) {
                 this.source += 'yield* ';
                 this.pmMarkYields('Script uses yielding procedure but is not marked as yielding.');
             }
             this.source += `${this.procedureCallee(procedureVariant)}(`;
-            // Only include arguments if the procedure accepts any.
-            if (procedureData.arguments.length) {
-                const args = [];
-                for (const input of node.arguments) {
-                    if (input instanceof Array) {
-                        //is a stack input
-                        const temp = this.source;
-                        this.source = "function*(thread, target, runtime, stage) {"
-                        const temp2 = this.isWarp;
-                        this.isWarp = procedureData.isWarp;
-                        this.descendStack(input, new Frame(false, undefined, true));
-                        this.isWarp = temp2;
-                        this.source += "}";
-                        args.push(this.source);
-                        this.source = temp;
-                    } else {
-                        args.push(this.descendInput(input).asSafe());
-                    }
-                }
-                this.source += args.join(',');
-            }
-            this.source += `);\n`;
-            const thisProcedureData = this.ir.procedures[this.script.procedureVariant];
-            if (thisProcedureData && !thisProcedureData.returns) {
-                this.source += `if (${outputVariable}) { return ${outputVariable}; };\n`
+            this.source += `${this.procedureArguments(node, procedureData, false)});\n`;
+            if (leavesFromBranch) {
+                // Desktop fork (section 489): only a "return" or "stop this script" in one of the branches ends this
+                // custom block too (it was any answer of the called block except 0, "" and false)
+                this.usesBranchReturn = true;
+                this.source += `if (branchReturn) return branchReturn${this.inCallBranch ? '' : '.value'};\n`;
+                this.source += `if (${outputVariable} instanceof globalState.PmBranchReturn) return ${outputVariable};\n`;
             }
 
             if (node.type === 'hat') {
@@ -3379,13 +3353,66 @@ class JSGenerator {
         // catch (createScriptFactory); the "try" block and "as sprite" pass it on.
         // runtime.pmNoPlainScripts = true switches section 253 off (tests only): the pause as before, and every
         // top-level script a generator (compile).
+        // (section 489) so does a branch handed to a custom block: a return there only leaves the branch's function
         if (this.isProcedure && this.script.yields && this.target.runtime.pmNoPlainScripts) {
             this.source += 'retire(); yield;\n';
-        } else if (this.isProcedure) {
+        } else if (this.isProcedure || this.inBranchFunction) {
             this.source += 'retire(); throw globalState.pmRetired;\n';
         } else {
             this.source += 'retire(); return;\n';
         }
+    }
+
+    /**
+     * Desktop fork (section 489): write the end of this script ("return", "stop this script"): a custom block answers
+     * the value, any other script is over. In a branch handed to a stacked custom block call (procedureArguments) the
+     * value is noted in "branchReturn", which ends the called block, and this custom block right after that call.
+     * @param {string|null} value The JS of the value a custom block answers.
+     */
+    leaveScript (value) {
+        if (!this.isProcedure) {
+            this.retire();
+        } else if (this.inCallBranch) {
+            this.usesBranchReturn = true;
+            this.source += `return (branchReturn = new globalState.PmBranchReturn(${value}));\n`;
+        } else {
+            this.source += `return ${value};\n`;
+        }
+    }
+
+    /**
+     * @param {object} node A custom block call.
+     * @returns {boolean} true if it hands over a branch.
+     */
+    hasBranches (node) {
+        return node.arguments.some(input => input instanceof Array);
+    }
+
+    /**
+     * The JS of the inputs of a custom block call, shared by the stacked call and the reporter (section 489). A branch
+     * becomes a function. What "return" does in it: in a stacked call it ends this script too (leaveScript); in a
+     * reporter, whose call is in the middle of a statement, it ends the called block and is its answer, so there the
+     * branch notes the returns of calls in it in a "branchReturn" of its own.
+     * @param {object} node The call.
+     * @param {object} procedureData The called custom block.
+     * @param {boolean} isReporter Whether the call is a reporter.
+     * @returns {string} The inputs, separated by commas.
+     */
+    procedureArguments (node, procedureData, isReporter) {
+        if (!procedureData.arguments.length) return '';
+        return node.arguments.map(input => {
+            if (!(input instanceof Array)) return this.descendInput(input).asSafe();
+            const {source, isWarp, inBranchFunction, inCallBranch} = this;
+            this.source = '';
+            this.isWarp = procedureData.isWarp;
+            this.inBranchFunction = true;
+            this.inCallBranch = !isReporter;
+            this.descendStack(input, new Frame(false, undefined, true));
+            const own = isReporter && this.source.includes('branchReturn') ? 'let branchReturn;\n' : '';
+            const branch = `function*(thread, target, runtime, stage) {${own}${this.source}}`;
+            Object.assign(this, {source, isWarp, inBranchFunction, inCallBranch});
+            return branch;
+        }).join(',');
     }
 
     /**
@@ -4164,6 +4191,7 @@ class JSGenerator {
         if (this.usesModTemp) script += 'let modTemp;\n';
         // (section 238) the number conversion's local
         if (this.source.includes('(pmNum = ')) script += 'let pmNum;\n';
+        if (this.usesBranchReturn) script += 'let branchReturn;\n';
         script += `if (thread.spoofing) {\n`;
         script += `target = thread.spoofTarget;\n`;
         script += `};\n`;
@@ -4203,6 +4231,8 @@ class JSGenerator {
         if (this.script.stack) {
             this.descendStack(this.script.stack, new Frame(false));
         }
+        // Desktop fork (section 489): a custom block that ends without "return" answers empty text, not undefined
+        if (this.isProcedure) this.source += 'return "";\n';
 
         // Desktop fork (section 253): a top-level script is a generator when the IR generator saw a block that pauses
         // or waits, or when the code written for it pauses (a "yield" anywhere in it, also one an extension's
