@@ -994,13 +994,13 @@ module.exports = require('../extension-support/scratch-api-extension')(function 
           parent.inputList[branchIndex].connection.connect(oldBlock.previousConnection);
         } else {
           oldBlock.outputConnection.connect(input.connection);
-          if (type != "b" && this.generateShadows_) {
-            var shadowDom = oldShadow || this.buildShadowDom_(type);
-            input.connection.setShadowDom(shadowDom);
-          }
+          utils.pmKeepShadow_.call(this, type, input, oldShadow);
         }
       } else if (this.generateShadows_) {
         this.attachShadow_(input, type);
+      } else if (!SB.Events.recordUndo) {
+        // undo or redo of an edit: the typed value under the block that comes back into this input (section 490)
+        utils.pmKeepShadow_.call(this, type, input, this.pmHiddenShadows_?.[input.name]);
       }
     };
     SB.Blocks["procedures_call"].populateArgument_ = mbpPopulateArgument;

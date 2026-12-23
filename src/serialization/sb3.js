@@ -379,6 +379,14 @@ const serializeBlocks = function (blocks) {
         // it's traversing it
         obj[blockID] = compressInputTree(serializedBlock, obj);
         // second pass on connecting primitives to serialized inputs directly
+
+        // Desktop fork (section 490): an input removed from a custom block leaves its typed value behind in the block
+        if (serializedBlock.opcode === 'procedures_call' && serializedBlock.mutation?.argumentids) {
+            const ids = JSON.parse(serializedBlock.mutation.argumentids);
+            for (const name in serializedBlock.inputs) {
+                if (!serializedBlock.inputs[name][1] && !ids.includes(name)) delete serializedBlock.inputs[name];
+            }
+        }
     }
     // Do one last pass and remove any top level shadows (these are caused by
     // a bug: LLK/scratch-vm#1011, and this pass should be removed once that is
@@ -396,6 +404,19 @@ const serializeBlocks = function (blocks) {
                 blockID}; deleting it from serialized blocks.`);
             delete obj[blockID];
         }
+    }
+    // Desktop fork (section 490): the same for shadows that are no primitives (checkbox, menus): a loose one that no
+    // input names is left over from a removed input
+    const loose = Object.keys(obj).filter(id => obj[id].shadow && obj[id].topLevel &&
+        obj[id].opcode !== 'procedures_prototype');
+    if (loose.length) {
+        const named = new Set();
+        for (const blockID in obj) {
+            for (const name in obj[blockID].inputs) {
+                named.add(obj[blockID].inputs[name][1]).add(obj[blockID].inputs[name][2]);
+            }
+        }
+        for (const id of loose) if (!named.has(id)) delete obj[id];
     }
     return obj;
 };
