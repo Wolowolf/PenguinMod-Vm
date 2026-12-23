@@ -98,7 +98,7 @@ class Scratch3ControlBlocks {
         // Create clone
         const newClone = cloneTarget.makeClone();
         if (newClone) {
-            this.runtime.addTarget(newClone);
+            this.runtime.addTarget(newClone, cloneTarget);
 
             // Place behind the original target.
             newClone.goBehindOther(cloneTarget);

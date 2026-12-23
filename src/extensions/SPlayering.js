@@ -17,10 +17,6 @@ module.exports = require('../extension-support/scratch-api-extension')(function 
   const vm = Scratch.vm;
   const runtime = vm.runtime;
   const render = vm.renderer;
-  // Desktop fork (section 460): scripts run front sprite first, as after the built-in layer blocks; the stage stays first
-  const syncExecutionOrder = () => {
-    runtime.executableTargets.sort((a, b) => (a.isStage ? -1 : b.isStage ? 1 : a.getLayerOrder() - b.getLayerOrder()));
-  };
 
   const menuIconURI =
 "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIxMDQuNDg1IiBoZWlnaHQ9IjEwNC40ODUiIHZpZXdCb3g9IjAgMCAxMDQuNDg1IDEwNC40ODUiPjxwYXRoIGQ9Ik0yLjUgNTIuMjQyQzIuNSAyNC43NyAyNC43NyAyLjUgNTIuMjQyIDIuNXM0OS43NDIgMjIuMjcgNDkuNzQyIDQ5Ljc0Mi0yMi4yNyA0OS43NDItNDkuNzQyIDQ5Ljc0MlMyLjUgNzkuNzE0IDIuNSA1Mi4yNDJ6IiBmaWxsPSIjYmI3MWU2IiBzdHJva2U9IiM4OTUzYTgiIHN0cm9rZS13aWR0aD0iNSIvPjxwYXRoIGQ9Ik0yNy44NzUgNTYuODcxYTYuMyA2LjMgMCAwIDEtNi4zLTYuM1YyNy44NzVhNi4zIDYuMyAwIDAgMSA2LjMtNi4zaDIyLjY5N2E2LjMgNi4zIDAgMCAxIDYuMjk5IDYuM3YyMi42OTdhNi4zIDYuMyAwIDAgMS02LjMgNi4yOTl6IiBmaWxsPSIjZmZmIi8+PHBhdGggZD0iTTQwLjg5MyA2OS44OWE2LjMgNi4zIDAgMCAxLTYuMjk5LTYuM1Y0MC44OTNhNi4zIDYuMyAwIDAgMSA2LjMtNi4yOTloMjIuNjk3YTYuMyA2LjMgMCAwIDEgNi4yOTkgNi4zdjIyLjY5N2E2LjMgNi4zIDAgMCAxLTYuMyA2LjI5OXoiIGZpbGw9Im5vbmUiIHN0cm9rZT0iI2JiNzFlNiIgc3Ryb2tlLXdpZHRoPSI3LjUiLz48cGF0aCBkPSJNNDAuODkzIDY5Ljg5YTYuMyA2LjMgMCAwIDEtNi4yOTktNi4zVjQwLjg5M2E2LjMgNi4zIDAgMCAxIDYuMy02LjI5OWgyMi42OTdhNi4zIDYuMyAwIDAgMSA2LjI5OSA2LjN2MjIuNjk3YTYuMyA2LjMgMCAwIDEtNi4zIDYuMjk5eiIgZmlsbD0iI2ZmZiIvPjxwYXRoIGQ9Ik01My45MTIgODIuOTA5YTYuMyA2LjMgMCAwIDEtNi4yOTktNi4zVjUzLjkxMmE2LjMgNi4zIDAgMCAxIDYuMy02LjI5OWgyMi42OTZhNi4zIDYuMyAwIDAgMSA2LjMgNi4zdjIyLjY5NmE2LjMgNi4zIDAgMCAxLTYuMyA2LjN6IiBmaWxsPSJub25lIiBzdHJva2U9IiNiYjcxZTYiIHN0cm9rZS13aWR0aD0iNy41Ii8+PHBhdGggZD0iTTUzLjkxMiA4Mi45MDlhNi4zIDYuMyAwIDAgMS02LjI5OS02LjNWNTMuOTEyYTYuMyA2LjMgMCAwIDEgNi4zLTYuMjk5aDIyLjY5NmE2LjMgNi4zIDAgMCAxIDYuMyA2LjN2MjIuNjk2YTYuMyA2LjMgMCAwIDEtNi4zIDYuM3oiIGZpbGw9IiNmZmYiLz48L3N2Zz4=";
@@ -179,7 +175,6 @@ module.exports = require('../extension-support/scratch-api-extension')(function 
       if (pen !== -1) newDraw.splice(video !== -1 ? 2 : 1, 0, pen);
       render._drawList = newDraw;
       runtime.targets[0].updateAllDrawableProperties();
-      syncExecutionOrder();
       runtime.requestRedraw();
     }
 
@@ -191,7 +186,6 @@ module.exports = require('../extension-support/scratch-api-extension')(function 
         const removedLayer = allLay.splice(index, 1)[0];
         render._drawList.splice(targetL, 0, removedLayer);
         runtime.targets[0].updateAllDrawableProperties();
-        syncExecutionOrder();
         runtime.requestRedraw();
       }
     }
@@ -204,7 +198,6 @@ module.exports = require('../extension-support/scratch-api-extension')(function 
       if (target1 !== target2 && target1 >= 0 && target1 < allLay.length && target2 >= 0 && target2 < allLay.length) {
         [allLay[target1], allLay[target2]] = [allLay[target2], allLay[target1]];
         runtime.targets[0].updateAllDrawableProperties();
-        syncExecutionOrder();
         runtime.requestRedraw();
       }
     }

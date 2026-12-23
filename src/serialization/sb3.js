@@ -32,7 +32,7 @@ const hasOwnProperty = Object.prototype.hasOwnProperty;
  * @typedef {object} ImportedProject
  * @property {Array.<Target>} targets - the imported Scratch 3.0 target objects.
  * @property {ImportedExtensionsInfo} extensionsInfo - the ID of each extension actually used by this project.
- * @property {Map.<Target, number>} layerOrder - the layer order of each target (section 226).
+ * @property {Array.<Target>} runOrder - the targets in the order their scripts run (section 485).
  */
 
 /**
@@ -572,6 +572,7 @@ const serializeTarget = function (runtime, target) {
     obj.id = target.id;
     if (target.hasOwnProperty('volume')) obj.volume = target.volume;
     if (target.hasOwnProperty('layerOrder')) obj.layerOrder = target.layerOrder;
+    if (target.hasOwnProperty('runOrder')) obj.runOrder = target.runOrder;
     if (obj.isStage) { // Only the stage should have these properties
         if (target.hasOwnProperty('videoTransparency')) obj.videoTransparency = target.videoTransparency;
         if (target.hasOwnProperty('videoState')) obj.videoState = target.videoState;
@@ -677,6 +678,15 @@ const serialize = function (runtime, targetId, {allowOptimization = true} = {}) 
     if (runtime.renderer && !targetId) {
         flattenedOriginalTargets.forEach((t, index) => {
             t.layerOrder = layerOrdering[index];
+        });
+    }
+
+    // Desktop fork (section 485): a whole project keeps the order its sprites run their scripts in (0 = first)
+    if (!targetId) {
+        const places = new Map(runtime.getRunOrder().map((target, place) => [target, place]));
+        flattenedOriginalTargets.forEach((t, index) => {
+            const target = originalTargetsToSerialize[index];
+            if (places.has(target)) t.runOrder = places.get(target);
         });
     }
 
@@ -1662,10 +1672,10 @@ const deserialize = function (json, runtime, zip, isSingleSprite) {
 
     const monitorObjects = json.monitors || [];
 
-    // Desktop fork (section 226, from TurboWarp/scratch-vm#385): the sprite-pane and layer order are kept beside
+    // Desktop fork (section 226, from TurboWarp/scratch-vm#385): the sprite-pane and run order are kept beside
     // the targets, not as temporary properties on them: deleting a property afterwards switched every target to
     // V8's slow dictionary mode, which slowed each later read of target.x, target.variables, ...
-    const layerOrder = new Map();
+    const runPlaces = new Map();
     // Desktop fork (section 404): each target's id in project.json (the runtime may give it another one when that
     // id is taken), which keys its part of a compiled table
     const jsonIds = new Map();
@@ -1681,8 +1691,12 @@ const deserialize = function (json, runtime, zip, isSingleSprite) {
         ))
         .then(targets => targets // Re-sort targets back into original sprite-pane ordering
             .map((target, index) => {
-                if (target) layerOrder.set(target, index);
-                if (target) jsonIds.set(target, targetObjects[index].id);
+                if (target) {
+                    // section 485: a sprite without a place runs after the others
+                    const place = targetObjects[index].runOrder;
+                    runPlaces.set(target, Number.isFinite(place) ? place : Number.MAX_VALUE);
+                    jsonIds.set(target, targetObjects[index].id);
+                }
                 return {target, paneOrder: targetObjects[index].targetPaneOrder};
             })
             .sort((a, b) => a.paneOrder - b.paneOrder)
@@ -1731,7 +1745,8 @@ const deserialize = function (json, runtime, zip, isSingleSprite) {
         .then(targets => ({
             targets,
             extensions,
-            layerOrder
+            runOrder: targets.filter(target => runPlaces.has(target))
+                .sort((a, b) => runPlaces.get(a) - runPlaces.get(b))
         }));
 };
 

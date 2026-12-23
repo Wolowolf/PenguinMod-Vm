@@ -7,7 +7,6 @@ const {cameraStill, turnOf} = require('../util/pos-math');
 const __xy = [0, 0];
 const Target = require('../engine/target');
 const StageLayering = require('../engine/stage-layering');
-const pmFindFromEnds = require('../util/pm-find-from-ends');
 const SpriteTree = require('../engine/sprite-tree');
 
 /**
@@ -1104,7 +1103,6 @@ class RenderedTarget extends Target {
             this.renderer.setDrawableOrder(this.drawableID, Infinity, StageLayering.SPRITE_LAYER);
         }
 
-        this.runtime.setExecutablePosition(this, Infinity);
         // section 357: the sprite tiles show the layer
         this.runtime.requestTargetsUpdate(this);
     }
@@ -1119,7 +1117,6 @@ class RenderedTarget extends Target {
             this.renderer.setDrawableOrder(this.drawableID, -Infinity, StageLayering.SPRITE_LAYER, false);
         }
 
-        this.runtime.setExecutablePosition(this, -Infinity);
         // section 357: the sprite tiles show the layer
         this.runtime.requestTargetsUpdate(this);
     }
@@ -1133,7 +1130,6 @@ class RenderedTarget extends Target {
             this.renderer.setDrawableOrder(this.drawableID, nLayers, StageLayering.SPRITE_LAYER, true);
         }
 
-        this.runtime.moveExecutable(this, nLayers);
         // section 357: the sprite tiles show the layer
         this.runtime.requestTargetsUpdate(this);
     }
@@ -1147,7 +1143,6 @@ class RenderedTarget extends Target {
             this.renderer.setDrawableOrder(this.drawableID, -nLayers, StageLayering.SPRITE_LAYER, true);
         }
 
-        this.runtime.moveExecutable(this, -nLayers);
         // section 357: the sprite tiles show the layer
         this.runtime.requestTargetsUpdate(this);
     }
@@ -1163,8 +1158,6 @@ class RenderedTarget extends Target {
             this.renderer.setDrawableOrder(this.drawableID, otherLayer, StageLayering.SPRITE_LAYER);
         }
 
-        const executionPosition = pmFindFromEnds(this.runtime.executableTargets, other);
-        this.runtime.setExecutablePosition(this, executionPosition);
         // section 357: the sprite tiles show the layer
         this.runtime.requestTargetsUpdate(this);
     }

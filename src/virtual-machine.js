@@ -36,6 +36,22 @@ const Base64Util = require('./util/base64-util');
 
 const RESERVED_NAMES = ['_mouse_', '_stage_', '_edge_', '_myself_', '_random_'];
 
+/**
+ * Desktop fork (section 485): a copy of a list with one item moved, shared by reorderTarget and reorderRunOrder.
+ * @param {Array} list the list
+ * @param {number} index the item's place
+ * @param {number} newIndex its new place
+ * @returns {?Array} the new list, or null when nothing moves
+ */
+const movedInList = (list, index, newIndex) => {
+    index = MathUtil.clamp(index, 0, list.length - 1);
+    newIndex = MathUtil.clamp(newIndex, 0, list.length - 1);
+    if (index === newIndex || list.length < 2) return null;
+    const moved = list.slice();
+    moved.splice(newIndex, 0, moved.splice(index, 1)[0]);
+    return moved;
+};
+
 // Desktop fork (section 143): what scratch-parser did for addSprite, for Scratch 3 sprites only: a .sprite3
 // zip (its sprite.json, at the top or in one folder) or the sprite's JSON text, parsed like the parser did
 // (Infinity / NaN allowed, backspace control characters removed). Resolves to [sprite, zip or null].
@@ -801,7 +817,7 @@ class VirtualMachine extends EventEmitter {
             return sb3.deserialize(projectJSON, runtime, zip, false, this);
         };
         return deserializePromise()
-            .then(({targets, extensions, layerOrder}) => {
+            .then(({targets, extensions, runOrder}) => {
                 if (typeof performance !== 'undefined') {
                     performance.mark('scratch-vm-deserialize-end');
                     try {
@@ -815,7 +831,7 @@ class VirtualMachine extends EventEmitter {
                         log.error(e);
                     }
                 }
-                return this.installTargets(targets, extensions, true, layerOrder);
+                return this.installTargets(targets, extensions, true, runOrder);
             });
     }
 
@@ -842,10 +858,10 @@ class VirtualMachine extends EventEmitter {
      * @param {Array.<Target>} targets - the targets to be installed
      * @param {ImportedExtensionsInfo} extensions - metadata about extensions used by these targets
      * @param {boolean} wholeProject - set to true if installing a whole project, as opposed to a single sprite.
-     * @param {Map.<Target, number>} [layerOrder] - layer order of the targets (section 226)
+     * @param {Array.<Target>} [runOrder] - whole project: the targets in the order they run (section 485)
      * @returns {Promise} resolved once targets have been installed
      */
-    async installTargets (targets, extensions, wholeProject, layerOrder) {
+    async installTargets (targets, extensions, wholeProject, runOrder) {
 
         targets = targets.filter(target => !!target);
 
@@ -901,12 +917,8 @@ class VirtualMachine extends EventEmitter {
 
                 delete target["extensionData"]
             });
-            // Sort the executable targets by layer order.
-            // Desktop fork (section 226): the order comes from the map sb3.deserialize returns (no property to
-            // delete from the targets). Targets already in the project are not in it and compare as before (NaN).
-            if (layerOrder) {
-                this.runtime.executableTargets.sort((a, b) => layerOrder.get(a) - layerOrder.get(b));
-            }
+            // Desktop fork (section 485): the order the project's sprites run in; an added sprite runs after the others
+            if (runOrder) this.runtime.setRunOrder(runOrder.filter(target => !target.isStage));
 
             // Select the first target for editing, e.g., the first sprite.
             if (wholeProject && (targets.length > 1)) {
@@ -976,7 +988,7 @@ class VirtualMachine extends EventEmitter {
         for (const hook of this.pmAddSpriteHooks) hook(sprite); // section 121
         return sb3
             .deserialize(sprite, this.runtime, zip, true)
-            .then(({targets, extensions, layerOrder}) => this.installTargets(targets, extensions, false, layerOrder));
+            .then(({targets, extensions}) => this.installTargets(targets, extensions, false));
     }
 
     /**
@@ -2044,14 +2056,23 @@ class VirtualMachine extends EventEmitter {
      * @returns {boolean} Whether a target was reordered.
      */
     reorderTarget (targetIndex, newIndex) {
-        let targets = this.runtime.targets;
-        targetIndex = MathUtil.clamp(targetIndex, 0, targets.length - 1);
-        newIndex = MathUtil.clamp(newIndex, 0, targets.length - 1);
-        if (targetIndex === newIndex) return false;
-        const target = targets[targetIndex];
-        targets = targets.slice(0, targetIndex).concat(targets.slice(targetIndex + 1));
-        targets.splice(newIndex, 0, target);
+        const targets = movedInList(this.runtime.targets, targetIndex, newIndex);
+        if (!targets) return false;
         this.runtime.targets = targets;
+        this.emitTargetsUpdate();
+        return true;
+    }
+
+    /**
+     * Desktop fork (section 485): move a sprite in the order the sprites run their scripts.
+     * @param {!number} index the sprite's place in runtime.getRunOrder().
+     * @param {!number} newIndex the place it should move to.
+     * @returns {boolean} Whether a sprite was moved.
+     */
+    reorderRunOrder (index, newIndex) {
+        const sprites = movedInList(this.runtime.getRunOrder(), index, newIndex);
+        if (!sprites) return false;
+        this.runtime.setRunOrder(sprites);
         this.emitTargetsUpdate();
         return true;
     }

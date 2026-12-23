@@ -465,7 +465,7 @@ module.exports = require('../extension-support/scratch-api-extension')(function 
         if (cloneTarget === undefined) return undefined;
         const clone = cloneTarget.makeClone();
         if (clone) {
-          runtime.addTarget(clone);
+          runtime.addTarget(clone, cloneTarget);
           clone.goBehindOther(cloneTarget);
         }
         return clone || undefined;

@@ -275,7 +275,9 @@ class Runtime extends EventEmitter {
         this.targets = [];
 
         /**
-         * Targets in reverse order of execution. Shares its order with drawables.
+         * Targets in reverse order of execution: the last one runs its scripts first, the stage is at 0 and runs
+         * last. Desktop fork (section 485): an order of its own, not the layer order. A clone runs right after
+         * the target it was made from; getRunOrder / setRunOrder read and set the order of the sprites.
          * @type {Array.<!Target>}
          */
         this.executableTargets = [];
@@ -3159,11 +3161,11 @@ class Runtime extends EventEmitter {
 
     /**
      * Add a target to the runtime. This tracks the sprite pane
-     * ordering of the target. The target still needs to be put
-     * into the correct execution order after calling this function.
+     * ordering of the target.
      * @param {Target} target target to add
+     * @param {Target=} after for a clone: the target it was made from (it runs right after it, section 485)
      */
-    addTarget (target) {
+    addTarget (target, after) {
         for (const varId in target.variables) {
             const variable = target.variables[varId];
             if (variable.mustRecreate) {
@@ -3180,53 +3182,45 @@ class Runtime extends EventEmitter {
             }
         }
         this.targets.push(target);
-        this.executableTargets.push(target);
+        // Desktop fork (section 485): a clone runs right after its maker, a new sprite after all others, the stage last
+        let place = after ? pmFindFromEnds(this.executableTargets, after) : -1;
+        if (place === -1) {
+            const first = this.executableTargets[0];
+            place = !target.isStage && first && first.isStage ? 1 : 0;
+        }
+        this.executableTargets.splice(place, 0, target);
         if (target.isStage && !this._stageTarget) {
             this._stageTarget = target;
         }
     }
 
     /**
-     * Move a target in the execution order by a relative amount.
-     *
-     * A positve number will make the target execute earlier. A negative number
-     * will make the target execute later in the order.
-     *
-     * @param {Target} executableTarget target to move
-     * @param {number} delta number of positions to move target by
-     * @returns {number} new position in execution order
+     * Desktop fork (section 485): the sprites (no clones, no stage) in the order their scripts run.
+     * @returns {Array.<Target>} the sprite that runs first is first
      */
-    moveExecutable (executableTarget, delta) {
-        const oldIndex = pmFindFromEnds(this.executableTargets, executableTarget);
-        this.executableTargets.splice(oldIndex, 1);
-        let newIndex = oldIndex + delta;
-        if (newIndex > this.executableTargets.length) {
-            newIndex = this.executableTargets.length;
-        }
-        if (newIndex <= 0) {
-            if (this.executableTargets.length > 0 && this.executableTargets[0].isStage) {
-                newIndex = 1;
-            } else {
-                newIndex = 0;
-            }
-        }
-        this.executableTargets.splice(newIndex, 0, executableTarget);
-        return newIndex;
+    getRunOrder () {
+        return this.executableTargets.filter(target => !target.isStage && target.isOriginal).reverse();
     }
 
     /**
-     * Set a target to execute at a specific position in the execution order.
-     *
-     * Infinity will set the target to execute first. 0 will set the target to
-     * execute last (before the stage).
-     *
-     * @param {Target} executableTarget target to move
-     * @param {number} newIndex position in execution order to place the target
-     * @returns {number} new position in the execution order
+     * Desktop fork (section 485): set the order the sprites run their scripts in. A sprite's clones move with it;
+     * sprites not listed run after the listed ones, in the order they had; the stage stays last.
+     * @param {Array.<Target>} sprites the sprites, the one to run first is first
      */
-    setExecutablePosition (executableTarget, newIndex) {
-        const oldIndex = pmFindFromEnds(this.executableTargets, executableTarget);
-        return this.moveExecutable(executableTarget, newIndex - oldIndex);
+    setRunOrder (sprites) {
+        const groups = new Map(sprites.map(target => [target.sprite, []]));
+        const stage = [];
+        for (let i = this.executableTargets.length - 1; i >= 0; i--) {
+            const target = this.executableTargets[i];
+            if (target.isStage) {
+                stage.push(target);
+            } else if (groups.has(target.sprite)) {
+                groups.get(target.sprite).push(target);
+            } else {
+                groups.set(target.sprite, [target]);
+            }
+        }
+        this.executableTargets = [...groups.values(), stage].flat().reverse();
     }
 
     /**
