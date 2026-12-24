@@ -32,6 +32,22 @@ const globalState = {
     unfinishedCalls: null,
     callAnswer: null
 };
+// Desktop fork (section 502): the time this frame has taken so far, read for the warp timer, which pauses the running
+// loop when it is over 500 ms. It also keeps when the running thread read it first in this pass over the threads, so
+// that the sequencer can tell the script that took the time from one that only runs after it (pmPausedLate).
+const reads = {thread: null, pass: -1, first: 0};
+globalState.readClock = () => {
+    const thread = globalState.thread;
+    const sequencer = thread.target.runtime.sequencer;
+    const elapsed = sequencer.timer.timeElapsed();
+    if (thread !== reads.thread || sequencer.pmPass !== reads.pass) {
+        reads.thread = thread;
+        reads.pass = sequencer.pmPass;
+        reads.first = elapsed;
+    }
+    if (elapsed > 500) sequencer.pmPausedLate(thread, reads.first, elapsed);
+    return elapsed;
+};
 // More unfinished calls than this are an endless recursion. (Paused calls are not on the JavaScript engine's stack.)
 const MAX_UNFINISHED_CALLS = 100000;
 globalState.finishCalls = function* () {
@@ -67,12 +83,12 @@ const runtimeFunctions = {};
  * @returns {boolean} true if the current tick is likely stuck.
  */
 baseRuntime += `let stuckCounter = 0;
-const isLate = () => globalState.thread.target.runtime.sequencer.timer.timeElapsed() > 500;
+const isLate = () => globalState.readClock() > 500;
 // (section 496) reads the clock (stuckRead) after some work in a loop: whether that took much longer than it should
 let stuckRead = 0;
 const isSlow = wasSlow => {
     const last = stuckRead;
-    stuckRead = globalState.thread.target.runtime.sequencer.timer.timeElapsed();
+    stuckRead = globalState.readClock();
     // (after a short piece of work: 1 ms for 1000 blocks; below 0: another frame)
     return stuckRead < last || stuckRead - last > (wasSlow ? 1 : 20);
 };

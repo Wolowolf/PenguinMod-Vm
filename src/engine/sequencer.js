@@ -26,6 +26,20 @@ let stepThreadProfilerId = -1;
  */
 let stepThreadsInnerProfilerId = -1;
 
+/**
+ * Desktop fork (section 502): a script paused by the warp timer is reported when it took at least this much of the
+ * frame itself (ms).
+ * @const {number}
+ */
+const LONG_SCRIPT_MS = 100;
+
+/**
+ * Desktop fork (section 502): with at most this many threads the editor reads the clock before each one (some 0.07
+ * microseconds each); with more only in a frame after one with an unclear pause (pmPausedLate).
+ * @const {number}
+ */
+const TIMED_THREADS = 100;
+
 class Sequencer {
     constructor (runtime) {
         /**
@@ -56,6 +70,15 @@ class Sequencer {
                 }
             });
         }
+
+        // Desktop fork (section 502): scripts the warp timer paused in this frame because they took long (null: none);
+        // passes over the threads so far; whether the clock is read before each thread of this frame, whether
+        // the next one has to, and what it said before the running thread.
+        this.pmLate = null;
+        this.pmPass = 0;
+        this.pmTimed = false;
+        this.pmTimeNext = false;
+        this.pmThreadStart = 0;
     }
 
     /**
@@ -81,6 +104,9 @@ class Sequencer {
         this.runtime.updateCurrentMSecs();
         // Start counting toward WORK_TIME.
         this.timer.start();
+        this.pmTimed = this.pmTimeNext ||
+            (this.runtime.threads.length <= TIMED_THREADS && !!this.runtime._events.PM_WARP_PAUSE);
+        this.pmTimeNext = false;
         // Count of active threads.
         let numActiveThreads = Infinity;
         // Whether `stepThreads` has run through a full single tick.
@@ -107,6 +133,7 @@ class Sequencer {
             }
 
             numActiveThreads = 0;
+            this.pmPass++;
             let stoppedThread = false;
             // Attempt to run each thread one time.
             const threads = this.runtime.threads;
@@ -218,8 +245,42 @@ class Sequencer {
         }
 
         this.activeThread = null;
+        if (this.pmLate !== null) this.pmReportLate();
 
         return doneThreads;
+    }
+
+    /**
+     * Desktop fork (section 502): the warp timer pauses this thread (jsexecute.js readClock). It is reported when it
+     * took long itself, not when it only runs after one that did. Among many threads a script whose blocks are slow reads
+     * the clock too rarely to tell: then the next frame reads it before each thread (pmTimed), and the script is
+     * reported at its next pause.
+     * @param {!Thread} thread The thread.
+     * @param {number} first What the clock said when the thread first read it in this pass.
+     * @param {number} elapsed What it says now.
+     */
+    pmPausedLate (thread, first, elapsed) {
+        // only the editor listens
+        if (!this.runtime._events.PM_WARP_PAUSE || thread.updateMonitor) return;
+        if (elapsed - (this.pmTimed ? this.pmThreadStart : first) < LONG_SCRIPT_MS) {
+            this.pmTimeNext = true;
+        } else if (this.pmLate === null) {
+            this.pmLate = [thread];
+        } else {
+            this.pmLate.push(thread);
+        }
+    }
+
+    /**
+     * Desktop fork (section 502): tell the editor which scripts the warp timer paused: after the frame's scripts, so
+     * that nothing it does runs in the middle of one.
+     */
+    pmReportLate () {
+        const late = this.pmLate;
+        this.pmLate = null;
+        for (const thread of late) {
+            this.runtime.emit('PM_WARP_PAUSE', {id: thread.topBlock, target: thread.target});
+        }
     }
 
     /**
@@ -229,6 +290,7 @@ class Sequencer {
      */
     stepThread (thread) {
         if (this.pmThreadEvents && this.runtime._events.BEFORE_THREAD_STEP) this.runtime.emit('BEFORE_THREAD_STEP', thread);
+        if (this.pmTimed) this.pmThreadStart = this.timer.timeElapsed();
         if (thread.isCompiled) compilerExecute(thread);
         else this.retireThread(thread);
         if (this.pmThreadEvents && this.runtime._events.AFTER_THREAD_STEP) this.runtime.emit('AFTER_THREAD_STEP', thread);
