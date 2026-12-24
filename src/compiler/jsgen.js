@@ -914,7 +914,7 @@ const KEEPS_PLAIN_SETUP = new Set([
     'op.cos', 'op.tan', 'op.length', 'search.fixedJson'
 ]);
 // Desktop fork (section 192): the same, added after reading their generated code and helpers. Left out on purpose:
-// costumes and backdrops (a hook or the block starts hats), list.amountOf (its input runs inside a callback, maybe never).
+// costumes and backdrops (a hook or the block starts hats).
 const KEEPS_PLAIN_SETUP_MORE = new Set([
     'motion.setX', 'motion.setY', 'motion.setXY', 'motion.changeX', 'motion.changeY', 'motion.changeXY', 'motion.step',
     'motion.setDirection', 'motion.setRotationStyle', 'motion.ifOnEdgeBounce', 'motion.pointTowardsXY', 'motion.turnAround',
@@ -925,13 +925,32 @@ const KEEPS_PLAIN_SETUP_MORE = new Set([
     'pen.clear', 'pen.down', 'pen.up', 'pen.stamp', 'pen.setColor', 'pen.setParam', 'pen.changeParam', 'pen.setSize',
     'pen.changeSize',
     'list.delete', 'list.deleteAll', 'list.insert', 'list.replace', 'list.shift', 'list.reverse', 'list.contains',
-    'list.indexOf', 'list.contents',
+    'list.indexOf', 'list.contents', 'list.amountOf', // (section 500: its input runs once, before it looks at the list)
     'op.true', 'op.false', 'op.and', 'op.or', 'op.nand', 'op.nor', 'op.xor', 'op.xnor', 'op.asin', 'op.acos', 'op.atan',
     'op.ln', 'op.log', 'op.log2', 'op.e^', 'op.10^', 'op.power', 'op.sign', 'op.contains', 'op.letterOf', 'op.random',
     'op.strictEquals', // section 274
     'mouse.x', 'mouse.y', 'mouse.down', 'keyboard.pressed', 'sensing.touching', 'timer.get',
     'sensing.deltatime', 'sensing.fps' // section 371
 ]);
+// Desktop fork (section 500): the kinds of input that run no other script, call no extension and never pause.
+const RUNS_NO_SCRIPT = new Set([...FOLDABLE_KINDS, ...LOOP_TYPES_KINDS, ...KEEPS_PLAIN_SETUP, ...KEEPS_PLAIN_SETUP_MORE, 'slot.get']);
+RUNS_NO_SCRIPT.delete('procedures.call');
+/**
+ * Desktop fork (section 500): whether working out an input can give a list another array ("delete all" does, in a custom
+ * block or, during a pause, in any other script). A block that then looks up the array itself must do so afterwards.
+ * @param {*} value A node, a list of nodes, or anything found inside a node.
+ * @returns {boolean} True if so, or if it is not known.
+ */
+const canReplaceList = value => {
+    if (value === null || typeof value !== 'object') return false;
+    if (Array.isArray(value)) return value.some(canReplaceList);
+    if (!isPlainObject(value)) return false;
+    if (typeof value.kind === 'string') {
+        if (JSGenerator.hasExtensionJs(value.kind.split('.')[0])) return true;
+        if (!RUNS_NO_SCRIPT.has(value.kind) && !(value.kind === 'compat' && value.pure)) return true;
+    }
+    return Object.values(value).some(canReplaceList);
+};
 // Whether a plain call is somewhere in a node (a pure call does no setup).
 const hasPlainCall = node => {
     if (Array.isArray(node)) return node.some(hasPlainCall);
@@ -1397,22 +1416,26 @@ class JSGenerator {
             return new TypedInput(shared('data_listcontents', {ITEMS: this.listItems(node.list)}), TYPE_STRING);
         case 'list.get': {
             const index = this.descendInput(node.index);
+            if (canReplaceList(node.index)) {
+                return new TypedInput(`listGetAfter(${index.asUnknown()}, ${this.listItems(node.list)})`, TYPE_UNKNOWN);
+            }
             if (environment.supportsNullishCoalescing) {
                 if (index.isAlwaysNumberOrNaN()) {
-                    return new TypedInput(`(${this.listItemsOf(node)}[(${index.asNumber()} | 0) - 1] ?? "")`, TYPE_UNKNOWN);
+                    return new TypedInput(`(${this.listItems(node.list)}[(${index.asNumber()} | 0) - 1] ?? "")`, TYPE_UNKNOWN);
                 }
                 if (index instanceof ConstantInput && index.constantValue === 'last') {
                     return new TypedInput(`(${this.listItems(node.list)}[${this.listItems(node.list)}.length - 1] ?? "")`, TYPE_UNKNOWN);
                 }
             }
             // Desktop fork (section 187): no shortcut here, it gave "" for 1.5, "random" and "any"
-            return new TypedInput(shared('data_itemoflist', {ITEMS: this.listItemsOf(node), INDEX: index.asUnknown()}), TYPE_UNKNOWN);
+            return new TypedInput(shared('data_itemoflist', {ITEMS: this.listItems(node.list), INDEX: index.asUnknown()}), TYPE_UNKNOWN);
         }
         case 'list.indexOf':
             return new TypedInput(shared('data_itemnumoflist', {LIST: this.referenceVariable(node.list), ITEM: this.descendInput(node.item).asUnknown()}), TYPE_NUMBER);
         case 'list.amountOf':
             // Desktop fork (section 482): Scratch's "=" like "item # of" and "contains" (before, == : case counted)
-            return new TypedInput(`${this.listItems(node.list)}.filter((x) => compareEqual(x, ${this.descendInput(node.value).asUnknown()})).length`, TYPE_NUMBER);
+            // (section 500: the value is worked out once, before the list is looked at; before, again for each item)
+            return new TypedInput(`listAmount(${this.descendInput(node.value).asUnknown()}, ${this.listItems(node.list)})`, TYPE_NUMBER);
         case 'list.length':
             return this.numberInput(shared('data_lengthoflist', {ITEMS: this.listItems(node.list)}), TYPE_NUMBER, numberFacts.ZERO | numberFacts.PINT);
 
@@ -2600,7 +2623,8 @@ class JSGenerator {
         }
         case 'list.add': {
             const list = this.referenceVariable(node.list);
-            this.source += shared('data_addtolist', {ITEMS: this.listItemsOf(node), ITEM: this.descendInput(node.item).asSafe(), LIST: list});
+            const item = this.valueForList(node.item);
+            this.source += shared('data_addtolist', {ITEMS: this.listItems(node.list), ITEM: item, LIST: list});
             break;
         }
         case 'list.delete': {
@@ -2645,14 +2669,14 @@ class JSGenerator {
         case 'list.insert': {
             const list = this.referenceVariable(node.list);
             const index = this.descendInput(node.index);
-            const item = this.descendInput(node.item);
             if (index instanceof ConstantInput && +index.constantValue === 1) {
-                this.source += `${this.listItemsOf(node)}.unshift(${item.asSafe()});\n`;
+                const first = this.valueForList(node.item);
+                this.source += `${this.listItems(node.list)}.unshift(${first});\n`;
                 this.source += this.listChanged(node.list);
                 this.source += `${list}._monitorUpToDate = false;\n`;
                 break;
             }
-            this.source += shared('data_insertatlist', {LIST: list, INDEX: index.asUnknown(), ITEM: item.asSafe()});
+            this.source += shared('data_insertatlist', {LIST: list, INDEX: index.asUnknown(), ITEM: this.descendInput(node.item).asSafe()});
             break;
         }
         case 'list.replace':
@@ -3728,33 +3752,27 @@ class JSGenerator {
         const slot = typeof node.slot === 'number' ? inputs[node.slot] : null;
         switch (node.kind) {
         case 'slot.set': {
-            let input;
+            const from = this.descendInput(node.value);
+            let input = new VariableInput(slot);
             let value;
-            if (node.as === 'items') {
-                value = this.listItems(node.value);
-                input = new TypedInput(slot, TYPE_UNKNOWN);
+            if (node.as === 'n') {
+                value = from.asNumber();
+                input = new TypedInput(slot, TYPE_NUMBER, numberKinds(from) & numberFacts.NOT_NAN);
+            } else if (node.as === 's') {
+                value = from.asString();
+                input = new TypedInput(slot, TYPE_STRING);
+            } else if (node.as === 'b') {
+                value = from.asBoolean();
+                input = new TypedInput(slot, TYPE_BOOLEAN);
             } else {
-                const from = this.descendInput(node.value);
-                input = new VariableInput(slot);
-                if (node.as === 'n') {
-                    value = from.asNumber();
-                    input = new TypedInput(slot, TYPE_NUMBER, numberKinds(from) & numberFacts.NOT_NAN);
-                } else if (node.as === 's') {
-                    value = from.asString();
-                    input = new TypedInput(slot, TYPE_STRING);
-                } else if (node.as === 'b') {
-                    value = from.asBoolean();
-                    input = new TypedInput(slot, TYPE_BOOLEAN);
-                } else {
-                    value = from.asUnknown();
-                    input.setInput(new KnownTypeInput({
-                        type: from.type,
-                        kinds: kindsOf(from),
-                        alwaysNumber: from.isAlwaysNumber(),
-                        alwaysNumberOrNaN: from.isAlwaysNumberOrNaN(),
-                        neverNumber: from.isNeverNumber()
-                    }));
-                }
+                value = from.asUnknown();
+                input.setInput(new KnownTypeInput({
+                    type: from.type,
+                    kinds: kindsOf(from),
+                    alwaysNumber: from.isAlwaysNumber(),
+                    alwaysNumberOrNaN: from.isAlwaysNumberOrNaN(),
+                    neverNumber: from.isNeverNumber()
+                }));
             }
             this.source += `${slot} = ${value};\n`;
             this.slotInputs[node.slot] = input;
@@ -4116,9 +4134,18 @@ class JSGenerator {
         return `${this.referenceVariable(list)}.${list.isList ? '_value' : 'value'}`;
     }
 
-    // (section 499: the array as it was before a call in the block's inputs)
-    listItemsOf (node) {
-        return node.items ? this.descendInput(node.items).asUnknown() : this.listItems(node.list);
+    /**
+     * Desktop fork (section 500): the item for a block that looks up the list's array itself. When working it out can
+     * give the list another array, that is done first, in a statement of its own.
+     * @param {object} node The item's input.
+     * @returns {string} The JS.
+     */
+    valueForList (node) {
+        const value = this.descendInput(node).asSafe();
+        if (!canReplaceList(node)) return value;
+        const item = this.localVariables.next();
+        this.source += `var ${item} = ${value};\n`;
+        return item;
     }
 
     // After changing a list's array in place in any way other than adding at the end.

@@ -8,7 +8,7 @@
 const {LOOP_KINDS, isPlainObject} = require('./loop-pauses');
 
 // The blocks a call may be an input of, with their inputs in the order they are worked out, and what each is worked out
-// to: n number, s text, b true / false, r as it is. "items" is the list's array, which these blocks look up first.
+// to: n number, s text, b true / false, r as it is.
 const INPUTS = {
     'op.add': 'left:n right:n',
     'op.subtract': 'left:n right:n',
@@ -25,11 +25,11 @@ const INPUTS = {
     'op.less': 'left:r right:r',
     'op.not': 'operand:b',
     'op.random': 'low:r high:r',
-    'list.get': 'items index:r',
+    'list.get': 'index:r',
     'list.contains': 'item:r',
     'list.indexOf': 'item:r',
     'var.set': 'value:r',
-    'list.add': 'items item:r',
+    'list.add': 'item:r',
     'list.delete': 'index:r',
     'list.insert': 'index:r item:r',
     'list.replace': 'index:r item:r',
@@ -141,13 +141,6 @@ class Preparation {
         if (!Object.prototype.hasOwnProperty.call(INPUTS, node.kind)) throw NOT_POSSIBLE;
         const result = Object.assign({}, node);
         const inputs = INPUTS[node.kind].split(' ').map(input => input.split(':'));
-        if (inputs[0][0] === 'items') {
-            inputs.shift();
-            result.items = this.keep(statements, node.list, 'items');
-        } else if (node.kind === 'list.insert' && node.index.kind === 'constant') {
-            // (at 1 it looks up the array first)
-            result.items = this.keep(statements, node.list, 'items');
-        }
         const values = this.takeCallsOf(inputs.map(([name]) => node[name]), inputs.map(input => input[1]), statements);
         inputs.forEach(([name], i) => {
             result[name] = values[i];
