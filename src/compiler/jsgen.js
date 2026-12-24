@@ -936,20 +936,21 @@ const KEEPS_PLAIN_SETUP_MORE = new Set([
 const RUNS_NO_SCRIPT = new Set([...FOLDABLE_KINDS, ...LOOP_TYPES_KINDS, ...KEEPS_PLAIN_SETUP, ...KEEPS_PLAIN_SETUP_MORE, 'slot.get']);
 RUNS_NO_SCRIPT.delete('procedures.call');
 /**
- * Desktop fork (section 500): whether working out an input can give a list another array ("delete all" does, in a custom
- * block or, during a pause, in any other script). A block that then looks up the array itself must do so afterwards.
+ * Desktop fork (section 500): whether working out an input can run other code: a custom block, an extension block or,
+ * during a pause, any other script. That code can give a list another array ("delete all" does), set a variable or move
+ * the sprite (section 501), so a block that looks such a thing up itself must do so afterwards.
  * @param {*} value A node, a list of nodes, or anything found inside a node.
  * @returns {boolean} True if so, or if it is not known.
  */
-const canReplaceList = value => {
+const canRunCode = value => {
     if (value === null || typeof value !== 'object') return false;
-    if (Array.isArray(value)) return value.some(canReplaceList);
+    if (Array.isArray(value)) return value.some(canRunCode);
     if (!isPlainObject(value)) return false;
     if (typeof value.kind === 'string') {
         if (JSGenerator.hasExtensionJs(value.kind.split('.')[0])) return true;
         if (!RUNS_NO_SCRIPT.has(value.kind) && !(value.kind === 'compat' && value.pure)) return true;
     }
-    return Object.values(value).some(canReplaceList);
+    return Object.values(value).some(canRunCode);
 };
 // Whether a plain call is somewhere in a node (a pure call does no setup).
 const hasPlainCall = node => {
@@ -1416,7 +1417,7 @@ class JSGenerator {
             return new TypedInput(shared('data_listcontents', {ITEMS: this.listItems(node.list)}), TYPE_STRING);
         case 'list.get': {
             const index = this.descendInput(node.index);
-            if (canReplaceList(node.index)) {
+            if (canRunCode(node.index)) {
                 return new TypedInput(`listGetAfter(${index.asUnknown()}, ${this.listItems(node.list)})`, TYPE_UNKNOWN);
             }
             if (environment.supportsNullishCoalescing) {
@@ -2623,7 +2624,7 @@ class JSGenerator {
         }
         case 'list.add': {
             const list = this.referenceVariable(node.list);
-            const item = this.valueForList(node.item);
+            const item = this.valueFirst(node.item, this.descendInput(node.item).asSafe());
             this.source += shared('data_addtolist', {ITEMS: this.listItems(node.list), ITEM: item, LIST: list});
             break;
         }
@@ -2670,7 +2671,7 @@ class JSGenerator {
             const list = this.referenceVariable(node.list);
             const index = this.descendInput(node.index);
             if (index instanceof ConstantInput && +index.constantValue === 1) {
-                const first = this.valueForList(node.item);
+                const first = this.valueFirst(node.item, this.descendInput(node.item).asSafe());
                 this.source += `${this.listItems(node.list)}.unshift(${first});\n`;
                 this.source += this.listChanged(node.list);
                 this.source += `${list}._monitorUpToDate = false;\n`;
@@ -2720,9 +2721,11 @@ class JSGenerator {
                 this.source += shared('looks_changeeffectby', {CHANGE: this.descendInput(node.value).asNumber(), EFFECT: `"${sanitize(node.effect)}"`});
             }
             break;
-        case 'looks.changeSize':
-            this.source += shared('looks_changesizeby', {CHANGE: this.descendInput(node.size).asNumber()});
+        case 'looks.changeSize': {
+            const size = this.valueFirst(node.size, this.descendInput(node.size).asNumber());
+            this.source += shared('looks_changesizeby', {CHANGE: size});
             break;
+        }
         case 'looks.goToBack':
         case 'looks.goToFront':
             if (!this.target.isStage) {
@@ -2932,12 +2935,16 @@ class JSGenerator {
             this.source += shared(node.opcode, {SITE: this.timerSite(node)});
             break;
 
-        case 'motion.changeX':
-            this.source += shared('motion_changexby', {DX: this.descendInput(node.dx).asNumber()});
+        case 'motion.changeX': {
+            const dx = this.valueFirst(node.dx, this.descendInput(node.dx).asNumber());
+            this.source += shared('motion_changexby', {DX: dx});
             break;
-        case 'motion.changeY':
-            this.source += shared('motion_changeyby', {DY: this.descendInput(node.dy).asNumber()});
+        }
+        case 'motion.changeY': {
+            const dy = this.valueFirst(node.dy, this.descendInput(node.dy).asNumber());
+            this.source += shared('motion_changeyby', {DY: dy});
             break;
+        }
         case 'motion.ifOnEdgeBounce':
             this.source += `runtime.ext_scratch3_motion._ifOnEdgeBounce(target);\n`;
             break;
@@ -2951,10 +2958,12 @@ class JSGenerator {
             this.descendedIntoModulo = false;
             this.source += shared('motion_setx', {X: this.descendInput(node.x).asNumber()});
             break;
-        case 'motion.setY':
+        case 'motion.setY': {
             this.descendedIntoModulo = false;
-            this.source += shared('motion_sety', {Y: this.descendInput(node.y).asNumber()});
+            const y = this.valueFirst(node.y, this.descendInput(node.y).asNumber());
+            this.source += shared('motion_sety', {Y: y});
             break;
+        }
         case 'motion.setXY':
             this.descendedIntoModulo = false;
             this.source += shared('motion_gotoxy', {X: this.descendInput(node.x).asNumber(), Y: this.descendInput(node.y).asNumber()});
@@ -4135,17 +4144,19 @@ class JSGenerator {
     }
 
     /**
-     * Desktop fork (section 500): the item for a block that looks up the list's array itself. When working it out can
-     * give the list another array, that is done first, in a statement of its own.
-     * @param {object} node The item's input.
+     * Desktop fork (section 500): an input's value for a block that looks something up itself before it uses the value:
+     * a list's array, the sprite's position or size (section 501). When working the input out can run code that changes
+     * that, it is done first, in a statement of its own.
+     * (Call it before the `this.source +=` of the block itself.)
+     * @param {object} node The input.
+     * @param {string} value The JS that works it out.
      * @returns {string} The JS.
      */
-    valueForList (node) {
-        const value = this.descendInput(node).asSafe();
-        if (!canReplaceList(node)) return value;
-        const item = this.localVariables.next();
-        this.source += `var ${item} = ${value};\n`;
-        return item;
+    valueFirst (node, value) {
+        if (!canRunCode(node)) return value;
+        const first = this.localVariables.next();
+        this.source += `var ${first} = ${value};\n`;
+        return first;
     }
 
     // After changing a list's array in place in any way other than adding at the end.
@@ -5176,5 +5187,8 @@ class JSGenerator {
 JSGenerator.testingApparatus = null;
 // Desktop fork (section 404): set by compiled-table.js while it compiles a project for export
 JSGenerator.pmKeepSource = false;
+
+// (irgen.js puts the parts of "change by" and "turn" in order with it, section 501)
+JSGenerator.canRunCode = canRunCode;
 
 module.exports = JSGenerator;

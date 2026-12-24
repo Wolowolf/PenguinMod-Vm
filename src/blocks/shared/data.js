@@ -52,7 +52,7 @@ const helpers = {
     }
     return list[index];
 }`,
-    // Desktop fork (section 500): when working out the position can give the list another array (jsgen.js canReplaceList):
+    // Desktop fork (section 500): when working out the position can give the list another array (jsgen.js canRunCode):
     // the array is the second argument, so it is looked up after it.
     listGetAfter: `(idx, list) => listGet(list, idx)`,
     // How many items equal `item` by Scratch's "=" ("amount of ... in list").

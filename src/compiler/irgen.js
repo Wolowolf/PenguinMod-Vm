@@ -10,6 +10,7 @@ const {IntermediateScript, IntermediateRepresentation} = require('./intermediate
 // Desktop fork (section 291)
 const SharedBlocks = require('../blocks/shared');
 const compatBlocks = require('./compat-blocks');
+const {canRunCode} = require('./jsgen');
 // Desktop fork (section 274)
 const ExpandableBlocks = require('../util/expandable-blocks');
 // Desktop fork (roadmap step 4): extension reporters and Booleans whose answer depends only on their inputs and
@@ -1044,6 +1045,21 @@ class ScriptTreeGenerator {
     }
 
     /**
+     * Desktop fork (section 501): a value plus or minus an input, for a block that reads the value and writes it again
+     * ("change by", "turn"). Scratch works the input out first, so when that can run code that sets the value, the value
+     * is read after it (JS works out the left side first).
+     * @param {Node} value The node that reads the value.
+     * @param {Node} change The input.
+     * @param {boolean} [minus] true to take the input away.
+     * @returns {Node} The node of the new value.
+     */
+    changedBy (value, change, minus = false) {
+        if (!canRunCode(change)) return {kind: minus ? 'op.subtract' : 'op.add', left: value, right: change};
+        if (minus) change = {kind: 'op.subtract', left: {kind: 'constant', value: 0}, right: change};
+        return {kind: 'op.add', left: change, right: value};
+    }
+
+    /**
      * Descend into a stacked block. (eg. "move ( ) steps")
      * @param {*} block The Scratch block to parse.
      * @private
@@ -1313,14 +1329,7 @@ class ScriptTreeGenerator {
             return {
                 kind: 'var.set',
                 variable,
-                value: {
-                    kind: 'op.add',
-                    left: {
-                        kind: 'var.get',
-                        variable
-                    },
-                    right: this.descendInputOfBlock(block, 'VALUE')
-                }
+                value: this.changedBy({kind: 'var.get', variable}, this.descendInputOfBlock(block, 'VALUE'))
             };
         }
         case 'data_deletealloflist':
@@ -1563,24 +1572,12 @@ class ScriptTreeGenerator {
         case 'motion_turnleft':
             return {
                 kind: 'motion.setDirection',
-                direction: {
-                    kind: 'op.subtract',
-                    left: {
-                        kind: 'motion.direction'
-                    },
-                    right: this.descendInputOfBlock(block, 'DEGREES')
-                }
+                direction: this.changedBy({kind: 'motion.direction'}, this.descendInputOfBlock(block, 'DEGREES'), true)
             };
         case 'motion_turnright':
             return {
                 kind: 'motion.setDirection',
-                direction: {
-                    kind: 'op.add',
-                    left: {
-                        kind: 'motion.direction'
-                    },
-                    right: this.descendInputOfBlock(block, 'DEGREES')
-                }
+                direction: this.changedBy({kind: 'motion.direction'}, this.descendInputOfBlock(block, 'DEGREES'))
             };
 
         case 'pen_clear':
