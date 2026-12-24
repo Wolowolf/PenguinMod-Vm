@@ -12,6 +12,7 @@ const KNOWN_SHAPES = new Set(Object.values(BlockShape));
 const Profiler = require('./profiler');
 const Sequencer = require('./sequencer');
 const compilerExecute = require('../compiler/jsexecute');
+const compilerParts = require('../compiler/parts');
 const ScratchBlocksConstants = require('./scratch-blocks-constants');
 const TargetType = require('../extension-support/target-type');
 const Thread = require('./thread');
@@ -1449,9 +1450,10 @@ class Runtime extends EventEmitter {
         if (!information.js) return;
 
         // Used for extension's compiled blocks.
-        // Importing the generators here avoids circular dependency issues
-        const JSGenerator = require('../compiler/jsgen');
-        const IRGenerator = require('../compiler/irgen');
+        // Asking for the generators here avoids circular dependency issues
+        // (section 503: a game whose scripts came compiled has none)
+        const {JSGenerator, IRGenerator} = compilerParts;
+        if (!IRGenerator) return;
 
         IRGenerator.setExtensionIr(extensionId, information.ir);
         JSGenerator.setExtensionJs(extensionId, information.js);
@@ -3979,12 +3981,12 @@ class Runtime extends EventEmitter {
 
     /**
      * Desktop fork (section 404): compiles every hat script and monitor of the loaded project and returns them as
-     * plain data, for a protected export without blocks (compiler/compiled-table.js).
+     * plain data, for an exported game, which has no blocks (compiler/compiled-table.js).
      * @param {object} [options] See makeCompiledTable.
      * @returns {object} The table.
      */
     pmMakeCompiledTable (options) {
-        return require('../compiler/compiled-table').makeCompiledTable(this, options);
+        return compilerParts.makeCompiledTable(this, options);
     }
 
     /**

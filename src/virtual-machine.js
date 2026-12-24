@@ -78,8 +78,7 @@ const unpackSprite3 = async input => {
 };
 const PM_LIBRARY_API = "https://library.penguinmod.com/";
 
-const IRGenerator = require('./compiler/irgen');
-const JSGenerator = require('./compiler/jsgen');
+const compilerParts = require('./compiler/parts');
 const jsexecute = require('./compiler/jsexecute');
 const { SyntheticModule } = require('vm');
 
@@ -286,8 +285,13 @@ class VirtualMachine extends EventEmitter {
             Sprite,
             RenderedTarget,
             JSZip,
-            JSGenerator,
-            IRGenerator,
+            // Desktop fork (section 503): undefined in a game whose scripts came compiled
+            get JSGenerator () {
+                return compilerParts.JSGenerator;
+            },
+            get IRGenerator () {
+                return compilerParts.IRGenerator;
+            },
             jsexecute,
             loadCostume,
             loadSound,
@@ -315,6 +319,7 @@ class VirtualMachine extends EventEmitter {
                 'IRGenerator -> IRGenerator\nJSGenerator -> JSGenerator\nThread -> Thread\n' +
                 'ScriptTreeGenerator -> IRGenerator.exports.ScriptTreeGenerator'
             );
+            const {IRGenerator, JSGenerator} = compilerParts;
             return {
                 IRGenerator,
                 JSGenerator,

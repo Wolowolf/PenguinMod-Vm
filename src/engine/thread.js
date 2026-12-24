@@ -528,10 +528,6 @@ class Thread {
             return;
         }
 
-        // importing the compiler here avoids circular dependency issues; only the first call asks require()
-        if (!_compile) _compile = require('../compiler/compile');
-        const compile = _compile;
-
         // stackClick === true disables hat block generation
         // It would be great to cache these separately, but for now it's easiest to just disable them to avoid
         // cached versions of scripts breaking projects.
@@ -560,8 +556,15 @@ class Thread {
         if (cachedResult) {
             result = cachedResult.value;
         } else {
+            // importing the compiler here avoids circular dependency issues; only the first call asks require()
+            if (!_compile) _compile = require('../compiler/parts').compile;
+            if (!_compile) {
+                // Desktop fork (section 503): an exported game without the compiler (every script it has came compiled)
+                log.error('no compiled script for', this.target.getName(), topBlock);
+                return;
+            }
             try {
-                result = compile(this);
+                result = _compile(this);
                 if (canCache) {
                     blocks.cacheCompileResult(cacheKey, result);
                 }

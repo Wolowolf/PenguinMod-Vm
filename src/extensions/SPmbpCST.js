@@ -665,7 +665,8 @@ module.exports = require('../extension-support/scratch-api-extension')(function 
       return JSON.stringify(string).slice(1, -1);
     };
 
-    const exp = vm.exports.JSGenerator.getExtensionImports();
+    // Desktop fork (section 503): asked for when a call is compiled (a game whose scripts came compiled has no compiler)
+    const compilerImports = () => vm.exports.JSGenerator.getExtensionImports();
     runtime.pmProcedureCallIrHooks.push((generator, block) => {
       const proc = block.mutation.proccode;
       const store = storeGet(proc, generator.target.sprite.clones[0]);
@@ -738,12 +739,13 @@ module.exports = require('../extension-support/scratch-api-extension')(function 
         },
         // the newest call's input of this parameter, worked out again; the plain parameter when this call handed none over
         currentValue: (node, compiler) => {
-          if (node.index === undefined || node.index < 0) return new exp.TypedInput('""', exp.TYPE_STRING);
+          const imports = compilerImports();
+          if (node.index === undefined || node.index < 0) return new imports.TypedInput('""', imports.TYPE_STRING);
           const variant = JSON.stringify(compiler.script.procedureVariant || "");
           const i = node.index;
-          return new exp.TypedInput(
+          return new imports.TypedInput(
             `((c) => (c && c.v === ${variant} && c.t[${i}]) ? c.t[${i}]() : p${i})(thread.mbpCur && thread.mbpCur[thread.mbpCur.length - 1])`,
-            exp.TYPE_UNKNOWN
+            imports.TYPE_UNKNOWN
           );
         }
       }
