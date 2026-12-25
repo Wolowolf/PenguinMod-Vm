@@ -76,7 +76,6 @@ const unpackSprite3 = async input => {
     }
     return [parseSpriteJSON(input), null];
 };
-const PM_LIBRARY_API = "https://library.penguinmod.com/";
 
 const compilerParts = require('./compiler/parts');
 const jsexecute = require('./compiler/jsexecute');
@@ -300,30 +299,6 @@ class VirtualMachine extends EventEmitter {
             // Desktop fork (section 402): no "execute": there is no interpreter
         };
 
-        /**
-         * For comptatibility with TurboWarp's
-         * i_will_not_ask_for_help_when_these_break export.
-         * @returns {object} The unsafe exports
-         */
-        this.exports.i_will_not_ask_for_help_when_these_break = () => {
-            console.info(
-                'Note on i_will_not_ask_for_help_when_these_break: this function is ' +
-                'only included for compatibility with TurboWarp, and you should avoid ' +
-                'using it when possible.\n' +
-                'All indexes are able to be accessed from the regular vm.exports ' +
-                'property. Below is a map of all elements here to their vm.exports ' +
-                'counterpart:\n' +
-                'IRGenerator -> IRGenerator\nJSGenerator -> JSGenerator\nThread -> Thread\n' +
-                'ScriptTreeGenerator -> IRGenerator.exports.ScriptTreeGenerator'
-            );
-            const {IRGenerator, JSGenerator} = compilerParts;
-            return {
-                IRGenerator,
-                JSGenerator,
-                ScriptTreeGenerator: IRGenerator.exports.ScriptTreeGenerator,
-                Thread: this.exports.Thread
-            }
-        }
     }
 
     /**
@@ -1046,36 +1021,6 @@ class VirtualMachine extends EventEmitter {
         const target = optTargetId ? this.runtime.getTargetById(optTargetId) :
             this.editingTarget;
         if (target) {
-            if (costumeObject.fromPenguinModLibrary === true) {
-                return new Promise((resolve, reject) => {
-                    fetch(`${PM_LIBRARY_API}files/${costumeObject.libraryId}`)
-                        .then((r) => r.arrayBuffer())
-                        .then((arrayBuffer) => {
-                            const dataFormat = costumeObject.dataFormat;
-                            const storage = this.runtime.storage;
-                            const asset = new storage.Asset(
-                                storage.AssetType[dataFormat === 'svg' ? "ImageVector" : "ImageBitmap"],
-                                null,
-                                storage.DataFormat[dataFormat.toUpperCase()],
-                                new Uint8Array(arrayBuffer),
-                                true
-                            );
-                            const newCostumeObject = {
-                                md5: asset.assetId + '.' + asset.dataFormat,
-                                asset: asset,
-                                name: costumeObject.name
-                            }
-                            loadCostume(newCostumeObject.md5, newCostumeObject, this.runtime).then(costumeAsset => {
-                                target.addCostume(newCostumeObject);
-                                target.setCostume(
-                                    target.getCostumes().length - 1
-                                );
-                                this.runtime.emitProjectChanged();
-                                resolve(costumeAsset, newCostumeObject);
-                            })
-                        }).catch(reject);
-                });
-            }
             return loadCostume(md5ext, costumeObject, this.runtime).then(costumeObject => {
                 target.addCostume(costumeObject);
                 target.setCostume(
@@ -1086,21 +1031,6 @@ class VirtualMachine extends EventEmitter {
         }
         // If the target cannot be found by id, return a rejected promise
         return Promise.reject();
-    }
-
-    /**
-     * Add a costume loaded from the library to the current editing target.
-     * @param {string} md5ext - the MD5 and extension of the costume to be loaded.
-     * @param {!object} costumeObject Object representing the costume.
-     * @property {int} skinId - the ID of the costume's render skin, once installed.
-     * @property {number} rotationCenterX - the X component of the costume's origin.
-     * @property {number} rotationCenterY - the Y component of the costume's origin.
-     * @property {number} [bitmapResolution] - the resolution scale for a bitmap costume.
-     * @returns {?Promise} - a promise that resolves when the costume has been added
-     */
-    addCostumeFromLibrary (md5ext, costumeObject) {
-        if (!this.editingTarget) return Promise.reject();
-        return this.addCostume(md5ext, costumeObject, this.editingTarget.id);
     }
 
     /**
@@ -1298,32 +1228,6 @@ class VirtualMachine extends EventEmitter {
         const target = optTargetId ? this.runtime.getTargetById(optTargetId) :
             this.editingTarget;
         if (target) {
-            if (soundObject.fromPenguinModLibrary === true) {
-                return new Promise((resolve, reject) => {
-                    fetch(`${PM_LIBRARY_API}files/${soundObject.libraryId}`)
-                        .then((r) => r.arrayBuffer())
-                        .then((arrayBuffer) => {
-                            const storage = this.runtime.storage;
-                            const asset = new storage.Asset(
-                                storage.AssetType.Sound,
-                                null,
-                                storage.DataFormat.MP3,
-                                new Uint8Array(arrayBuffer),
-                                true
-                            );
-                            const newSoundObject = {
-                                md5: asset.assetId + '.' + asset.dataFormat,
-                                asset: asset,
-                                name: soundObject.name
-                            }
-                            loadSound(newSoundObject, this.runtime, target.sprite.soundBank).then(soundAsset => {
-                                target.addSound(newSoundObject);
-                                this.emitTargetsUpdate();
-                                resolve(soundAsset, newSoundObject);
-                            });
-                        }).catch(reject);
-                });
-            }
             return loadSound(soundObject, this.runtime, target.sprite.soundBank).then(() => {
                 target.addSound(soundObject);
                 this.emitTargetsUpdate();
@@ -1602,35 +1506,6 @@ class VirtualMachine extends EventEmitter {
      * @returns {?Promise} - a promise that resolves when the backdrop has been added
      */
     addBackdrop(md5ext, backdropObject) {
-        if (backdropObject.fromPenguinModLibrary === true) {
-            return new Promise((resolve, reject) => {
-                fetch(`${PM_LIBRARY_API}files/${backdropObject.libraryId}`)
-                    .then((r) => r.arrayBuffer())
-                    .then((arrayBuffer) => {
-                        const dataFormat = backdropObject.dataFormat;
-                        const storage = this.runtime.storage;
-                        const asset = new storage.Asset(
-                            storage.AssetType[dataFormat === 'svg' ? "ImageVector" : "ImageBitmap"],
-                            null,
-                            storage.DataFormat[dataFormat.toUpperCase()],
-                            new Uint8Array(arrayBuffer),
-                            true
-                        );
-                        const newCostumeObject = {
-                            md5: asset.assetId + '.' + asset.dataFormat,
-                            asset: asset,
-                            name: backdropObject.name
-                        }
-                        loadCostume(newCostumeObject.md5, newCostumeObject, this.runtime).then(costumeAsset => {
-                            const stage = this.runtime.getTargetForStage();
-                            stage.addCostume(newCostumeObject);
-                            stage.setCostume(stage.getCostumes().length - 1);
-                            this.runtime.emitProjectChanged();
-                            resolve(costumeAsset, newCostumeObject);
-                        })
-                    }).catch(reject);
-            });
-        }
         return loadCostume(md5ext, backdropObject, this.runtime).then(() => {
             const stage = this.runtime.getTargetForStage();
             stage.addCostume(backdropObject);

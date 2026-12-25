@@ -355,31 +355,6 @@ module.exports = require('../extension-support/scratch-api-extension')(function 
     //?Shader editor settings
     //?These are used when initilizing the shader editor!
     isExperimental = false;
-    urlHandleTypes = {
-      //github... we handle github differently.
-      github: {
-        handle: (url) => {
-          //Remember github uses the [username].github.io/[reponame];
-          let githubURL = url.split("/");
-          return githubURL.length > 4
-            ? url.split("/")[3]
-            : url.split("/")[2].split(".")[0];
-        },
-      },
-      //those .app domains
-      vercel: {
-        handle: 0,
-      },
-      netlify: {
-        handle: 0,
-      },
-      web: {
-        handle: 0,
-      },
-      js: {
-        handle: 0,
-      },
-    };
 
     extensionVersion = "7.1.9";
 
@@ -4052,40 +4027,6 @@ module.exports = require('../extension-support/scratch-api-extension')(function 
       this.prefixes[prefix] = value;
     }
 
-    //People went crazy in the pen+ project forum. So here I am...
-    //Please people don't do this again...
-    __determineHostName() {
-      let returnedURL = "project";
-      const splitURL = window.location.hostname.split(".");
-      if (splitURL.length > 2) {
-        returnedURL = splitURL[1].toLowerCase();
-        if (this.urlHandleTypes[returnedURL]) {
-          //IF WE DO HAVE TO DO SOME SPECIAL HANDLING!
-          const handleType = this.urlHandleTypes[returnedURL].handle;
-          switch (typeof handleType) {
-            //If it is a number we get the split number.
-            case "number":
-              returnedURL = splitURL[handleType];
-              break;
-
-            //If it is a string use the string
-            case "string":
-              returnedURL = handleType;
-              break;
-
-            //If it is a function we run the function.
-            case "function":
-              returnedURL = handleType(window.location.href);
-              break;
-          }
-        }
-      } else {
-        returnedURL = splitURL[0];
-      }
-
-      return returnedURL;
-    }
-
     //?Custom Shaders
     async openShaderEditor() {
       //Handle experimental versions
@@ -4130,23 +4071,12 @@ module.exports = require('../extension-support/scratch-api-extension')(function 
 
       //Determine the Set up the initial variables
       this.IFrame.onload = () => {
-        let hostname = this.__determineHostName();
-
         this.IFrame.contentWindow.postMessage(
           {
             type: "REGISTER_PARENT",
             exitButton: true,
-            importText: `Import from ${hostname.replace(
-              /\w\S*/g,
-              function (txt) {
-                return (
-                  txt.charAt(0).toUpperCase() + txt.substr(1).toLowerCase()
-                );
-              }
-            )}`,
-            exportText: `Export to ${hostname.replace(/\w\S*/g, function (txt) {
-              return txt.charAt(0).toUpperCase() + txt.substr(1).toLowerCase();
-            })}`,
+            importText: "Import from 2D Cure",
+            exportText: "Export to 2D Cure",
           },
           //Target URL
           this.IFrame.src

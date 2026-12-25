@@ -5,6 +5,8 @@
 // Desktop fork (extension merges): Notifications (mdwalters/notifications.js) is merged in as its "System notifications"
 // blocks, marked "Desktop fork (extension merges)".
 // and hides the names a bundler would act on (require, module, exports, define, global, process, Buffer, setImmediate, __dirname, __filename): they are undefined, as in a <script>.
+const exampleFile = require('../util/example-file');
+
 module.exports = require('../extension-support/scratch-api-extension')(function (Scratch, require, module, exports, define, global, process, Buffer, setImmediate, __dirname, __filename) {
 // CODE GENERATED USING mCompiler (v1.0) | Made by MubiLop
 // Hash: 11314fe2 | Generated: 4/6/2025, 1:29:36 AM UTC
@@ -282,7 +284,7 @@ module.exports = require('../extension-support/scratch-api-extension')(function 
                       },
                       IMAGE: {
                          type: ArgumentType.STRING,
-                         defaultValue: 'https://scratch.mit.edu/favicon.ico'
+                         defaultValue: exampleFile('picture.png')
                       },
                       TITLE: {
                          type: ArgumentType.STRING,
