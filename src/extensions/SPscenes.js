@@ -377,7 +377,7 @@ module.exports = require('../extension-support/scratch-api-extension')(function 
         Object.values(target.variables).map((vari) => {
           // Desktop fork (section 125): pmGetValue instead of value; a list is copied, so later changes to it don't change the saved scene
           const value = vari.pmGetValue();
-          if (!vari.isCloud && this._isSerializable(value)) {
+          if (this._isSerializable(value)) {
             safeVars.push([vari.id, vari.type === "list" ? value.slice() : value]);
           }
         });

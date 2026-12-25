@@ -567,10 +567,8 @@ module.exports = require('../extension-support/scratch-api-extension')(function 
     }
     
     findVariable(varName, sprite) {
-      // support for all variable types (Cloud, Sprite-Only, Global)
+      // support for all variable types (Sprite-Only, Global)
       varName = Cast.toString(varName);
-      const cloudID = runtime.getTargetForStage().lookupVariableByNameAndType(Cast.toString("ÃƒÂ¢Ã‹ÂœÃ‚Â " + varName), "");
-      if (cloudID) return cloudID.id;
       let varFind = "";
       for (const name of Object.getOwnPropertyNames(sprite.target.variables)) {
         varFind = sprite.target.variables[name].name;

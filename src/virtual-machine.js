@@ -232,9 +232,6 @@ class VirtualMachine extends EventEmitter {
         this.runtime.on(Runtime.RUNTIME_STOPPED, () => {
             this.emit(Runtime.RUNTIME_STOPPED);
         });
-        this.runtime.on(Runtime.HAS_CLOUD_DATA_UPDATE, hasCloudData => {
-            this.emit(Runtime.HAS_CLOUD_DATA_UPDATE, hasCloudData);
-        });
         this.runtime.on(Runtime.RUNTIME_OPTIONS_CHANGED, runtimeOptions => {
             this.emit(Runtime.RUNTIME_OPTIONS_CHANGED, runtimeOptions);
         });
@@ -462,10 +459,6 @@ class VirtualMachine extends EventEmitter {
 
     setVideoProvider (videoProvider) {
         this.runtime.ioDevices.video.setProvider(videoProvider);
-    }
-
-    setCloudProvider (cloudProvider) {
-        this.runtime.ioDevices.cloud.setProvider(cloudProvider);
     }
 
     /**
@@ -987,7 +980,6 @@ class VirtualMachine extends EventEmitter {
             this.emitTargetsUpdate(false /* Don't emit project change */);
             this.emitWorkspaceUpdate();
             this.runtime.setEditingTarget(this.editingTarget);
-            this.runtime.ioDevices.cloud.setStage(this.runtime.getTargetForStage());
             this.runtime.pmSounds.warmUp(targets);
             this.runtime.pmCostumes.warmUp(targets, wholeProject);
         });
@@ -2224,11 +2216,6 @@ class VirtualMachine extends EventEmitter {
             const variable = target.lookupVariableById(variableId);
             if (variable) {
                 variable.value = value;
-
-                if (variable.isCloud) {
-                    this.runtime.ioDevices.cloud.requestUpdateVariable(variable.name, variable.value);
-                }
-
                 return true;
             }
         }

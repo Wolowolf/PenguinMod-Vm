@@ -118,7 +118,6 @@ const createVariableData = (scope, varObj) => ({
     scope,
     id: varObj.id,
     name: varObj.name,
-    isCloud: varObj.isCloud,
     // PMDESKTOP_LISTLOOKUP (section 62): a list variable with the engine's own item storage
     isList: varObj._lookup !== undefined
 });
@@ -2088,7 +2087,7 @@ class ScriptTreeGenerator {
         }
 
         // Create it locally...
-        const newVariable = this.runtime.newVariableInstance(type, id, name, false);
+        const newVariable = this.runtime.newVariableInstance(type, id, name);
         target.variables[id] = newVariable;
         // Desktop fork (section 149): (also for the clones below)
         this.runtime.pmVarNamesVersion++;
@@ -2100,7 +2099,7 @@ class ScriptTreeGenerator {
             for (const clone of target.sprite.clones) {
                 if (!clone.variables.hasOwnProperty(id)) {
                     // Desktop fork (section 226): same class as the original's variable
-                    clone.variables[id] = this.runtime.newVariableCopy(newVariable, type, id, name, false);
+                    clone.variables[id] = this.runtime.newVariableCopy(newVariable, type, id, name);
                 }
             }
         }

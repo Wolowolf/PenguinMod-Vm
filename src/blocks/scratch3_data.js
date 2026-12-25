@@ -45,22 +45,13 @@ class Scratch3DataBlocks {
         const variable = util.target.lookupOrCreateVariable(
             args.VARIABLE.id, args.VARIABLE.name);
         variable.value = args.VALUE;
-
-        if (variable.isCloud) {
-            util.ioQuery('cloud', 'requestUpdateVariable', [variable.name, args.VALUE]);
-        }
     }
 
     changeVariableBy (args, util) {
         const variable = util.target.lookupOrCreateVariable(
             args.VARIABLE.id, args.VARIABLE.name);
         // (section 291: the "+" block's own function, as the compiler builds this block from it)
-        const newValue = this._shared.operator_add({NUM1: variable.value, NUM2: args.VALUE});
-        variable.value = newValue;
-
-        if (variable.isCloud) {
-            util.ioQuery('cloud', 'requestUpdateVariable', [variable.name, newValue]);
-        }
+        variable.value = this._shared.operator_add({NUM1: variable.value, NUM2: args.VALUE});
     }
 
     getListContents (args, util) {

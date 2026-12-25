@@ -629,10 +629,10 @@ class Blocks {
             // create a stage (global) var after checking for name conflicts
             // on all the sprites.
                 
-            if (e.isLocal && editingTarget && !editingTarget.isStage && !e.isCloud) {
+            if (e.isLocal && editingTarget && !editingTarget.isStage) {
                 if (!editingTarget.lookupVariableById(e.varId)) {
                     editingTarget.createVariable(e.varId, e.varName, e.varType);
-                    this.runtime.emit('variableCreate', e.varType, e.varId, e.varName, e.isCloud);
+                    this.runtime.emit('variableCreate', e.varType, e.varId, e.varName);
                     this.emitProjectChanged();
                 }
             } else {
@@ -647,8 +647,8 @@ class Blocks {
                         return;
                     }
                 }
-                stage.createVariable(e.varId, e.varName, e.varType, e.isCloud);
-                this.runtime.emit('variableCreate', e.varType, e.varId, e.varName, e.isCloud);
+                stage.createVariable(e.varId, e.varName, e.varType);
+                this.runtime.emit('variableCreate', e.varType, e.varId, e.varName);
                 this.emitProjectChanged();
             }
             break;

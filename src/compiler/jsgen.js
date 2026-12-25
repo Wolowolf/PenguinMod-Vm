@@ -576,7 +576,7 @@ const hasOwnPause = value => {
  * Desktop fork (section 245): the variables read or set in this part of a script, and the lists it names.
  * @param {*} value A node, a list of nodes, or anything found inside a node.
  * @param {Map<string, {variable: object, written: boolean, whole: boolean}>} variables Filled by variable ID (no
- * cloud variables, no lists). written: this part can set it; whole: it sets it to the result of LOOP_LOCALS_WHOLE.
+ * lists). written: this part can set it; whole: it sets it to the result of LOOP_LOCALS_WHOLE.
  * @param {Set<string>} lists Filled with the IDs of what list blocks name as their list.
  * @returns {boolean} False if a block kind of LOOP_LOCALS_NOT is in it, or a variable without a usable ID.
  */
@@ -598,7 +598,7 @@ const collectLoopLocals = (value, variables, lists) => {
             const variable = value.variable;
             if (!variable || typeof variable !== 'object' || typeof variable.id !== 'string') return false;
             // (a variable block naming a list keeps reading the list itself)
-            if (!variable.isCloud && !variable.isList) {
+            if (!variable.isList) {
                 const old = variables.get(variable.id);
                 const whole = kind === 'var.set' && value.value && typeof value.value === 'object' &&
                     LOOP_LOCALS_WHOLE.has(value.value.kind);
@@ -970,7 +970,6 @@ const keepsPlainSetup = (node, more) => {
             return keepsPlainSetup(Object.values(node.inputs), more);
         }
         if (!KEEPS_PLAIN_SETUP.has(node.kind) && !(more && KEEPS_PLAIN_SETUP_MORE.has(node.kind))) return false;
-        if (node.kind === 'var.set' && node.variable.isCloud) return false;
         // "and" / "or" may skip their second input: the setup done there may not have happened
         if ((node.kind === 'op.and' || node.kind === 'op.or') && hasPlainCall(node.right)) return false;
     }
@@ -3073,9 +3072,6 @@ class JSGenerator {
                 if (!this.target.runtime.pmNoNumberFacts) variable.kinds = numberFacts.kindOf(Number(value.asSafe()));
             }
             this.source += `${variable.source} = ${value.asSafe()};\n`;
-            if (node.variable.isCloud) {
-                this.source += `runtime.ioDevices.cloud.requestUpdateVariable("${sanitize(node.variable.name)}", ${variable.source});\n`;
-            }
             break;
         }
         case 'var.show':
@@ -3319,7 +3315,7 @@ class JSGenerator {
      * the loop must be one that cannot pause in a round (the same test as descendLoopWithTypes: inside "run without
      * screen refresh", warp timer off or the pauses outside of the rounds (section 496), only block kinds of
      * LOOP_TYPES_KINDS, none written by an extension) and must not
-     * contain LOOP_LOCALS_NOT. Staying in their objects: cloud variables (setting one tells the server), a variable
+     * contain LOOP_LOCALS_NOT. Staying in their objects: a variable
      * that a list block in the loop names as its list (broken projects), and a variable the loop sets to the result
      * of LOOP_LOCALS_WHOLE (see there).
      * runtime.pmNoLoopLocals = true switches it off (tests only).

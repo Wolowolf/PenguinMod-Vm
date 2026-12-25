@@ -26,14 +26,12 @@ class Variable {
      * @param {string} id Id of the variable.
      * @param {string} name Name of the variable.
      * @param {string} type Type of the variable, one of '' or 'list'
-     * @param {boolean} isCloud Whether the variable is stored in the cloud.
      * @constructor
      */
-    constructor (id, name, type, isCloud) {
+    constructor (id, name, type) {
         this.id = id || uid();
         this.name = name;
         this.type = type;
-        this.isCloud = isCloud;
         switch (this.type) {
         case Variable.SCALAR_TYPE:
             this.value = 0;
@@ -64,16 +62,15 @@ class Variable {
      * @param {string | null} id Id of the variable.
      * @param {string} name Name of the variable.
      * @param {string} type Type of the variable, one of '' or 'list'
-     * @param {boolean} isCloud Whether the variable is stored in the cloud.
      * @returns {Variable} The new variable.
      */
-    static create (id, name, type, isCloud) {
+    static create (id, name, type) {
         if (type === Variable.LIST_TYPE) {
             // eslint-disable-next-line no-use-before-define
-            return new ListVariable(id, name, type, isCloud);
+            return new ListVariable(id, name, type);
         }
         const OwnVariable = class extends Variable {};
-        return new OwnVariable(id, name, type, isCloud);
+        return new OwnVariable(id, name, type);
     }
 
     /**
@@ -83,20 +80,19 @@ class Variable {
      * @param {string | null} id Id of the variable.
      * @param {string} name Name of the variable.
      * @param {string} type Type of the variable, one of '' or 'list'
-     * @param {boolean} isCloud Whether the variable is stored in the cloud.
      * @returns {Variable} The new variable.
      */
-    static createSibling (original, id, name, type, isCloud) {
+    static createSibling (original, id, name, type) {
         const SameClass = (original instanceof Variable && original.type === type) ?
             original.constructor : null;
-        if (!SameClass) return Variable.create(id, name, type, isCloud);
-        return new SameClass(id, name, type, isCloud);
+        if (!SameClass) return Variable.create(id, name, type);
+        return new SameClass(id, name, type);
     }
 
     toXML (isLocal) {
         isLocal = (isLocal === true);
         return `<variable type="${this.type}" id="${this.id}" islocal="${isLocal
-        }" iscloud="${this.isCloud}">${xmlEscape(this.name)}</variable>`;
+        }">${xmlEscape(this.name)}</variable>`;
     }
 
     // PMDESKTOP_LISTLOOKUP (section 125, step 5e): the way for extensions to use a variable's value without

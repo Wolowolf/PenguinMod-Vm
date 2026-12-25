@@ -457,7 +457,6 @@ const serializeVariables = function (obj, runtime, variables) {
                 break;
             case Variable.SCALAR_TYPE:
                 obj.variables[varId] = [v.name, makeSafeForJSON(v.value)];
-                if (v.isCloud) obj.variables[varId].push(true);
                 break;
             default:
                 const info = v.serialize();
@@ -915,19 +914,11 @@ const parseScratchObject = function (object, runtime, extensions, zip, assets, f
     if (object.hasOwnProperty('variables')) {
         for (const varId in object.variables) {
             const variable = object.variables[varId];
-            // A variable is a cloud variable if:
-            // - the project says it's a cloud variable, and
-            // - it's a stage variable, and
-            // - the runtime can support another cloud variable
-            const isCloud = (variable.length === 3) && variable[2] &&
-                object.isStage && runtime.canAddCloudVariable();
             const newVariable = Variable.create(
                 varId, // var id is the index of the variable desc array in the variables obj
                 variable[0], // name of the variable
-                Variable.SCALAR_TYPE, // type of the variable
-                isCloud
+                Variable.SCALAR_TYPE // type of the variable
             );
-            if (isCloud) runtime.addCloudVariable();
             newVariable.value = variable[1];
             target.variables[newVariable.id] = newVariable;
         }

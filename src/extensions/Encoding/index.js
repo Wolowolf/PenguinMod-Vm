@@ -18,7 +18,7 @@ const pmBase64 = require('../../util/base64-util'); // Desktop fork (section 306
 module.exports = require('../../extension-support/scratch-api-extension')(function (Scratch, require, module, exports, define, global, process, Buffer, setImmediate, __dirname, __filename) {
 // Name: Encoding
 // ID: Encoding
-// Description: Encode and decode strings into their unicode numbers, base 64, URLs, or numbers for cloud variables.
+// Description: Encode and decode strings into their unicode numbers, base 64, URLs, or numbers.
 // By: -SIPC-
 // By: GarboMuffin
 // License: MIT AND MPL-2.0
@@ -328,7 +328,7 @@ module.exports = require('../../extension-support/scratch-api-extension')(functi
                 value: "HTML",
               },
               {
-                text: Scratch.translate("Numbers (cloud variables)"),
+                text: "Numbers",
                 value: "Numbers",
               },
             ],

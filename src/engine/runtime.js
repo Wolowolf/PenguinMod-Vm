@@ -35,7 +35,6 @@ const ExtensionStorage = require('../util/deprecated-extension-storage.js');
 
 // Virtual I/O devices.
 const Clock = require('../io/clock');
-const Cloud = require('../io/cloud');
 const Keyboard = require('../io/keyboard');
 const Mouse = require('../io/mouse');
 const MouseWheel = require('../io/mouseWheel');
@@ -180,60 +179,6 @@ const ArgumentTypeMap = (() => {
 
     return map;
 })();
-
-/**
- * A pair of functions used to manage the cloud variable limit,
- * to be used when adding (or attempting to add) or removing a cloud variable.
- * @typedef {object} CloudDataManager
- * @property {function} canAddCloudVariable A function to call to check that
- * a cloud variable can be added.
- * @property {function} addCloudVariable A function to call to track a new
- * cloud variable on the runtime.
- * @property {function} removeCloudVariable A function to call when
- * removing an existing cloud variable.
- * @property {function} hasCloudVariables A function to call to check that
- * the runtime has any cloud variables.
- * @property {function} getNumberOfCloudVariables A function that returns the
- * number of cloud variables in the project.
- */
-
-/**
- * Creates and manages cloud variable limit in a project,
- * and returns two functions to be used to add a new
- * cloud variable (while checking that it can be added)
- * and remove an existing cloud variable.
- * These are to be called whenever attempting to create or delete
- * a cloud variable.
- * @param {object} cloudOptions The options to pass to the cloud variable handler
- * @param {number} cloudOptions.limit Maximum number of cloud variables
- * @return {CloudDataManager} The functions to be used when adding or removing a
- * cloud variable.
- */
-const cloudDataManager = cloudOptions => {
-    let count = 0;
-
-    const canAddCloudVariable = () => count < cloudOptions.limit;
-
-    const addCloudVariable = () => {
-        count++;
-    };
-
-    const removeCloudVariable = () => {
-        count--;
-    };
-
-    const hasCloudVariables = () => count > 0;
-
-    const getNumberOfCloudVariables = () => count;
-
-    return {
-        canAddCloudVariable,
-        addCloudVariable,
-        removeCloudVariable,
-        hasCloudVariables,
-        getNumberOfCloudVariables
-    };
-};
 
 /**
  * Numeric ID for Runtime._step in Profiler instances.
@@ -553,7 +498,6 @@ class Runtime extends EventEmitter {
         /** @type {Object.<string, Object>} */
         this.ioDevices = {
             clock: new Clock(this),
-            cloud: new Cloud(this),
             keyboard: new Keyboard(this),
             mouse: new Mouse(this),
             mouseWheel: new MouseWheel(this),
@@ -578,52 +522,6 @@ class Runtime extends EventEmitter {
          * @type {Profiler}
          */
         this.profiler = null;
-
-        this.cloudOptions = {
-            limit: 10
-        };
-
-        const newCloudDataManager = cloudDataManager(this.cloudOptions);
-
-        /**
-         * Check wether the runtime has any cloud data.
-         * @type {function}
-         * @return {boolean} Whether or not the runtime currently has any
-         * cloud variables.
-         */
-        this.hasCloudData = newCloudDataManager.hasCloudVariables;
-
-        /**
-         * A function which checks whether a new cloud variable can be added
-         * to the runtime.
-         * @type {function}
-         * @return {boolean} Whether or not a new cloud variable can be added
-         * to the runtime.
-         */
-        this.canAddCloudVariable = newCloudDataManager.canAddCloudVariable;
-
-        /**
-         * A function which returns the number of cloud variables in the runtime.
-         * @returns {number}
-         */
-        this.getNumberOfCloudVariables = newCloudDataManager.getNumberOfCloudVariables;
-
-        /**
-         * A function that tracks a new cloud variable in the runtime,
-         * updating the cloud variable limit. Calling this function will
-         * emit a cloud data update event if this is the first cloud variable
-         * being added.
-         * @type {function}
-         */
-        this.addCloudVariable = this._initializeAddCloudVariable(newCloudDataManager);
-
-        /**
-         * A function which updates the runtime's cloud variable limit
-         * when removing a cloud variable and emits a cloud update event
-         * if the last of the cloud variables is being removed.
-         * @type {function}
-         */
-        this.removeCloudVariable = this._initializeRemoveCloudVariable(newCloudDataManager);
 
         /**
          * A string representing the origin of the current project from outside of the
@@ -695,29 +593,8 @@ class Runtime extends EventEmitter {
          */
         this.isPackagedProject = false;
 
-        /**
-         * Contains information about the external communication methods that the scripts inside the project
-         * can use to send data from inside the project to an external server.
-         * Do not update this directly. Use Runtime.setExternalCommunicationMethod() instead.
-         */
-        this.externalCommunicationMethods = {
-            cloudVariables: false,
-            customExtensions: false
-        };
-        this.on(Runtime.HAS_CLOUD_DATA_UPDATE, enabled => {
-            this.setExternalCommunicationMethod('cloudVariables', enabled);
-        });
-
         // pm: remove listener warning
         this.setMaxListeners(50);
-
-        /**
-         * If set to true, features such as reading colors from the user's webcam will be disabled
-         * when the project has access to any external communication method to protect user privacy.
-         * Requires TurboWarp/scratch-render.
-         * Do not update this directly. Use Runtime.setEnforcePrivacy() instead.
-         */
-        this.enforcePrivacy = true;
 
         /**
          * Internal map of opaque identifiers to the callback to run that function.
@@ -834,15 +711,6 @@ class Runtime extends EventEmitter {
      */
     static get BLOCK_GLOW_OFF () {
         return 'BLOCK_GLOW_OFF';
-    }
-
-    /**
-     * Event name for a cloud data update
-     * to this project.
-     * @const {string}
-     */
-    static get HAS_CLOUD_DATA_UPDATE () {
-        return 'HAS_CLOUD_DATA_UPDATE';
     }
 
     /**
@@ -1368,29 +1236,6 @@ class Runtime extends EventEmitter {
 
     // -----------------------------------------------------------------------------
     // -----------------------------------------------------------------------------
-
-    // Helper function for initializing the addCloudVariable function
-    _initializeAddCloudVariable (newCloudDataManager) {
-        // The addCloudVariable function
-        return (() => {
-            const hadCloudVarsBefore = this.hasCloudData();
-            newCloudDataManager.addCloudVariable();
-            if (!hadCloudVarsBefore && this.hasCloudData()) {
-                this.emit(Runtime.HAS_CLOUD_DATA_UPDATE, true);
-            }
-        });
-    }
-
-    // Helper function for initializing the removeCloudVariable function
-    _initializeRemoveCloudVariable (newCloudDataManager) {
-        return (() => {
-            const hadCloudVarsBefore = this.hasCloudData();
-            newCloudDataManager.removeCloudVariable();
-            if (hadCloudVarsBefore && !this.hasCloudData()) {
-                this.emit(Runtime.HAS_CLOUD_DATA_UPDATE, false);
-            }
-        });
-    }
 
     /**
      * Register default block packages with this runtime.
@@ -2530,7 +2375,6 @@ class Runtime extends EventEmitter {
         this._pmSendCamera(); // section 427
         // Desktop fork (section 457): the renderer draws off-screen drawables unless the option turns that off
         this.renderer.renderOffscreen = !this.runtimeOptions.disableOffscreenRendering;
-        this.updatePrivacy();
     }
 
     /**
@@ -3211,25 +3055,6 @@ class Runtime extends EventEmitter {
         this.ioDevices.clock.resetProjectTimer();
         this.fontManager.clear();
         // @todo clear out extensions? turboMode? etc.
-
-        // *********** Cloud *******************
-
-        // If the runtime currently has cloud data,
-        // emit a has cloud data update event resetting
-        // it to false
-        if (this.hasCloudData()) {
-            this.emit(Runtime.HAS_CLOUD_DATA_UPDATE, false);
-        }
-
-        this.ioDevices.cloud.clear();
-
-        // Reset runtime cloud data info
-        const newCloudDataManager = cloudDataManager(this.cloudOptions);
-        this.hasCloudData = newCloudDataManager.hasCloudVariables;
-        this.canAddCloudVariable = newCloudDataManager.canAddCloudVariable;
-        this.getNumberOfCloudVariables = newCloudDataManager.getNumberOfCloudVariables;
-        this.addCloudVariable = this._initializeAddCloudVariable(newCloudDataManager);
-        this.removeCloudVariable = this._initializeRemoveCloudVariable(newCloudDataManager);
     }
 
     /**
@@ -4646,36 +4471,6 @@ class Runtime extends EventEmitter {
         // Desktop fork (section 155): the shared clock; the project timer and the waits of
         // "wait" and so on read currentMSecs
         this.currentMSecs = this.pmDateNow();
-    }
-
-    updatePrivacy () {
-        const enforceRestrictions = (
-            this.enforcePrivacy &&
-            Object.values(this.externalCommunicationMethods).some(i => i)
-        );
-        if (this.renderer && this.renderer.setPrivateSkinAccess) {
-            this.renderer.setPrivateSkinAccess(!enforceRestrictions);
-        }
-    }
-
-    /**
-     * @param {boolean} enabled True if restrictions should be enforced to protect user privacy.
-     */
-    setEnforcePrivacy (enabled) {
-        this.enforcePrivacy = enabled;
-        this.updatePrivacy();
-    }
-
-    /**
-     * @param {string} method Name of the method in Runtime.externalCommunicationMethods
-     * @param {boolean} enabled True if the feature is enabled.
-     */
-    setExternalCommunicationMethod (method, enabled) {
-        if (!Object.prototype.hasOwnProperty.call(this.externalCommunicationMethods, method)) {
-            throw new Error(`Unknown method: ${method}`);
-        }
-        this.externalCommunicationMethods[method] = enabled;
-        this.updatePrivacy();
     }
 }
 

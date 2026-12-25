@@ -91,7 +91,7 @@ class Timer {
   }
 
   toXML(isLocal) {
-    return `<variable type="${this.type}" id="${this.id}" islocal="${isLocal}" iscloud="false">${xml_escape(this.name)}</variable>`;
+    return `<variable type="${this.type}" id="${this.id}" islocal="${isLocal}">${xml_escape(this.name)}</variable>`;
   }
 
   toToolboxDefault(field_name) {

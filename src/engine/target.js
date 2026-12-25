@@ -309,18 +309,10 @@ class Target extends EventEmitter {
      * @param {string} id Id of variable
      * @param {string} name Name of variable.
      * @param {string} type Type of variable, '', 'broadcast_msg', or 'list'
-     * @param {boolean} isCloud Whether the variable to create has the isCloud flag set.
-     * Additional checks are made that the variable can be created as a cloud variable.
      */
-    createVariable (id, name, type, isCloud) {
+    createVariable (id, name, type) {
         if (!this.variables.hasOwnProperty(id)) {
-            const newVariable = this.runtime.newVariableInstance(type, id, name, false);
-            if (isCloud && this.isStage && this.runtime.canAddCloudVariable()) {
-                newVariable.isCloud = true;
-                this.runtime.addCloudVariable();
-                this.runtime.ioDevices.cloud.requestCreateVariable(newVariable);
-            }
-            this.variables[id] = newVariable;
+            this.variables[id] = this.runtime.newVariableInstance(type, id, name);
             this.pmVarNamesChanged();
         }
     }
@@ -377,10 +369,6 @@ class Target extends EventEmitter {
                 this.pmVarNamesChanged();
 
                 if (this.runtime) {
-                    if (variable.isCloud && this.isStage) {
-                        this.runtime.ioDevices.cloud.requestRenameVariable(oldName, newName);
-                    }
-
                     if (variable.type === Variable.SCALAR_TYPE) {
                         // sensing__of may be referencing to this variable.
                         // Change the reference.
@@ -422,16 +410,9 @@ class Target extends EventEmitter {
      */
     deleteVariable (id) {
         if (this.variables.hasOwnProperty(id)) {
-            // Get info about the variable before deleting it
-            const deletedVariableName = this.variables[id].name;
-            const deletedVariableWasCloud = this.variables[id].isCloud;
             delete this.variables[id];
             this.pmVarNamesChanged();
             if (this.runtime) {
-                if (deletedVariableWasCloud && this.isStage) {
-                    this.runtime.ioDevices.cloud.requestDeleteVariable(deletedVariableName);
-                    this.runtime.removeCloudVariable();
-                }
                 this.runtime.monitorBlocks.deleteBlock(id);
                 this.runtime.requestRemoveMonitor(id);
             }
@@ -475,8 +456,7 @@ class Target extends EventEmitter {
                 originalVariable,
                 originalVariable.type,
                 optKeepOriginalId ? id : null, // conditionally keep original id or generate a new one
-                originalVariable.name,
-                originalVariable.isCloud
+                originalVariable.name
             );
             if (newVariable.type === Variable.LIST_TYPE) {
                 listLookup.setItems(newVariable, listLookup.items(originalVariable).slice(0));
