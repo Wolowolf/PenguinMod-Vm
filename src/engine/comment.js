@@ -38,7 +38,7 @@ class Comment {
 
     /**
      * Keep only the known style fields with values of the right type.
-     * @param {*} style A style object from a project file (or Better Comments' old storage).
+     * @param {*} style A style object from a project file.
      * @returns {?object} The cleaned style, or null when nothing is left.
      */
     static cleanStyle (style) {

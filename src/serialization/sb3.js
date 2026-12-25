@@ -703,9 +703,6 @@ const serialize = function (runtime, targetId, {allowOptimization = true} = {}) 
     meta.semver = '3.0.0';
     // TW: There isn't a good reason to put the full version number in the json, so we don't.
     meta.vm = '0.2.0';
-    if (runtime.origin) {
-        meta.origin = runtime.origin;
-    }
 
     // Attach full user agent string to metadata if available
     meta.agent = '';
@@ -857,19 +854,6 @@ const readFolderColors = function (colors) {
     return result;
 };
 
-/**
- * Take Better Comments out of the list of extensions to load and return the comment styles it saved
- * (keyed by comment id), so they can be put on the comments themselves.
- * @param {object} extensions The extension info being collected for this project.
- * @returns {object} Comment id -> saved style.
- */
-const takeBetterCommentsStyles = function (extensions) {
-    extensions.extensionIDs.delete('SPcomments');
-    const data = extensions.extensionData.SPcomments;
-    delete extensions.extensionData.SPcomments;
-    return (data && data.storage && typeof data.storage === 'object') ? data.storage : {};
-};
-
 const parseScratchObject = function (object, runtime, extensions, zip, assets, fromSingleSprite, load) {
     if (!object.hasOwnProperty('name')) {
         // Watcher/monitor - skip this object until those are implemented in VM.
@@ -889,7 +873,7 @@ const parseScratchObject = function (object, runtime, extensions, zip, assets, f
     // Desktop fork (section 503): the block parsing is a part of its own (compiler/parts.js); a game whose scripts
     // came compiled has neither blocks nor that part
     if (object.hasOwnProperty('blocks') && parts.loadBlocks) {
-        parts.loadBlocks(object, blocks, runtime, extensions, fromSingleSprite);
+        parts.loadBlocks(object, blocks, runtime, fromSingleSprite);
     }
     // Costumes from JSON.
     const {costumePromises} = assets;
@@ -1195,15 +1179,6 @@ const deserialize = function (json, runtime, zip, isSingleSprite, load) {
         extensionData: {}
     };
 
-    // Store the origin field (e.g. project originated at CSFirst) so that we can save it again.
-    if (json.meta) {
-        if (json.meta.origin) runtime.origin = json.meta.origin;
-        else if (json.meta.platform) runtime.origin = json.meta.platform.name;
-        else runtime.origin = null;
-    } else {
-        runtime.origin = null;
-    }
-
     // Desktop fork (section 352): custom sprite folder colours belong to the whole project
     if (!isSingleSprite) runtime.folderColors = readFolderColors(json.folderColors);
     // Desktop fork (section 508): and the order of the block categories
@@ -1213,8 +1188,6 @@ const deserialize = function (json, runtime, zip, isSingleSprite, load) {
         extensions.extensionData = Object.assign(json.extensionStorage ?? {}, json.extensionData);
         // We're prioritizing the keys in extensionData over the ones in extensionStorage
     }
-
-    const betterCommentsStyles = takeBetterCommentsStyles(extensions);
 
     // Extract any custom fonts before loading costumes.
     let fontPromise;
@@ -1272,26 +1245,7 @@ const deserialize = function (json, runtime, zip, isSingleSprite, load) {
             .map(entry => entry.target))
         .then(targets => replaceUnsafeCharsInVariableIds(targets))
         .then(targets => {
-            // comment styles saved by the old Better Comments extension: found by comment id, or (the
-            // ids can change when a project is saved) by the comment's position, as the extension did
-            const oldStyles = Object.values(betterCommentsStyles).filter(s => s && typeof s === 'object');
-            const samePlace = (style, comment) => style.XY &&
-                Math.floor(style.XY.x) === Math.floor(comment.x) && Math.floor(style.XY.y) === Math.floor(comment.y);
-            for (const target of targets) {
-                for (const id in target.comments) {
-                    const comment = target.comments[id];
-                    if (comment.style) continue;
-                    const style = betterCommentsStyles[id] || oldStyles.find(s => samePlace(s, comment));
-                    if (style) comment.style = Comment.cleanStyle(style);
-                }
-            }
-            return targets;
-        })
-        .then(targets => {
             check();
-            // all blocks have been created, its safe to reset the origin from Turbowarp
-            if (runtime.origin === 'TurboWarp') runtime.origin = null;
-
             // Desktop fork (section 508): the project's settings, before the monitors, whose places depend on the stage size
             if (!isSingleSprite) runtime.applySettings(json.settings);
 

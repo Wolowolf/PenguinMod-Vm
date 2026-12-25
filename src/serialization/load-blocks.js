@@ -5,8 +5,6 @@
 const Variable = require('../engine/variable');
 const log = require('../util/log');
 const uid = require('../util/uid');
-const getExtensionIdForOpcode = require('../extension-support/extension-id-for-opcode');
-const OldExtensions = require('./extension patcher');
 const {
     INPUT_SAME_BLOCK_SHADOW,
     INPUT_BLOCK_NO_SHADOW,
@@ -24,64 +22,6 @@ const {
 } = require('./sb3-constants');
 
 const hasOwnProperty = Object.prototype.hasOwnProperty;
-
-// the list of blocks and there replacements for jwUnite
-const uniteReplacments = {
-    'jwUnite_always': 'event_always',
-    'jwUnite_whenanything': 'event_whenanything',
-    'jwUnite_getspritewithattrib': 'sensing_getspritewithattrib',
-    'jwUnite_backToGreenFlag': 'control_backToGreenFlag',
-    'jwUnite_trueBoolean': 'operator_trueBoolean',
-    'jwUnite_falseBoolean': 'operator_falseBoolean',
-    'jwUnite_randomBoolean': 'operator_randomBoolean',
-    'jwUnite_mobile': 'sensing_mobile',
-    'jwUnite_thing_is_text': 'sensing_thing_is_text',
-    'jwUnite_thing_is_number': 'sensing_thing_is_number',
-    'jwUnite_if_return_else_return': 'control_if_return_else_return',
-    'jwUnite_indexOfTextInText': 'operator_indexOfTextInText',
-    'jwUnite_replaceAll': 'operator_replaceAll',
-    'jwUnite_readLineInMultilineText': 'operator_readLineInMultilineText',
-    'jwUnite_newLine': 'operator_newLine',
-    'jwUnite_stringify': 'operator_stringify',
-    'jwUnite_lerpFunc': 'operator_lerpFunc',
-    'jwUnite_constrainnumber': 'operator_constrainnumber'
-};
-
-// extensions to be patched by the extension patcher
-const ExtensionPatches = {
-    // maybe this patch should be moved outside of something called **Extension**Patches but i dont know
-    "operators": (_, object) => { // fix expandable join using the wrong prefix
-        let blocks = object.blocks;
-        const blockIDs = Object.keys(blocks);
-
-        for (let block, idx = 0; idx < blockIDs.length; idx++) {
-            block = blocks[blockIDs[idx]];
-            if (typeof block !== 'object' || Array.isArray(block)) continue;
-            
-            if (block.opcode === "operators_expandablejoininputs") {
-                block.opcode = "operator_expandablejoininputs";
-            }
-            blocks[blockIDs[idx]] = block;
-        }
-        object.blocks = blocks;
-    },
-    "jwUnite": (extensions, object, runtime) => {
-        extensions.extensionIDs.delete("jwUnite");
-        let blocks = object.blocks;
-        const blockIDs = Object.keys(blocks);
-
-        for (let block, idx = 0; idx < blockIDs.length; idx++) {
-            block = blocks[blockIDs[idx]];
-            if (typeof block !== 'object' || Array.isArray(block)) continue;
-            // handle all 1:1 blocks
-            if (uniteReplacments[block.opcode]) {
-                block.opcode = uniteReplacments[block.opcode];
-            }
-            blocks[blockIDs[idx]] = block;
-        }
-        object.blocks = blocks;
-    },
-};
 
 /**
  * Deserialize a block input descriptors. This is either a
@@ -354,108 +294,14 @@ const deserializeBlocks = function (blocks) {
 };
 
 /**
- * Convert a Procedure Block to a PenguinMod-acceptable format (TurboWarp compatibility)
- * @param {!object} blockJSON - blockJSON for a block
- * @param {!object} blocks - all blocks in the sprite container
- */
-const convertProcedureCompat = function (blockJSON, blocks) {
-  if (blockJSON.opcode === 'procedures_return') {
-      blockJSON.inputs.return = blockJSON.inputs.VALUE;
-      blockJSON.inputs.return.name = "return";
-      delete blockJSON.inputs.VALUE;
-
-      // climb stack tree to change the procedure to returnable
-      let thisBlock = blockJSON;
-      let parent = thisBlock.parent;
-      while (parent !== null) {
-          if (parent) {
-              thisBlock = blocks._blocks[parent];
-              parent = thisBlock?.parent ?? null;
-          }
-      }
-      if (thisBlock && thisBlock.opcode === 'procedures_definition') {
-          thisBlock.opcode = 'procedures_definition_return';
-          const proto = blocks._blocks[thisBlock.inputs.custom_block.block];
-          proto.mutation.returns = 'true';
-      }
-  } else if (blockJSON.opcode === 'procedures_call') {
-      const defineId = blocks.getProcedureDefinition(blockJSON.mutation.proccode);
-      if (defineId) {
-          const protoId = blocks._blocks[defineId].inputs.custom_block.block;
-          if (blocks._blocks[protoId].mutation.returns === 'true') {
-              blockJSON.mutation.returns = 'true';
-          }
-      }
-
-      // check if we're not in a reporter slot
-      const parent = blocks._blocks[blockJSON.parent];
-      if (parent) {
-          if (parent.next === blockJSON.id) blockJSON.mutation.returns = 'false';
-          else {
-              // we could be in a branch
-              for (const input of Object.values(parent.inputs)) {
-                  if (input.block === blockJSON.id && input.name.startsWith('SUBSTACK')) {
-                      blockJSON.mutation.returns = 'false';
-                      break;
-                  }
-              }
-          }
-      }
-  }
-};
-
-/**
- * Better Comments (SharkPool's SPcomments extension) is part of the editor now. Its "place me in
- * project to save" block (TurboWarp copies) is taken out of the scripts before they are loaded.
- * @param {object} blocks The raw blocks of one sprite or the stage from the project file.
- */
-const removeBetterCommentsBlocks = function (blocks) {
-    for (const id of Object.keys(blocks)) {
-        const block = blocks[id];
-        if (!block || typeof block !== 'object' || Array.isArray(block)) continue;
-        if (typeof block.opcode !== 'string' || !block.opcode.startsWith('SPcomments_')) continue;
-        const parent = block.parent && blocks[block.parent];
-        const next = block.next && blocks[block.next];
-        if (parent && parent.next === id) parent.next = block.next || null;
-        if (next) {
-            next.parent = parent ? block.parent : null;
-            if (!parent) {
-                next.topLevel = true;
-                next.x = block.x;
-                next.y = block.y;
-            }
-        }
-        delete blocks[id];
-    }
-};
-
-/**
  * @param {object} object The sprite or stage from project.json; its blocks are changed.
  * @param {Blocks} blocks The block container to fill.
  * @param {Runtime} runtime The runtime.
- * @param {ImportedExtensionsInfo} extensions The extension info being collected for this project.
  * @param {boolean} fromSingleSprite Whether it is a sprite added to the open project.
  */
-const loadBlocks = function (object, blocks, runtime, extensions, fromSingleSprite) {
-    const patcher = new OldExtensions(runtime);
-    patcher.registerExtensions(ExtensionPatches);
-    removeBetterCommentsBlocks(object.blocks);
-    // register and patch extensions
-    for (const blockId in object.blocks) {
-        if (!object.blocks.hasOwnProperty(blockId)) continue;
-        const blockJSON = object.blocks[blockId];
-        // this is a internal constant and cant be patched
-        if (typeof blockJSON !== 'object' || Array.isArray(blockJSON)) continue;
-        const extensionID = getExtensionIdForOpcode(blockJSON.opcode);
-        const isPatched = patcher.patchExists(extensionID);
-        if (isPatched) {
-            patcher.runExtensionPatch(extensionID, extensions, object);
-        }
-    }
-
+const loadBlocks = function (object, blocks, runtime, fromSingleSprite) {
     deserializeBlocks(object.blocks);
-    // Take a second pass to create objects and add extensions
-    const _converterCache = [];
+    // Take a second pass to create objects
     for (const blockId in object.blocks) {
         if (!object.blocks.hasOwnProperty(blockId)) continue;
         const blockJSON = object.blocks[blockId];
@@ -473,17 +319,8 @@ const loadBlocks = function (object, blocks, runtime, extensions, fromSingleSpri
             }
         }
 
-        // flag for conversion
-        if (runtime.origin === 'TurboWarp') {
-            if (blockJSON.opcode === 'procedures_call' || blockJSON.opcode === 'procedures_return') {
-                _converterCache.push(blockJSON);
-            }
-        }
         blocks.createBlock(blockJSON);
     }
-
-    // convert TurboWarp custom reporters to PenguinMod's format
-    if (runtime.origin === 'TurboWarp') for (const block of _converterCache) convertProcedureCompat(block, blocks);
 };
 
 module.exports = loadBlocks;
