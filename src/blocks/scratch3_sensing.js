@@ -2,7 +2,7 @@ const Cast = require('../util/cast');
 const Timer = require('../util/timer');
 const getMonitorIdForBlockWithArgs = require('../util/get-monitor-id');
 const SharedBlocks = require('./shared');
-const {pushSide, moveByPush} = require('../util/pm-hitbox-push');
+const {pushSide, moveByPush, hitboxOthers} = require('../util/pm-hitbox-push');
 const {worldToTarget} = require('../util/pos-math');
 
 class Scratch3SensingBlocks {
@@ -356,25 +356,6 @@ class Scratch3SensingBlocks {
         return point[0];
     }
 
-    /**
-     * Desktop fork (section 373): what the hitbox blocks compare with: the clones of a sprite (not being dragged), or
-     * the mouse as a point.
-     * @param {*} menu - the sprite's name or _mouse_
-     * @param {object} util - the util (ioQuery for the mouse)
-     * @returns {?object} {ids, point}; null for a sprite that does not exist
-     */
-    _hitboxOthers (menu, util) {
-        if (menu === '_mouse_') {
-            return {ids: null, point: [util.ioQuery('mouse', 'getScratchX'), util.ioQuery('mouse', 'getScratchY')]};
-        }
-        const sprite = this.runtime.getSpriteTargetByName(Cast.toString(menu));
-        if (!sprite) return null;
-        const ids = [];
-        const clones = sprite.sprite.clones;
-        for (let i = 0; i < clones.length; i++) if (!clones[i].dragging) ids.push(clones[i].drawableID);
-        return {ids, point: null};
-    }
-
     setHitbox (args, util) {
         if (util.target.isStage) return;
         util.target.setHitboxOff(Cast.toString(args.HITBOX).toLowerCase() === 'off');
@@ -402,7 +383,7 @@ class Scratch3SensingBlocks {
     hitboxDistance (args, util) {
         const renderer = this.runtime.renderer;
         if (!renderer || util.target.isStage) return 10000;
-        const others = this._hitboxOthers(args.SPRITE, util);
+        const others = hitboxOthers(this.runtime, args.SPRITE, util);
         if (!others) return 10000;
         const distance = renderer.pmHitboxDistance(util.target.drawableID, others.ids, others.point);
         return distance === Infinity ? 10000 : distance;
@@ -411,7 +392,7 @@ class Scratch3SensingBlocks {
     hitboxSide (args, util) {
         const renderer = this.runtime.renderer;
         if (!renderer || util.target.isStage) return '';
-        const others = this._hitboxOthers(args.SPRITE, util);
+        const others = hitboxOthers(this.runtime, args.SPRITE, util);
         if (!others) return '';
         return pushSide(util.target, renderer.pmHitboxPush(util.target.drawableID, others.ids, others.point));
     }
@@ -419,7 +400,7 @@ class Scratch3SensingBlocks {
     hitboxMoveOut (args, util) {
         const renderer = this.runtime.renderer;
         if (!renderer || util.target.isStage) return;
-        const others = this._hitboxOthers(args.SPRITE, util);
+        const others = hitboxOthers(this.runtime, args.SPRITE, util);
         if (!others) return;
         moveByPush(util.target, renderer.pmHitboxPush(util.target.drawableID, others.ids, others.point));
     }

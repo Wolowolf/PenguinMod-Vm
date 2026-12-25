@@ -2,18 +2,7 @@ const Cast = require('../util/cast');
 const MathUtil = require('../util/math-util');
 // Desktop fork (section 292): what most Motion blocks do is in shared/motion.js, used by the compiler too
 const SharedBlocks = require('./shared');
-
-const STAGE_ALIGNMENT = {
-    TOP_LEFT: 'top-left',
-    TOP_RIGHT: 'top-right',
-    BOTTOM_LEFT: 'bottom-left',
-    BOTTOM_RIGHT: 'bottom-right',
-    TOP: 'top',
-    LEFT: 'left',
-    RIGHT: 'right',
-    MIDDLE: 'middle',
-    BOTTOM: 'bottom'
-};
+const {hitboxOthers, mirrorDirection, bounceByPush} = require('../util/pm-hitbox-push');
 
 class Scratch3MotionBlocks {
     constructor (runtime) {
@@ -35,10 +24,10 @@ class Scratch3MotionBlocks {
             motion_movesteps: this.moveSteps,
             motion_turnright: this.turnRight,
             motion_turnleft: this.turnLeft,
-            motion_ifonedgebounce: this.ifOnEdgeBounce,
-            motion_ifonxybounce: this.ifOnXYBounce,
-            motion_ifonspritebounce: this.ifOnSpriteBounce,
-            motion_move_sprite_to_scene_side: this.moveToStageSide,
+            motion_ifonedgebounce: this.bounceOffEdge,
+            motion_ifonxybounce: this.bounceOffXY,
+            motion_ifonspritebounce: this.bounceOffSprite,
+            motion_move_sprite_to_scene_side: this.moveToCameraSide,
         };
         for (const opcode of Object.keys(this._shared)) {
             if (opcode.startsWith('motion_')) primitives[opcode] = this._shared[opcode];
@@ -46,72 +35,26 @@ class Scratch3MotionBlocks {
         return primitives;
     }
 
-    moveToStageSide(args, util) {
-        if (!this.runtime.renderer) return;
+    /**
+     * Section 509: "move to camera [side]": the sprite's hitbox (its outline while the hitbox is off) against that side
+     * or corner of what the camera shows, the middle of the other axis.
+     */
+    moveToCameraSide (args, util) {
+        const target = util.target;
+        const renderer = this.runtime.renderer;
+        if (!renderer || target.isStage) return;
         const side = Cast.toString(args.ALIGNMENT);
-        const stageWidth = this.runtime.stageWidth / 2;
-        const stageHeight = this.runtime.stageHeight / 2;
-        const snap = [];
-        switch (side) {
-        case STAGE_ALIGNMENT.TOP:
-            util.target.setXY(0, stageHeight);
-            snap.push('top');
-            break;
-        case STAGE_ALIGNMENT.LEFT:
-            util.target.setXY(0 - stageWidth, 0);
-            snap.push('left');
-            break;
-        case STAGE_ALIGNMENT.MIDDLE:
-            util.target.setXY(0, 0);
-            break;
-        case STAGE_ALIGNMENT.RIGHT:
-            util.target.setXY(stageWidth, 0);
-            snap.push('right');
-            break;
-        case STAGE_ALIGNMENT.BOTTOM:
-            util.target.setXY(0, 0 - stageHeight);
-            snap.push('bottom');
-            break;
-        case STAGE_ALIGNMENT.TOP_LEFT:
-            util.target.setXY(0 - stageWidth, stageHeight);
-            snap.push('top');
-            snap.push('left');
-            break;
-        case STAGE_ALIGNMENT.TOP_RIGHT:
-            util.target.setXY(stageWidth, stageHeight);
-            snap.push('top');
-            snap.push('right');
-            break;
-        case STAGE_ALIGNMENT.BOTTOM_LEFT:
-            util.target.setXY(0 - stageWidth, 0 - stageHeight);
-            snap.push('bottom');
-            snap.push('left');
-            break;
-        case STAGE_ALIGNMENT.BOTTOM_RIGHT:
-            util.target.setXY(stageWidth, 0 - stageHeight);
-            snap.push('bottom');
-            snap.push('right');
-            break;
-        }
-        const drawableID = util.target.drawableID;
-        const drawable = this.runtime.renderer._allDrawables[drawableID];
-        const boundingBox = drawable.getAABB();
-        snap.forEach(side => {
-            switch (side) {
-            case 'top':
-                util.target.setXY(util.target.x, boundingBox.bottom);
-                break;
-            case 'bottom':
-                util.target.setXY(util.target.x, boundingBox.top);
-                break;
-            case 'left':
-                util.target.setXY(boundingBox.right, util.target.y);
-                break;
-            case 'right':
-                util.target.setXY(boundingBox.left, util.target.y);
-                break;
-            }
-        });
+        const x = (side.endsWith('right') - side.endsWith('left')) * this.runtime.stageWidth / 2;
+        const y = (side.startsWith('top') - side.startsWith('bottom')) * this.runtime.stageHeight / 2;
+        const [ownX, ownY] = this.runtime.pmScreenToTarget(target, x, y);
+        target.setXY(ownX, ownY);
+        if (x === 0 && y === 0) return;
+        const bounds = renderer.pmScreenBounds(target.drawableID, true) ||
+            renderer.pmScreenBounds(target.drawableID, false);
+        target.pmMoveOnScreen(
+            x === 0 ? 0 : x - (x < 0 ? bounds.left : bounds.right),
+            y === 0 ? 0 : y - (y < 0 ? bounds.bottom : bounds.top)
+        );
     }
 
     getMonitored () {
@@ -156,144 +99,44 @@ class Scratch3MotionBlocks {
         this._shared.motion_pointtowards(args, util);
     }
 
-    ifOnEdgeBounce (args, util) {
-        this._ifOnEdgeBounce(util.target);
+    // Section 509: the bounce blocks: move the hitbox out and mirror the direction on the side it touched
+    bounceOffEdge (args, util) {
+        this._bounceOffEdge(util.target);
     }
-    _ifOnEdgeBounce (target) { // used by compiler
-        const stageWidth = this.runtime.stageWidth;
-        const stageHeight = this.runtime.stageHeight;
-        // Desktop fork (section 172): far from every edge the exact outline is not needed
-        if (target.renderer && this.runtime.renderer.pmIsWellInside(target.drawableID, stageWidth / 2, stageHeight / 2)) {
-            return;
-        }
-        // Section 427: the screen's edges, through the camera: the box on the screen, the direction as it shows there
-        const bounds = target.renderer ? this.runtime.renderer.pmScreenBounds(target.drawableID, false) : null;
-        if (!bounds) {
-            return;
-        }
+    _bounceOffEdge (target) { // used by compiler
+        // Section 427: the edges of what the camera shows, on the screen; the same test as "touching edge"
+        const bounds = target.pmEdgeBounds();
+        if (bounds === null) return;
+        const halfWidth = this.runtime.stageWidth / 2;
+        const halfHeight = this.runtime.stageHeight / 2;
+        // the sprite's direction as it shows on the screen is its own minus the camera's turn
         const turn = target.pmFixed ? 0 : this.runtime.pmCamera.direction - 90;
-        // Measure distance to edges.
-        // Values are positive when the sprite is far away,
-        // and clamped to zero when the sprite is beyond.
-        const distLeft = Math.max(0, (stageWidth / 2) + bounds.left);
-        const distTop = Math.max(0, (stageHeight / 2) - bounds.top);
-        const distRight = Math.max(0, (stageWidth / 2) - bounds.right);
-        const distBottom = Math.max(0, (stageHeight / 2) + bounds.bottom);
-        // Find the nearest edge.
-        let nearestEdge = '';
-        let minDist = Infinity;
-        if (distLeft < minDist) {
-            minDist = distLeft;
-            nearestEdge = 'left';
+        // a sprite wider or higher than the screen can't be brought inside, so it passes those two edges
+        if (bounds.right - bounds.left <= 2 * halfWidth) {
+            if (bounds.left < -halfWidth) mirrorDirection(target, 90 + turn);
+            else if (bounds.right > halfWidth) mirrorDirection(target, turn - 90);
         }
-        if (distTop < minDist) {
-            minDist = distTop;
-            nearestEdge = 'top';
+        if (bounds.top - bounds.bottom <= 2 * halfHeight) {
+            if (bounds.bottom < -halfHeight) mirrorDirection(target, turn);
+            else if (bounds.top > halfHeight) mirrorDirection(target, 180 + turn);
         }
-        if (distRight < minDist) {
-            minDist = distRight;
-            nearestEdge = 'right';
-        }
-        if (distBottom < minDist) {
-            minDist = distBottom;
-            nearestEdge = 'bottom';
-        }
-        if (minDist > 0) {
-            return; // Not touching any edge.
-        }
-        // Point away from the nearest edge.
-        const radians = MathUtil.degToRad(90 - (target.direction - turn));
-        let dx = Math.cos(radians);
-        let dy = -Math.sin(radians);
-        if (nearestEdge === 'left') {
-            dx = Math.max(0.2, Math.abs(dx));
-        } else if (nearestEdge === 'top') {
-            dy = Math.max(0.2, Math.abs(dy));
-        } else if (nearestEdge === 'right') {
-            dx = 0 - Math.max(0.2, Math.abs(dx));
-        } else if (nearestEdge === 'bottom') {
-            dy = 0 - Math.max(0.2, Math.abs(dy));
-        }
-        const newDirection = MathUtil.radToDeg(Math.atan2(dy, dx)) + 90 + turn;
-        target.setDirection(newDirection);
-        // Keep within the stage.
         target.pmKeepOnScreen();
     }
-    ifOnXYBounce(args, util) {
-        const x = Cast.toNumber(args.X);
-        const y = Cast.toNumber(args.Y);
-        const target = util.target;
-        const renderer = this.runtime.renderer;
-        if (!renderer || target.isStage) return;
-        // Desktop fork (section 481): touching the point by the hitbox (as "touching x y"), the nearest side from
-        // the hitbox's box; before, the box around the costume's visible pixels
-        if (!renderer.pmHitboxTouchingRect(target.drawableID, x, x, y, y)) return;
-        const bounds = renderer.pmHitboxBounds(target.drawableID);
-        if (!bounds) return;
-        // Find the distance to the point for all sides.
-        // We use this to figure out which side to bounce on.
-        let nearestEdge = '';
-        let minDist = Infinity;
-        for (let i = 0; i < 4; i++) {
-            const sides = ['left', 'top', 'right', 'bottom'];
-            let distx;
-            let disty;
-            switch (sides[i]) {
-            case 'left':
-            case 'right':
-                distx = x - bounds[sides[i]];
-                disty = y - target.y;
-                break;
-            case 'top':
-            case 'bottom':
-                distx = x - target.x;
-                disty = y - bounds[sides[i]];
-                break;
-            }
-            const distance = Math.sqrt((distx * distx) + (disty * disty));
-            if (distance < minDist) {
-                minDist = distance;
-                nearestEdge = sides[i];
-            }
-        }
-        // Point away from the nearest edge.
-        const radians = MathUtil.degToRad(90 - target.direction);
-        let dx = Math.cos(radians);
-        let dy = -Math.sin(radians);
-        if (nearestEdge === 'left') {
-            dx = Math.max(0.2, Math.abs(dx));
-        } else if (nearestEdge === 'top') {
-            dy = Math.max(0.2, Math.abs(dy));
-        } else if (nearestEdge === 'right') {
-            dx = 0 - Math.max(0.2, Math.abs(dx));
-        } else if (nearestEdge === 'bottom') {
-            dy = 0 - Math.max(0.2, Math.abs(dy));
-        }
-        const newDirection = MathUtil.radToDeg(Math.atan2(dy, dx)) + 90;
-        target.setDirection(newDirection);
-    }
-    ifOnSpriteBounce (args, util) {
-        if (args.SPRITE === '_mouse_') {
-            const x = util.ioQuery('mouse', 'getScratchX', [util.target]);
-            const y = util.ioQuery('mouse', 'getScratchY', [util.target]);
-            return this.ifOnXYBounce({ X: x, Y: y }, util);
-        } else if (args.SPRITE === '_random_') {
-            const stageWidth = this.runtime.stageWidth;
-            const stageHeight = this.runtime.stageHeight;
-            const [x, y] = this.runtime.pmScreenToTarget(util.target, // section 427: somewhere on the screen
-                Math.round(stageWidth * (this.runtime.pmRandom() - 0.5)),
-                Math.round(stageHeight * (this.runtime.pmRandom() - 0.5)));
-            return this.ifOnXYBounce({ X: x, Y: y }, util);
-        } 
-        const spriteName = Cast.toString(args.SPRITE);
-        const bounceTarget = this.runtime.getSpriteTargetByName(spriteName);
-        if (!bounceTarget) return;
-        const point = util.target.spriteTouchingPoint(spriteName);
-        if (!point) return;
-        return this.ifOnXYBounce({ X: point[0], Y: point[1] }, util);
-        
+
+    bounceOffXY (args, util) {
+        this._bounceOff(util.target, null, [Cast.toNumber(args.X), Cast.toNumber(args.Y)]);
     }
 
+    bounceOffSprite (args, util) {
+        const others = hitboxOthers(this.runtime, args.SPRITE, util);
+        if (others) this._bounceOff(util.target, others.ids, others.point);
+    }
+
+    _bounceOff (target, ids, point) {
+        const renderer = this.runtime.renderer;
+        if (!renderer || target.isStage) return;
+        bounceByPush(target, () => renderer.pmHitboxPush(target.drawableID, ids, point));
+    }
 }
 
 module.exports = Scratch3MotionBlocks;

@@ -22,7 +22,7 @@ const Cast = require('../../util/cast');
 const StageLayering = require('../../engine/stage-layering');
 const TileLayer = require('./tile-layer');
 const Tiled = require('./tiled');
-const {pushSide, moveByPush} = require('../../util/pm-hitbox-push');
+const {pushSide, moveByPush, bounceByPush} = require('../../util/pm-hitbox-push');
 
 /** Most tiles one block changes or reads at once (fill, put, as text). */
 const MAX_TILES = 1 << 22;
@@ -340,6 +340,13 @@ class Tilemaps {
                     opcode: 'moveOut',
                     blockType: BlockType.COMMAND,
                     text: 'move out of tilemap [MAP]',
+                    arguments: {MAP: map},
+                    filter: [TargetType.SPRITE]
+                },
+                {
+                    opcode: 'bounceOff',
+                    blockType: BlockType.COMMAND,
+                    text: 'bounce off tilemap [MAP]',
                     arguments: {MAP: map},
                     filter: [TargetType.SPRITE]
                 },
@@ -1156,6 +1163,10 @@ class Tilemaps {
 
     moveOut (args, util) {
         moveByPush(util.target, this._push(args, util));
+    }
+
+    bounceOff (args, util) { // section 509
+        bounceByPush(util.target, () => this._push(args, util));
     }
 
     sideOf (args, util) {

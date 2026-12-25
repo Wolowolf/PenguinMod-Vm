@@ -63,6 +63,10 @@ FakeRenderer.prototype.getBounds = function (d) { // eslint-disable-line no-unus
     return {left: this.x, right: this.x, top: this.y, bottom: this.y};
 };
 
+FakeRenderer.prototype.pmIsWellInside = function () {
+    return false;
+};
+
 FakeRenderer.prototype.pmScreenBounds = function (d) {
     return this.getBounds(d);
 };

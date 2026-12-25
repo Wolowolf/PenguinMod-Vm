@@ -352,23 +352,37 @@ class RenderedTarget extends Target {
     }
 
     /**
-     * Section 427: move a sprite back onto the screen (was keepInFence: "if on edge, bounce"). Works on the
-     * outline's box on the screen, after the camera, and turns the move back into the sprite's own coordinates.
+     * Section 427: move a sprite back onto the screen, by its hitbox's box there, after the camera ("bounce off camera
+     * edge"). Section 509: an axis on which it is larger than the screen is left alone.
      */
     pmKeepOnScreen () {
-        if (!this.renderer || this.isStage) return;
-        const bounds = this.renderer.pmScreenBounds(this.drawableID, false);
-        if (!bounds) return;
+        const bounds = this.pmEdgeBounds();
+        if (bounds === null) return;
         const halfWidth = this.runtime.stageWidth / 2;
         const halfHeight = this.runtime.stageHeight / 2;
         let dx = 0;
         let dy = 0;
-        if (bounds.left < -halfWidth) dx += -halfWidth - bounds.left;
-        if (bounds.right > halfWidth) dx += halfWidth - bounds.right;
-        if (bounds.top > halfHeight) dy += halfHeight - bounds.top;
-        if (bounds.bottom < -halfHeight) dy += -halfHeight - bounds.bottom;
+        if (bounds.right - bounds.left <= 2 * halfWidth) {
+            if (bounds.left < -halfWidth) dx = -halfWidth - bounds.left;
+            else if (bounds.right > halfWidth) dx = halfWidth - bounds.right;
+        }
+        if (bounds.top - bounds.bottom <= 2 * halfHeight) {
+            if (bounds.top > halfHeight) dy = halfHeight - bounds.top;
+            else if (bounds.bottom < -halfHeight) dy = -halfHeight - bounds.bottom;
+        }
+        this.pmMoveOnScreen(dx, dy);
+    }
+
+    /**
+     * Section 509: move a sprite by a distance on the screen, turned and scaled back into its own coordinates.
+     * @param {number} dx - to the right on the screen
+     * @param {number} dy - up on the screen
+     */
+    pmMoveOnScreen (dx, dy) {
+        // not finite: the sprite is infinitely far away
+        if ((dx === 0 && dy === 0) || !Number.isFinite(dx) || !Number.isFinite(dy)) return;
         const camera = this.runtime.pmCamera;
-        if ((dx !== 0 || dy !== 0) && !this.pmFixed && !cameraStill(camera)) {
+        if (!this.pmFixed && !cameraStill(camera)) {
             const [cos, sin, scale] = turnOf(camera);
             const wx = ((dx * cos) + (dy * sin)) / scale;
             const wy = ((dy * cos) - (dx * sin)) / scale;
@@ -996,21 +1010,26 @@ class RenderedTarget extends Target {
      * @return {boolean} True iff the rendered target is touching the stage edge.
      */
     isTouchingEdge () {
-        if (this.renderer) {
-            const stageWidth = this.runtime.stageWidth;
-            const stageHeight = this.runtime.stageHeight;
-            // Desktop fork (section 373): the hitbox's box; none (hitbox off) touches nothing
-            // Section 427: on the screen, after the camera
-            const bounds = this.renderer.pmScreenBounds(this.drawableID, true);
-            if (!bounds) return false;
-            if (bounds.left < -stageWidth / 2 ||
-                bounds.right > stageWidth / 2 ||
-                bounds.top > stageHeight / 2 ||
-                bounds.bottom < -stageHeight / 2) {
-                return true;
-            }
-        }
-        return false;
+        return this.pmEdgeBounds() !== null;
+    }
+
+    /**
+     * Section 509: the hitbox's box on the screen when it reaches past an edge of it, for "touching edge" and "bounce
+     * off camera edge".
+     * @return {?Rectangle} the box; null when it touches no edge
+     */
+    pmEdgeBounds () {
+        if (!this.renderer) return null;
+        const halfWidth = this.runtime.stageWidth / 2;
+        const halfHeight = this.runtime.stageHeight / 2;
+        // Desktop fork (section 172): far from every edge the exact hitbox is not needed
+        if (this.renderer.pmIsWellInside(this.drawableID, halfWidth, halfHeight)) return null;
+        // Desktop fork (section 373): the hitbox's box; none (hitbox off) touches nothing
+        // Section 427: on the screen, after the camera
+        const bounds = this.renderer.pmScreenBounds(this.drawableID, true);
+        if (bounds && (bounds.left < -halfWidth || bounds.right > halfWidth ||
+            bounds.top > halfHeight || bounds.bottom < -halfHeight)) return bounds;
+        return null;
     }
 
     /**

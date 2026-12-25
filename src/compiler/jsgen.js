@@ -491,7 +491,7 @@ const LOOP_TYPES_KINDS = new Set([
     'list.add', 'list.delete', 'list.deleteAll', 'list.insert', 'list.replace', 'list.show', 'list.hide',
     
     'motion.changeX', 'motion.changeY', 'motion.setX', 'motion.setY', 'motion.setXY', 'motion.step',
-    'motion.setDirection', 'motion.setRotationStyle', 'motion.ifOnEdgeBounce',
+    'motion.setDirection', 'motion.setRotationStyle', 'motion.bounceOffEdge',
     'looks.show', 'looks.hide', 'looks.setSize', 'looks.changeSize', 'looks.setEffect', 'looks.changeEffect',
     'looks.clearEffects', 'looks.switchCostume', 'looks.nextCostume', 'looks.goToFront', 'looks.goToBack',
     'looks.forwardLayers', 'looks.backwardLayers',
@@ -917,7 +917,7 @@ const KEEPS_PLAIN_SETUP = new Set([
 // costumes and backdrops (a hook or the block starts hats).
 const KEEPS_PLAIN_SETUP_MORE = new Set([
     'motion.setX', 'motion.setY', 'motion.setXY', 'motion.changeX', 'motion.changeY', 'motion.changeXY', 'motion.step',
-    'motion.setDirection', 'motion.setRotationStyle', 'motion.ifOnEdgeBounce', 'motion.pointTowardsXY', 'motion.turnAround',
+    'motion.setDirection', 'motion.setRotationStyle', 'motion.bounceOffEdge', 'motion.pointTowardsXY', 'motion.turnAround',
     'motion.goTo', 'motion.pointTowards', 'motion.direction',
     'looks.setSize', 'looks.changeSize', 'looks.setEffect', 'looks.changeEffect', 'looks.clearEffects', 'looks.hide',
     'looks.show', 'looks.showOrHide', 'looks.setStretch', 'looks.changeStretch', 'looks.size', 'looks.costumeNumber',
@@ -2805,7 +2805,7 @@ class JSGenerator {
             this.source += shared('motion_pointtowards', {TOWARDS: this.rawValue(this.descendInput(node.towards))});
             break;
         case 'motion.xyBounce':
-            this.source += `runtime.ext_scratch3_motion.ifOnXYBounce({X: ${this.rawValue(this.descendInput(node.x))}, Y: ${this.rawValue(this.descendInput(node.y))}}, {target});\n`;
+            this.source += `runtime.ext_scratch3_motion.bounceOffXY({X: ${this.rawValue(this.descendInput(node.x))}, Y: ${this.rawValue(this.descendInput(node.y))}}, {target});\n`;
             break;
         case 'looks.setLayer':
             this.source += shared('looks_layersSetLayer', {NUM: this.exactNumber(this.descendInput(node.layer))});
@@ -2938,8 +2938,8 @@ class JSGenerator {
             this.source += shared('motion_changeyby', {DY: dy});
             break;
         }
-        case 'motion.ifOnEdgeBounce':
-            this.source += `runtime.ext_scratch3_motion._ifOnEdgeBounce(target);\n`;
+        case 'motion.bounceOffEdge':
+            this.source += `runtime.ext_scratch3_motion._bounceOffEdge(target);\n`;
             break;
         case 'motion.setDirection':
             this.source += shared('motion_pointindirection', {DIRECTION: this.descendInput(node.direction).asNumber()});

@@ -1541,7 +1541,7 @@ class ScriptTreeGenerator {
             };
         case 'motion_ifonedgebounce':
             return {
-                kind: 'motion.ifOnEdgeBounce'
+                kind: 'motion.bounceOffEdge'
             };
         case 'motion_movesteps':
             return {
@@ -2521,10 +2521,10 @@ class ScriptTreeGenerator {
         case 'sensing_hitboxmoveout':
             return this.coreDirectCall('scratch3_sensing', 'hitboxMoveOut', input, ['SPRITE'], {}, 'io');
         case 'motion_ifonspritebounce':
-            return this.coreDirectCall('scratch3_motion', 'ifOnSpriteBounce', input, ['SPRITE'], {}, 'io');
+            return this.coreDirectCall('scratch3_motion', 'bounceOffSprite', input, ['SPRITE'], {}, 'io');
         case 'motion_move_sprite_to_scene_side':
             if (!block.fields.ALIGNMENT) return null;
-            return this.coreDirectCall('scratch3_motion', 'moveToStageSide', input, [], {ALIGNMENT: block.fields.ALIGNMENT.value});
+            return this.coreDirectCall('scratch3_motion', 'moveToCameraSide', input, [], {ALIGNMENT: block.fields.ALIGNMENT.value});
         case 'sound_play':
             return this.coreDirectCall('scratch3_sound', 'playSound', input, ['SOUND_MENU']);
         case 'sound_playallsounds':

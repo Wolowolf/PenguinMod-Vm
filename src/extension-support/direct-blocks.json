@@ -873,6 +873,7 @@
   "pmTilemap_touchingMap",
   "pmTilemap_touchingTile",
   "pmTilemap_moveOut",
+  "pmTilemap_bounceOff",
   "pmTilemap_sideOf",
   "pmTilemap_setSolid",
   "pmTilemap_setAllSolid",

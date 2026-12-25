@@ -2,7 +2,7 @@
 // (RenderWebGL.pmSetCamera: one matrix, no work per sprite); the runtime keeps them (runtime.pmCamera,
 // runtime.pmSetCamera, util/pos-math.js). Sprites live in the world and go anywhere (no fencing); a sprite fixed to
 // the screen (an interface sprite) keeps screen coordinates, and so does the backdrop unless it is made part of the
-// world. The mouse, touching, "touching edge", "if on edge, bounce", say bubbles, dragging and the pen all follow
+// world. The mouse, touching, "touching edge", "bounce off camera edge", say bubbles, dragging and the pen all follow
 // the camera. The camera direction works like a sprite's: 90 is upright, turning right raises it.
 // Replaces PenguinMod's camera extension (named cameras, sprites bound to one, moved one by one).
 const BlockType = require('../../extension-support/block-type');
