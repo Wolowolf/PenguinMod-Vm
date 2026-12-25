@@ -1,6 +1,5 @@
 const EventEmitter = require('events');
 const {OrderedMap, Map: ImmutableMap} = require('immutable');
-const ExtendedJSON = require('@turbowarp/json');
 
 const ArgumentType = require('../extension-support/argument-type');
 const Blocks = require('./blocks');
@@ -63,8 +62,6 @@ const defaultBlockPackages = {
     // Desktop fork (section 402): scratch3_procedures only served the interpreter; the compiler builds custom blocks
 };
 
-// PMDESKTOP_STAGE_PATCH: options that are always on (section 21)
-const PM_ALWAYS_ON = {maxClones: Infinity, miscLimits: false, dangerousOptimizations: true};
 const FrameLoop = require('./tw-frame-loop');
 // PMDESKTOP_EDGEHATS (section 63)
 const edgeHats = require('./edge-hats');
@@ -77,7 +74,19 @@ const {setupInitialState} = require('./pm-interpolate');
 
 const defaultExtensionColors = ['#0FBD8C', '#0DA57A', '#0B8E69'];
 
-const COMMENT_CONFIG_MAGIC = ' // _twconfig_';
+/**
+ * Desktop fork (section 508): the settings a project starts with. A project stores the ones it changed, as "settings" in
+ * its project.json.
+ */
+const DEFAULT_SETTINGS = {
+    framerate: 30,
+    interpolation: false,
+    turbo: false,
+    width: 480,
+    height: 360,
+    runtimeOptions: {disableOffscreenRendering: true, disableDirectionClamping: false},
+    compilerOptions: {warpTimer: true}
+};
 
 /**
  * Information used for converting Scratch argument types into scratch-blocks data.
@@ -630,6 +639,13 @@ class Runtime extends EventEmitter {
          */
         this.folderColors = Object.create(null);
 
+        /**
+         * Desktop fork (section 508): the order of the block categories in the editor (their ids), saved in the project;
+         * null: the usual order. Set by the editor (category drag).
+         * @type {?Array.<string>}
+         */
+        this.categoryOrder = null;
+
         this._stageTarget = null;
 
         this.addonBlocks = {};
@@ -637,17 +653,9 @@ class Runtime extends EventEmitter {
         this.stageWidth = Runtime.STAGE_WIDTH;
         this.stageHeight = Runtime.STAGE_HEIGHT;
 
-        this.runtimeOptions = {
-            maxClones: Runtime.MAX_CLONES,
-            miscLimits: true,
-            dangerousOptimizations: false,
-            disableOffscreenRendering: false,
-            disableDirectionClamping: false
-        };
+        this.runtimeOptions = Object.assign({}, DEFAULT_SETTINGS.runtimeOptions);
 
-        this.compilerOptions = {
-            warpTimer: false
-        };
+        this.compilerOptions = Object.assign({}, DEFAULT_SETTINGS.compilerOptions);
 
         this.optimizationUtil = {
             sin: new Array(360),
@@ -659,15 +667,6 @@ class Runtime extends EventEmitter {
         }
 
         this.debug = false;
-
-        this._defaultStoredSettings = this._generateAllProjectOptions();
-        // PMDESKTOP_STAGE_PATCH (section 21): saved settings are compared with Scratch's defaults, except that
-        // disabled off-screen rendering is the default here (so turning it off is what gets saved).
-        this._defaultStoredSettings.runtimeOptions = Object.assign({}, this._defaultStoredSettings.runtimeOptions, {disableOffscreenRendering: true});
-        this.runtimeOptions = Object.assign({}, this.runtimeOptions, {disableOffscreenRendering: true}, PM_ALWAYS_ON);
-        this.compilerOptions = Object.assign({}, this.compilerOptions, {warpTimer: true});
-        // Desktop fork (section 418): the warp timer is saved with the project; on is the default (not saved).
-        this._defaultStoredSettings.compilerOptions = {warpTimer: true};
 
         /**
          * TW: We support a "packaged runtime" mode. This can be used when:
@@ -1365,15 +1364,6 @@ class Runtime extends EventEmitter {
     static get THREAD_STEP_INTERVAL_COMPATIBILITY () {
         // tw: not used, only exists for compatibility
         return 1000 / 30;
-    }
-
-    /**
-     * How many clones can be created at a time.
-     * @const {number}
-     */
-    static get MAX_CLONES () {
-        // tw: clone limit is set per-runtime in runtimeOptions, this is only the initial value
-        return 300;
     }
 
     // -----------------------------------------------------------------------------
@@ -3713,7 +3703,7 @@ class Runtime extends EventEmitter {
      * @param {*} runtimeOptions New options
      */
     setRuntimeOptions (runtimeOptions) {
-        this.runtimeOptions = Object.assign({}, this.runtimeOptions, runtimeOptions, PM_ALWAYS_ON);
+        this.runtimeOptions = Object.assign({}, this.runtimeOptions, runtimeOptions);
         this.emit(Runtime.RUNTIME_OPTIONS_CHANGED, this.runtimeOptions);
         if (this.renderer) {
             // if these miss match then update (do full rerender as the state drastically changes output)
@@ -3861,122 +3851,77 @@ class Runtime extends EventEmitter {
         return null;
     }
 
-    findProjectOptionsComment () {
-        const target = this.getTargetForStage();
-        const comments = target.comments;
-        for (const comment of Object.values(comments)) {
-            if (comment.text.includes(COMMENT_CONFIG_MAGIC)) {
-                return comment;
-            }
-        }
-        return null;
+    /**
+     * Desktop fork (section 508): puts the settings back to their defaults, before a project is loaded.
+     * A new project starts at 60 FPS and 1920x1080 (section 21). A packaged game keeps the turbo mode and warp timer its
+     * packager chose.
+     * @param {boolean} newProject Whether it is a new project.
+     */
+    resetSettings (newProject) {
+        this.setFramerate(newProject ? 60 : DEFAULT_SETTINGS.framerate);
+        this.setStageSize(newProject ? 1920 : DEFAULT_SETTINGS.width, newProject ? 1080 : DEFAULT_SETTINGS.height);
+        this.applySettings({
+            interpolation: DEFAULT_SETTINGS.interpolation,
+            turbo: DEFAULT_SETTINGS.turbo,
+            runtimeOptions: DEFAULT_SETTINGS.runtimeOptions,
+            compilerOptions: DEFAULT_SETTINGS.compilerOptions
+        });
     }
 
-    parseProjectOptions (optComment) {
-        const comment = optComment ?? this.findProjectOptionsComment();
-        // Desktop fork (section 418): a project without a stored warp timer gets the default (on); a packaged game
-        // keeps its packager setting.
-        this._pmSetStoredWarpTimer(true);
-        if (!comment) return;
-        const lineWithMagic = comment.text.split('\n').find(i => i.endsWith(COMMENT_CONFIG_MAGIC));
-        if (!lineWithMagic) {
-            log.warn('Config comment does not contain valid line');
-            return;
+    /**
+     * Desktop fork (section 508): applies the settings stored in a project; the ones it does not name stay.
+     * @param {*} settings The project's "settings" (see DEFAULT_SETTINGS).
+     */
+    applySettings (settings) {
+        if (!settings || typeof settings !== 'object') return;
+        const {framerate, interpolation, turbo, width, height, runtimeOptions, compilerOptions} = settings;
+        if (typeof framerate === 'number') this.setFramerate(framerate);
+        if (typeof interpolation === 'boolean') this.setInterpolation(interpolation);
+        if (typeof turbo === 'boolean' && !this.isPackagedProject && turbo !== this.turboMode) {
+            this.turboMode = turbo;
+            this.emit(turbo ? Runtime.TURBO_MODE_ON : Runtime.TURBO_MODE_OFF);
         }
-
-        const jsonText = lineWithMagic.slice(0, lineWithMagic.length - COMMENT_CONFIG_MAGIC.length);
-        let parsed;
-        try {
-            parsed = ExtendedJSON.parse(jsonText);
-            if (!parsed || typeof parsed !== 'object') {
-                throw new Error('Invalid object');
-            }
-        } catch (e) {
-            log.warn('Config comment has invalid JSON', e);
-            return;
+        const options = {};
+        for (const key of Object.keys(DEFAULT_SETTINGS.runtimeOptions)) {
+            if (runtimeOptions && typeof runtimeOptions[key] === 'boolean') options[key] = runtimeOptions[key];
         }
-
-        if (typeof parsed.framerate === 'number') {
-            this.setFramerate(parsed.framerate);
+        if (Object.keys(options).length) this.setRuntimeOptions(options);
+        // Section 418: only when it changes (changing it clears every compiled script)
+        const warpTimer = compilerOptions && compilerOptions.warpTimer;
+        if (typeof warpTimer === 'boolean' && !this.isPackagedProject && this.compilerOptions.warpTimer !== warpTimer) {
+            this.setCompilerOptions({warpTimer});
         }
-        this.setInterpolation(parsed.interpolation);
-        if (parsed.turbo) {
-            this.turboMode = true;
-            this.emit(Runtime.TURBO_MODE_ON);
-        }
-        if (parsed.runtimeOptions) {
-            this.setRuntimeOptions(parsed.runtimeOptions);
-        }
-        if (parsed.compilerOptions && typeof parsed.compilerOptions.warpTimer === 'boolean') {
-            this._pmSetStoredWarpTimer(parsed.compilerOptions.warpTimer);
-        }
-        if (typeof parsed.hq === 'boolean' && this.renderer) {
-            this.renderer.setUseHighQualityRender(parsed.hq);
-        }
-        const storedWidth = +parsed.width || this.stageWidth;
-        const storedHeight = +parsed.height || this.stageHeight;
-        if (storedWidth !== this.stageWidth || storedHeight !== this.stageHeight) {
-            this.setStageSize(storedWidth, storedHeight);
+        const stageWidth = +width || this.stageWidth;
+        const stageHeight = +height || this.stageHeight;
+        if (stageWidth !== this.stageWidth || stageHeight !== this.stageHeight) {
+            this.setStageSize(stageWidth, stageHeight);
         }
     }
 
     /**
-     * Desktop fork (section 418): applies a project's warp timer setting, except in a packaged game, and only when
-     * it changes (changing it clears every compiled script).
-     * @param {boolean} warpTimer The setting.
+     * Desktop fork (section 508): the settings that differ from the defaults, to be stored in the project.
+     * @returns {object} The settings; empty when all are the defaults.
      */
-    _pmSetStoredWarpTimer (warpTimer) {
-        if (this.isPackagedProject || this.compilerOptions.warpTimer === warpTimer) return;
-        this.setCompilerOptions({warpTimer});
-    }
-
-    _generateAllProjectOptions () {
-        return {
-            framerate: this.frameLoop.framerate,
-            interpolation: !!this.interpolationEnabled,
-            runtimeOptions: this.runtimeOptions,
-            compilerOptions: {warpTimer: !!this.compilerOptions.warpTimer},
-            turbo: this.turboMode,
-            hq: this.renderer ? this.renderer.useHighQualityRender : true,
-            width: this.stageWidth,
-            height: this.stageHeight
-        };
-    }
-
-    generateDifferingProjectOptions () {
-        const difference = (oldObject, newObject) => {
+    getChangedSettings () {
+        const changed = (now, defaults) => {
             const result = {};
-            for (const key of Object.keys(newObject)) {
-                const newValue = newObject[key];
-                const oldValue = oldObject[key];
-                if (typeof newValue === 'object' && newValue) {
-                    const valueDiffering = difference(oldValue, newValue);
-                    if (Object.keys(valueDiffering).length > 0) {
-                        result[key] = valueDiffering;
-                    }
-                } else if (newValue !== oldValue) {
-                    result[key] = newValue;
-                }
+            for (const key of Object.keys(defaults)) {
+                if (typeof defaults[key] === 'object') {
+                    const inner = changed(now[key], defaults[key]);
+                    if (Object.keys(inner).length) result[key] = inner;
+                } else if (now[key] !== defaults[key]) result[key] = now[key];
             }
             return result;
         };
-        return difference(this._defaultStoredSettings, this._generateAllProjectOptions());
-    }
-
-    storeProjectOptions (pmOnlyIfChanged) {
-        const options = this.generateDifferingProjectOptions();
-        // TODO: translate
-        const text = `Configuration for https://penguinmod.com/\nYou can move, resize, and minimize this comment, but don't edit it by hand. This comment can be deleted to remove the stored settings.\n${ExtendedJSON.stringify(options)}${COMMENT_CONFIG_MAGIC}`;
-        const existingComment = this.findProjectOptionsComment();
-        if (pmOnlyIfChanged && (existingComment ? existingComment.text === text : Object.keys(options).length === 0)) return;
-        if (existingComment) {
-            existingComment.text = text;
-        } else {
-            const target = this.getTargetForStage();
-            // TODO: smarter position logic
-            target.createComment(uid(), null, text, 50, 50, 350, 170, false);
-        }
-        this.emitProjectChanged();
+        return changed({
+            framerate: this.frameLoop.framerate,
+            interpolation: !!this.interpolationEnabled,
+            turbo: this.turboMode,
+            width: this.stageWidth,
+            height: this.stageHeight,
+            runtimeOptions: this.runtimeOptions,
+            compilerOptions: this.compilerOptions
+        }, DEFAULT_SETTINGS);
     }
 
     /**
@@ -4440,14 +4385,6 @@ class Runtime extends EventEmitter {
     changeCloneCounter (changeAmount) {
         this._cloneCounter += changeAmount;
         this._pmClonesChanged = true;
-    }
-
-    /**
-     * Return whether there are clones available.
-     * @return {boolean} True until the number of clones hits runtimeOptions.maxClones
-     */
-    clonesAvailable () {
-        return this._cloneCounter < this.runtimeOptions.maxClones;
     }
 
     /**

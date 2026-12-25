@@ -167,16 +167,13 @@ class Mouse {
      * Get the X position of the mouse in scratch coordinates.
      * Section 427: in the world, through the camera; on the screen for a sprite fixed to the screen.
      * @param {?Target} target - the sprite asking (its coordinates); none: the world
-     * @return {number} Clamped and integer rounded X position of the mouse cursor.
+     * @return {number} X position of the mouse cursor.
      */
     getScratchX (target) {
         if (this.pointerLocked) return this._scratchX;
         const camera = this.runtime.pmCamera;
         const mouseX = (target && target.pmFixed) || cameraStill(camera) ? this._scratchX :
             screenToWorld(camera, this._scratchX, this._scratchY)[0];
-        if (this.runtime.runtimeOptions.miscLimits) {
-            return Math.round(mouseX);
-        }
         return roundToThreeDecimals(mouseX);
     }
 
@@ -184,16 +181,13 @@ class Mouse {
      * Get the Y position of the mouse in scratch coordinates.
      * Section 427: see getScratchX.
      * @param {?Target} target - the sprite asking; none: the world
-     * @return {number} Clamped and integer rounded Y position of the mouse cursor.
+     * @return {number} Y position of the mouse cursor.
      */
     getScratchY (target) {
         if (this.pointerLocked) return this._scratchY;
         const camera = this.runtime.pmCamera;
         const mouseY = (target && target.pmFixed) || cameraStill(camera) ? this._scratchY :
             screenToWorld(camera, this._scratchX, this._scratchY)[1];
-        if (this.runtime.runtimeOptions.miscLimits) {
-            return Math.round(mouseY);
-        }
         return roundToThreeDecimals(mouseY);
     }
 

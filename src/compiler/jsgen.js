@@ -1018,7 +1018,6 @@ class JSGenerator {
         this.variableInputs = {};
 
         this.isWarp = script.isWarp;
-        this.isOptimized = script.isOptimized;
         this.optimizationUtil = script.optimizationUtil;
         this.isProcedure = script.isProcedure;
         // Desktop fork (section 489): whether the code being written is in a branch handed to a custom block, and in
@@ -1789,11 +1788,8 @@ class JSGenerator {
             return new TypedInput(shared('operator_contains', {STRING1: this.descendInput(node.string).asString(), STRING2: this.descendInput(node.contains).asString()}), TYPE_BOOLEAN);
         case 'op.cos':
             // pm: optimizations allow us to use a premade list for sin values on integers
-            if (this.isOptimized) {
-                // Desktop fork (section 187): the input is worked out once
-                return new TypedInput(`coreCos(runtime, ${this.descendInput(node.value).asNumber()})`, TYPE_NUMBER_NAN);
-            }
-            return new TypedInput(this.mathop('cos', this.descendInput(node.value).asNumber()), TYPE_NUMBER_NAN);
+            // Desktop fork (section 187): the input is worked out once
+            return new TypedInput(`coreCos(runtime, ${this.descendInput(node.value).asNumber()})`, TYPE_NUMBER_NAN);
         case 'op.divide':
             // Can be NaN: 0 / 0, Infinity / Infinity (section 246: only when the inputs can be those)
             return this.binaryNumber(node, 'operator_divide', numberFacts.divide);
@@ -1924,11 +1920,8 @@ class JSGenerator {
             return this.unaryNumber(node.value, v => this.mathop('sign', v), TYPE_NUMBER, numberFacts.sign);
         case 'op.sin':
             // pm: optimizations allow us to use a premade list for sin values on integers
-            if (this.isOptimized) {
-                // Desktop fork (section 187): the input is worked out once
-                return new TypedInput(`coreSin(runtime, ${this.descendInput(node.value).asNumber()})`, TYPE_NUMBER_NAN);
-            }
-            return new TypedInput(this.mathop('sin', this.descendInput(node.value).asNumber()), TYPE_NUMBER_NAN);
+            // Desktop fork (section 187): the input is worked out once
+            return new TypedInput(`coreSin(runtime, ${this.descendInput(node.value).asNumber()})`, TYPE_NUMBER_NAN);
         case 'op.sqrt':
             // Can be NaN: Math.sqrt(-1) (section 246: only when the input can be below 0)
             return this.unaryNumber(node.value, v => this.mathop('sqrt', v), TYPE_NUMBER_NAN, numberFacts.sqrt);

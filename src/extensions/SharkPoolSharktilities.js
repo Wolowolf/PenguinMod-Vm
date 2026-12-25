@@ -290,13 +290,11 @@ module.exports = require('../extension-support/scratch-api-extension')(function 
       if (!Object.prototype.hasOwnProperty.call(soundState.effects, effect)) return;
       soundState.effects[effect] = args.VALUE;
       runtime.ext_scratch3_sound._syncEffectsForTarget(target);
-      if (runtime.runtimeOptions.miscLimits) return Promise.resolve();
       runtime.requestRedraw();
     }
     _updateVolume(volume, target) {
       target.volume = volume;
       runtime.ext_scratch3_sound._syncEffectsForTarget(target);
-      if (runtime.runtimeOptions.miscLimits) return Promise.resolve();
       runtime.requestRedraw();
     }
   }

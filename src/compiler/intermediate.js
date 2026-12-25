@@ -48,7 +48,6 @@ class IntermediateScript {
          * pm: Whether this script should use dangerous optimizations.
          * @type {boolean}
          */
-        this.isOptimized = false;
 
         /**
          * pm: An object containing stuff for optimization.

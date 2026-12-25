@@ -428,7 +428,6 @@ module.exports = require('../extension-support/scratch-api-extension')(function 
       sceneData.extra.runtimeOpts = {
         turbomode: runtime.turboMode,
         interpolate: runtime.interpolationEnabled,
-        miscLim: runtime.runtimeOptions.miscLimits,
         highQuality: render.useHighQualityRender,
         fps: runtime.frameLoop.framerate,
         dimensions: [runtime.stageWidth, runtime.stageHeight]

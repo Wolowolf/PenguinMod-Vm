@@ -124,15 +124,12 @@ class Touch {
      * Section 427: in the world, through the camera; on the screen for a sprite fixed to the screen.
      * @param {number} finger The finger index that we are getting
      * @param {?Target} target - the sprite asking; none: the world
-     * @return {number} Clamped and integer rounded X position of the finger cursor.
+     * @return {number} X position of the finger cursor.
      */
     getScratchX (finger, target) {
         const f = this.fingers[finger];
         if (!f) return 0;
         const x = this._pmPoint(f, target)[0];
-        if (this.runtime.runtimeOptions.miscLimits) {
-            return Math.round(x);
-        }
         return roundToThreeDecimals(x);
     }
 
@@ -152,15 +149,12 @@ class Touch {
      * Get the Y position of the finger in scratch coordinates.
      * @param {number} finger The finger index that we are getting
      * @param {?Target} target - the sprite asking; none: the world
-     * @return {number} Clamped and integer rounded Y position of the finger cursor.
+     * @return {number} Y position of the finger cursor.
      */
     getScratchY (finger, target) {
         const f = this.fingers[finger];
         if (!f) return 0;
         const y = this._pmPoint(f, target)[1];
-        if (this.runtime.runtimeOptions.miscLimits) {
-            return Math.round(y);
-        }
         return roundToThreeDecimals(y);
     }
 

@@ -152,16 +152,6 @@ class Scratch3PenBlocks {
 
 
     /**
-     * The minimum and maximum allowed pen size.
-     * The maximum is twice the diagonal of the stage, so that even an
-     * off-stage sprite can fill it.
-     * @type {{min: number, max: number}}
-     */
-    static get PEN_SIZE_RANGE () {
-        return { min: 1, max: 1e308 };
-    }
-
-    /**
      * The key to load & store a target's pen-related state.
      * @type {string}
      */
@@ -178,17 +168,7 @@ class Scratch3PenBlocks {
      * @private
      */
     _clampPenSize (requestedSize) {
-        if (
-            (this.runtime.renderer && this.runtime.renderer.useHighQualityRender) ||
-            !this.runtime.runtimeOptions.miscLimits
-        ) {
-            return Math.max(0, requestedSize);
-        }
-        return MathUtil.clamp(
-            requestedSize,
-            Scratch3PenBlocks.PEN_SIZE_RANGE.min,
-            Scratch3PenBlocks.PEN_SIZE_RANGE.max
-        );
+        return Math.max(0, requestedSize);
     }
 
     /**

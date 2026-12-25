@@ -165,7 +165,6 @@ class ScriptTreeGenerator {
          */
         this.script = new IntermediateScript();
         this.script.warpTimer = this.target.runtime.compilerOptions.warpTimer;
-        this.script.isOptimized = this.target.runtime.runtimeOptions.dangerousOptimizations;
         this.script.optimizationUtil = this.target.runtime.optimizationUtil;
 
         /**
@@ -2538,7 +2537,6 @@ class ScriptTreeGenerator {
             return this.coreDirectCall('scratch3_sound', 'stopAllSounds', input, []);
         case 'sound_cleareffects':
             return this.coreDirectCall('scratch3_sound', 'clearEffects', input, []);
-        // Desktop fork (section 188): these wait only with "misc limits", which runtime.js PM_ALWAYS_ON keeps off
         case 'sound_setvolumeto':
             return this.coreDirectCall('scratch3_sound', 'setVolume', input, ['VOLUME']);
         case 'sound_changevolumeby':
@@ -3138,36 +3136,6 @@ class ScriptTreeGenerator {
         }
     }
 
-    readTopBlockComment (commentId) {
-        const comment = this.target.comments[commentId];
-        if (!comment) {
-            // can't find the comment
-            // this is safe to ignore
-            return;
-        }
-
-        const text = comment.text;
-
-        for (const line of text.split('\n')) {
-            if (!/^tw\b/.test(line)) {
-                continue;
-            }
-
-            const flags = line.split(' ');
-            for (const flag of flags) {
-                // Desktop fork (section 401): no "nocompile"; every script is compiled
-                switch (flag) {
-                case 'stuck':
-                    this.script.warpTimer = true;
-                    break;
-                }
-            }
-
-            // Only the first 'tw' line is parsed.
-            break;
-        }
-    }
-    
     /**
      * @param {Block} hatBlock The block to start at
      * @returns {Node[]} An array of generated nodes
@@ -3267,10 +3235,6 @@ class ScriptTreeGenerator {
             }
             // Desktop fork (section 401): a script whose top block is gone does nothing
             return this.script;
-        }
-
-        if (topBlock.comment) {
-            this.readTopBlockComment(topBlock.comment);
         }
 
         // Desktop fork (section 401): a monitor's thread reports its block's value. Variable and list monitors call

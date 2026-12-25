@@ -3,8 +3,6 @@
 import GamepadLib from "./gamepadlib.js";
 import {usedKeys} from "../engine/block-scan.js";
 
-const GAMEPAD_CONFIG_MAGIC = " // _gamepad_";
-
 const scratchKeyToKey = (key) => {
   switch (key) {
     case "right arrow":
@@ -35,41 +33,6 @@ const getKeysUsedByProject = (vm) => {
   return result;
 };
 
-const findOptionsComment = (vm) => {
-  const target = vm.runtime.getTargetForStage();
-  const comments = target.comments;
-  for (const comment of Object.values(comments)) {
-    if (comment.text.includes(GAMEPAD_CONFIG_MAGIC)) {
-      return comment;
-    }
-  }
-  return null;
-};
-
-const parseOptionsComment = (vm, console) => {
-  const comment = findOptionsComment(vm);
-  if (!comment) {
-    return null;
-  }
-  const lineWithMagic = comment.text.split("\n").find((i) => i.endsWith(GAMEPAD_CONFIG_MAGIC));
-  if (!lineWithMagic) {
-    console.warn("Gamepad comment does not contain valid line");
-    return null;
-  }
-  const jsonText = lineWithMagic.substr(0, lineWithMagic.length - GAMEPAD_CONFIG_MAGIC.length);
-  let parsed;
-  try {
-    parsed = JSON.parse(jsonText);
-    if (!parsed || typeof parsed !== "object" || !Array.isArray(parsed.buttons) || !Array.isArray(parsed.axes)) {
-      throw new Error("Invalid data");
-    }
-  } catch (e) {
-    console.warn("Gamepad comment has invalid JSON", e);
-    return null;
-  }
-  return parsed;
-};
-
 // Wait for the project to finish loading. Renderer and scripts will not be fully available until this happens.
 const waitForProject = (vm) =>
   new Promise((resolve) => {
@@ -77,21 +40,11 @@ const waitForProject = (vm) =>
     vm.runtime.once("PROJECT_LOADED", resolve);
   });
 
-// The gamepad, using the mapping stored in the project's stage comment or else the keys the project uses.
+// The gamepad, mapped to the keys the project uses.
 const createGamepad = (vm, console) => {
   GamepadLib.setConsole(console);
   const gamepad = new GamepadLib();
-  gamepad.getUserHints = () => {
-    const parsedOptions = parseOptionsComment(vm, console);
-    if (parsedOptions) {
-      return {
-        importedSettings: parsedOptions,
-      };
-    }
-    return {
-      usedKeys: getKeysUsedByProject(vm),
-    };
-  };
+  gamepad.getUserHints = () => ({usedKeys: getKeysUsedByProject(vm)});
   return gamepad;
 };
 

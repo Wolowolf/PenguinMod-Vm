@@ -1164,13 +1164,10 @@ class RenderedTarget extends Target {
 
     /**
      * Make a clone, copying any run-time properties.
-     * If we've hit the global clone limit, returns null.
-     * @return {RenderedTarget} New clone.
+     * @return {?RenderedTarget} New clone; null for the stage.
      */
     makeClone () {
-        if (!this.runtime.clonesAvailable() || this.isStage) {
-            return null; // Hit max clone limit, or this is the stage.
-        }
+        if (this.isStage) return null;
         this.runtime.changeCloneCounter(1);
         const newClone = this.sprite.createClone();
         // Copy all properties.

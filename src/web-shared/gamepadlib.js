@@ -158,223 +158,215 @@ class GamepadData {
 
   getDefaultButtonMappings() {
     let buttons;
-    if (this.hints.importedSettings) {
-      buttons = this.hints.importedSettings.buttons;
-    } else {
-      const usedKeys = this.hints.usedKeys;
-      const alreadyUsedKeys = new Set();
-      const { usesArrows, usesWASD } = getMovementConfiguration(usedKeys);
-      if (usesWASD) {
-        alreadyUsedKeys.add("w");
-        alreadyUsedKeys.add("a");
-        alreadyUsedKeys.add("s");
-        alreadyUsedKeys.add("d");
-      }
-      const possiblePauseKeys = [
-        // Restart keys, pause keys, other potentially dangerous keys
-        "p",
-        "q",
-        "r",
-      ];
-      const possibleActionKeys = [
-        " ",
-        "Enter",
-        "e",
-        "f",
-        "z",
-        "x",
-        "c",
-        ...Array.from(usedKeys).filter((i) => i.length === 1 && !possiblePauseKeys.includes(i)),
-      ];
-
-      const findKey = (keys) => {
-        for (const key of keys) {
-          if (usedKeys.has(key) && !alreadyUsedKeys.has(key)) {
-            alreadyUsedKeys.add(key);
-            return key;
-          }
-        }
-        return null;
-      };
-      const getPrimaryAction = () => {
-        if (usesArrows && usedKeys.has("ArrowUp")) {
-          return "ArrowUp";
-        }
-        if (usesWASD && usedKeys.has("w")) {
-          return "w";
-        }
-        return findKey(possibleActionKeys);
-      };
-      const getSecondaryAction = () => findKey(possibleActionKeys);
-      const getPauseKey = () => findKey(possiblePauseKeys);
-      const getUp = () => {
-        if (usesArrows || !usesWASD) return "ArrowUp";
-        return "w";
-      };
-      const getDown = () => {
-        if (usesArrows || !usesWASD) return "ArrowDown";
-        return "s";
-      };
-      const getRight = () => {
-        if (usesArrows || !usesWASD) return "ArrowRight";
-        return "d";
-      };
-      const getLeft = () => {
-        if (usesArrows || !usesWASD) return "ArrowLeft";
-        return "a";
-      };
-
-      const action1 = getPrimaryAction();
-      let action2 = getSecondaryAction();
-      let action3 = getSecondaryAction();
-      let action4 = getSecondaryAction();
-      // When only 1 or 2 action keys are detected, bind the other buttons to the same things.
-      if (action1 && !action2 && !action3 && !action4) {
-        action2 = action1;
-        action3 = action1;
-        action4 = action1;
-      }
-      if (action1 && action2 && !action3 && !action4) {
-        action3 = action1;
-        action4 = action2;
-      }
-
-      // Set indices "manually" because we don't evaluate them in order.
-      buttons = [];
-      buttons[0] = {
-        /*
-        Xbox: A
-        SNES-like: B
-        */
-        type: "key",
-        high: action1,
-      };
-      buttons[1] = {
-        /*
-        Xbox: B
-        SNES-like: A
-        */
-        type: "key",
-        high: action2,
-      };
-      buttons[2] = {
-        /*
-        Xbox: X
-        SNES-like: Y
-        */
-        type: "key",
-        high: action3,
-      };
-      buttons[3] = {
-        /*
-        Xbox: Y
-        SNES-like: X
-        */
-        type: "key",
-        high: action4,
-      };
-      buttons[4] = {
-        /*
-        Xbox: LB
-        SNES-like: Left trigger
-        */
-        type: "mousedown",
-      };
-      buttons[5] = {
-        /*
-        Xbox: RB
-        */
-        type: "mousedown",
-      };
-      buttons[6] = {
-        /*
-        Xbox: LT
-        */
-        type: "mousedown",
-      };
-      buttons[7] = {
-        /*
-        Xbox: RT
-        SNES-like: Right trigger
-        */
-        type: "mousedown",
-      };
-      buttons[9] = {
-        /*
-        Xbox: Menu
-        SNES-like: Start
-        */
-        type: "key",
-        high: getPauseKey(),
-      };
-      buttons[8] = {
-        /*
-        Xbox: Change view
-        SNES-like: Select
-        */
-        type: "key",
-        high: getPauseKey(),
-      };
-      // Xbox: Left analog press
-      buttons[10] = emptyMapping();
-      // Xbox: Right analog press
-      buttons[11] = emptyMapping();
-      buttons[12] = {
-        /*
-        Xbox: D-pad up
-        */
-        type: "key",
-        high: getUp(),
-      };
-      buttons[13] = {
-        /*
-        Xbox: D-pad down
-        */
-        type: "key",
-        high: getDown(),
-      };
-      buttons[14] = {
-        /*
-        Xbox: D-pad left
-        */
-        type: "key",
-        high: getLeft(),
-      };
-      buttons[15] = {
-        /*
-        Xbox: D-pad right
-        */
-        type: "key",
-        high: getRight(),
-      };
+    const usedKeys = this.hints.usedKeys;
+    const alreadyUsedKeys = new Set();
+    const { usesArrows, usesWASD } = getMovementConfiguration(usedKeys);
+    if (usesWASD) {
+      alreadyUsedKeys.add("w");
+      alreadyUsedKeys.add("a");
+      alreadyUsedKeys.add("s");
+      alreadyUsedKeys.add("d");
     }
+    const possiblePauseKeys = [
+      // Restart keys, pause keys, other potentially dangerous keys
+      "p",
+      "q",
+      "r",
+    ];
+    const possibleActionKeys = [
+      " ",
+      "Enter",
+      "e",
+      "f",
+      "z",
+      "x",
+      "c",
+      ...Array.from(usedKeys).filter((i) => i.length === 1 && !possiblePauseKeys.includes(i)),
+    ];
+
+    const findKey = (keys) => {
+      for (const key of keys) {
+        if (usedKeys.has(key) && !alreadyUsedKeys.has(key)) {
+          alreadyUsedKeys.add(key);
+          return key;
+        }
+      }
+      return null;
+    };
+    const getPrimaryAction = () => {
+      if (usesArrows && usedKeys.has("ArrowUp")) {
+        return "ArrowUp";
+      }
+      if (usesWASD && usedKeys.has("w")) {
+        return "w";
+      }
+      return findKey(possibleActionKeys);
+    };
+    const getSecondaryAction = () => findKey(possibleActionKeys);
+    const getPauseKey = () => findKey(possiblePauseKeys);
+    const getUp = () => {
+      if (usesArrows || !usesWASD) return "ArrowUp";
+      return "w";
+    };
+    const getDown = () => {
+      if (usesArrows || !usesWASD) return "ArrowDown";
+      return "s";
+    };
+    const getRight = () => {
+      if (usesArrows || !usesWASD) return "ArrowRight";
+      return "d";
+    };
+    const getLeft = () => {
+      if (usesArrows || !usesWASD) return "ArrowLeft";
+      return "a";
+    };
+
+    const action1 = getPrimaryAction();
+    let action2 = getSecondaryAction();
+    let action3 = getSecondaryAction();
+    let action4 = getSecondaryAction();
+    // When only 1 or 2 action keys are detected, bind the other buttons to the same things.
+    if (action1 && !action2 && !action3 && !action4) {
+      action2 = action1;
+      action3 = action1;
+      action4 = action1;
+    }
+    if (action1 && action2 && !action3 && !action4) {
+      action3 = action1;
+      action4 = action2;
+    }
+
+    // Set indices "manually" because we don't evaluate them in order.
+    buttons = [];
+    buttons[0] = {
+      /*
+      Xbox: A
+      SNES-like: B
+      */
+      type: "key",
+      high: action1,
+    };
+    buttons[1] = {
+      /*
+      Xbox: B
+      SNES-like: A
+      */
+      type: "key",
+      high: action2,
+    };
+    buttons[2] = {
+      /*
+      Xbox: X
+      SNES-like: Y
+      */
+      type: "key",
+      high: action3,
+    };
+    buttons[3] = {
+      /*
+      Xbox: Y
+      SNES-like: X
+      */
+      type: "key",
+      high: action4,
+    };
+    buttons[4] = {
+      /*
+      Xbox: LB
+      SNES-like: Left trigger
+      */
+      type: "mousedown",
+    };
+    buttons[5] = {
+      /*
+      Xbox: RB
+      */
+      type: "mousedown",
+    };
+    buttons[6] = {
+      /*
+      Xbox: LT
+      */
+      type: "mousedown",
+    };
+    buttons[7] = {
+      /*
+      Xbox: RT
+      SNES-like: Right trigger
+      */
+      type: "mousedown",
+    };
+    buttons[9] = {
+      /*
+      Xbox: Menu
+      SNES-like: Start
+      */
+      type: "key",
+      high: getPauseKey(),
+    };
+    buttons[8] = {
+      /*
+      Xbox: Change view
+      SNES-like: Select
+      */
+      type: "key",
+      high: getPauseKey(),
+    };
+    // Xbox: Left analog press
+    buttons[10] = emptyMapping();
+    // Xbox: Right analog press
+    buttons[11] = emptyMapping();
+    buttons[12] = {
+      /*
+      Xbox: D-pad up
+      */
+      type: "key",
+      high: getUp(),
+    };
+    buttons[13] = {
+      /*
+      Xbox: D-pad down
+      */
+      type: "key",
+      high: getDown(),
+    };
+    buttons[14] = {
+      /*
+      Xbox: D-pad left
+      */
+      type: "key",
+      high: getLeft(),
+    };
+    buttons[15] = {
+      /*
+      Xbox: D-pad right
+      */
+      type: "key",
+      high: getRight(),
+    };
     return padWithEmptyMappings(buttons, this.gamepad.buttons.length);
   }
 
   getDefaultAxisMappings() {
     let axes = [];
-    if (this.hints.importedSettings) {
-      axes = this.hints.importedSettings.axes;
-    } else {
-      // Only return default axis mappings when there are 4 axes, like an xbox controller
-      // If there isn't exactly 4, we can't really predict what the axes mean
-      // Some controllers map the dpad to *both* buttons and axes at the same time, which would cause conflicts.
-      if (this.gamepad.axes.length === 4) {
-        const usedKeys = this.hints.usedKeys;
-        const { usesArrows, usesWASD } = getMovementConfiguration(usedKeys);
-        if (usesWASD) {
-          axes.push(defaultAxesMappings.wasd[0]);
-          axes.push(defaultAxesMappings.wasd[1]);
-        } else if (usesArrows) {
-          axes.push(defaultAxesMappings.arrows[0]);
-          axes.push(defaultAxesMappings.arrows[1]);
-        } else {
-          axes.push(defaultAxesMappings.cursor[0]);
-          axes.push(defaultAxesMappings.cursor[1]);
-        }
+    // Only return default axis mappings when there are 4 axes, like an xbox controller
+    // If there isn't exactly 4, we can't really predict what the axes mean
+    // Some controllers map the dpad to *both* buttons and axes at the same time, which would cause conflicts.
+    if (this.gamepad.axes.length === 4) {
+      const usedKeys = this.hints.usedKeys;
+      const { usesArrows, usesWASD } = getMovementConfiguration(usedKeys);
+      if (usesWASD) {
+        axes.push(defaultAxesMappings.wasd[0]);
+        axes.push(defaultAxesMappings.wasd[1]);
+      } else if (usesArrows) {
+        axes.push(defaultAxesMappings.arrows[0]);
+        axes.push(defaultAxesMappings.arrows[1]);
+      } else {
         axes.push(defaultAxesMappings.cursor[0]);
         axes.push(defaultAxesMappings.cursor[1]);
       }
+      axes.push(defaultAxesMappings.cursor[0]);
+      axes.push(defaultAxesMappings.cursor[1]);
     }
     return padWithEmptyMappings(axes, this.gamepad.axes.length);
   }
@@ -382,7 +374,6 @@ class GamepadData {
 
 const defaultHints = () => ({
   usedKeys: new Set(),
-  importedSettings: null,
   generated: false,
 });
 

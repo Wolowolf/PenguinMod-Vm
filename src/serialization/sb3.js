@@ -674,6 +674,11 @@ const serialize = function (runtime, targetId, {allowOptimization = true} = {}) 
     const folderColors = readFolderColors(runtime.folderColors);
     if (Object.keys(folderColors).length) obj.folderColors = folderColors;
 
+    // Desktop fork (section 508): the project's settings and the order of the block categories
+    const settings = runtime.getChangedSettings();
+    if (Object.keys(settings).length) obj.settings = settings;
+    if (runtime.categoryOrder) obj.categoryOrder = runtime.categoryOrder;
+
     // add extension datas
     obj.extensionData = {};
     for (const extension of extensions) {
@@ -1210,6 +1215,8 @@ const deserialize = function (json, runtime, zip, isSingleSprite, load) {
 
     // Desktop fork (section 352): custom sprite folder colours belong to the whole project
     if (!isSingleSprite) runtime.folderColors = readFolderColors(json.folderColors);
+    // Desktop fork (section 508): and the order of the block categories
+    if (!isSingleSprite) runtime.categoryOrder = Array.isArray(json.categoryOrder) ? json.categoryOrder : null;
 
     if (json.extensionData || json.extensionStorage) {
         extensions.extensionData = Object.assign(json.extensionStorage ?? {}, json.extensionData);
@@ -1294,20 +1301,8 @@ const deserialize = function (json, runtime, zip, isSingleSprite, load) {
             // all blocks have been created, its safe to reset the origin from Turbowarp
             if (runtime.origin === 'TurboWarp') runtime.origin = null;
 
-            // at this point, stage size has not been set by 'runtime.parseProjectOptions'
-            const stage = targets.find(t => t.isStage);
-            if (stage) {
-                // vm is not ready yet, so remake 'runtime.findProjectOptionsComment'
-                let projectOptsComment;
-                for (const comment of Object.values(stage?.comments)) {
-                    if (comment.text.includes(" // _twconfig_")) {
-                        projectOptsComment = comment;
-                        break;
-                    }
-                }
-
-                if (projectOptsComment) runtime.parseProjectOptions(projectOptsComment);
-            }
+            // Desktop fork (section 508): the project's settings, before the monitors, whose places depend on the stage size
+            if (!isSingleSprite) runtime.applySettings(json.settings);
 
             monitorObjects.map(monitorDesc => deserializeMonitor(monitorDesc, runtime, targets, extensions));
             // Desktop fork (section 404): a protected export's compiled scripts (it has no blocks)

@@ -18,17 +18,6 @@ test('effect clamping runtime option', t => {
     }, {
         target
     });
-    t.equal(sound._getSoundState(target).effects.pitch, 360);
-
-    rt.setRuntimeOptions({
-        miscLimits: false
-    });
-    sound.setEffect({
-        EFFECT: 'pitch',
-        VALUE: 720
-    }, {
-        target
-    });
     t.equal(sound._getSoundState(target).effects.pitch, 720);
 
     t.end();

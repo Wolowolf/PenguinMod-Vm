@@ -127,18 +127,6 @@ test('setCompilerOptions supports partial updates', t => {
     t.end();
 });
 
-test('maxClones runtime option', t => {
-    const rt = new Runtime();
-    rt.setRuntimeOptions({maxClones: 10});
-    for (let i = 0; i < 10; i++) {
-        t.equal(rt.clonesAvailable(), true);
-        rt.changeCloneCounter(1);
-    }
-    rt.changeCloneCounter(1);
-    t.equal(rt.clonesAvailable(), false);
-    t.end();
-});
-
 test('stageWidth and stageHeight', t => {
     const rt = new Runtime();
     t.equal(rt.stageWidth, 480);

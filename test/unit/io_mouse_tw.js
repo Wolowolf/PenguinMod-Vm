@@ -100,7 +100,7 @@ test('usesRightClickDown', t => {
     t.end();
 });
 
-test('no rounding when misc limits disabled', t => {
+test('no rounding', t => {
     const rt = new Runtime();
     const m = new Mouse(rt);
 
@@ -109,12 +109,6 @@ test('no rounding when misc limits disabled', t => {
         y: 541,
         canvasWidth: 960,
         canvasHeight: 720
-    });
-    t.equal(m.getScratchX(), -119);
-    t.equal(m.getScratchY(), -90);
-
-    rt.setRuntimeOptions({
-        miscLimits: false
     });
     t.equal(m.getScratchX(), -119.5);
     t.equal(m.getScratchY(), -90.5);
