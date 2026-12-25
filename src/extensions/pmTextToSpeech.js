@@ -24,14 +24,14 @@ module.exports = require('../extension-support/scratch-api-extension')(function 
 // web/helper.js, MIT, Copyright (c) 2025 Supertone Inc.), rewritten with typed arrays.
 // "Make a speech sound" can also use Loudkit (loudr-1-turbo or loudr-1 by loudreader, Apache-2.0,
 // https://github.com/loudreader/loudkit), voices and clones, which the app runs with onnxruntime-node.
-// The files come from the app (https://studio.penguinmod.com/__speech__/), which downloads each
+// The files come from the app (/__speech__/), which downloads each
 // pack once; nothing is sent anywhere.
 (function (Scratch) {
     "use strict";
     const vm = Scratch.vm;
     const runtime = vm.runtime;
     const ID = "pmTextToSpeech";
-    const BASE = globalThis.pmSpeechBase || "https://studio.penguinmod.com/__speech__/";
+    const BASE = globalThis.pmSpeechBase || "/__speech__/";
 
     // Supertonic speaks all of these; Pocket TTS only POCKET_LANGUAGES (other languages: english).
     // Menu order: Pocket's 6, then the others, each group from the most to the least spoken (all speakers).

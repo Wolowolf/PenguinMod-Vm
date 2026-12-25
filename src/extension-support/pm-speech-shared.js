@@ -1,7 +1,7 @@
 // Desktop fork (section 306): code Dictation and Text To Speech (ttsrV2) both had: asking the app for missing
 // speech packs, and telling the credits sprite which credits a project uses.
 
-const BASE = 'https://studio.penguinmod.com/__speech__/';
+const BASE = '/__speech__/';
 
 // One request per list of packs at a time; a failed or refused one is asked again next time.
 const packRequests = new Map();

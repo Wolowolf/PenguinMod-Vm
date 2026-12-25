@@ -25,14 +25,14 @@ module.exports = require('../extension-support/scratch-api-extension')(function 
 // (https://huggingface.co/onnx-community/whisper-small; log-mel features computed here as Whisper's feature
 // extractor does); Silero VAD (https://github.com/snakers4/silero-vad,
 // MIT) hears when speech starts and ends. All run in onnxruntime-web (MIT) in a worker. The microphone is
-// on only while a block listens. The files come from the app (https://studio.penguinmod.com/__speech__/),
+// on only while a block listens. The files come from the app (/__speech__/),
 // which downloads them once; nothing is sent anywhere.
 (function (Scratch) {
     "use strict";
     const vm = Scratch.vm;
     const runtime = vm.runtime;
     const ID = "pooiod7Dictation";
-    const BASE = globalThis.pmSpeechBase || "https://studio.penguinmod.com/__speech__/";
+    const BASE = globalThis.pmSpeechBase || "/__speech__/";
     // English: Moonshine; the others: Whisper (its language codes). Menu order: from the most to the
     // least spoken (all speakers).
     const LANGUAGES = {
