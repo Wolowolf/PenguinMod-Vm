@@ -9,8 +9,8 @@
  *
  * A definitions file (shared/operators.js, data.js, motion.js, looks.js, sound.js, sensing.js, control.js) exports
  * {helpers, blocks}:
- * - helpers: name -> source of a value (normally an arrow function), or {js, base, extra}: `base` puts it into
- *   every compiled script (jsexecute.js baseRuntime), `extra` holds helpers only it uses (name -> source), written
+ * - helpers: name -> source of a value (normally an arrow function), or {js, base, extra}: `base` puts it
+ *   before the other helpers (jsexecute.js baseRuntime), `extra` holds helpers only it uses (name -> source), written
  *   just before it. A helper reads only its parameters, other helpers, standard JavaScript and `globalState`
  *   (Cast, listLookup, thread.target.runtime): no `runtime`, compiled scripts' helpers cannot see it.
  * - blocks: opcode -> {inputs, js | stack, menu, options, otherwise, lowerCase, list, variable, fields, locals, skip,
@@ -118,7 +118,7 @@ const helperSource = name => {
 };
 
 /**
- * @returns {string} The helpers every compiled script gets (jsexecute.js baseRuntime).
+ * @returns {string} The helpers marked `base` (jsexecute.js baseRuntime; since section 515 a script gets those it uses).
  */
 const baseSource = () => Object.keys(helpers).filter(name => helpers[name].base)
     .map(name => `${helperSource(name)};\n`)

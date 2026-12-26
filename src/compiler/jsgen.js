@@ -5069,7 +5069,9 @@ class JSGenerator {
             script += '} catch (err) {';
             // Desktop fork (section 253): a custom block ended the script (JSGenerator.retire): it is retired already
             script += 'if (err === globalState.pmRetired) return;\n';
-            script += `console.log("${sanitize(script)}");\n`;
+            // Desktop fork (section 515): the function writes its own text; not a copy of it in every script. Not in
+            // exported games.
+            if (!JSGenerator.pmKeepSource) script += `console.log(String(${this.ownScriptName()}));\n`;
             script += 'console.error(err);';
             script += `runtime.emit("BLOCK_STACK_ERROR", {`;
             script += `id:"${sanitize(this.script.topBlockId)}",`;

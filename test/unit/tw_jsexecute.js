@@ -1,21 +1,51 @@
 const {test} = require('tap');
 const jsexecute = require('../../src/compiler/jsexecute');
 const Cast = require('../../src/util/cast');
+const {parse} = require('@babel/parser');
 const {stringify} = require('@turbowarp/json');
 
 const evaluateRuntimeFunction = functionName => jsexecute.scopedEval(functionName);
 
-test('runtimeFunctions are valid', t => {
-    for (const functionName of Object.keys(jsexecute.runtimeFunctions)) {
-        const fn = evaluateRuntimeFunction(functionName);
-        t.type(fn, 'function', `${functionName} is function`);
+// Desktop fork (section 515): every name the helpers declare
+const parseHelpers = source => parse(source, {
+    sourceType: 'script', allowReturnOutsideFunction: true, attachComment: false
+}).program.body;
+const names = parseHelpers(jsexecute.allHelpers())
+    .filter(statement => statement.type === 'VariableDeclaration')
+    .flatMap(statement => statement.declarations)
+    .flatMap(({id}) => (id.properties ? id.properties.map(property => property.value.name) : id.name));
+
+test('every helper can be used alone', t => {
+    t.ok(names.length > 100);
+    for (const name of names) {
+        t.doesNotThrow(() => evaluateRuntimeFunction(name), name);
     }
     t.end();
 });
 
-test('all runtimeFunctions can be used together', t => {
-    const script = Object.keys(jsexecute.runtimeFunctions).join(';');
-    jsexecute.scopedEval(script);
+test('all helpers can be used together', t => {
+    jsexecute.scopedEval(names.join(';'));
+    t.end();
+});
+
+// Desktop fork (section 515)
+test('helpers without comments are the same code', t => {
+    const tree = source => JSON.stringify(parseHelpers(source), (key, value) => (
+        ['start', 'end', 'loc', 'extra', 'leadingComments', 'trailingComments', 'innerComments'].includes(key) ?
+            void 0 : value
+    ));
+    const full = jsexecute.allHelpers();
+    const short = jsexecute.helpersFor(full.match(/[\w$]+/g));
+    t.equal(tree(short), tree(full));
+    t.ok(short.length < full.length);
+    t.end();
+});
+
+test('scripts get only the helpers they use', t => {
+    t.equal(jsexecute.helpersFor(['target', 'runtime', 'toString']), '');
+    t.notMatch(jsexecute.helpersFor(['isStuck']), 'compareEqual');
+    t.match(jsexecute.helpersFor(['listContains']), 'const compareEqualSlow = ');
+    t.match(jsexecute.helpersFor(['finishExtensionCall']), 'let extensionCallState');
     t.end();
 });
 

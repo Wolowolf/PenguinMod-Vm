@@ -141,21 +141,6 @@ const pauseMore = call => {
 };`;
 
 /**
- * Alternative for nullish Coalescing
- * @param {string} name The variable to get
- * @returns {any} The value of the temp var or an empty string if its nullish
- */
-runtimeFunctions.nullish = `const nullish = (check, alt) => {
-    if (!check) {
-        if (val === undefined) return alt
-        if (val === null) return alt
-        return check
-    } else {
-        return check
-    }
-}`;
-
-/**
  * Start hats by opcode.
  * @param {string} requestedHat The opcode of the hat to start.
  * @param {*} optMatchFields Fields to match.
@@ -667,7 +652,7 @@ runtimeFunctions.toBoolean = `const toBoolean = value => {
 // and Lists; Motion, Looks, Sound, section 292; Sensing, Control, section 293; section 294: the Operators, Motion and
 // Sensing Expansion helpers pmx… and the small pure extension blocks' pmi…; section 304: the lookup blocks' pmd…, pml…,
 // pms…, pmc…), the same source text the interpreter's functions are made from.
-baseRuntime += SharedBlocks.baseSource();
+baseRuntime += `\n${SharedBlocks.baseSource()}`;
 Object.assign(runtimeFunctions, SharedBlocks.helperSources());
 
 /**
@@ -735,78 +720,6 @@ runtimeFunctions.timer = `const timer = () => {
 }`;
 
 /**
- * Get a value from a list.
- * @param {Array} list The list
- * @param {*} idx The 1-indexed index in the list.
- * @returns {*} The list item, otherwise empty string if it does not exist.
- */
-
-runtimeFunctions.resolveImageURL = `const resolveImageURL = imgURL => 
-    typeof imgURL === 'object' && imgURL.type === 'canvas'
-        ? Promise.resolve(imgURL.canvas)
-        : new Promise(async resolve => {
-            if (!await vm.securityManager.canFetch(imgUrl)) return resolve();
-            const image = new Image();
-            image.crossOrigin = "anonymous";
-            image.onload = resolve(image);
-            image.onerror = resolve; // ignore loading errors lol!
-            image.src = ''+imgURL;
-        })`;
-
-runtimeFunctions.parseJSONSafe = `const parseJSONSafe = json => {
-    try return JSON.parse(json)
-    catch return {}
-}`;
-
-runtimeFunctions._resolveKeyPath = `const _resolveKeyPath = (obj, keyPath) => {
-    if (!keyPath) return [obj, keyPath];
-    const path = keyPath.matchAll(/(\\.|^)(?<key>[^.[]+)|\\[(?<litkey>(\\\\\\]|\\\\|[^]])+)\\]/g);
-    let top = obj;
-    let pre;
-    let tok;
-    let key;
-    while (!(tok = path.next()).done) {
-        key = tok.value.groups.key ?? tok.value.groups.litKey.replaceAll('\\\\\\\\', '\\\\').replaceAll('\\\\]', ']');
-        pre = top;
-        top = top?.get?.(key) ?? top?.[key];
-        if (top === undefined) return [obj, keyPath];
-    }
-    return [pre, key];
-}`;
-
-runtimeFunctions.get = `const get = (obj, keyPath) => {
-    const [root, key] = _resolveKeyPath(obj, keyPath);
-    if ((Object.getPrototypeOf(root) !== Object && Object.getPrototypeOf(root) !== null) && typeof root.get !== 'function') return '';
-    return typeof root === 'undefined' 
-        ? '' 
-        : root.get?.(key) ?? root[key];
-}`;
-
-runtimeFunctions.set = `const set = (obj, keyPath, val) => {
-    const [root, key] = _resolveKeyPath(obj, keyPath);
-    if ((Object.getPrototypeOf(root) !== Object && Object.getPrototypeOf(root) !== null) && typeof root.set !== 'function') return '';
-    return typeof root === 'undefined' 
-        ? '' 
-        : root.set?.(key, val) ?? (root[key] = val);
-}`;
-
-runtimeFunctions.remove = `const remove = (obj, keyPath) => {
-    const [root, key] = _resolveKeyPath(obj, keyPath);
-    if ((Object.getPrototypeOf(root) !== Object && Object.getPrototypeOf(root) !== null) && typeof root.remove !== 'function' && typeof root.delete !== 'function') return '';
-    return typeof root === 'undefined' 
-        ? '' 
-        : root.delete?.(key) ?? root.remove?.(key) ?? (delete root[key]);
-}`;
-
-runtimeFunctions.includes = `const includes = (obj, keyPath) => {
-    const [root, key] = _resolveKeyPath(obj, keyPath);
-    if ((Object.getPrototypeOf(root) !== Object && Object.getPrototypeOf(root) !== null) && typeof root.has !== 'function') return '';
-    return typeof root === 'undefined' 
-        ? '' 
-        : root.has?.(key) ?? (key in root);
-}`;
-
-/**
  * Step a compiled thread.
  * @param {Thread} thread The thread to step.
  */
@@ -826,31 +739,68 @@ const restoreGlobalState = () => {
     globalState.thread = threadStack.pop();
 };
 
-const insertRuntime = source => {
-    let result = baseRuntime;
-    // (section 499: every name in it once, which is far shorter)
-    const code = source;
-    source = [...new Set(source.match(/[\w$]+/g))].join(' ');
-    for (const functionName of Object.keys(runtimeFunctions)) {
-        // Desktop fork (section 130): guarded extension calls use the compatibility layer's helpers
-        if (source.includes(functionName) ||
-            // (section 495: both list searches use it)
-            (functionName === 'listScan' && (source.includes('listIndexOf') || source.includes('listContains'))) ||
-            (functionName === 'executeInCompatibilityLayer' && source.includes('guardedExtensionCall')) ||
-            // (section 152: inline branch code after which the loop checks hasResumedFromPromise)
-            (functionName === 'executeInCompatibilityLayer' && source.includes('hasResumedFromPromise'))) {
-            result += `${runtimeFunctions[functionName]};`;
-        }
+/**
+ * Desktop fork (section 515): the helpers above (every compiled script has its own copies of those it uses), cut into
+ * their single declarations, without comments and indentation. Made for the first script.
+ * @type {?Array<{text: string, words: string[]}>}
+ */
+let helperParts = null;
+/**
+ * The number of the part that declares a name.
+ * @type {Map<string, number>}
+ */
+const helperByName = new Map();
+
+/**
+ * (section 515) A helper's text without what only people need. Line breaks stay, they can end a statement. The
+ * helpers' texts hold no quoted text or regular expression that looks like a comment (tw_jsexecute.js checks it).
+ * @param {string} text The text.
+ * @returns {string} The shorter text.
+ */
+const withoutComments = text => text
+    .replace(/\/\*[\s\S]*?\*\//g, '')
+    .replace(/(^|[ \t])\/\/.*$/gm, '');
+
+const allHelpers = () => `${baseRuntime}\n${Object.values(runtimeFunctions).join(';\n')};`;
+
+const makeHelperParts = () => {
+    helperParts = [];
+    const all = withoutComments(allHelpers());
+    // (a declaration starts at the start of a line, what belongs to it is indented)
+    for (const part of all.split(/^(?=(?:const|let) )/m)) {
+        const names = part.match(/^(?:const|let) (\{[^}]*\}|[\w$]+)/);
+        if (!names) continue;
+        for (const name of names[1].match(/[\w$]+/g)) helperByName.set(name, helperParts.length);
+        helperParts.push({
+            text: `${part.replace(/^\s+/gm, '').trimEnd()}\n`,
+            words: [...new Set(part.match(/[\w$]+/g))]
+        });
     }
-    if (result.includes('executeInCompatibilityLayer') && !result.includes('const waitPromise')) {
-        result = result.replace('let hasResumedFromPromise = false;', `let hasResumedFromPromise = false;\n${runtimeFunctions.waitPromise}`);
-    }
-    if (result.includes('_resolveKeyPath') && !result.includes('const _resolveKeyPath')) {
-        result = runtimeFunctions._resolveKeyPath + ';' + result;
-    }
-    result += `return ${code}`;
-    return result;
 };
+
+/**
+ * Desktop fork (section 515): the helpers a piece of code uses, and those they use themselves.
+ * @param {string[]} words Every name in the code (others do no harm).
+ * @returns {string} The helpers' declarations.
+ */
+const helpersFor = words => {
+    if (helperParts === null) makeHelperParts();
+    const used = new Set();
+    const add = names => {
+        for (const name of names) {
+            const index = helperByName.get(name);
+            if (typeof index === 'undefined' || used.has(index)) continue;
+            used.add(index);
+            add(helperParts[index].words);
+        }
+    };
+    add(words);
+    return [...used].sort((a, b) => a - b)
+        .map(index => helperParts[index].text)
+        .join('');
+};
+
+const insertRuntime = source => `${helpersFor(new Set(source.match(/[\w$]+/g)))}return ${source}`;
 
 /**
  * Evaluate arbitrary JS in the context of the runtime.
@@ -871,7 +821,7 @@ const scopedEval = source => {
 // PMDESKTOP_FOLD (section 44): evaluates an expression that uses no project state (only the runtime helpers
 // below, which are the very same source text compiled scripts get) while a script is being compiled.
 // The helpers and the evaluating function are made once; each call is a plain eval of the expression.
-const PURE_HELPER_NAMES = ["toBoolean", "compareGreaterThan", "compareLessThan", "mod", "tan",
+const PURE_HELPER_NAMES = ["toBoolean", "compareEqual", "isNotActuallyZero", "compareGreaterThan", "compareLessThan", "mod", "tan",
     // section 138
     "coreNumber", "coreConstrain", "coreLerp", "coreRoot", "coreLog", "coreIndexOf", "coreLastIndexOf", "coreCountIn",
     "coreHasLetterFrom", "coreLetters", "coreLine", "coreIsNumber", "coreDistanceTo",
@@ -882,8 +832,7 @@ const PURE_HELPER_NAMES = ["toBoolean", "compareGreaterThan", "compareLessThan",
 let pureEvaluator = null;
 const evalPure = (source, runtime) => {
     if (pureEvaluator === null) {
-        let helpers = baseRuntime;
-        for (const name of PURE_HELPER_NAMES) helpers += `${runtimeFunctions[name]};`;
+        let helpers = helpersFor(PURE_HELPER_NAMES);
         // (section 234) the in-place "mod" with a fixed modulus keeps its remainder here
         helpers += "let modTemp;";
         helpers += "return (runtime, source) => eval(source);";
@@ -895,6 +844,9 @@ const evalPure = (source, runtime) => {
 execute.scopedEval = scopedEval;
 execute.evalPure = evalPure;
 execute.runtimeFunctions = runtimeFunctions;
+// (tests)
+execute.allHelpers = allHelpers;
+execute.helpersFor = helpersFor;
 execute.saveGlobalState = saveGlobalState;
 execute.restoreGlobalState = restoreGlobalState;
 // not actually used, this is an export for extensions
