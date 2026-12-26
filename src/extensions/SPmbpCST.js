@@ -802,7 +802,7 @@ module.exports = require('../extension-support/scratch-api-extension')(function 
     const mbpUpdateDisplay = function() {
       if (extensionRemovable) return ogUpdateDisplay.call(this);
       const store = this.SPmbpCST_store || storeGet(this.procCode_);
-      if (store.color && !this.isInsertionMarker()) {
+      if (store.color) {
         const blockColor = themeifyColor(store.color);
         this.setColour(...blockColor);
         if (isPM) this.color = blockColor
@@ -922,23 +922,14 @@ module.exports = require('../extension-support/scratch-api-extension')(function 
         savedDefConnect.setShadowDom(savedShadow);
       }
 
-      if (!this.isInsertionMarker()) {
-        // ScratchBlocks ways of getting the next block won't work while the blocks are being created
-        const actualNextBlock = this.getNextBlock() || vm?.editingTarget?.blocks?.getBlock(this.id)?.next || (SB.Xml.pmBlockDom && SB.Xml.pmBlockDom.querySelector("next"));
-        const isReturner = isPM ? this.output_ : this.return_;
-        if (!store.isTerminal !== undefined && !isReturner && !actualNextBlock) {
-          this.setNextStatement(
-            !store.isTerminal,
-            this.type === "procedures_prototype" ? true : isPM ? "normal" : undefined
-          );
-        }
-      } else {
-        // The insertion marker should copy the terminal-ness of the source block,
-        // otherwise Blockly will throw an error
-        const targetBlock = this.workspace?.currentGesture_?.targetBlock_;
-        // targetBlock doesn't exist when dragging to the start of a stack
-        // In this case, it should always be a stack block
-        this.setNextStatement(targetBlock ? !!targetBlock?.nextConnection : true, isPM ? "normal" : undefined);
+      // ScratchBlocks ways of getting the next block won't work while the blocks are being created
+      const actualNextBlock = this.getNextBlock() || vm?.editingTarget?.blocks?.getBlock(this.id)?.next || (SB.Xml.pmBlockDom && SB.Xml.pmBlockDom.querySelector("next"));
+      const isReturner = isPM ? this.output_ : this.return_;
+      if (!store.isTerminal !== undefined && !isReturner && !actualNextBlock) {
+        this.setNextStatement(
+          !store.isTerminal,
+          this.type === "procedures_prototype" ? true : isPM ? "normal" : undefined
+        );
       }
     }
     for (const opcode of ["procedures_call", "procedures_prototype", "procedures_declaration"]) {
@@ -962,10 +953,8 @@ module.exports = require('../extension-support/scratch-api-extension')(function 
         newBlock = this.workspace.newBlock(blockType);
         if (fieldName) newBlock.setFieldValue(defaultValue instanceof Function ? defaultValue() : defaultValue, fieldName);
         newBlock.setShadow(true);
-        if (!this.isInsertionMarker()) {
-          newBlock.initSvg();
-          newBlock.render(false);
-        }
+        newBlock.initSvg();
+        newBlock.render(false);
       } finally {
         SB.Events.enable();
       }
@@ -1055,19 +1044,14 @@ module.exports = require('../extension-support/scratch-api-extension')(function 
 
     // Turn procedure calls marked as cap blocks into cap blocks if they can be turned into cap blocks
     function checkCapBlock(block) {
-      if (!block.isInsertionMarker()) {
-        const store = storeGet(block.procCode_);
-        if (store && store.isTerminal && block.nextConnection && !block.getNextBlock())
-          block.setNextStatement(!store.isTerminal, isPM ? "normal" : undefined);
-      } else {
-        // The insertion marker should copy the next connection of the source block
-        block.setNextStatement(Boolean(block.getNextBlock()), isPM ? "normal" : undefined);
-      }
+      const store = storeGet(block.procCode_);
+      if (store && store.isTerminal && block.nextConnection && !block.getNextBlock())
+        block.setNextStatement(!store.isTerminal, isPM ? "normal" : undefined);
     }
     // For the previous block when starting a drag of the current block
     const ogUnplug = SB.Block.prototype.unplug;
     const procCallUnplug = function(opt_healStack) {
-      if (extensionRemovable || this.isInsertionMarker() || this.getParent()?.isInsertionMarker()) return ogUnplug.call(this, opt_healStack);
+      if (extensionRemovable) return ogUnplug.call(this, opt_healStack);
       const parent = this.getParent();
       ogUnplug.call(this, opt_healStack);
       checkCapBlock(this);
