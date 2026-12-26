@@ -5399,7 +5399,7 @@ void main() {
         : [];
       const all = [...local, ...global];
       all.sort();
-      if (all.length == 0) return ["list"];
+      if (all.length == 0) return [{ hint: "list" }];
       return all;
     }
   }

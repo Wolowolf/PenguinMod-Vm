@@ -221,7 +221,7 @@ class Animation {
     getAnimationsMenu () {
         const target = this.runtime.getEditingTarget();
         const names = target && target.sprite.pmAnimations ? Array.from(target.sprite.pmAnimations.keys()) : [];
-        return names.length ? names : ['walk'];
+        return names.length ? names : [{hint: 'walk'}];
     }
 
     // --- for the editor (GUI lib/pm-animation-import.js) and the blocks ---

@@ -310,7 +310,7 @@ module.exports = require('../extension-support/scratch-api-extension')(function 
     // Helper Funcs
     getScenes() {
       const sceneList = Object.keys(scenes);
-      return sceneList.length > 0 ? sceneList : ["create a scene!"];
+      return sceneList.length > 0 ? sceneList : [{ hint: "create a scene!" }];
     }
 
     getScenesAll() {

@@ -538,6 +538,8 @@ class ExtensionManager {
                 switch (typeof item) {
                 case 'object':
                     if (Array.isArray(item)) return item.slice(0, 2);
+                    // section 525: `hint` is what an empty menu says; shown emphasized, its value is its text
+                    if (item.hint) return [item.hint, item.value ?? item.hint, 'emphasized'];
                     return [
                         maybeFormatMessage(item.text, extensionMessageContext),
                         item.value

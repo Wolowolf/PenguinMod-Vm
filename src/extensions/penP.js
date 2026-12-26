@@ -2980,9 +2980,9 @@ module.exports = require('../extension-support/scratch-api-extension')(function 
     }
     //Menus
     costumeMenuFunction() {
-      if (!runtime) return ["no costumes?"];
-      if (!runtime._editingTarget) return ["no costumes?"];
-      if (!runtime._editingTarget.sprite) return ["no costumes?"];
+      if (!runtime) return [{ hint: "no costumes?" }];
+      if (!runtime._editingTarget) return [{ hint: "no costumes?" }];
+      if (!runtime._editingTarget.sprite) return [{ hint: "no costumes?" }];
 
       const myCostumes = runtime._editingTarget.sprite.costumes;
 
@@ -2996,11 +2996,7 @@ module.exports = require('../extension-support/scratch-api-extension')(function 
         readCostumes.push(currentCostume);
       }
 
-      let penPlusCostumes = this.penPlusCostumesFunction();
-
-      if (penPlusCostumes[0] != "no pen+ costumes!") {
-        readCostumes = readCostumes.concat(penPlusCostumes);
-      }
+      readCostumes = readCostumes.concat(Object.keys(this.penPlusCostumeLibrary));
 
       let penplusRenderTextures = this.getRenderTexturesMenu();
 
@@ -3025,18 +3021,18 @@ module.exports = require('../extension-support/scratch-api-extension')(function 
         return keys;
       }
 
-      return ["no pen+ costumes!"];
+      return [{ hint: "no pen+ costumes!" }];
     }
 
     shaderMenu() {
       //!Pain.json
       return Object.keys(this.shaders).length == 0
-        ? ["none yet"]
+        ? [{ hint: "none yet" }]
         : Object.keys(this.shaders);
     }
     getCostumeDataURI_costume_MenuFunction() {
-      if (!runtime) return ["No costumes?"];
-      if (!runtime._editingTarget) return ["No costumes?"];
+      if (!runtime) return [{ hint: "No costumes?" }];
+      if (!runtime._editingTarget) return [{ hint: "No costumes?" }];
 
       const myCostumes = runtime._editingTarget.sprite.costumes;
 
@@ -3054,7 +3050,7 @@ module.exports = require('../extension-support/scratch-api-extension')(function 
     }
     _getCubemaps() {
       if (Object.keys(this.penPlusCubemap).length == 0)
-        return ["No cubemaps yet!"];
+        return [{ hint: "No cubemaps yet!" }];
       return Object.keys(this.penPlusCubemap);
     }
     getRenderTexturesMenu() {
@@ -3063,7 +3059,7 @@ module.exports = require('../extension-support/scratch-api-extension')(function 
     getRenderTexturesWarning() {
       return Object.keys(this.renderTextures).length > 0
         ? Object.keys(this.renderTextures)
-        : ["No Render Textures Yet!"];
+        : [{ hint: "No Render Textures Yet!" }];
     }
     getRenderTexturesAndStage() {
       let renderTextures = ["Scratch Stage"];
@@ -3075,7 +3071,7 @@ module.exports = require('../extension-support/scratch-api-extension')(function 
       if (sprites.length === 0) {
         return [
           {
-            text: "No sprites exist!",
+            hint: "No sprites exist!",
             value: " ",
           },
         ];
@@ -5446,7 +5442,7 @@ module.exports = require('../extension-support/scratch-api-extension')(function 
     }
 
     getAllShaders() {
-      return JSON.stringify(this.shaderMenu());
+      return JSON.stringify(Object.keys(this.shaders));
     }
 
     //?Cubemaps

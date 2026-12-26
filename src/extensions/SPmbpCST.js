@@ -1685,12 +1685,12 @@ module.exports = require('../extension-support/scratch-api-extension')(function 
       if (
         !ScratchBlocks || !ScratchBlocks.selected || ScratchBlocks.selected.isInFlyout ||
         (ScratchBlocks.selected.type !== "SPmbpCST_setParam" && ScratchBlocks.selected.type !== "SPmbpCST_currentValue")
-      ) return ["parameter name"];
+      ) return [{ hint: "parameter name" }];
       let topBlock = ScratchBlocks.selected, parent = null;
       while ((parent = topBlock?.getParent())) { topBlock = parent }
-      if (!topBlock || !topBlock.type.startsWith("procedures_definition")) return ["(not in a define script!)"];
+      if (!topBlock || !topBlock.type.startsWith("procedures_definition")) return [{ hint: "(not in a define script!)" }];
       const innerBlock = topBlock.getInput("custom_block")?.connection?.targetBlock();
-      if (!innerBlock || !innerBlock.type == "procedures_prototype") return ["(invalid define block!)"];
+      if (!innerBlock || !innerBlock.type == "procedures_prototype") return [{ hint: "(invalid define block!)" }];
 
       if (innerBlock.displayNames_.length) {
         const store = storeGet(innerBlock.procCode_);

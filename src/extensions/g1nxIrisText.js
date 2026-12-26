@@ -6100,7 +6100,7 @@ Enjoy!! :D
             }
             if (!items.length) {
                 items.push({
-                    text: '(no costumes found)',
+                    hint: '(no costumes found)',
                     value: ''
                 });
             }

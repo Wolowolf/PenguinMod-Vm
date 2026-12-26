@@ -538,7 +538,7 @@ module.exports = require('../extension-support/scratch-api-extension')(function 
       const globalVars = Object.values(runtime.getTargetForStage().variables).filter((x) => x.type == "");
       const localVars = Object.values(vm.editingTarget.variables).filter((x) => x.type == "");
       const uniqueVars = [...new Set([...globalVars, ...localVars])];
-      if (uniqueVars.length === 0) return ["make a variable"];
+      if (uniqueVars.length === 0) return [{ hint: "make a variable" }];
       return uniqueVars.map((i) => Cast.toString(i.name));
     }
 
