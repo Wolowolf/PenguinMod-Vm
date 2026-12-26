@@ -513,7 +513,8 @@ module.exports = require('../extension-support/scratch-api-extension')(function 
       Scratch.vm.renderer.resize(X / pixelRatio, Y / pixelRatio);
     }
     setBorder(args) {
-      borderWidth = Scratch.Cast.toNumber(args.WIDTH);
+      // Desktop fork (section 517): CSS refuses a negative width, the old border stayed
+      borderWidth = Math.max(0, Scratch.Cast.toNumber(args.WIDTH));
       borderStyle = Scratch.Cast.toString(args.STYLE).replace(/[^a-z]/gi, "");
       borderColor = Scratch.Cast.toString(args.COLOR1).replace(
         /[^#0-9a-z]/gi,
