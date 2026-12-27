@@ -169,6 +169,8 @@ class Target extends EventEmitter {
      * @return {?Variable} Variable object.
      */
     lookupBroadcastMsg (id, name) {
+        // Desktop fork (section 528): found by name, its name and type need no second check
+        if (!id && name && typeof name === 'string') return this.lookupBroadcastByInputValue(name);
         let broadcastMsg;
         if (id) {
             broadcastMsg = this.lookupVariableById(id);

@@ -90,3 +90,34 @@ exports.getScripts = function () {
 exports._RuntimeScriptCache = RuntimeScriptCache;
 
 require('./blocks');
+
+// Projects can make message names up while they run: past this many, the remembered names start anew.
+const MAX_REMEMBERED_MESSAGES = 200;
+
+/**
+ * Desktop fork (section 528): the "when I receive" scripts of a message, remembered per name as it is sent, so that
+ * sending neither changes its case nor compares it with every hat. Kept in the container's cache, so it goes away
+ * whenever its blocks change. Not in blocks.js: Map is Immutable's there.
+ * @param {Blocks} blocks - Container of blocks
+ * @param {string} message - The message's name, in any case
+ * @returns {Array.<RuntimeScriptCache>} - The matching scripts, in script order (not to be changed)
+ */
+exports.getBroadcastScripts = function (blocks, message) {
+    let broadcasts = blocks._cache.broadcasts;
+    if (!broadcasts) {
+        broadcasts = blocks._cache.broadcasts = {
+            scripts: exports.getScripts(blocks, 'event_whenbroadcastreceived'),
+            byMessage: new Map()
+        };
+    }
+    const {scripts, byMessage} = broadcasts;
+    if (scripts.length === 0) return scripts;
+    let matching = byMessage.get(message);
+    if (!matching) {
+        const name = message.toUpperCase();
+        matching = scripts.filter(script => script.fieldsOfInputs.BROADCAST_OPTION.value === name);
+        if (byMessage.size >= MAX_REMEMBERED_MESSAGES) byMessage.clear();
+        byMessage.set(message, matching);
+    }
+    return matching;
+};

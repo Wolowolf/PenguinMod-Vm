@@ -77,6 +77,13 @@ class Blocks {
             scripts: {},
 
             /**
+             * Desktop fork (section 528): this container's "when I receive" scripts (a list, and a Map from message
+             * name to matching scripts), made by BlocksRuntimeCache.getBroadcastScripts.
+             * @type {?{scripts: Array, byMessage: Map}}
+             */
+            broadcasts: null,
+
+            /**
              * tw: A cache of top block (usually hat, but not always) opcodes to compiled scripts.
              * @type {object.<string, object>}
              */
@@ -781,6 +788,7 @@ class Blocks {
         this._cache.procedureDefinitions = {};
         this._cache._monitored = null;
         this._cache.scripts = {};
+        this._cache.broadcasts = null;
         this._cache.sortedScripts = null;
         this._cache.compiledScripts = {};
         this._cache.compiledProcedures = {};

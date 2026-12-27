@@ -2839,6 +2839,13 @@ class Runtime extends EventEmitter {
         // Look up metadata for the relevant hat.
         const hatMeta = instance._hats[requestedHatOpcode];
 
+        // Desktop fork (section 528): broadcasts have a way of their own that starts the same scripts. Not when an
+        // extension (SPadvControl) made this hat let running scripts finish instead of restarting them.
+        if (requestedHatOpcode === 'event_whenbroadcastreceived' && optMatchFields && !this.paused &&
+            hatMeta.restartExistingThreads && typeof optMatchFields.BROADCAST_OPTION === 'string') {
+            return this._pmStartBroadcast(optMatchFields, optTarget);
+        }
+
         for (const opts in optMatchFields) {
             if (!optMatchFields.hasOwnProperty(opts)) continue;
             optMatchFields[opts] = Cast.toString(optMatchFields[opts]).toUpperCase();
@@ -2921,9 +2928,26 @@ class Runtime extends EventEmitter {
                 startScript(matching[j], target);
             }
         }
+        this._pmCheckStartedHats(newThreads);
+        // Section 128: a level hat whose check did not answer false at once (its script runs, or the check waits)
+        // must be checked again next time.
+        if (levelThreads) {
+            for (const thread of levelThreads) {
+                if (thread.status !== Thread.STATUS_DONE) edgeHats.forget(thread.target, thread.topBlock);
+            }
+        }
+        if (this._events.HATS_STARTED) this.emit(Runtime.HATS_STARTED, requestedHatOpcode, optMatchFields, optTarget, newThreads);
+        return newThreads;
+    }
+
+    /**
+     * Run the checks of the hats that were just started (part of startHats, shared by both ways to start hats).
+     * @param {Array.<Thread>} newThreads The started threads.
+     */
+    _pmCheckStartedHats (newThreads) {
         // For compatibility with Scratch 2, edge triggered hats need to be processed before
         // threads are stepped. See ScratchRuntime.as for original implementation
-        // Desktop fork (section 252): a plain loop; HATS_STARTED below is emitted only when it has a listener.
+        // Desktop fork (section 252): a plain loop; HATS_STARTED is emitted only when it has a listener.
         for (let i = 0; i < newThreads.length; i++) {
             const thread = newThreads[i];
             // just incase, pause any new threads that appear while we are paused
@@ -2939,14 +2963,41 @@ class Runtime extends EventEmitter {
             // Desktop fork (section 360): a script whose hat answered no did not run (no activity shown for it)
             if (thread.status === Thread.STATUS_DONE) thread.pmHatFailed = true;
         }
-        // Section 128: a level hat whose check did not answer false at once (its script runs, or the check waits)
-        // must be checked again next time.
-        if (levelThreads) {
-            for (const thread of levelThreads) {
-                if (thread.status !== Thread.STATUS_DONE) edgeHats.forget(thread.target, thread.topBlock);
+    }
+
+    /**
+     * Desktop fork (section 528): startHats for "when I receive" without the general code for every kind of hat.
+     * Same scripts, order (last executable target first, then script order) and restarts.
+     * @param {object} matchFields BROADCAST_OPTION: the message, a text in any case.
+     * @param {Target=} optTarget Optionally, a target to restrict to.
+     * @return {Array.<Thread>} List of threads started.
+     */
+    _pmStartBroadcast (matchFields, optTarget) {
+        const message = matchFields.BROADCAST_OPTION;
+        const newThreads = [];
+        const targets = optTarget ? [optTarget] : this.executableTargets;
+        let lastBlocks = null;
+        let matching = PM_NO_SCRIPTS;
+        for (let t = targets.length - 1; t >= 0; t--) {
+            const target = targets[t];
+            if (target.blocks !== lastBlocks) {
+                lastBlocks = target.blocks;
+                matching = BlocksRuntimeCache.getBroadcastScripts(lastBlocks, message);
+            }
+            for (let j = 0; j < matching.length; j++) {
+                const topBlockId = matching[j].blockId;
+                const existingThread = this.threadMap.get(Thread.getIdFromTargetAndBlock(target, topBlockId));
+                newThreads.push(existingThread ?
+                    this._restartThread(existingThread) :
+                    this._pushThread(topBlockId, target));
             }
         }
-        if (this._events.HATS_STARTED) this.emit(Runtime.HATS_STARTED, requestedHatOpcode, optMatchFields, optTarget, newThreads);
+        this._pmCheckStartedHats(newThreads);
+        if (this._events.HATS_STARTED) {
+            // listeners get the message in capitals, as from startHats
+            matchFields.BROADCAST_OPTION = message.toUpperCase();
+            this.emit(Runtime.HATS_STARTED, 'event_whenbroadcastreceived', matchFields, optTarget, newThreads);
+        }
         return newThreads;
     }
 
