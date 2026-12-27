@@ -244,7 +244,11 @@ class Runtime extends EventEmitter {
          */
         this.threads = [];
 
-        this.threadMap = new Map();
+        // Desktop fork (section 529): behind the threadMap accessor. Threads whose ID was never made wait in the list
+        // (thread._pmMapPending) until someone reads the map; most scripts of short-lived clones end before that.
+        this._pmThreadMap = new Map();
+        this._pmMapWaiting = [];
+        this._pmMapDropped = 0;
         // Desktop fork (section 255): set by every engine write to threadMap, so _pmCleanThreads knows it must rebuild
         // it; the map's size at the last rebuild catches writes from outside the engine that set no flag.
         this._pmThreadMapChanged = false;
@@ -2477,6 +2481,69 @@ class Runtime extends EventEmitter {
     // -----------------------------------------------------------------------------
 
     /**
+     * The running threads by thread.getId(), without stack clicks and monitors.
+     * Desktop fork (section 529): enters the waiting threads first, in the order they came, so readers and writers
+     * outside the engine always see the whole map.
+     * @type {Map.<string, Thread>}
+     */
+    get threadMap () {
+        if (this._pmMapWaiting.length > 0) this._pmFillThreadMap();
+        return this._pmThreadMap;
+    }
+
+    _pmFillThreadMap () {
+        const waiting = this._pmMapWaiting;
+        this._pmMapWaiting = [];
+        this._pmMapDropped = 0;
+        for (let i = 0; i < waiting.length; i++) {
+            const thread = waiting[i];
+            if (!thread._pmMapPending) continue;
+            thread._pmMapPending = false;
+            this._pmThreadMap.set(thread.getId(), thread);
+        }
+    }
+
+    /**
+     * Desktop fork (section 529): enter a thread in the thread map. Making and hashing the ID of a new clone is the
+     * largest part of starting its script, so that waits until the map is read. When the target still remembers
+     * the ID (it was looked up just before, as hats that restart do) entering it at once is cheaper.
+     * @param {Thread} thread a thread that is neither a stack click nor a monitor
+     */
+    _pmMapThread (thread) {
+        const target = thread.target;
+        if (target._pmIdBlock === thread.topBlock && target._pmIdTarget === target.id) {
+            thread._pmMapPending = false;
+            this.threadMap.set(thread.getId(), thread);
+        } else {
+            thread._pmMapPending = true;
+            this._pmMapWaiting.push(thread);
+        }
+    }
+
+    /**
+     * Desktop fork (section 529): take a finished thread out of the thread map.
+     * @param {Thread} thread the thread
+     */
+    _pmUnmapThread (thread) {
+        if (!thread._pmMapPending) {
+            this.threadMap.delete(thread.getId());
+            return;
+        }
+        thread._pmMapPending = false;
+        // do not hold on to finished threads for a whole frame
+        if (++this._pmMapDropped > 32 && this._pmMapDropped * 2 > this._pmMapWaiting.length) {
+            this._pmMapWaiting = this._pmMapWaiting.filter(waiting => waiting._pmMapPending);
+            this._pmMapDropped = 0;
+        }
+    }
+
+    _pmClearThreadMap () {
+        this._pmThreadMap.clear();
+        this._pmMapWaiting = [];
+        this._pmMapDropped = 0;
+    }
+
+    /**
      * Create a thread and push it to the list of threads.
      * @param {!string} id ID of block that starts the stack.
      * @param {!Target} target Target to run thread on.
@@ -2498,7 +2565,7 @@ class Runtime extends EventEmitter {
         thread.pushStack(id);
         this.threads.push(thread);
         if (!thread.stackClick && !thread.updateMonitor) {
-            this.threadMap.set(thread.getId(), thread);
+            this._pmMapThread(thread);
             this._pmThreadMapChanged = true;
         }
 
@@ -2543,7 +2610,7 @@ class Runtime extends EventEmitter {
         // Desktop fork (section 402): every thread runs compiled
         newThread.tryCompile();
         if (!newThread.stackClick && !newThread.updateMonitor) {
-            this.threadMap.set(newThread.getId(), newThread);
+            this._pmMapThread(newThread);
             this._pmThreadMapChanged = true;
         }
         // Desktop fork (section 181): hats restart their threads in list order, so usually it is the next one;
@@ -2553,6 +2620,7 @@ class Runtime extends EventEmitter {
         this._pmRestartIndex = i;
         if (i > -1) {
             this.threads[i] = newThread;
+            thread._pmMapPending = false; // section 529: the new thread took its place in the map
             thread.pmLeaveTarget();
             return newThread;
         }
@@ -3316,12 +3384,12 @@ class Runtime extends EventEmitter {
         });
         this.threads = [];
         this._pmQueuedHats = []; // section 486
-        this.threadMap.clear();
+        this._pmClearThreadMap();
         this._pmThreadMapChanged = true;
     }
 
     updateThreadMap () {
-        this.threadMap.clear();
+        this._pmClearThreadMap();
         const threads = this.threads;
         const mapThreads = this._pmMapThreads;
         const targetIds = this._pmMapTargetIds;
@@ -3331,7 +3399,7 @@ class Runtime extends EventEmitter {
             const thread = threads[i];
             mapThreads[i] = thread;
             if (!thread.stackClick && !thread.updateMonitor) {
-                this.threadMap.set(thread.getId(), thread);
+                this._pmMapThread(thread);
                 targetIds[i] = thread.target.id;
                 topBlocks[i] = thread.topBlock;
             } else {
@@ -3340,7 +3408,7 @@ class Runtime extends EventEmitter {
             }
         }
         this._pmThreadMapChanged = false;
-        this._pmThreadMapSize = this.threadMap.size;
+        this._pmThreadMapSize = this._pmThreadMap.size + this._pmMapWaiting.length;
     }
 
     /**
@@ -3353,7 +3421,7 @@ class Runtime extends EventEmitter {
         const mapThreads = this._pmMapThreads;
         const targetIds = this._pmMapTargetIds;
         const topBlocks = this._pmMapTopBlocks;
-        let same = !this._pmThreadMapChanged && this.threadMap.size === this._pmThreadMapSize &&
+        let same = !this._pmThreadMapChanged && this._pmThreadMap.size + this._pmMapWaiting.length === this._pmThreadMapSize &&
             threads.length === mapThreads.length;
         let killed = false;
         for (let i = 0; i < threads.length; i++) {

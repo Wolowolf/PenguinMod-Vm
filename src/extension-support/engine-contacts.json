@@ -476,8 +476,7 @@
             "Image": 2,
             "document.body": 14,
             "document.createElement": 35,
-            "renderer.canvas": 1,
-            "window.location": 2
+            "renderer.canvas": 1
         },
         "internals": {
             "._allSkins": 4,

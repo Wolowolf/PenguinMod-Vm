@@ -135,6 +135,8 @@ class Thread {
         this._pmTarget = null;
         // Desktop fork (section 171): true once the thread has left runtime.threads
         this._pmLeft = false;
+        // Desktop fork (section 529): true while it waits to be entered in runtime.threadMap (Runtime._pmMapThread)
+        this._pmMapPending = false;
         // Desktop fork (section 360): true while a compiled wait block waits (jsgen.js pmWaitStart / pmWaitEnd)
         this.pmWait = false;
         // Desktop fork (section 360): true when its hat's check answered no (Runtime.startHats): the script never ran
@@ -290,6 +292,8 @@ class Thread {
     set target (target) {
         const old = this._pmTarget;
         if (old === target) return;
+        // Desktop fork (section 529): the map lists it under the target it started with
+        if (this._pmMapPending) old.runtime._pmFillThreadMap();
         if (!this._pmLeft) {
             this._pmUnlink(old);
             this._pmLink(target);
