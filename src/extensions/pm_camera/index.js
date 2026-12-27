@@ -82,16 +82,13 @@ class PenguinModCamera {
                 },
                 '---',
                 {
-                    opcode: 'setSize',
+                    opcode: 'zoom',
                     blockType: BlockType.COMMAND,
-                    text: 'set camera zoom to [ZOOM] %',
-                    arguments: {ZOOM: number('100')}
-                },
-                {
-                    opcode: 'changeSize',
-                    blockType: BlockType.COMMAND,
-                    text: 'change camera zoom by [ZOOM] %',
-                    arguments: {ZOOM: number('10')}
+                    text: '[OP] camera zoom to [ZOOM] %',
+                    arguments: {
+                        OP: {type: ArgumentType.STRING, menu: 'zoomOperation'},
+                        ZOOM: number('100')
+                    }
                 },
                 {
                     opcode: 'pointTowards',
@@ -144,6 +141,10 @@ class PenguinModCamera {
                 }
             ],
             menus: {
+                zoomOperation: {
+                    acceptReporters: false,
+                    items: ['set', 'change']
+                },
                 targets: {
                     acceptReporters: false,
                     items: [{text: 'myself', value: 'myself'}, {text: 'backdrop', value: 'backdrop'}]
@@ -198,12 +199,9 @@ class PenguinModCamera {
         this._set({y: Cast.toNumber(args.Y)});
     }
 
-    setSize (args) {
-        this._set({zoom: Cast.toNumber(args.ZOOM)});
-    }
-
-    changeSize (args) {
-        this._set({zoom: this.runtime.pmCamera.zoom + Cast.toNumber(args.ZOOM)});
+    zoom (args) {
+        const value = Cast.toNumber(args.ZOOM);
+        this._set({zoom: args.OP === 'change' ? this.runtime.pmCamera.zoom + value : value});
     }
 
     pointTowards (args) {

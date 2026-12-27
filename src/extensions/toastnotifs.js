@@ -27,15 +27,6 @@ module.exports = require('../extension-support/scratch-api-extension')(function 
        Cast
     } = Scratch;
  
-    // vulnerability go BRRRRRRRRRRRRR
-    function xmlEscape(str) {
-       return str.replace(/&/g, "&amp;")
-          .replace(/</g, "&lt;")
-          .replace(/>/g, "&gt;")
-          .replace(/"/g, "&quot;")
-          .replace(/'/g, "&#39;");
-    }
- 
     function validColour(colour) {
        if (typeof colour != "string") return false;
        const hexRegex = /^#[0-9A-F]{6}$/i;
@@ -489,24 +480,24 @@ module.exports = require('../extension-support/scratch-api-extension')(function 
        }
  
        showToastNew(args) {
-          this._createToast({
-             type: 'origin',
-             text: xmlEscape(Cast.toString(args.TITLE)),
-             message: xmlEscape(Cast.toString(args.MESSAGE)),
-             position: xmlEscape(Cast.toString(args.POSITION))
-          });
+          this._showToast(args, '');
        }
 
        showImageToast(args) {
+          this._showToast(args, Cast.toString(args.IMAGE));
+       }
+
+       _showToast(args, image) {
+          // The renderer assigns textContent and img.src directly, without parsing HTML.
           this._createToast({
              type: Cast.toString(args.TYPE),
-             image: xmlEscape(Cast.toString(args.IMAGE)),
-             title: xmlEscape(Cast.toString(args.TITLE)),
-             text: xmlEscape(Cast.toString(args.MESSAGE)),
+             image,
+             title: Cast.toString(args.TITLE),
+             text: Cast.toString(args.MESSAGE),
              position: Cast.toString(args.POSITION)
           });
        }
- 
+
        // general function so its better to handle things
        async _createToast(options) {
           const container = createToastContainer(options.position);
